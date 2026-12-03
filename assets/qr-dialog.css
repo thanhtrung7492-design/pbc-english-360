@@ -1,0 +1,69 @@
+.lesson-back-qr {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+[data-open-qr] { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+[data-open-qr] svg { width: 19px; height: 19px; flex: none; }
+.lesson-back-qr .qr-trigger {
+  margin: 0; min-height: 44px; padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 8px;
+  color: var(--green); background: #fffdf6; font-size: 17px; font-weight: 700;
+}
+body.projector .lesson-back-qr .qr-trigger { background: #1a2b3b; color: #f8fafc; font-size: 24px; }
+#qr-dialog {
+  box-sizing: border-box; width: min(94vw, 1000px); max-width: none;
+  max-height: 92vh; max-height: 92dvh; margin: auto; padding: clamp(16px, 2.8vw, 36px);
+  overflow: auto; overscroll-behavior: contain; color-scheme: light;
+  border: 1px solid #c4d0ca; border-radius: 22px;
+  background: #fffdf8; color: #13202b; text-align: left;
+  box-shadow: 0 24px 80px #07121e66;
+  font: 16px/1.45 "Segoe UI", system-ui, Arial, sans-serif;
+}
+#qr-dialog:not([open]) { display: none; }
+#qr-dialog::backdrop { background: rgb(8 20 30 / 72%); }
+#qr-dialog .qr-heading {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; margin: 0 0 14px; padding: 0; border: 0; background: transparent;
+}
+#qr-title { margin: 0; color: #13202b; font: 750 clamp(25px, 3vw, 38px)/1.15 "Segoe UI", system-ui, sans-serif; letter-spacing: -.035em; }
+#qr-dialog button { cursor: pointer; font-family: inherit; }
+#qr-dialog .qr-close {
+  flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  border: 1px solid #b7c6c1; color: #19484e; background: #fff; font-size: 32px; line-height: 1;
+}
+#qr-dialog .qr-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 19px; padding-bottom: 13px; border-bottom: 1px solid #d4ded7; }
+#qr-dialog [role=tab] {
+  min-height: 44px; background: transparent; color: #25474c; border: 1px solid #b9c8c4; border-radius: 9px;
+  font-size: clamp(15px, 1.5vw, 20px); font-weight: 650; line-height: 1.18; padding: 6px 13px;
+}
+#qr-dialog [role=tab][aria-selected=true] { background: #0c5e69; color: #fff; border-color: #0c5e69; }
+#qr-panel { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 42px); align-items: center; }
+#qr-dialog .qr-symbol {
+  display: grid; place-items: center; min-width: 0; padding: 3px;
+  background: white; border: 1px solid #cbdbd5; border-radius: 12px;
+}
+#qr-dialog .qr-symbol img { display: block; width: min(100%, 57vh); width: min(100%, 57dvh); height: auto; aspect-ratio: 1; }
+#qr-dialog .qr-details { min-width: 0; }
+#qr-dialog .qr-details h3 { margin: 0 0 8px; font: 750 clamp(24px, 3.1vw, 38px)/1.13 "Segoe UI", system-ui, sans-serif; letter-spacing: -.035em; color: #102330; }
+#qr-dialog .qr-details p { margin: 0; font: inherit; color: #344d54; }
+#qr-dialog .qr-link { display: block; margin: 18px 0; color: #075a66; text-underline-offset: 3px; font: 600 16px/1.45 "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+#qr-dialog .qr-copy {
+  min-height: 46px; padding: 8px 16px; border: 1px solid #0c5e69; border-radius: 10px;
+  color: white; background: #0c5e69; font-size: 17px; font-weight: 700;
+}
+#qr-dialog .qr-status { margin-top: 6px; font-size: 15px; color: #14585f; }
+#qr-dialog :focus-visible { outline: 3px solid #ad5d00; outline-offset: 2px; }
+body.projector #qr-dialog :is([role=tab], .qr-copy, .qr-details p, .qr-link),
+body[data-mode=projector] #qr-dialog :is([role=tab], .qr-copy, .qr-details p, .qr-link) { font-size: 24px; }
+@media (max-width: 650px) {
+  #qr-dialog { width: calc(100% - 20px); border-radius: 16px; padding: 15px; }
+  #qr-dialog .qr-heading { margin-bottom: 10px; }
+  #qr-dialog .qr-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; margin-bottom: 12px; padding-bottom: 10px; }
+  #qr-dialog [role=tab] { padding: 5px 3px; }
+  #qr-panel { grid-template-columns: minmax(0,1fr); gap: 13px; }
+  #qr-dialog .qr-symbol img { width: min(100%, 38vh, 340px); width: min(100%, 38dvh, 340px); }
+  #qr-dialog .qr-link { margin: 8px 0 10px; }
+}
