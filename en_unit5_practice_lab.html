@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Unit 5 English Interactive Practice — GDPT 2018</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #ffffff;
+      --surface-alt: #ece8dc;
+      --ink: #17212b;
+      --muted: #4b5a68;
+      --border: #cfc8b4;
+      --accent: #0e5a6f;
+      --amber: #b45309;
+      --ok: #166534;
+      --err: #991b1b;
+      --radius: 6px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    body[data-mode="projector"] {
+      --bg: #0f1720;
+      --surface: #182330;
+      --surface-alt: #203042;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #384c63;
+      --accent: #38bdf8;
+      --amber: #fbbf24;
+      --ok: #4ade80;
+      --err: #f87171;
+      font-size: 19px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 14px; border-bottom: 2px solid var(--border);
+    }
+    .topbar h1 { margin: 0; font-size: clamp(1.2rem, 2.3vw, 1.7rem); }
+    .sub { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, a.btn, input, select { font: inherit; color: inherit; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 14px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--surface); text-decoration: none;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-pri { background: var(--accent); color: #fff; border-color: var(--accent); }
+    body[data-mode="projector"] .btn-pri { color: #0b131b; }
+    .btn[aria-pressed="true"] { background: var(--surface-alt); border-color: var(--accent); }
+
+    .hud {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin: 16px 0;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .stat-k { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .stat-v { font-size: 1.25rem; font-weight: 700; font-family: var(--mono); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px;
+    }
+    .grade-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .q-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;
+      font-weight: 700; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .q-prompt { font-size: 1.18rem; font-weight: 600; margin: 4px 0 10px; }
+    body[data-mode="projector"] .q-prompt { font-size: 1.4rem; }
+    .context-box {
+      padding: 10px 12px; margin-bottom: 14px; background: var(--surface-alt);
+      border-left: 3px solid var(--accent); border-radius: 4px; font-size: 0.95rem;
+    }
+    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .opt-btn {
+      text-align: left; min-height: 48px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); cursor: pointer; font-weight: 600;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .opt-btn.is-ok { border-color: var(--ok); background: rgba(22, 101, 52, 0.12); color: var(--ok); }
+    .opt-btn.is-err { border-color: var(--err); background: rgba(153, 27, 27, 0.12); color: var(--err); }
+
+    .feedback {
+      margin-top: 14px; padding: 12px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .save-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
+    .field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .field input {
+      min-height: 44px; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg);
+    }
+    .teacher-credit { text-align: center; color: var(--ink); padding: 16px 0; line-height: 1.5; }
+  </style>
+</head>
+<body data-mode="selfstudy">
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Unit 5: Food &amp; Drink — Interactive Practice (Lớp 7)</h1>
+        <p class="sub">Global Success GDPT 2018 • Phản hồi 3 tầng &amp; Lưu về Cổng Học Liệu</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./portal_index.html">← Cổng Học Liệu</a>
+        <button type="button" class="btn" id="btn-mode" aria-pressed="false">Chế độ: Tự học</button>
+        <button type="button" class="btn" id="btn-sound" aria-pressed="true">Âm thanh: Bật</button>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div class="stat"><div class="stat-k">Tiến độ</div><div class="stat-v" id="st-prog">1 / 5</div></div>
+      <div class="stat"><div class="stat-k">Điểm hiện tại</div><div class="stat-v" id="st-score">0</div></div>
+      <div class="stat"><div class="stat-k">Chuỗi đúng</div><div class="stat-v" id="st-streak">0</div></div>
+      <div class="stat"><div class="stat-k">Thời gian</div><div class="stat-v" id="st-timer">00:00</div></div>
+    </div>
+
+    <div class="grade-switch" aria-label="Chọn khối lớp">
+      <button type="button" class="btn" id="btn-g7" aria-pressed="true">Khối 7 — Unit 5: Food &amp; Drink</button>
+      <button type="button" class="btn" id="btn-g9" aria-pressed="false">Khối 9 — Unit 5: Our Experiences</button>
+    </div>
+
+    <main class="card" id="stage-card">
+      <div id="play-view">
+        <span class="q-tag" id="q-tag">Ngữ cảnh • Vocabulary</span>
+        <div class="q-prompt" id="q-prompt"></div>
+        <div class="context-box" id="q-context"></div>
+        <div style="margin-bottom:12px;">
+          <button type="button" class="btn" id="btn-speak">🔊 Nghe câu mẫu (en-GB)</button>
+        </div>
+        <div class="opts" id="q-opts"></div>
+        <div class="feedback" id="q-fb" hidden></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-pri" id="btn-next" hidden>Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <div id="summary-view" hidden>
+        <h2 style="margin-top:0;">Tổng kết chặng luyện tập</h2>
+        <p id="sum-line" style="font-size:1.1rem; font-weight:600;"></p>
+        <form id="save-form" class="save-row">
+          <div class="field">
+            <label for="s-code">Mã HS / Nhóm (ẩn danh)</label>
+            <input id="s-code" type="text" required placeholder="VD: Nhom-A" maxlength="32">
+          </div>
+          <button type="submit" class="btn btn-pri">Lưu kết quả về Cổng Học Liệu</button>
+          <button type="button" class="btn" id="btn-restart">Làm lại</button>
+        </form>
+        <p id="save-msg" style="font-weight:600; margin-top:10px;"></p>
+      </div>
+    </main>
+    <footer class="teacher-credit">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BANKS = {
+        '7': {
+          id: 'en7-unit5-food-lab',
+          title: 'Unit 5: Food & Drink — Interactive Practice (Lớp 7)',
+          items: [
+            {
+              tag: 'Grammar • Countable / Uncountable',
+              prompt: 'Lan: "_____ milk do we need for the pancakes?"',
+              context: 'Tình huống: Hai bạn chuẩn bị nguyên liệu làm bánh xèo/pancake trong bếp.',
+              speak: 'How much milk do we need for the pancakes?',
+              opts: ['How many', 'How much', 'How long', 'What kind'],
+              ans: 1,
+              fb: 'Đáp án: How much. "Milk" là danh từ không đếm được (uncountable noun), nên hỏi số lượng bằng "How much".'
+            },
+            {
+              tag: 'Vocabulary • Cooking Verbs',
+              prompt: 'First, _____ the onions and garlic before frying them in oil.',
+              context: 'Hướng dẫn bước sơ chế nguyên liệu trước khi phi thơm.',
+              speak: 'First, chop the onions and garlic before frying them in oil.',
+              opts: ['chop', 'boil', 'pour', 'bake'],
+              ans: 0,
+              fb: 'Đáp án: chop (băm/thái nhỏ). "Boil" là luộc, "pour" là rót, "bake" là nướng.'
+            },
+            {
+              tag: 'Grammar • Some / Any',
+              prompt: 'Waiter: "Would you like _____ green tea after your meal?"',
+              context: 'Ngữ cảnh lịch sự: Nhân viên phục vụ mời đồ uống.',
+              speak: 'Would you like some green tea after your meal?',
+              opts: ['any', 'some', 'a few', 'many'],
+              ans: 1,
+              fb: 'Đáp án: some. Trong câu mời lịch sự ("Would you like...?"), ta dùng "some" thay vì "any".'
+            },
+            {
+              tag: 'Communication • Ordering Food',
+              prompt: 'Customer: "_____" — Waiter: "Yes, a bowl of beef noodle soup, please wait 5 minutes."',
+              context: 'Chọn câu gọi món tự nhiên nhất ở quán ăn.',
+              speak: 'Could I have a bowl of beef noodle soup, please?',
+              opts: [
+                'Give me beef noodle soup now.',
+                'Could I have a bowl of beef noodle soup, please?',
+                'How much is your kitchen?',
+                'I am cooking beef noodle soup.'
+              ],
+              ans: 1,
+              fb: 'Đáp án: "Could I have..., please?" là mẫu câu gọi món lịch sự chuẩn trong giao tiếp.'
+            },
+            {
+              tag: 'Grammar • Quantifiers',
+              prompt: 'There are only _____ eggs left in the fridge, so we should buy more.',
+              context: 'Kiểm tra nguyên liệu còn lại trong tủ lạnh.',
+              speak: 'There are only a few eggs left in the fridge.',
+              opts: ['a little', 'a few', 'much', 'any'],
+              ans: 1,
+              fb: 'Đáp án: a few. "Eggs" là danh từ đếm được số nhiều, chỉ số lượng ít dùng "a few" (không dùng "a little").'
+            }
+          ]
+        },
+        '9': {
+          id: 'en9-unit5-experiences-lab',
+          title: 'Unit 5: Our Experiences — Interactive Practice (Lớp 9)',
+          items: [
+            {
+              tag: 'Grammar • Present Perfect',
+              prompt: 'Minh _____ ever _____ a coral reef while snorkelling in Phu Quoc.',
+              context: 'Hỏi/kể về một trải nghiệm đáng nhớ từ trước đến nay.',
+              speak: 'Has Minh ever seen a coral reef while snorkelling in Phu Quoc?',
+              opts: ['Did / see', 'Has / seen', 'Was / seeing', 'Does / see'],
+              ans: 1,
+              fb: 'Đáp án: Has / seen. Trạng từ "ever" hỏi về trải nghiệm dùng thì Hiện tại hoàn thành (Has + S + V3/ed).'
+            },
+            {
+              tag: 'Vocabulary • Describing Experiences',
+              prompt: 'Walking across the glass bridge for the first time was really _____.',
+              context: 'Miêu tả cảm giác hồi hộp, phấn khích khi trải nghiệm điều mới.',
+              speak: 'Walking across the glass bridge for the first time was really exhilarating.',
+              opts: ['exhilarating', 'helpless', 'embarrassing', 'unpleasant'],
+              ans: 0,
+              fb: 'Đáp án: exhilarating (phấn khích, sảng khoái). Ba từ còn lại mang sắc thái tiêu cực.'
+            },
+            {
+              tag: 'Grammar • Since / For',
+              prompt: 'Our school club has organised outdoor camping trips _____ 2022.',
+              context: 'Mốc thời gian bắt đầu của một chuỗi hoạt động.',
+              speak: 'Our school club has organised outdoor camping trips since 2022.',
+              opts: ['for', 'since', 'during', 'ago'],
+              ans: 1,
+              fb: 'Đáp án: since. Đứng trước mốc thời gian cụ thể (2022) trong thì Hiện tại hoàn thành ta dùng "since".'
+            },
+            {
+              tag: 'Vocabulary • Collocations',
+              prompt: 'During the eco-tour, students had a chance to _____ the local wildlife.',
+              context: 'Hoạt động quan sát thiên nhiên trong chuyến đi thực tế.',
+              speak: 'During the eco-tour, students had a chance to explore the local wildlife.',
+              opts: ['explore', 'forget', 'attend', 'memorise'],
+              ans: 0,
+              fb: 'Đáp án: explore (khám phá). Kết hợp tự nhiên với "local wildlife" trong chủ đề trải nghiệm.'
+            },
+            {
+              tag: 'Communication • Responding to News',
+              prompt: 'A: "I forgot my lines right in front of the whole school!" — B: "_____"',
+              context: 'Phản hồi đồng cảm trước một kỷ niệm ngượng ngùng.',
+              speak: 'Oh no, that must have been really embarrassing!',
+              opts: [
+                'Congratulations on your prize!',
+                'Oh no, that must have been really embarrassing!',
+                'You should buy a new desk.',
+                'That sounds delicious.'
+              ],
+              ans: 1,
+              fb: 'Đáp án: "Oh no, that must have been really embarrassing!" thể hiện sự đồng cảm đúng ngữ cảnh.'
+            }
+          ]
+        }
+      };
+
+      const state = {
+        grade: '7',
+        mode: 'selfstudy',
+        sound: true,
+        idx: 0,
+        score: 0,
+        correctCount: 0,
+        streak: 0,
+        answered: false,
+        sec: 0,
+        timerId: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let audioCtx = null;
+
+      function tone(freq, dur) {
+        if (!state.sound) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function speakEn(text) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-GB';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function renderQuestion() {
+        const bank = BANKS[state.grade];
+        const q = bank.items[state.idx];
+        state.answered = false;
+        $('page-title').textContent = `${bank.title}`;
+        $('st-prog').textContent = `${state.idx + 1} / ${bank.items.length}`;
+        $('st-score').textContent = String(state.score);
+        $('st-streak').textContent = String(state.streak);
+        $('q-tag').textContent = q.tag;
+        $('q-prompt').textContent = q.prompt;
+        $('q-context').textContent = q.context;
+        $('q-fb').hidden = true;
+        $('btn-next').hidden = true;
+
+        const optsEl = $('q-opts');
+        optsEl.innerHTML = '';
+        q.opts.forEach((label, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.textContent = `${String.fromCharCode(65 + i)}. ${label}`;
+          btn.addEventListener('click', () => choose(i));
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function choose(i) {
+        if (state.answered) return;
+        state.answered = true;
+        const q = BANKS[state.grade].items[state.idx];
+        const btns = $('q-opts').querySelectorAll('button');
+        btns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === q.ans) b.classList.add('is-ok');
+          else if (idx === i) b.classList.add('is-err');
+        });
+        if (i === q.ans) {
+          state.correctCount += 1;
+          state.streak += 1;
+          state.score += 2;
+          tone(659.25, 0.12);
+        } else {
+          state.streak = 0;
+          tone(220, 0.14);
+        }
+        $('st-score').textContent = String(state.score);
+        $('st-streak').textContent = String(state.streak);
+        $('q-fb').textContent = q.fb;
+        $('q-fb').hidden = false;
+        $('btn-next').textContent = state.idx + 1 < BANKS[state.grade].items.length ? 'Câu tiếp theo →' : 'Xem tổng kết →';
+        $('btn-next').hidden = false;
+      }
+
+      function showSummary() {
+        const bank = BANKS[state.grade];
+        $('play-view').hidden = true;
+        $('summary-view').hidden = false;
+        $('sum-line').textContent = `Hoàn thành ${state.correctCount}/${bank.items.length} câu — Điểm: ${state.score}/10 (${$('st-timer').textContent}).`;
+      }
+
+      function setGrade(g) {
+        state.grade = g === '9' ? '9' : '7';
+        state.idx = 0; state.score = 0; state.correctCount = 0; state.streak = 0; state.sec = 0;
+        $('btn-g7').setAttribute('aria-pressed', String(state.grade === '7'));
+        $('btn-g9').setAttribute('aria-pressed', String(state.grade === '9'));
+        $('play-view').hidden = false;
+        $('summary-view').hidden = true;
+        renderQuestion();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('grade') === '9') state.grade = '9';
+      if (params.get('mode') === 'projector') {
+        state.mode = 'projector';
+        document.body.setAttribute('data-mode', 'projector');
+        $('btn-mode').textContent = 'Chế độ: Máy chiếu';
+        $('btn-mode').setAttribute('aria-pressed', 'true');
+      }
+
+      $('btn-mode').addEventListener('click', () => {
+        state.mode = state.mode === 'projector' ? 'selfstudy' : 'projector';
+        const isP = state.mode === 'projector';
+        document.body.setAttribute('data-mode', state.mode);
+        $('btn-mode').textContent = 'Chế độ: ' + (isP ? 'Máy chiếu' : 'Tự học');
+        $('btn-mode').setAttribute('aria-pressed', String(isP));
+      });
+
+      $('btn-sound').addEventListener('click', () => {
+        state.sound = !state.sound;
+        $('btn-sound').textContent = 'Âm thanh: ' + (state.sound ? 'Bật' : 'Tắt');
+        $('btn-sound').setAttribute('aria-pressed', String(state.sound));
+      });
+
+      $('btn-g7').addEventListener('click', () => setGrade('7'));
+      $('btn-g9').addEventListener('click', () => setGrade('9'));
+      $('btn-speak').addEventListener('click', () => speakEn(BANKS[state.grade].items[state.idx].speak));
+      $('btn-next').addEventListener('click', () => {
+        if (state.idx + 1 < BANKS[state.grade].items.length) {
+          state.idx += 1;
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      });
+      $('btn-restart').addEventListener('click', () => setGrade(state.grade));
+
+      $('save-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = $('s-code').value.trim();
+        if (!code) return;
+        const bank = BANKS[state.grade];
+        const entry = {
+          ts: new Date().toISOString().slice(0, 19),
+          code,
+          itemId: bank.id,
+          itemTitle: bank.title,
+          score: state.score,
+          synced: false
+        };
+        try {
+          const res = JSON.parse(localStorage.getItem('edu_portal_results_v1') || '[]');
+          const q = JSON.parse(localStorage.getItem('edu_portal_pending_sync_v1') || '[]');
+          res.push(entry); q.push(entry);
+          localStorage.setItem('edu_portal_results_v1', JSON.stringify(res));
+          localStorage.setItem('edu_portal_pending_sync_v1', JSON.stringify(q));
+        } catch (_) {}
+        $('save-msg').textContent = 'Đã lưu kết quả ẩn danh về Cổng Học Liệu!';
+        tone(783.99, 0.14);
+      });
+
+      state.timerId = setInterval(() => {
+        state.sec += 1;
+        const m = String(Math.floor(state.sec / 60)).padStart(2, '0');
+        const s = String(state.sec % 60).padStart(2, '0');
+        $('st-timer').textContent = `${m}:${s}`;
+      }, 1000);
+
+      setGrade(state.grade);
+      if (params.get('uidemo') === 'summary') showSummary();
+    })();
+  </script>
+</body>
+</html>
