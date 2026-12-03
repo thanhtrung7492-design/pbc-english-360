@@ -1,7 +1,7 @@
 // Offline-first catalog for English GDPT 2018 Portal (loaded via <script src="./catalog.js"> to avoid file:// CORS)
 window.CATALOG_META = {
-  version: "1.2.0",
-  updatedAt: "2026-12-02",
+  version: "1.3.0",
+  updatedAt: "2026-12-04",
   curriculum: "GDPT 2018 — Tiếng Anh Global Success (Lớp 7 & Lớp 9)"
 };
 
@@ -48,7 +48,8 @@ window.CATALOG = [
   },
   {
     id: "en7-unit5-courtyard360",
-    coverImage: "assets/images/en7_unit5_courtyard360.gif",
+    coverImage: "assets/images/en7_unit5_courtyard360.webp",
+    coverStill: "assets/images/en7_unit5_courtyard360_still.webp",
     title: "Sân trường 360° (Lớp 7) — Unit 5: Food and Drink",
     subject: "Tiếng Anh",
     grade: "7",
@@ -68,7 +69,8 @@ window.CATALOG = [
   },
   {
     id: "en9-unit5-experiences360",
-    coverImage: "assets/images/en9_unit5_experiences360.gif",
+    coverImage: "assets/images/en9_unit5_experiences360.webp",
+    coverStill: "assets/images/en9_unit5_experiences360_still.webp",
     title: "Sân trường 360° (Lớp 9) — Unit 5: Our Experiences",
     subject: "Tiếng Anh",
     grade: "9",

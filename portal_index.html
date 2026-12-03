@@ -773,6 +773,7 @@
       z-index: 1;
       pointer-events: none;
     }
+    .card-artwork picture { display: contents; }
     .art-cover {
       position: absolute;
       inset: 0;
@@ -1185,7 +1186,7 @@
         <div class="drawer-title-group">
           <h2>Theo dõi tiến trình &amp; Xuất bảng điểm lớp</h2>
           <span class="studio-pill pill-focus">Đã lưu: <span id="results-count-pill">0</span> lượt</span>
-          <span class="studio-pill pill-g7">Chờ đồng bộ: <span id="pending-count">0</span></span>
+          <span class="studio-pill pill-g7">Chờ đối soát: <span id="pending-count">0</span></span>
         </div>
         <span class="pill-btn" style="pointer-events:none;">Mở / Thu gọn ngăn kéo</span>
       </button>
@@ -1194,12 +1195,13 @@
         <div class="drawer-actions">
           <button type="button" class="pill-btn" id="btn-export-csv">Xuất CSV (Excel)</button>
           <button type="button" class="pill-btn" id="btn-export-json">Xuất JSON</button>
-          <button type="button" class="pill-btn is-active" id="btn-sync-queue">Đồng bộ hàng đợi</button>
+          <button type="button" class="pill-btn is-active" id="btn-sync-queue">Đồng bộ trên máy này</button>
         </div>
 
+        <p id="result-message" role="status" aria-live="polite"></p>
         <form id="result-form" class="log-form">
           <div class="field">
-            <label for="r-code">Mã HS / Nhóm</label>
+            <label for="r-code">Mã nhóm ẩn danh</label>
             <input id="r-code" type="text" required placeholder="VD: Nhom-A" maxlength="32">
           </div>
           <div class="field">
@@ -1220,7 +1222,7 @@
             <thead>
               <tr>
                 <th>Thời điểm</th>
-                <th>Mã học sinh / nhóm</th>
+                <th>Mã nhóm ẩn danh</th>
                 <th>Học liệu</th>
                 <th>Điểm</th>
                 <th>Trạng thái</th>
@@ -1247,12 +1249,12 @@
   </dialog>
 
   <script src="./catalog.js"></script>
+  <script src="./assets/results-store.js"></script>
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_RESULTS = 'edu_portal_results_v1';
-      const STORAGE_QUEUE = 'edu_portal_pending_sync_v1';
+      let manualAttempt = null;
       const STORAGE_PREFS = 'edu_portal_prefs_v1';
       const RING_CIRCUMFERENCE = 2 * Math.PI * 50;
 
@@ -1332,13 +1334,12 @@
         const qMode = params.get('mode');
         if (qMode === 'projector' || qMode === 'selfstudy') state.mode = qMode;
 
-        if (params.get('demo') === '1' && readJson(STORAGE_RESULTS, []).length === 0) {
+        if (params.get('demo') === '1') {
           const sample = [
-            { ts: '2026-12-01T08:15:00', code: 'DEMO-A', itemId: 'en7-unit5-food-lab', itemTitle: 'Unit 5 (Lớp 7): Food & Drink — Interactive Practice', score: 9.5, synced: false },
-            { ts: '2026-12-01T08:22:00', code: 'DEMO-B', itemId: 'en9-unit5-experiences360', itemTitle: 'Sân trường 360° (Lớp 9) — Unit 5: Our Experiences', score: 8.75, synced: true }
+            { id: 'demo-a', ts: '2026-12-01T08:15:00', code: 'DEMO-A', itemId: 'en7-unit5-food-lab', itemTitle: 'Unit 5 (Lớp 7): Food & Drink — Interactive Practice', score: 9.5, synced: false },
+            { id: 'demo-b', ts: '2026-12-01T08:22:00', code: 'DEMO-B', itemId: 'en9-unit5-experiences360', itemTitle: 'Sân trường 360° (Lớp 9) — Unit 5: Our Experiences', score: 8.75, synced: true }
           ];
-          writeJson(STORAGE_RESULTS, sample);
-          writeJson(STORAGE_QUEUE, [sample[0]]);
+          EduResults.seed(sample).then(renderResults).catch(reportError);
         }
       }
 
@@ -1518,16 +1519,24 @@
           `;
           if (hasCover) {
             const box = art.querySelector('.card-artwork');
+            const picture = document.createElement('picture');
+            if (item.coverStill) {
+              const still = document.createElement('source');
+              still.media = '(prefers-reduced-motion: reduce)';
+              still.srcset = item.coverStill;
+              picture.append(still);
+            }
             const img = document.createElement('img');
             img.className = 'art-cover';
             img.alt = item.title || '';
             img.decoding = 'async';
             img.onload = () => box.classList.add('has-cover');
             img.onerror = () => {
-              img.remove();
+              picture.remove();
               box.classList.remove('has-cover');
             };
-            box.prepend(img);
+            picture.append(img);
+            box.prepend(picture);
             img.src = item.coverImage.trim();
           }
           attachCardTilt(art);
@@ -1550,10 +1559,20 @@
         if (typeof dlg.showModal === 'function') dlg.showModal();
       }
 
+      function reportError(error) {
+        $('result-message').textContent = EduResults.explain(error);
+      }
+
       function renderResults() {
-        const results = readJson(STORAGE_RESULTS, []);
-        const queue = readJson(STORAGE_QUEUE, []);
-        $('pending-count').textContent = String(queue.length);
+        let results;
+        try { results = EduResults.read(); }
+        catch (error) {
+          for (const id of ['pending-count', 'results-count-pill', 'drawer-badge-count']) $(id).textContent = '—';
+          $('results-body').replaceChildren();
+          reportError(error);
+          return;
+        }
+        $('pending-count').textContent = String(results.filter(r => !r.synced).length);
         $('results-count-pill').textContent = String(results.length);
         $('drawer-badge-count').textContent = String(results.length);
         const body = $('results-body');
@@ -1569,7 +1588,7 @@
             <td class="mono">${esc(r.code)}</td>
             <td>${esc(r.itemTitle)}</td>
             <td class="mono">${esc(r.score)}</td>
-            <td>${r.synced ? 'Đã đồng bộ' : 'Đã lưu cục bộ'}</td>
+            <td>${r.synced ? 'Đã đối soát' : 'Đã lưu cục bộ'}</td>
           `;
           body.appendChild(tr);
         });
@@ -1703,62 +1722,60 @@
         });
         $('dlg-close').addEventListener('click', () => $('preview-dialog').close());
 
-        $('result-form').addEventListener('submit', (e) => {
+        $('result-form').addEventListener('submit', async e => {
           e.preventDefault();
+          const button = e.currentTarget.querySelector('[type=submit]');
+          if (button.disabled) return;
           const code = $('r-code').value.trim();
-          const itemId = $('r-item').value;
+          const item = catalog.find(c => c.id === $('r-item').value);
           const score = Number($('r-score').value);
-          const item = catalog.find((c) => c.id === itemId);
-          if (!code || !item || Number.isNaN(score)) return;
-          const entry = {
-            ts: new Date().toISOString().slice(0, 19),
-            code,
-            itemId,
-            itemTitle: item.title,
-            score,
-            synced: false
-          };
-          const results = readJson(STORAGE_RESULTS, []);
-          const queue = readJson(STORAGE_QUEUE, []);
-          results.push(entry);
-          queue.push(entry);
-          writeJson(STORAGE_RESULTS, results);
-          writeJson(STORAGE_QUEUE, queue);
-          $('r-code').value = '';
-          playTone(659.25, 0.14);
-          renderResults();
+          if (!code || !item || !Number.isFinite(score) || score < 0 || score > 10) return;
+          button.disabled = true;
+          try {
+            if (!manualAttempt) manualAttempt = { id: EduResults.newId(), ts: new Date().toISOString() };
+            await EduResults.save({ ...manualAttempt, code, itemId: item.id, itemTitle: item.title, score, synced: false });
+            manualAttempt = null;
+            $('r-code').value = '';
+            $('result-message').textContent = 'Đã lưu kết quả trên máy này.';
+            playTone(659.25, 0.14);
+            renderResults();
+          } catch (error) { reportError(error); }
+          finally { button.disabled = false; }
         });
 
         $('btn-export-json').addEventListener('click', () => {
-          const data = readJson(STORAGE_RESULTS, []);
-          downloadFile('gdpt_portal_results.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
-          playTone(523.25, 0.09);
+          try {
+            downloadFile('gdpt_portal_results.json', JSON.stringify(EduResults.read(), null, 2), 'application/json;charset=utf-8');
+          } catch (error) { reportError(error); }
         });
 
         $('btn-export-csv').addEventListener('click', () => {
-          const data = readJson(STORAGE_RESULTS, []);
-          const header = ['ThoiDiem', 'MaAnDanh', 'MaHocLieu', 'TenHocLieu', 'Diem', 'TrangThai'];
-          const rows = data.map((r) => [
-            r.ts, r.code, r.itemId, r.itemTitle, r.score, r.synced ? 'DaDongBo' : 'ChoDongBo'
-          ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
-          const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
-          downloadFile('gdpt_portal_results.csv', csv, 'text/csv;charset=utf-8');
-          playTone(523.25, 0.09);
+          try {
+            const header = ['ThoiDiem', 'MaAnDanh', 'MaHocLieu', 'TenHocLieu', 'Diem', 'TrangThai', 'MaLuot'];
+            const rows = EduResults.read().map(r => [
+              r.ts, r.code, r.itemId, r.itemTitle, r.score, r.synced ? 'DaDongBo' : 'ChoDongBo', r.id
+            ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+            const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+            downloadFile('gdpt_portal_results.csv', csv, 'text/csv;charset=utf-8');
+          } catch (error) { reportError(error); }
         });
 
-        $('btn-sync-queue').addEventListener('click', () => {
-          const queue = readJson(STORAGE_QUEUE, []);
-          if (queue.length === 0) return;
-          if (!navigator.onLine) {
-            alert('Máy đang không có kết nối mạng. Dữ liệu vẫn được giữ an toàn cục bộ.');
-            return;
-          }
-          const results = readJson(STORAGE_RESULTS, []).map((r) => ({ ...r, synced: true }));
-          writeJson(STORAGE_RESULTS, results);
-          writeJson(STORAGE_QUEUE, []);
-          playTone(783.99, 0.14);
-          renderResults();
+        $('btn-sync-queue').addEventListener('click', async e => {
+          const button = e.currentTarget;
+          if (button.disabled) return;
+          button.disabled = true;
+          try {
+            const count = await EduResults.sync();
+            $('result-message').textContent = count ? 'Đã đối soát ' + count + ' lượt trên máy này.' : 'Tất cả lượt đã được đối soát.';
+            renderResults();
+          } catch (error) { reportError(error); }
+          finally { button.disabled = false; }
         });
+
+        window.addEventListener('storage', e => { if (EduResults.watches(e.key)) renderResults(); });
+        window.addEventListener('pageshow', renderResults);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) renderResults(); });
+
 
         document.querySelectorAll('[data-timer-sec]').forEach((btn) => {
           btn.addEventListener('click', () => {
