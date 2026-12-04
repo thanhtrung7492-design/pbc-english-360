@@ -4,9 +4,10 @@
   const stack=document.getElementById('layers'),pins=document.getElementById('pins'),activity=document.getElementById('activity');
   const sceneData=window.__PANORAMAS__,course=window.__SCENARIO__;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const gate={name:'Vào khu vực bài học',yaw:sceneData.campus.gateYaw,pitch:sceneData.campus.gatePitch};
+  const gate={name:'Enter the classroom',yaw:sceneData.campus.gateYaw,pitch:sceneData.campus.gatePitch};
   const scenes={},sceneButtons=Array.from(viewer.querySelectorAll('[data-view]'));
   let active=null,wanted='campus',generation=0,selected=0,raf=0,drag=null;
+  let completed = [false, false, false];
   function imageFrom(src){
     return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src});
   }
@@ -119,7 +120,7 @@
           scene.renderer = 'poster';
           const notice = document.createElement('span');
           notice.className = 'photoNotice';
-          notice.textContent = 'Ảnh chưa tải được. Bạn vẫn có thể chọn trạm trong lộ trình.';
+          EnglishUI.text(notice,'Choose a station on the exploration path.','Ảnh chưa tải được. Bạn vẫn có thể chọn trạm trong lộ trình.');
           scene.layer.replaceChildren(notice);
         }
         return scene;
@@ -147,22 +148,32 @@
       : {...p, yaw: key === 'campus' ? p.yaw : p.yaw * spec.longitudeScale + spec.longitudeShift});
     scenes[key] = {key, spec, layer, stops, x, y, toX: x, toY: y, yaw, pitch: 0, targetYaw: yaw, targetPitch: 0, draw: () => {}};
   }
+  function setCompleted(values) {
+    completed=values.slice();
+    if(active?.key!=='lesson')return;
+    [...pins.children].forEach((b,i)=>{
+      b.classList.toggle('completed',!!completed[i]);
+      b.querySelector('.pinDot').textContent=completed[i]?'✓':String(i+1).padStart(2,'0');
+      b.setAttribute('aria-label','Station '+(i+1)+' · '+active.stops[i].name+(completed[i]?' · Complete':''));
+    });
+  }
   function makePins(scene){
     pins.replaceChildren();
     scene.stops.forEach((stop,i)=>{
       const b=document.createElement('button'),dot=document.createElement('span'),label=document.createElement('span');
       const entry=scene.key==='campus';b.className='pin'+(entry?' entryPin':selected===i?' on':'');
       dot.className='pinDot';dot.textContent=entry?'→':String(i+1).padStart(2,'0');
-      label.className='pinLabel';label.textContent=stop.name;b.setAttribute('aria-label',entry?'Vào khu vực bài học Unit 5':'Mở trạm '+(i+1)+' · '+stop.name);
+      label.className='pinLabel';label.textContent=stop.name;b.setAttribute('aria-label',entry?'Enter the classroom':'Open station '+(i+1)+' · '+stop.name);
       b.append(dot,label);pins.append(b);
       b.onclick=()=>{if(entry){activate('lesson',true)}else window.CourtyardLesson.open(i,true)};
     });
+    setCompleted(completed);
   }
   function setLessonVisible(visible){
     activity.hidden=!visible;
     if(!visible){
       const media=activity.querySelector('audio, video');if(media)media.pause();
-      const toggle=activity.querySelector('.clockActions .action');if(toggle&&toggle.textContent==='Tạm dừng')toggle.click();
+      const toggle=activity.querySelector('.clockActions .action');if(toggle?.dataset.mode==='pause')toggle.click();
     }
   }
   async function activate(key,focus){
@@ -178,8 +189,11 @@
       next.layer.classList.remove('outgoing');next.layer.getBoundingClientRect();makePins(next);
     }
     viewer.dataset.scene=key;viewer.dataset.renderer=next.renderer;viewer.setAttribute('aria-label',next.spec.title);
-    const name=viewer.querySelector('.sceneName');name.textContent=next.spec.title;name.lang=next.spec.projection==='photograph'||key==='campus'?'vi':'en';
-    document.getElementById('sceneHint').textContent=key==='campus'?'Chọn mũi tên trên ảnh để vào bài học.':'Chọn một điểm trên ảnh để mở trạm.';
+    const campus=key==='campus';
+    const title=campus?'School courtyard':'Classroom · '+course.title;
+    viewer.setAttribute('aria-label',title);
+    EnglishUI.text(viewer.querySelector('.sceneName'),title,next.spec.title);
+    EnglishUI.text(document.getElementById('sceneHint'),campus?'Select the arrow to enter.':'Choose a station on the photo.',campus?'Chọn mũi tên để vào bài học.':'Chọn một điểm trên ảnh để mở trạm.');
     frame();next.layer.classList.add('current');viewer.setAttribute('aria-busy','false');
     if(focus)surface.focus({preventScroll:true});
     if(key==='campus')initialise(scenes.lesson);
@@ -222,9 +236,15 @@
     }
     if(active===scenes.lesson)Array.from(pins.children).forEach((b,i)=>b.classList.toggle('on',i===index));
   }
-  surface.addEventListener('pointerdown',e=>{if(e.button!==0||drag||e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};surface.setPointerCapture(e.pointerId);surface.classList.add('dragging')});
-  surface.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const k=1.6/surface.clientWidth;shift((drag.x-e.clientX)*k,(e.clientY-drag.y)*k);drag.x=e.clientX;drag.y=e.clientY});
-  function release(e){if(drag&&drag.id===e.pointerId){drag=null;surface.classList.remove('dragging')}}
+  surface.addEventListener('pointerdown',e=>{if(e.button!==0||drag||e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,vx:0,vy:0};surface.setPointerCapture(e.pointerId);surface.classList.add('dragging')});
+  surface.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const k=1.6/surface.clientWidth,dx=(drag.x-e.clientX)*k,dy=(e.clientY-drag.y)*k;
+    const dt=Math.max(8,e.timeStamp-drag.t);drag.vx=.5*drag.vx+.5*dx/dt;drag.vy=.5*drag.vy+.5*dy/dt;
+    shift(dx,dy);drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp});
+  function release(e){if(drag&&drag.id===e.pointerId){
+    if(e.type==='pointerup' && active?.image && !reduced.matches && e.timeStamp-drag.t<90){
+      const glide=v=>Math.max(-.17,Math.min(.17,v*70));shift(glide(drag.vx),glide(drag.vy));
+    }
+    drag=null;surface.classList.remove('dragging')}}
   for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,release);
   surface.addEventListener('keydown',e=>{
     const delta={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];
@@ -240,12 +260,12 @@
   document.getElementById('turnLeft').onclick=()=>shift(-.29,0);document.getElementById('turnRight').onclick=()=>shift(.29,0);
   function expand(on){
     viewer.classList.toggle('large',on);document.body.style.overflow=on?'hidden':'';
-    const b=document.getElementById('expand');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Thu nhỏ toàn cảnh':'Mở rộng toàn cảnh');request();
+    const b=document.getElementById('expand');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Exit expanded view':'Expand panorama');request();
   }
   document.getElementById('expand').onclick=()=>expand(!viewer.classList.contains('large'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('large'))expand(false)});
   sceneButtons.forEach(b=>b.onclick=()=>activate(b.dataset.view,false));
-  window.Pano={select,collapse:()=>expand(false)};
+  window.Pano={select,setCompleted,collapse:()=>expand(false)};
   if(window.ResizeObserver)new ResizeObserver(request).observe(surface);
   window.addEventListener('resize',request);activate('campus',false);
 })();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head><link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -127,32 +127,38 @@
     #save-msg[data-error="true"] { color: var(--err); }
     #voice-msg:empty, #save-msg:empty { display: none; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .q-prompt { color:var(--ink); font-weight:650; }
+    .context-box .bi, .feedback .bi { display:block; }
+    [data-mode="projector"] .q-prompt { font-size:28px; }
+    .btn { text-align:center; }
   </style>
+<link rel="stylesheet" href="assets/lesson-language.css"><script src="assets/lesson-language.js"></script>
 </head>
 <body data-mode="selfstudy">
   <div class="wrap">
     <header class="topbar">
       <div>
         <h1 id="page-title">Unit 5: Food &amp; Drink — Interactive Practice (Lớp 7)</h1>
-        <p class="sub">Global Success GDPT 2018 • Phản hồi 3 tầng &amp; Lưu về Cổng Học Liệu</p>
+        <p class="sub"><span class="bi"><span class="en-line" lang="en">Practise five questions and save your group’s score.</span><span class="vi-line" lang="vi">Luyện năm câu rồi lưu điểm nhóm về cổng học liệu.</span></span></p>
       </div>
       <div class="actions">
-        <a class="btn" href="./portal_index.html">← Cổng Học Liệu</a>
-        <button type="button" class="btn" id="btn-mode" aria-keyshortcuts="P" aria-pressed="false">Chế độ: Tự học (P)</button>
-        <button type="button" class="btn" id="btn-sound" aria-keyshortcuts="M" aria-pressed="true">Âm thanh: Bật (M)</button>
+        <a class="btn" href="./portal_index.html"><span class="bi"><span class="en-line" lang="en">← Learning Portal</span><span class="vi-line" lang="vi">← Cổng Học Liệu</span></span></a>
+        <button type="button" class="btn" id="btn-mode" aria-keyshortcuts="P" aria-pressed="false"><span class="bi"><span class="en-line" lang="en">Projector (P)</span><span class="vi-line" lang="vi">Chế độ: Tự học (P)</span></span></button>
+        <button type="button" class="btn" id="btn-sound" aria-keyshortcuts="M" aria-pressed="true"><span class="bi"><span class="en-line" lang="en">Audio: On (M)</span><span class="vi-line" lang="vi">Âm thanh: Bật (M)</span></span></button>
+        <button type="button" id="vi-toggle" class="btn" aria-keyshortcuts="V" aria-pressed="true" title="Vietnamese support (V)">VI: On</button>
       </div>
     </header>
 
     <div class="hud">
-      <div class="stat"><div class="stat-k">Tiến độ</div><div class="stat-v" id="st-prog">1 / 5</div></div>
-      <div class="stat"><div class="stat-k">Điểm hiện tại</div><div class="stat-v" id="st-score">0</div></div>
-      <div class="stat"><div class="stat-k">Chuỗi đúng</div><div class="stat-v" id="st-streak">0</div></div>
-      <div class="stat"><div class="stat-k">Thời gian</div><div class="stat-v" id="st-timer">00:00</div></div>
+      <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Progress</span><span class="vi-line" lang="vi">Tiến độ</span></span></div><div class="stat-v" id="st-prog">1 / 5</div></div>
+      <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Score</span><span class="vi-line" lang="vi">Điểm hiện tại</span></span></div><div class="stat-v" id="st-score">0</div></div>
+      <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Correct streak</span><span class="vi-line" lang="vi">Chuỗi đúng</span></span></div><div class="stat-v" id="st-streak">0</div></div>
+      <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Time</span><span class="vi-line" lang="vi">Thời gian</span></span></div><div class="stat-v" id="st-timer">00:00</div></div>
     </div>
 
-    <div class="grade-switch" aria-label="Chọn khối lớp">
-      <button type="button" class="btn" id="btn-g7" aria-pressed="true">Khối 7 — Unit 5: Food &amp; Drink</button>
-      <button type="button" class="btn" id="btn-g9" aria-pressed="false">Khối 9 — Unit 5: Our Experiences</button>
+    <div class="grade-switch" aria-label="Choose a grade">
+      <button type="button" class="btn" id="btn-g7" aria-pressed="true"><span class="bi"><span class="en-line" lang="en">Grade 7 · Food and Drink</span><span class="vi-line" lang="vi">Khối 7 · Đồ ăn và thức uống</span></span></button>
+      <button type="button" class="btn" id="btn-g9" aria-pressed="false"><span class="bi"><span class="en-line" lang="en">Grade 9 · Our Experiences</span><span class="vi-line" lang="vi">Khối 9 · Những trải nghiệm của chúng ta</span></span></button>
     </div>
 
     <main class="card" id="stage-card">
@@ -161,31 +167,31 @@
         <div class="q-prompt" id="q-prompt"></div>
         <div class="context-box" id="q-context"></div>
         <div style="margin-bottom:12px;">
-          <button type="button" class="btn" id="btn-speak">🔊 Nghe câu mẫu (en-GB)</button>
+          <button type="button" class="btn" id="btn-speak"><span class="bi"><span class="en-line" lang="en">Listen to the model</span><span class="vi-line" lang="vi">Nghe câu mẫu Anh–Anh</span></span></button>
           <p id="voice-msg" role="status"></p>
         </div>
         <div class="opts" id="q-opts"></div>
         <div class="feedback" id="q-fb" role="status" hidden></div>
         <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-pri" id="btn-next" hidden>Câu tiếp theo →</button>
+          <button type="button" class="btn btn-pri" id="btn-next" hidden><span class="bi"><span class="en-line" lang="en">Next question →</span><span class="vi-line" lang="vi">Câu tiếp theo →</span></span></button>
         </div>
       </div>
 
       <div id="summary-view" hidden>
-        <h2 style="margin-top:0;">Tổng kết chặng luyện tập</h2>
+        <h2 style="margin-top:0;"><span class="bi"><span class="en-line" lang="en">Your results</span><span class="vi-line" lang="vi">Tổng kết chặng luyện tập</span></span></h2>
         <p id="sum-line" style="font-weight:600;"></p>
         <form id="save-form" class="save-row">
           <div class="field">
-            <label for="s-code">Mã nhóm ẩn danh</label>
-            <input id="s-code" type="text" required placeholder="VD: Nhom-A" maxlength="32" autocomplete="off">
+            <label for="s-code"><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></label>
+            <input id="s-code" type="text" required placeholder="NHOM-A" maxlength="32" autocomplete="off">
           </div>
-          <button type="submit" class="btn btn-pri">Lưu kết quả về Cổng Học Liệu</button>
-          <button type="button" class="btn" id="btn-restart">Làm lại</button>
+          <button type="submit" class="btn btn-pri"><span class="bi"><span class="en-line" lang="en">Save to the learning portal</span><span class="vi-line" lang="vi">Lưu kết quả về Cổng Học Liệu</span></span></button>
+          <button type="button" class="btn" id="btn-restart"><span class="bi"><span class="en-line" lang="en">Try again</span><span class="vi-line" lang="vi">Làm lại</span></span></button>
         </form>
         <p id="save-msg" role="status" aria-live="polite" style="font-weight:600; margin-top:10px;"></p>
       </div>
     </main>
-    <footer class="teacher-credit">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+    <footer class="teacher-credit" lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
   </div>
 
   <script src="./assets/results-store.js"></script>
@@ -193,6 +199,62 @@
     (function () {
       'use strict';
 
+      const lessonCopy = {
+  "7": [
+    [
+      "Two friends are getting the ingredients ready for pancakes.",
+      "Use how much with milk because it is uncountable.",
+      "Lan hỏi cần bao nhiêu sữa để làm bánh."
+    ],
+    [
+      "Prepare the onions and garlic before cooking.",
+      "Chop means cut into small pieces. Boil means cook in water.",
+      "Trước tiên, hãy ___ hành và tỏi trước khi phi."
+    ],
+    [
+      "A waiter offers a drink after a meal.",
+      "Use some when politely offering tea.",
+      "Nhân viên mời khách dùng trà sau bữa ăn."
+    ],
+    [
+      "Choose a polite order at a restaurant.",
+      "Could I have …, please? is a polite way to order.",
+      "Khách muốn gọi một bát phở bò."
+    ],
+    [
+      "Check the ingredients left in the fridge.",
+      "Use a few with the plural countable noun eggs.",
+      "Trong tủ lạnh chỉ còn ___ quả trứng."
+    ]
+  ],
+  "9": [
+    [
+      "Ask about an experience at any time in Minh’s life.",
+      "Use Has Minh ever seen …? Seen is the past participle of see.",
+      "Hỏi Minh đã từng nhìn thấy rạn san hô ở Phú Quốc chưa."
+    ],
+    [
+      "Describe the excitement of a first experience.",
+      "Exhilarating describes something that makes you feel very excited.",
+      "Lần đầu đi qua cầu kính thật ___."
+    ],
+    [
+      "Give the starting point for a repeated activity.",
+      "Since marks the start of a period, here the year 2022.",
+      "Câu lạc bộ tổ chức cắm trại ___ năm 2022."
+    ],
+    [
+      "Describe watching wildlife on a trip.",
+      "Explore the local wildlife means discover animals in their natural setting.",
+      "Học sinh có dịp khám phá động vật trong vùng."
+    ],
+    [
+      "Show that you understand an embarrassing moment.",
+      "That must have been … shows empathy with another person’s experience.",
+      "Bạn A kể đã quên lời trước toàn trường. Hãy đáp lại."
+    ]
+  ]
+};
       const BANKS = {
         '7': {
           id: 'en7-unit5-food-lab',
@@ -256,7 +318,7 @@
           items: [
             {
               tag: 'Grammar • Present Perfect',
-              prompt: 'Minh _____ ever _____ a coral reef while snorkelling in Phu Quoc.',
+              prompt: '_____ Minh ever _____ a coral reef while snorkelling in Phu Quoc?',
               context: 'Hỏi/kể về một trải nghiệm đáng nhớ từ trước đến nay.',
               speak: 'Has Minh ever seen a coral reef while snorkelling in Phu Quoc?',
               opts: ['Did / see', 'Has / seen', 'Was / seeing', 'Does / see'],
@@ -350,7 +412,7 @@
           const synth = window.speechSynthesis;
           const voice = synth?.getVoices().find(v => v.localService && /^en[-_]GB$/i.test(v.lang));
           if (!voice) {
-            $('voice-msg').textContent = 'Máy chưa có giọng Anh–Anh cục bộ. Câu mẫu: ' + text;
+            EnglishUI.text($('voice-msg'), 'Read aloud: ' + text, 'Máy chưa có giọng Anh–Anh cục bộ. Hãy đọc câu mẫu.');
             return;
           }
           $('voice-msg').textContent = '';
@@ -368,13 +430,14 @@
         const q = bank.items[state.idx];
         state.answered = false;
         $('voice-msg').textContent = '';
-        $('page-title').textContent = `${bank.title}`;
+        const wording = lessonCopy[state.grade][state.idx];
+        EnglishUI.text($('page-title'), state.grade === '7' ? 'Food and Drink · Practice Lab' : 'Our Experiences · Practice Lab', 'Luyện tập Unit 5 · Khối ' + state.grade);
         $('st-prog').textContent = `${state.idx + 1} / ${bank.items.length}`;
         $('st-score').textContent = String(state.score);
         $('st-streak').textContent = String(state.streak);
         $('q-tag').textContent = q.tag;
-        $('q-prompt').textContent = q.prompt;
-        $('q-context').textContent = q.context;
+        EnglishUI.text($('q-prompt'), q.prompt, wording[2]);
+        EnglishUI.text($('q-context'), wording[0], q.context);
         $('q-fb').hidden = true;
         $('btn-next').hidden = true;
 
@@ -411,9 +474,10 @@
         }
         $('st-score').textContent = String(state.score);
         $('st-streak').textContent = String(state.streak);
-        $('q-fb').textContent = q.fb;
+        EnglishUI.text($('q-fb'), lessonCopy[state.grade][state.idx][1], q.fb);
         $('q-fb').hidden = false;
-        $('btn-next').textContent = state.idx + 1 < BANKS[state.grade].items.length ? 'Câu tiếp theo →' : 'Xem tổng kết →';
+        const last = state.idx + 1 === BANKS[state.grade].items.length;
+        EnglishUI.text($('btn-next'), last ? 'View results →' : 'Next question →', last ? 'Xem tổng kết' : 'Câu tiếp theo');
         $('btn-next').hidden = false;
       }
 
@@ -423,7 +487,7 @@
         $('save-form').querySelector('[type=submit]').disabled = !state.completed;
         $('play-view').hidden = true;
         $('summary-view').hidden = false;
-        $('sum-line').textContent = `Hoàn thành ${state.correctCount}/${bank.items.length} câu — Điểm: ${state.score}/10 (${$('st-timer').textContent}).`;
+        EnglishUI.text($('sum-line'), `${state.correctCount}/${bank.items.length} correct · ${state.score}/10 · ${$('st-timer').textContent}`, `Hoàn thành ${state.correctCount}/${bank.items.length} câu — Điểm: ${state.score}/10 (${$('st-timer').textContent}).`);
       }
 
       function setGrade(g) {
@@ -448,7 +512,7 @@
       if (params.get('mode') === 'projector') {
         state.mode = 'projector';
         document.body.setAttribute('data-mode', 'projector');
-        $('btn-mode').textContent = 'Chế độ: Máy chiếu (P)';
+        EnglishUI.text($('btn-mode'), 'Projector (P)', 'Máy chiếu bật');
         $('btn-mode').setAttribute('aria-pressed', 'true');
       }
 
@@ -456,13 +520,13 @@
         state.mode = state.mode === 'projector' ? 'selfstudy' : 'projector';
         const isP = state.mode === 'projector';
         document.body.setAttribute('data-mode', state.mode);
-        $('btn-mode').textContent = 'Chế độ: ' + (isP ? 'Máy chiếu' : 'Tự học') + ' (P)';
+        EnglishUI.text($('btn-mode'), 'Projector (P)', isP ? 'Máy chiếu bật' : 'Máy chiếu tắt');
         $('btn-mode').setAttribute('aria-pressed', String(isP));
       });
 
       $('btn-sound').addEventListener('click', () => {
         state.sound = !state.sound;
-        $('btn-sound').textContent = 'Âm thanh: ' + (state.sound ? 'Bật' : 'Tắt') + ' (M)';
+        EnglishUI.text($('btn-sound'), state.sound ? 'Audio: On (M)' : 'Audio: Off (M)', state.sound ? 'Âm thanh bật' : 'Âm thanh tắt');
         $('btn-speak').disabled = !state.sound;
         if (!state.sound) {
           window.speechSynthesis?.cancel();
@@ -512,12 +576,12 @@
           if (state.attempt !== entry) return;
           input.disabled = true;
           msg.dataset.error = 'false';
-          msg.textContent = 'Đã lưu kết quả. Bạn có thể xem điểm ở Cổng Học Liệu trên máy này.';
+          EnglishUI.text(msg, 'Saved. Your group’s score is in the learning portal on this device.', 'Đã lưu kết quả. Bạn có thể xem điểm ở Cổng Học Liệu trên máy này.');
           tone(783.99, 0.14);
         } catch (error) {
           if (entry && state.attempt !== entry) return;
           msg.dataset.error = 'true';
-          msg.textContent = EduResults.explain(error);
+          EnglishUI.text(msg, 'The save could not be confirmed. Check the gradebook and try again.', EduResults.explain(error));
           submit.disabled = false;
         } finally {
           if (!entry || state.attempt === entry) state.saving = false;

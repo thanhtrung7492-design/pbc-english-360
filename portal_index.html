@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head><link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1018,12 +1018,19 @@
       .btn-launch { padding: 12px 16px; }
       .topbar { padding: 12px; }
     }
+    .hero-title .bi > .vi-line { font-family: var(--font, system-ui); font-size:.82em; }
+    .toolbar-actions .pill-btn, .hero-actions .pill-btn, .hero-actions .btn-hero-cta { white-space:normal; }
+    .hero-title, .hero-copy, .card-body { min-width:0; }
+    .card-artwork .vi-line { color:#e1e9e7; }
+    .filter-grid select { max-width:100%; }
+    @media(max-width:720px){.toolbar-actions{flex-wrap:wrap}.hero-title .en-line{overflow-wrap:break-word}}
   </style>
 <link rel="stylesheet" href="./assets/qr-dialog.css">
   <script defer src="./assets/qr-dialog.js"></script>
+<link rel="stylesheet" href="./assets/lesson-language.css"><script src="./assets/lesson-language.js"></script>
 </head>
 <body data-mode="selfstudy">
-  <a href="#catalog-grid" class="skip-link">Chuyển tới danh sách học liệu</a>
+  <a href="#catalog-grid" class="skip-link"><span class="bi"><span class="en-line" lang="en">Skip to lessons</span><span class="vi-line" lang="vi">Chuyển tới danh sách học liệu</span></span></a>
   <div class="ambient-canvas" aria-hidden="true"></div>
   <div class="ambient-grid" aria-hidden="true"></div>
 
@@ -1032,47 +1039,46 @@
       <div class="brand-cluster">
         <div class="brand-emblem" aria-hidden="true">360°</div>
         <div class="brand-meta">
-          <div class="brand-kicker">Trường THCS Phan Bội Châu • Tiếng Anh Global Success</div>
+          <div class="brand-kicker"><span lang="vi">THCS Phan Bội Châu</span> · Global Success English</div>
           <div class="brand-name">Interactive 360° English Discovery Studio</div>
         </div>
       </div>
 
-      <div class="toolbar-actions" role="toolbar" aria-label="Điều khiển lớp học">
-        <button type="button" class="pill-btn qr-trigger" data-open-qr="0" aria-controls="qr-dialog" aria-haspopup="dialog" aria-label="Mở mã QR học liệu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2 2h8v8H2zm2 2v4h4V4zm10-2h8v8h-8zm2 2v4h4V4zM2 14h8v8H2zm2 2v4h4v-4z"/><path d="M14 13h3v3h-3zm4 1h4v3h-2v2h-3v-2h1zm-5 5h3v3h-3zm7 1h2v2h-2z"/></svg><span>Mã QR</span></button>
-        <button type="button" class="pill-btn" id="btn-mode" aria-pressed="false" title="Chuyển chế độ Lớp học / Máy chiếu (Phím P)">
-          <span>Chế độ: <strong id="mode-label">Tự học</strong></span>
+      <div class="toolbar-actions" role="toolbar" aria-label="Classroom controls">
+        <button type="button" class="pill-btn qr-trigger" data-open-qr="0" aria-controls="qr-dialog" aria-haspopup="dialog" aria-label="Open lesson QR codes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M2 2h8v8H2zm2 2v4h4V4zm10-2h8v8h-8zm2 2v4h4V4zM2 14h8v8H2zm2 2v4h4v-4z"/><path d="M14 13h3v3h-3zm4 1h4v3h-2v2h-3v-2h1zm-5 5h3v3h-3zm7 1h2v2h-2z"/></svg><span>QR</span></button>
+        <button type="button" class="pill-btn" id="btn-mode" aria-pressed="false" title="Toggle projector mode (P)">
+          <span id="mode-label">Projector</span>
           <span class="kbd-chip">P</span>
         </button>
-        <button type="button" class="pill-btn is-active" id="btn-sound" aria-pressed="true" title="Bật / Tắt âm thanh (Phím M)">
-          <span>Âm thanh: <strong id="sound-label">Bật</strong></span>
+        <button type="button" class="pill-btn is-active" id="btn-sound" aria-pressed="true" title="Toggle audio (M)">
+          <span id="sound-label">Audio: On</span>
           <span class="kbd-chip">M</span>
         </button>
-        <button type="button" class="pill-btn" id="btn-fullscreen" title="Toàn màn hình (Phím F)">
-          <span>Toàn màn hình</span>
+        <button type="button" class="pill-btn" id="vi-toggle" aria-pressed="true" aria-keyshortcuts="V" title="Vietnamese support (V)">VI: On</button>
+        <button type="button" class="pill-btn" id="btn-fullscreen" title="Full screen (F)">
+          <span><span class="bi"><span class="en-line" lang="en">Full screen</span><span class="vi-line" lang="vi">Toàn màn hình</span></span></span>
           <span class="kbd-chip">F</span>
         </button>
         <button type="button" class="pill-btn" id="btn-drawer-nav" aria-expanded="false" aria-controls="progress-drawer-body">
-          <span>Tiến trình lớp (<strong id="drawer-badge-count">0</strong>)</span>
+          <span><span lang="en">Class results (<strong id="drawer-badge-count">0</strong>)</span></span>
         </button>
       </div>
     </header>
 
-    <section class="hero-stage" id="hero-stage" aria-label="Giới thiệu studio khám phá Tiếng Anh 360 độ">
+    <section class="hero-stage" id="hero-stage" aria-label="English Discovery Studio">
       <div class="hero-copy">
         <div class="hero-badges">
-          <span class="studio-pill pill-g7">Khối 7 • Unit 5 &amp; 6</span>
-          <span class="studio-pill pill-g9">Khối 9 • Unit 5 &amp; 6</span>
-          <span class="studio-pill pill-focus">Trọng tâm Ôn tập HKI</span>
+          <span class="studio-pill pill-g7"><span class="bi"><span class="en-line" lang="en">Grade 7 · Units 5 &amp; 6</span><span class="vi-line" lang="vi">Khối 7 · Bài 5 và 6</span></span></span>
+          <span class="studio-pill pill-g9"><span class="bi"><span class="en-line" lang="en">Grade 9 · Units 5 &amp; 6</span><span class="vi-line" lang="vi">Khối 9 · Bài 5 và 6</span></span></span>
+          <span class="studio-pill pill-focus"><span class="bi"><span class="en-line" lang="en">Term 1 revision</span><span class="vi-line" lang="vi">Trọng tâm Ôn tập HKI</span></span></span>
         </div>
         <h1 class="hero-title">
-          Khám phá <span class="accent-word">Tiếng Anh 360°</span> ngay trên màn hình lớp học
+          <span class="bi"><span class="en-line" lang="en">Explore <span class="accent-word">English in 360°</span></span><span class="vi-line" lang="vi">Khám phá tiếng Anh ngay trong lớp học</span></span>
         </h1>
-        <p class="hero-lead">
-          Mỗi thẻ bài học mở ra không gian thực hành giao tiếp trực quan, nghe nói phản xạ và tham quan sân trường 360° dành riêng cho học sinh Khối 7 và Khối 9.
-        </p>
+        <p class="hero-lead"><span class="bi"><span class="en-line" lang="en">Choose a school tour or a practice lab to build your speaking and listening skills.</span><span class="vi-line" lang="vi">Mỗi thẻ bài học mở ra không gian thực hành giao tiếp trực quan, nghe nói phản xạ và tham quan sân trường 360° dành riêng cho học sinh Khối 7 và Khối 9.</span></span></p>
         <div class="hero-actions">
           <button type="button" class="btn-hero-cta" id="btn-hero-explore">
-            <span>Khám phá không gian 360°</span>
+            <span><span class="bi"><span class="en-line" lang="en">Explore the lessons</span><span class="vi-line" lang="vi">Khám phá không gian 360°</span></span></span>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
             </svg>
@@ -1085,7 +1091,7 @@
       </div>
 
       <div class="compass-stage">
-        <div class="compass-orb" id="compass-orb" title="Di chuyển chuột để xoay la bàn 360°">
+        <div class="compass-orb" id="compass-orb" title="Move the pointer to turn the compass">
           <svg class="compass-svg" viewBox="0 0 240 240" aria-labelledby="compass-svg-title">
             <title id="compass-svg-title">La bàn tương tác 360 độ</title>
             <circle cx="120" cy="120" r="108" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="4 6"/>
@@ -1103,24 +1109,24 @@
           </svg>
           <div class="compass-readout">
             <span class="compass-deg" id="compass-deg">360°</span>
-            <span class="compass-caption">Sân trường ảo</span>
+            <span class="compass-caption"><span class="bi"><span class="en-line" lang="en">School courtyard</span><span class="vi-line" lang="vi">Sân trường ảo</span></span></span>
           </div>
         </div>
-        <div class="compass-quick" aria-label="Chọn nhanh khối lớp">
-          <button type="button" class="mini-chip" data-quick-grade="7">Lọc Khối 7</button>
-          <button type="button" class="mini-chip" data-quick-grade="9">Lọc Khối 9</button>
-          <button type="button" class="mini-chip" data-quick-grade="">Xem tất cả</button>
+        <div class="compass-quick" aria-label="Choose a grade">
+          <button type="button" class="mini-chip" data-quick-grade="7"><span class="bi"><span class="en-line" lang="en">Grade 7</span><span class="vi-line" lang="vi">Lọc Khối 7</span></span></button>
+          <button type="button" class="mini-chip" data-quick-grade="9"><span class="bi"><span class="en-line" lang="en">Grade 9</span><span class="vi-line" lang="vi">Lọc Khối 9</span></span></button>
+          <button type="button" class="mini-chip" data-quick-grade=""><span class="bi"><span class="en-line" lang="en">Show all</span><span class="vi-line" lang="vi">Xem tất cả</span></span></button>
         </div>
       </div>
     </section>
 
-    <section class="bento-controls" aria-label="Bộ lọc và đồng hồ nhóm">
+    <section class="bento-controls" aria-label="Lesson filters and group timer">
       <div class="bento-box discovery-controls">
         <div class="grade-pills-row">
-          <div class="grade-pills" role="group" aria-label="Chọn nhanh khối">
-            <button type="button" class="pill-btn is-active" data-grade-pill="">Tất cả khối</button>
-            <button type="button" class="pill-btn" data-grade-pill="7">Khối 7</button>
-            <button type="button" class="pill-btn" data-grade-pill="9">Khối 9</button>
+          <div class="grade-pills" role="group" aria-label="Grade filter">
+            <button type="button" class="pill-btn is-active" data-grade-pill=""><span class="bi"><span class="en-line" lang="en">All grades</span><span class="vi-line" lang="vi">Tất cả khối</span></span></button>
+            <button type="button" class="pill-btn" data-grade-pill="7"><span class="bi"><span class="en-line" lang="en">Grade 7</span><span class="vi-line" lang="vi">Khối 7</span></span></button>
+            <button type="button" class="pill-btn" data-grade-pill="9"><span class="bi"><span class="en-line" lang="en">Grade 9</span><span class="vi-line" lang="vi">Khối 9</span></span></button>
           </div>
           <span class="status-line">
             <span id="count-info">Đang hiển thị 0 học liệu</span>
@@ -1129,28 +1135,28 @@
 
         <div class="filter-grid">
           <div class="field">
-            <label for="q">Tìm bài học / từ khóa (phím /)</label>
-            <input id="q" type="search" placeholder="Ví dụ: Unit 5, Food, Experiences, 360...">
+            <label for="q"><span class="bi"><span class="en-line" lang="en">Search lessons (/)</span><span class="vi-line" lang="vi">Tìm bài học / từ khóa (phím /)</span></span></label>
+            <input id="q" type="search" placeholder="Unit 5, food, experiences…">
           </div>
           <div class="field">
-            <label for="f-subject">Môn học</label>
+            <label for="f-subject"><span class="bi"><span class="en-line" lang="en">Subject</span><span class="vi-line" lang="vi">Môn học</span></span></label>
             <select id="f-subject">
-              <option value="">Tất cả môn học</option>
+              <option value="">All subjects</option>
             </select>
           </div>
           <div class="field">
-            <label for="f-grade">Khối lớp</label>
+            <label for="f-grade"><span class="bi"><span class="en-line" lang="en">Grade</span><span class="vi-line" lang="vi">Khối lớp</span></span></label>
             <select id="f-grade">
-              <option value="">Tất cả khối</option>
+              <option value="">All grades</option>
             </select>
           </div>
           <div class="field">
-            <button type="button" class="pill-btn" id="btn-reset">Xóa lọc</button>
+            <button type="button" class="pill-btn" id="btn-reset"><span class="bi"><span class="en-line" lang="en">Clear filters</span><span class="vi-line" lang="vi">Xóa lọc</span></span></button>
           </div>
         </div>
       </div>
 
-      <aside class="bento-box timer-bento" aria-label="Đồng hồ hoạt động nhóm">
+      <aside class="bento-box timer-bento" aria-label="Group activity timer">
         <div class="timer-ring-wrap">
           <svg class="timer-ring-svg" viewBox="0 0 120 120" aria-labelledby="timer-svg-title">
             <title id="timer-svg-title">Vòng tiến độ đồng hồ nhóm</title>
@@ -1164,56 +1170,56 @@
         </div>
 
         <div class="timer-panel-right">
-          <h2 class="timer-title">Đồng hồ thảo luận nhóm</h2>
-          <div class="timer-presets" aria-label="Mốc thời gian nhanh">
-            <button type="button" class="mini-chip" data-timer-sec="300">5 phút</button>
-            <button type="button" class="mini-chip" data-timer-sec="600">10 phút</button>
-            <button type="button" class="mini-chip is-active" data-timer-sec="900">15 phút</button>
+          <h2 class="timer-title"><span class="bi"><span class="en-line" lang="en">Group timer</span><span class="vi-line" lang="vi">Đồng hồ thảo luận nhóm</span></span></h2>
+          <div class="timer-presets" aria-label="Timer presets">
+            <button type="button" class="mini-chip" data-timer-sec="300"><span class="bi"><span class="en-line" lang="en">5 min</span><span class="vi-line" lang="vi">5 phút</span></span></button>
+            <button type="button" class="mini-chip" data-timer-sec="600"><span class="bi"><span class="en-line" lang="en">10 min</span><span class="vi-line" lang="vi">10 phút</span></span></button>
+            <button type="button" class="mini-chip is-active" data-timer-sec="900"><span class="bi"><span class="en-line" lang="en">15 min</span><span class="vi-line" lang="vi">15 phút</span></span></button>
           </div>
           <div class="timer-btns">
             <button type="button" class="pill-btn is-active" id="btn-timer-toggle">Bắt đầu</button>
-            <button type="button" class="pill-btn" id="btn-timer-reset">Đặt lại</button>
+            <button type="button" class="pill-btn" id="btn-timer-reset"><span class="bi"><span class="en-line" lang="en">Reset</span><span class="vi-line" lang="vi">Đặt lại</span></span></button>
           </div>
         </div>
       </aside>
     </section>
 
     <main id="catalog-grid" class="catalog-grid" aria-live="polite"></main>
-    <div id="empty-state" class="empty" hidden>Không có học liệu nào khớp bộ lọc hiện tại.</div>
+    <div id="empty-state" class="empty" hidden><span class="bi"><span class="en-line" lang="en">No lessons match these filters.</span><span class="vi-line" lang="vi">Không có học liệu nào khớp bộ lọc hiện tại.</span></span></div>
 
-    <section class="drawer-shell" aria-label="Theo dõi tiến trình lớp học">
+    <section class="drawer-shell" aria-label="Class progress">
       <button type="button" class="drawer-toggle-bar" id="btn-drawer-toggle" aria-expanded="false" aria-controls="progress-drawer-body">
         <div class="drawer-title-group">
-          <h2>Theo dõi tiến trình &amp; Xuất bảng điểm lớp</h2>
-          <span class="studio-pill pill-focus">Đã lưu: <span id="results-count-pill">0</span> lượt</span>
-          <span class="studio-pill pill-g7">Chờ đối soát: <span id="pending-count">0</span></span>
+          <h2><span class="bi"><span class="en-line" lang="en">Class results and exports</span><span class="vi-line" lang="vi">Tiến trình và bảng điểm lớp</span></span></h2>
+          <span class="studio-pill pill-focus">Saved · <span id="results-count-pill">0</span></span>
+          <span class="studio-pill pill-g7">Pending · <span id="pending-count">0</span></span>
         </div>
-        <span class="pill-btn" style="pointer-events:none;">Mở / Thu gọn ngăn kéo</span>
+        <span class="pill-btn" style="pointer-events:none;"><span class="bi"><span class="en-line" lang="en">Show / hide results</span><span class="vi-line" lang="vi">Mở / Thu gọn ngăn kéo</span></span></span>
       </button>
 
       <div class="drawer-body" id="progress-drawer-body" hidden>
         <div class="drawer-actions">
-          <button type="button" class="pill-btn" id="btn-export-csv">Xuất CSV (Excel)</button>
-          <button type="button" class="pill-btn" id="btn-export-json">Xuất JSON</button>
-          <button type="button" class="pill-btn is-active" id="btn-sync-queue">Đồng bộ trên máy này</button>
+          <button type="button" class="pill-btn" id="btn-export-csv"><span class="bi"><span class="en-line" lang="en">Export CSV</span><span class="vi-line" lang="vi">Xuất CSV (Excel)</span></span></button>
+          <button type="button" class="pill-btn" id="btn-export-json"><span class="bi"><span class="en-line" lang="en">Export JSON</span><span class="vi-line" lang="vi">Xuất JSON</span></span></button>
+          <button type="button" class="pill-btn is-active" id="btn-sync-queue"><span class="bi"><span class="en-line" lang="en">Sync on this device</span><span class="vi-line" lang="vi">Đồng bộ trên máy này</span></span></button>
         </div>
 
         <p id="result-message" role="status" aria-live="polite"></p>
         <form id="result-form" class="log-form">
           <div class="field">
-            <label for="r-code">Mã nhóm ẩn danh</label>
-            <input id="r-code" type="text" required placeholder="VD: Nhom-A" maxlength="32">
+            <label for="r-code"><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></label>
+            <input id="r-code" type="text" required placeholder="NHOM-A" maxlength="32">
           </div>
           <div class="field">
-            <label for="r-item">Học liệu</label>
+            <label for="r-item"><span class="bi"><span class="en-line" lang="en">Lesson</span><span class="vi-line" lang="vi">Học liệu</span></span></label>
             <select id="r-item" required></select>
           </div>
           <div class="field">
-            <label for="r-score">Điểm / Mức đạt (0–10)</label>
+            <label for="r-score"><span class="bi"><span class="en-line" lang="en">Score (0–10)</span><span class="vi-line" lang="vi">Điểm / Mức đạt (0–10)</span></span></label>
             <input id="r-score" type="number" min="0" max="10" step="0.25" value="9" required>
           </div>
           <div class="field">
-            <button type="submit" class="pill-btn is-active">Lưu kết quả</button>
+            <button type="submit" class="pill-btn is-active"><span class="bi"><span class="en-line" lang="en">Save result</span><span class="vi-line" lang="vi">Lưu kết quả</span></span></button>
           </div>
         </form>
 
@@ -1221,11 +1227,11 @@
           <table>
             <thead>
               <tr>
-                <th>Thời điểm</th>
-                <th>Mã nhóm ẩn danh</th>
-                <th>Học liệu</th>
-                <th>Điểm</th>
-                <th>Trạng thái</th>
+                <th><span class="bi"><span class="en-line" lang="en">Time</span><span class="vi-line" lang="vi">Thời điểm</span></span></th>
+                <th><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></th>
+                <th><span class="bi"><span class="en-line" lang="en">Lesson</span><span class="vi-line" lang="vi">Học liệu</span></span></th>
+                <th><span class="bi"><span class="en-line" lang="en">Score</span><span class="vi-line" lang="vi">Điểm</span></span></th>
+                <th><span class="bi"><span class="en-line" lang="en">Status</span><span class="vi-line" lang="vi">Trạng thái</span></span></th>
               </tr>
             </thead>
             <tbody id="results-body"></tbody>
@@ -1234,17 +1240,17 @@
       </div>
     </section>
 
-    <footer class="studio-footer">
+    <footer class="studio-footer" lang="vi">
       Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu
     </footer>
   </div>
 
   <dialog id="preview-dialog" aria-labelledby="dlg-title">
-    <h2 id="dlg-title" style="margin-top:0;">Xem trước học liệu</h2>
+    <h2 id="dlg-title" style="margin-top:0;"><span class="bi"><span class="en-line" lang="en">Lesson preview</span><span class="vi-line" lang="vi">Xem trước học liệu</span></span></h2>
     <p id="dlg-meta" class="card-sub"></p>
     <ol id="dlg-steps" class="steps-box" style="margin: 14px 0;"></ol>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-      <button type="button" class="pill-btn is-active" id="dlg-close">Đóng</button>
+      <button type="button" class="pill-btn is-active" id="dlg-close"><span class="bi"><span class="en-line" lang="en">Close</span><span class="vi-line" lang="vi">Đóng</span></span></button>
     </div>
   </dialog>
 
@@ -1346,13 +1352,13 @@
       function syncModeUI() {
         document.body.setAttribute('data-mode', state.mode);
         const isProj = state.mode === 'projector';
-        $('mode-label').textContent = isProj ? 'Máy chiếu' : 'Tự học';
+        EnglishUI.text($('mode-label'), 'Projector', isProj ? 'Máy chiếu bật' : 'Máy chiếu tắt');
         $('btn-mode').setAttribute('aria-pressed', String(isProj));
         $('btn-mode').classList.toggle('is-active', isProj);
         const heroProjLabel = $('hero-projector-label');
-        if (heroProjLabel) heroProjLabel.textContent = isProj ? 'Về Chế độ Tự học' : 'Bật Sân khấu Máy chiếu';
+        if (heroProjLabel) EnglishUI.text(heroProjLabel, isProj ? 'Leave projector mode' : 'Use projector mode', isProj ? 'Tắt máy chiếu' : 'Bật máy chiếu');
         $('btn-hero-projector').setAttribute('aria-pressed', String(isProj));
-        $('sound-label').textContent = state.sound ? 'Bật' : 'Tắt';
+        EnglishUI.text($('sound-label'), state.sound ? 'Audio: On' : 'Audio: Off', state.sound ? 'Âm thanh bật' : 'Âm thanh tắt');
         $('btn-sound').setAttribute('aria-pressed', String(state.sound));
         $('btn-sound').classList.toggle('is-active', state.sound);
       }
@@ -1374,19 +1380,19 @@
         subjects.forEach((s) => {
           const opt = document.createElement('option');
           opt.value = s;
-          opt.textContent = s;
+          opt.textContent = s === 'Tiếng Anh' ? 'English' : s;
           fSub.appendChild(opt);
         });
         grades.forEach((g) => {
           const opt = document.createElement('option');
           opt.value = g;
-          opt.textContent = 'Khối ' + g;
+          opt.textContent = 'Grade ' + g;
           fGr.appendChild(opt);
         });
         catalog.forEach((item) => {
           const opt = document.createElement('option');
           opt.value = item.id;
-          opt.textContent = `${item.title} (Khối ${item.grade})`;
+          opt.textContent = `${item.titleEn || item.title} (Grade ${item.grade})`;
           rItem.appendChild(opt);
         });
       }
@@ -1464,7 +1470,7 @@
           if (state.subject && item.subject !== state.subject) return false;
           if (state.grade && String(item.grade) !== state.grade) return false;
           if (q) {
-            const hay = `${item.title} ${item.subject} ${item.unit} ${item.type}`.toLowerCase();
+            const hay = `${item.title} ${item.titleEn || ''} ${item.subject} ${item.unit} ${item.type}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1476,7 +1482,7 @@
           return score(a) - score(b);
         });
 
-        $('count-info').textContent = `Đang hiển thị ${list.length} / ${catalog.length} học liệu`;
+        EnglishUI.text($('count-info'), `${list.length} of ${catalog.length} lessons`, `Hiển thị ${list.length} / ${catalog.length} học liệu`);
         const grid = $('catalog-grid');
         const empty = $('empty-state');
         grid.innerHTML = '';
@@ -1487,30 +1493,30 @@
           const art = document.createElement('article');
           art.className = 'spatial-card';
           if (item.demoKind === 'panorama360') art.setAttribute('data-featured', 'true');
-          const stepsHtml = (item.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
+          const stepsHtml = (item.steps || []).map((vi, i) => `<li>${EnglishUI.html(item.stepsEn?.[i] || vi, vi)}</li>`).join('');
           const hasCover = typeof item.coverImage === 'string' && item.coverImage.trim().length > 0;
           art.innerHTML = `
             <div>
               <div class="card-artwork ${theme.cls}">
                 <div class="art-copy">
                   <div class="art-badges">
-                    <span class="card-tag">${esc(item.subject)}</span>
-                    <span class="card-tag">Khối ${esc(item.grade)}</span>
-                    <span class="card-tag">~${esc(item.durationMin)} phút</span>
+                    <span class="card-tag">English</span>
+                    <span class="card-tag">Grade ${esc(item.grade)}</span>
+                    <span class="card-tag">~${esc(item.durationMin)} min</span>
                   </div>
-                  <div style="font-weight:800; font-size:0.95rem;">${esc(item.type)}</div>
+                  <div style="font-weight:800; font-size:0.95rem;">${EnglishUI.html(item.demoKind === 'panorama360' ? 'School tour' : 'Practice lab',item.type)}</div>
                 </div>
                 ${theme.svg}
               </div>
               <div class="card-body" style="margin-top:14px;">
-                <h2 class="card-title">${esc(item.title)}</h2>
+                <h2 class="card-title">${EnglishUI.html(item.titleEn || item.title,item.titleVi || item.title)}</h2>
                 <p class="card-sub">${esc(item.unit)}</p>
                 <ol class="steps-box">${stepsHtml}</ol>
               </div>
             </div>
             <div class="card-footer">
               <button type="button" class="btn-launch" data-open="${esc(item.id)}">
-                <span>${esc(theme.cta)}</span>
+                <span>${EnglishUI.html(item.demoKind === 'panorama360' ? 'Enter the tour' : 'Start practice',theme.cta)}</span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
                 </svg>
@@ -1528,7 +1534,7 @@
             }
             const img = document.createElement('img');
             img.className = 'art-cover';
-            img.alt = item.title || '';
+            img.alt = item.titleEn || item.title || '';
             img.decoding = 'async';
             img.onload = () => box.classList.add('has-cover');
             img.onerror = () => {
@@ -1560,7 +1566,7 @@
       }
 
       function reportError(error) {
-        $('result-message').textContent = EduResults.explain(error);
+        EnglishUI.text($('result-message'), 'The operation could not be confirmed. Check the gradebook and try again.', EduResults.explain(error));
       }
 
       function renderResults() {
@@ -1578,7 +1584,7 @@
         const body = $('results-body');
         body.innerHTML = '';
         if (results.length === 0) {
-          body.innerHTML = '<tr><td colspan="5" class="card-sub">Chưa có bản ghi nào trong phiên lớp học.</td></tr>';
+          body.innerHTML = '<tr><td colspan="5" class="card-sub"><span class="bi"><span class="en-line" lang="en">No saved results yet.</span><span class="vi-line" lang="vi">Chưa có bản ghi nào trong phiên lớp học.</span></span></td></tr>';
           return;
         }
         results.slice().reverse().forEach((r) => {
@@ -1586,9 +1592,9 @@
           tr.innerHTML = `
             <td class="mono">${esc(r.ts.replace('T', ' ').slice(0, 16))}</td>
             <td class="mono">${esc(r.code)}</td>
-            <td>${esc(r.itemTitle)}</td>
+            <td>${EnglishUI.html(catalog.find(c => c.id === r.itemId)?.titleEn || r.itemTitle,r.itemTitle)}</td>
             <td class="mono">${esc(r.score)}</td>
-            <td>${r.synced ? 'Đã đối soát' : 'Đã lưu cục bộ'}</td>
+            <td>${EnglishUI.html(r.synced ? 'Reconciled' : 'Saved locally',r.synced ? 'Đã đối soát' : 'Đã lưu cục bộ')}</td>
           `;
           body.appendChild(tr);
         });
@@ -1625,8 +1631,8 @@
 
       function updateTimerUI() {
         $('timer-display').textContent = formatTimer(state.timerSec);
-        $('btn-timer-toggle').textContent = state.timerRunning ? 'Tạm dừng' : 'Bắt đầu';
-        $('timer-status-text').textContent = state.timerRunning ? 'Đang chạy' : (state.timerSec === 0 ? 'Hết giờ' : 'Sẵn sàng');
+        EnglishUI.text($('btn-timer-toggle'), state.timerRunning ? 'Pause' : 'Start', state.timerRunning ? 'Tạm dừng' : 'Bắt đầu');
+        $('timer-status-text').textContent = state.timerRunning ? 'Running' : state.timerSec === 0 ? 'Finished' : 'Ready';
         const ratio = state.timerTotal > 0 ? state.timerSec / state.timerTotal : 0;
         const offset = RING_CIRCUMFERENCE * (1 - ratio);
         $('timer-ring').style.strokeDashoffset = offset.toFixed(2);
@@ -1736,7 +1742,7 @@
             await EduResults.save({ ...manualAttempt, code, itemId: item.id, itemTitle: item.title, score, synced: false });
             manualAttempt = null;
             $('r-code').value = '';
-            $('result-message').textContent = 'Đã lưu kết quả trên máy này.';
+            EnglishUI.text($('result-message'), 'Result saved on this device.', 'Đã lưu kết quả trên máy này.');
             playTone(659.25, 0.14);
             renderResults();
           } catch (error) { reportError(error); }
@@ -1766,7 +1772,7 @@
           button.disabled = true;
           try {
             const count = await EduResults.sync();
-            $('result-message').textContent = count ? 'Đã đối soát ' + count + ' lượt trên máy này.' : 'Tất cả lượt đã được đối soát.';
+            EnglishUI.text($('result-message'), count ? `Reconciled ${count} result(s) on this device.` : 'All results have been reconciled.', count ? 'Đã đối soát ' + count + ' lượt trên máy này.' : 'Tất cả lượt đã được đối soát.');
             renderResults();
           } catch (error) { reportError(error); }
           finally { button.disabled = false; }

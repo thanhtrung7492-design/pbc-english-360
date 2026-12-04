@@ -8,6 +8,9 @@ window.CATALOG_META = {
 window.CATALOG = [
   {
     id: "en7-unit5-food-lab",
+    titleEn: "Food and Drink · Practice Lab",
+    titleVi: "Luyện tập món ăn và đồ uống",
+    stepsEn: ["Choose the right words to order food and ask about quantities.","Read the feedback after each answer.","Save your group’s score to the portal."],
     coverImage: "assets/images/en7_unit5_food_lab.gif",
     title: "Unit 5 (Lớp 7): Food & Drink — Interactive Practice",
     subject: "Tiếng Anh",
@@ -28,6 +31,9 @@ window.CATALOG = [
   },
   {
     id: "en9-unit5-experiences-lab",
+    titleEn: "Our Experiences · Practice Lab",
+    titleVi: "Luyện tập kể về trải nghiệm",
+    stepsEn: ["Choose forms and vocabulary for talking about experiences.","Listen to a model sentence and check the explanation.","Save your group’s score to the portal."],
     coverImage: "assets/images/en9_unit5_experiences_lab.gif",
     title: "Unit 5 (Lớp 9): Our Experiences — Interactive Practice",
     subject: "Tiếng Anh",
@@ -48,6 +54,9 @@ window.CATALOG = [
   },
   {
     id: "en7-unit5-courtyard360",
+    titleEn: "Food and Drink · School Tour",
+    titleVi: "Tham quan hội chợ ẩm thực",
+    stepsEn: ["Enter the classroom and explore the food counter.","Listen to the restaurant dialogue and follow each speaker.","Make an order, then swap roles with a partner."],
     coverImage: "assets/images/en7_unit5_courtyard360.webp",
     coverStill: "assets/images/en7_unit5_courtyard360_still.webp",
     title: "Sân trường 360° (Lớp 7) — Unit 5: Food and Drink",
@@ -69,6 +78,9 @@ window.CATALOG = [
   },
   {
     id: "en9-unit5-experiences360",
+    titleEn: "Our Experiences · School Tour",
+    titleVi: "Tham quan góc trải nghiệm",
+    stepsEn: ["Practise an apology and offer a solution.","Open a memory card and ask about a past experience.","Rotate roles and give your group feedback."],
     coverImage: "assets/images/en9_unit5_experiences360.webp",
     coverStill: "assets/images/en9_unit5_experiences360_still.webp",
     title: "Sân trường 360° (Lớp 9) — Unit 5: Our Experiences",

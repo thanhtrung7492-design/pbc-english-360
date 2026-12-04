@@ -1,38 +1,93 @@
-(function(){
+(() => {
   'use strict';
-  window.LessonVideo=function(host,data,showBranch){
-    host.innerHTML='<div class="videoGrid"><div><div class="screen"></div><div class="caption" hidden></div><p class="status" role="status"></p></div><details open class="transcript"><summary>Transcript · Lời thoại</summary><div class="cueList"></div></details></div><button class="action continue"></button>';
-    const screen=host.querySelector('.screen'),caption=host.querySelector('.caption'),status=host.querySelector('.status');
-    const transcript=host.querySelector('details'),list=host.querySelector('.cueList'),next=host.querySelector('.continue');
-    const alt=document.createElement('div');alt.className='posterSub';alt.hidden=true;alt.textContent=data.offlineText;
-    const poster=new Image();poster.alt=data.posterAlt;
-    poster.onerror=()=>{poster.hidden=true;alt.hidden=false};
-    screen.append(poster,alt);poster.src=data.poster;
-    const media=document.createElement('video');media.hidden=true;media.controls=true;media.playsInline=true;media.muted=!!window.__courtyardMuted;
-    const onMute=()=>{media.muted=!!window.__courtyardMuted};window.addEventListener('courtyard:mute',onMute);
-    media.setAttribute('playsinline','');media.preload='metadata';media.setAttribute('aria-label',data.label);
+  const {html,text} = EnglishUI;
+  window.LessonVideo = function(host,data,showBranch) {
+    const audio = /\.wav$/i.test(data.src);
+    host.innerHTML='<div class="videoGrid"><div><div class="screen"></div><p class="caption model-line" hidden></p><p class="status" role="status"></p></div><details open class="transcript"><summary>'+html('Transcript','Lời thoại')+'</summary><div class="cueList"></div></details></div><button type="button" class="action continue"></button>';
+    const screen=host.querySelector('.screen'),caption=host.querySelector('.caption'),notice=host.querySelector('.status');
+    const media=document.createElement(audio?'audio':'video');media.controls=false;media.hidden=audio;media.tabIndex=-1;media.preload=audio?'auto':'metadata';media.muted=!!window.__courtyardMuted;
+    media.setAttribute('aria-label',audio?'Restaurant dialogue in British English':'Presentation dialogue');
+    const people=[];
+    let bars=[];
+    if(audio){
+      const meter=document.createElement('div');meter.className='listening-desk';
+      const badges=document.createElement('div');badges.className='speaker-pair';
+      for(const name of ['Waiter','Customer']){
+        const b=document.createElement('span');b.className='speaker-face';b.dataset.who=name;
+        b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="currentColor" opacity=".16"/><circle cx="15" cy="11" r="4.5" fill="currentColor"/><path d="M6 24q1-9 9-9t9 9" fill="currentColor"/></svg><b>'+name+'</b>';badges.append(b);people.push(b);
+      }
+      const wave=document.createElement('div');wave.className='waveform';wave.setAttribute('aria-hidden','true');
+      for(let i=0;i<35;i++){const bar=document.createElement('i');wave.append(bar);bars.push(bar);}
+      meter.append(badges,wave);screen.append(meter);
+    }else{media.playsInline=true;media.poster=data.poster;}
     screen.append(media);
-    let active=-1,disposed=false;
-    const rows=data.cues.map(cue=>{
-      const row=document.createElement('div');row.className='cue';const who=document.createElement('b'),en=document.createElement('span'),vi=document.createElement('small');
-      who.textContent=cue.who+' · ';en.lang='en';en.textContent=cue.en;vi.textContent=cue.vi;
-      row.append(who,en,vi);list.append(row);return row;
-    });
-    function highlight(n){
-      if(active===n)return;active=n;rows.forEach((row,i)=>row.classList.toggle('active',i===n));
-      caption.hidden=n<0;caption.replaceChildren();
-      if(n>=0){const en=document.createElement('b'),vi=document.createElement('span');en.lang='en';en.textContent=data.cues[n].en;vi.textContent=data.cues[n].vi;caption.append(en,vi)}
+    // Native media shadow controls consume page shortcuts in desktop Chromium.
+    // Standard buttons and range inputs keep the lesson shortcuts and keyboard seeking available.
+    const transport=document.createElement('div');transport.className='media-transport';
+    const play=document.createElement('button');play.type='button';play.className='action play-media';
+    const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='0';seek.step='.05';seek.value='0';seek.setAttribute('aria-label','Dialogue playback position');
+    const clock=document.createElement('span');clock.className='media-time';
+    const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.05';volume.value='1';volume.setAttribute('aria-label','Playback volume');
+    const volumeLabel=document.createElement('label');volumeLabel.className='media-volume';volumeLabel.innerHTML=html('Volume','Âm lượng');volumeLabel.append(volume);
+    transport.append(play,seek,clock,volumeLabel);screen.after(transport);
+    const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+    async function playOrPause(){
+      if(!media.paused){media.pause();return;}
+      try{await media.play();}catch(error){if(!disposed&&error.name!=='AbortError')onError();}
     }
-    function sync(){if(!disposed&&!media.hidden)highlight(data.cues.findIndex(c=>c.start<=media.currentTime&&media.currentTime<c.end))}
-    media.onloadedmetadata=()=>{if(disposed)return;media.poster=data.poster;poster.hidden=alt.hidden=true;media.hidden=false;status.textContent='';sync()};
-    media.onerror=()=>{
-      if(disposed)return;media.pause();media.hidden=true;highlight(-1);
-      poster.hidden=poster.complete&&!poster.naturalWidth;alt.hidden=!poster.hidden;
-      transcript.open=true;status.textContent='Đọc lời thoại của hai vai, sau đó chọn cách đáp.';
-    };
-    ['timeupdate','seeked','loadeddata','play'].forEach(name=>media.addEventListener(name,sync));media.onended=()=>highlight(-1);
-    next.textContent=data.continueLabel;next.onclick=()=>{media.pause();showBranch()};
-    media.src=data.src;
-    return ()=>{window.removeEventListener('courtyard:mute',onMute);disposed=true;media.onerror=media.onloadedmetadata=null;media.pause();media.removeAttribute('src');media.load()};
+    play.onclick=playOrPause;
+    seek.oninput=()=>{if(Number.isFinite(media.duration))media.currentTime=Number(seek.value);};
+    volume.oninput=()=>{media.volume=Number(volume.value);};
+    if(!audio){
+      media.onclick=playOrPause;
+      if(document.fullscreenEnabled){
+        const expand=document.createElement('button');expand.type='button';expand.className='secondary';text(expand,'Full screen','Toàn màn hình');
+        expand.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await screen.parentElement.requestFullscreen();}catch{}};
+        transport.append(expand);
+      }
+    }
+    const rows=data.cues.map(c=>{
+      const row=document.createElement('div');row.className='cue';
+      const who=document.createElement('b');who.className='cue-who';who.textContent=c.who;
+      row.append(who);row.insertAdjacentHTML('beforeend',html(c.en,c.vi));host.querySelector('.cueList').append(row);return row;
+    });
+    let active=-1,raf=0,disposed=false;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    function sync() {
+      if(disposed)return;
+      const t=media.currentTime;
+      const length=Number.isFinite(media.duration)?media.duration:0;
+      seek.disabled=!length;seek.max=String(length);seek.value=String(t);
+      const timeLabel=format(t)+' / '+format(length);
+      if(clock.textContent!==timeLabel){clock.textContent=timeLabel;seek.setAttribute('aria-valuetext',timeLabel);}
+      const playing=!media.paused&&!media.ended;
+      if(play.getAttribute('aria-pressed')!==String(playing)){play.setAttribute('aria-pressed',String(playing));text(play,playing?'Pause':'Play dialogue',playing?'Tạm dừng':'Phát hội thoại');}
+
+      const index=media.ended?-1:data.cues.findIndex(c=>t>=c.start&&t<c.end);
+      if(index!==active){
+        active=index;rows.forEach((el,i)=>el.classList.toggle('active',i===index));
+        const cue=data.cues[index];caption.hidden=!cue;
+        if(cue)text(caption,cue.en,cue.vi);else caption.replaceChildren();
+        for(const b of people){const lit=b.dataset.who===cue?.who;b.classList.toggle('speaking',lit);b.setAttribute('aria-current',String(lit));}
+      }
+      if(audio){
+        const sample=Math.floor(t/.05),levels=window.RestaurantWaveform;
+        bars.forEach((b,i)=>{
+          const value=reduced.matches ? (i%4===0?.52:.3) : .10+.9*(levels[sample+i-17]||0)/100;
+          b.style.transform='scaleY('+value.toFixed(3)+')';
+        });
+      }
+    }
+    function frame(){raf=0;sync();if(!disposed&&!media.paused&&!media.ended&&!reduced.matches)raf=requestAnimationFrame(frame);}
+    function restart(){if(raf)cancelAnimationFrame(raf);frame();}
+    function onMute(){media.muted=!!window.__courtyardMuted;}
+    function onError(){if(disposed)return;host.querySelector('.transcript').open=true;text(notice,'Read the transcript, then choose a response.','Đọc lời thoại rồi chọn cách đáp.');}
+    for(const event of ['loadedmetadata','loadeddata','play','playing','pause','seeked','timeupdate','ended'])media.addEventListener(event,restart);
+    media.addEventListener('error',onError);reduced.addEventListener('change',restart);window.addEventListener('courtyard:mute',onMute);
+    const next=host.querySelector('.continue');text(next,audio?'Choose your order →':'Choose a reply →',data.continueLabel);next.onclick=()=>{media.pause();showBranch();};
+    media.src=data.src;sync();
+    return ()=>{disposed=true;cancelAnimationFrame(raf);reduced.removeEventListener('change',restart);window.removeEventListener('courtyard:mute',onMute);
+      media.removeEventListener('error',onError);for(const event of ['loadedmetadata','loadeddata','play','playing','pause','seeked','timeupdate','ended'])media.removeEventListener(event,restart);
+      media.pause();media.removeAttribute('src');media.load();};
   };
 })();
