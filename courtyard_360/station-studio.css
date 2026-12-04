@@ -21,13 +21,19 @@
 .routeTitle h2 { line-height:1.12; }
 .route .stop { height:auto; }
 .stop.done .stopIcon { background:#cce9da; color:#215f50; }
-.pinDot { position:relative; isolation:isolate; }
-.pin:not(.entryPin) .pinDot::before { content:""; position:absolute; inset:-5px; border:2px solid #fff8d5; border-radius:50%; animation:pin-halo 2.4s ease-out infinite; pointer-events:none; }
+.pin { transition:transform .24s cubic-bezier(.22,1,.36,1), filter .24s ease; filter:drop-shadow(0 8px 14px rgba(15,35,34,.38)); }
+.pin:hover, .pin:focus-visible { transform:translate(-50%,-55%) scale(1.07); filter:drop-shadow(0 12px 18px rgba(15,35,34,.48)); }
+.pinDot { position:relative; isolation:isolate; box-shadow:0 4px 12px rgba(12,35,32,.28), 0 0 0 4px #ffffef4d; }
+.pin:not(.entryPin) .pinDot::before,
+.pin:not(.entryPin) .pinDot::after { content:""; position:absolute; inset:-5px; border:2px solid #fff8d5; border-radius:50%; animation:pin-halo 2.4s ease-out infinite; pointer-events:none; }
+.pin:not(.entryPin) .pinDot::after { animation-delay:-1.2s; }
 .pin:nth-child(2) .pinDot::before { animation-delay:-.8s; }
 .pin:nth-child(3) .pinDot::before { animation-delay:-1.6s; }
 .pin.completed .pinDot { background:#146254; color:#fff; border-color:#f6d38b; box-shadow:0 0 0 5px #f4d38d88; }
-.pin.completed .pinDot::before { animation:none; border-color:#f7ce86; }
-@keyframes pin-halo { 0%,18% { transform:scale(.85); opacity:.85; } 86%,100% { transform:scale(1.55); opacity:0; } }
+.pin.completed .pinDot::before, .pin.completed .pinDot::after { animation:none; border-color:#f7ce86; }
+@keyframes pin-halo { 0%,18% { transform:scale(.85); opacity:.85; } 86%,100% { transform:scale(1.65); opacity:0; } }
+#activityBody.station-enter { animation:stationCardEnter .42s cubic-bezier(.22,1,.36,1) both; transform-origin:top center; }
+@keyframes stationCardEnter { from { opacity:0; transform:perspective(1100px) rotateX(-4deg) translateY(14px); } to { opacity:1; transform:perspective(1100px) rotateX(0) translateY(0); } }
 .activityHead { align-items:center; gap:14px; }
 .activityHead h2 { margin:3px 0; }
 .activityHead .actType { margin-left:auto; }
@@ -125,8 +131,9 @@
  .lesson-studio nav .stop > .icon { position:static; }
 }
 @media(prefers-reduced-motion:reduce) {
- .pin:not(.entryPin) .pinDot::before,.steam path {animation:none;}
- .memory-card:hover,.memory-card:active,.memory-card:focus-visible {transform:none;}
+ .pin:not(.entryPin) .pinDot::before,.pin:not(.entryPin) .pinDot::after,.steam path {animation:none;}
+ .pin,.pin:hover,.pin:focus-visible,.memory-card:hover,.memory-card:active,.memory-card:focus-visible {transform:none;transition:none;}
+ #activityBody.station-enter {animation:none;}
  .role-rotor,.role-token b,.clock-ring .remaining {transition:none;}
 }
 

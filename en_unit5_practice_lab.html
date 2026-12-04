@@ -6,28 +6,33 @@
   <title>Unit 5 English Interactive Practice — GDPT 2018</title>
   <style>
     :root {
-      --bg: #f6f4ee;
-      --surface: #ffffff;
-      --surface-alt: #ece8dc;
-      --ink: #17212b;
-      --muted: #4b5a68;
-      --border: #cfc8b4;
-      --accent: #0e5a6f;
+      --bg: #f6f3eb;
+      --surface: rgba(255, 253, 248, 0.90);
+      --surface-solid: #fffdf8;
+      --surface-alt: rgba(240, 236, 224, 0.88);
+      --ink: #13202b;
+      --muted: #475569;
+      --border: #d5cfc0;
+      --accent: #0c5e69;
+      --accent-soft: #dff0ed;
       --amber: #b45309;
       --ok: #166534;
       --err: #991b1b;
-      --radius: 6px;
+      --radius: 14px;
       --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
       --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
     body[data-mode="projector"] {
-      --bg: #0f1720;
-      --surface: #182330;
-      --surface-alt: #203042;
+      --bg: #0c151e;
+      --surface: rgba(19, 31, 44, 0.94);
+      --surface-solid: #152332;
+      --surface-alt: rgba(29, 46, 65, 0.92);
       --ink: #f8fafc;
       --muted: #cbd5e1;
       --border: #384c63;
       --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
       --amber: #fbbf24;
       --ok: #4ade80;
       --err: #f87171;
@@ -37,104 +42,286 @@
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font);
       line-height: 1.5;
       overflow-x: hidden;
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
+    .studio-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+    .bg-photo {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      background-position: center;
+      background-size: cover;
+      filter: blur(10px) saturate(1.08);
+      opacity: 0.32;
+      transform: translate3d(0, 0, 0) scale(1.04);
+      transition: transform 0.35s var(--spring), opacity 0.45s ease;
+    }
+    body[data-mode="projector"] .bg-photo { opacity: 0.16; filter: blur(14px) brightness(0.75); }
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 18%, rgba(255,253,246,0.72), rgba(246,243,235,0.92) 68%);
+    }
+    body[data-mode="projector"] .bg-scrim {
+      background: radial-gradient(circle at 22% 18%, rgba(12,24,36,0.78), rgba(10,18,27,0.94) 70%);
+    }
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      perspective: 1200px;
+    }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding-bottom: 14px; border-bottom: 2px solid var(--border);
+      gap: 10px; padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(15, 32, 43, 0.08);
     }
-    .topbar h1 { margin: 0; font-size: clamp(1.2rem, 2.3vw, 1.7rem); }
-    .sub { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .topbar h1 { margin: 0; font-size: clamp(1.2rem, 2.3vw, 1.7rem); letter-spacing: -0.02em; }
+    .sub { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button, a.btn, input, select { font: inherit; color: inherit; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       min-height: 44px; padding: 8px 14px; border: 1px solid var(--border);
-      border-radius: var(--radius); background: var(--surface); text-decoration: none;
-      font-weight: 600; cursor: pointer;
+      border-radius: 10px; background: var(--surface-solid); text-decoration: none;
+      font-weight: 600; cursor: pointer; text-align: center;
+      box-shadow: 0 3px 0 rgba(19, 32, 43, 0.09);
+      transition: transform 0.2s var(--spring), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
-    .btn:hover { border-color: var(--accent); }
-    .btn-pri { background: var(--accent); color: #fff; border-color: var(--accent); }
-    body[data-mode="projector"] .btn-pri { color: #0b131b; }
-    .btn[aria-pressed="true"] { background: var(--surface-alt); border-color: var(--accent); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 5px 12px rgba(12, 94, 105, 0.14); }
+    .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 rgba(19, 32, 43, 0.12); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-pri { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 0 rgba(8, 58, 66, 0.35); }
+    body[data-mode="projector"] .btn-pri { color: #0b131b; box-shadow: 0 4px 0 rgba(14, 116, 144, 0.45); }
+    .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 
     .hud {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px; margin: 16px 0;
     }
     .stat {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 10px 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      padding: 11px 14px;
+      box-shadow: 0 8px 20px rgba(15, 32, 43, 0.06);
+      transform-style: preserve-3d;
+      transition: transform 0.25s var(--spring);
     }
-    .stat-k { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .stat-v { font-size: 1.25rem; font-weight: 700; font-family: var(--mono); }
+    .stat:hover { transform: translateY(-2px); }
+    .stat-k { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+    .stat-v { font-size: 1.3rem; font-weight: 750; font-family: var(--mono); display: inline-block; }
+    .stat-v.streak-pop { animation: streakBounce 0.46s var(--spring); color: var(--amber); }
+    @keyframes streakBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.36) translateY(-4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
 
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px;
+      position: relative;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(18px, 3vw, 26px);
+      box-shadow: 0 22px 48px rgba(15, 32, 43, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transform-style: preserve-3d;
+    }
+    .card.stage-flip { animation: stageEnter3D 0.42s var(--spring) both; }
+    @keyframes stageEnter3D {
+      from { opacity: 0; transform: perspective(1200px) rotateX(-5deg) translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1); }
     }
     .grade-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .q-tag {
-      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;
-      font-weight: 700; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 8px;
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem;
+      font-weight: 700; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(12, 94, 105, 0.25); margin-bottom: 10px;
     }
-    .q-prompt { font-size: 1.18rem; font-weight: 600; margin: 4px 0 10px; }
-    body[data-mode="projector"] .q-prompt { font-size: 1.4rem; }
+    .q-prompt { font-size: 1.24rem; font-weight: 650; margin: 4px 0 12px; color: var(--ink); line-height: 1.45; }
+    body[data-mode="projector"] .q-prompt, [data-mode="projector"] .q-prompt { font-size: 28px; }
     .context-box {
-      padding: 10px 12px; margin-bottom: 14px; background: var(--surface-alt);
-      border-left: 3px solid var(--accent); border-radius: 4px; font-size: 0.95rem;
+      padding: 12px 14px; margin-bottom: 14px; background: var(--surface-alt);
+      border-left: 4px solid var(--accent); border-radius: 10px; font-size: 0.96rem;
     }
-    .opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .context-box .bi, .feedback .bi { display: block; }
+
+    .audio-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .speak-lock {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 16px;
+    }
+    .wave-bars i {
+      display: block;
+      width: 3px;
+      height: 6px;
+      border-radius: 3px;
+      background: currentColor;
+      transition: height 0.2s ease;
+    }
+    #btn-speak.is-playing .wave-bars i { animation: wavePulse 0.7s ease-in-out infinite; }
+    #btn-speak.is-playing .wave-bars i:nth-child(2) { animation-delay: 0.12s; }
+    #btn-speak.is-playing .wave-bars i:nth-child(3) { animation-delay: 0.24s; }
+    #btn-speak.is-playing .wave-bars i:nth-child(4) { animation-delay: 0.36s; }
+    @keyframes wavePulse {
+      0%, 100% { height: 5px; }
+      50% { height: 16px; }
+    }
+    .pronounce-guide {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(12, 94, 105, 0.28);
+      background: var(--accent-soft);
+    }
+    .pronounce-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 750;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .pronounce-line {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .rhythm-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rhythm-chips span {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .rhythm-chips span.is-stress {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 750;
+    }
+
+    .opts { display: grid; grid-template-columns: 1fr; gap: 11px; }
     .opt-btn {
-      text-align: left; min-height: 48px; padding: 10px 14px;
-      border: 1px solid var(--border); border-radius: var(--radius);
-      background: var(--bg); cursor: pointer; font-weight: 600;
+      text-align: left; min-height: 52px; padding: 12px 16px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-solid); cursor: pointer; font-weight: 650;
+      box-shadow: 0 4px 0 rgba(19, 32, 43, 0.10), 0 8px 16px rgba(19, 32, 43, 0.04);
+      transition: transform 0.22s var(--spring), border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
     }
-    .opt-btn:hover:not(:disabled) { border-color: var(--accent); }
-    .opt-btn.is-ok { border-color: var(--ok); background: rgba(22, 101, 52, 0.12); color: var(--ok); }
-    .opt-btn.is-err { border-color: var(--err); background: rgba(153, 27, 27, 0.12); color: var(--err); }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-3px) translateZ(6px);
+      box-shadow: 0 7px 0 rgba(12, 94, 105, 0.16), 0 14px 24px rgba(12, 94, 105, 0.12);
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(19, 32, 43, 0.14);
+    }
+    .opt-btn.is-ok { border-color: var(--ok); background: rgba(22, 101, 52, 0.13); color: var(--ok); box-shadow: 0 3px 0 rgba(22, 101, 52, 0.24); }
+    .opt-btn.is-err { border-color: var(--err); background: rgba(153, 27, 27, 0.13); color: var(--err); box-shadow: 0 3px 0 rgba(153, 27, 27, 0.24); }
 
     .feedback {
-      margin-top: 14px; padding: 12px; border-radius: var(--radius);
+      margin-top: 14px; padding: 13px 15px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface-alt);
     }
     .save-row {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 14px;
     }
     .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
-    .field label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+    .field label { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
     .field input {
-      min-height: 44px; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: var(--radius); background: var(--bg);
+      min-height: 44px; padding: 8px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface-solid);
     }
-    .teacher-credit { text-align: center; color: var(--ink); padding: 16px 0; line-height: 1.5; }
+    .teacher-credit { text-align: center; color: var(--ink); padding: 18px 0 8px; font-size: 0.92rem; line-height: 1.5; }
     [hidden] { display: none !important; }
     .field, .topbar > *, .btn { min-width: 0; max-width: 100%; }
     .field input { width: 100%; }
     .btn, .opt-btn { overflow-wrap: anywhere; }
     body[data-mode="projector"] :is(.sub, .btn, .stat-k, .q-tag, .context-box,
-        .opt-btn, .field label, .field input, #sum-line) { font-size: 24px; }
+        .opt-btn, .field label, .field input, #sum-line, .speak-lock, .pronounce-head, .pronounce-line, .rhythm-chips span, .feedback) { font-size: 24px; }
     body[data-mode="projector"] :is(.q-prompt, h1) { font-size: clamp(26px, 2.4vw, 36px); }
     body[data-mode="projector"] .stat-v { font-size: 28px; }
     #save-msg[data-error="true"] { color: var(--err); }
     #voice-msg:empty, #save-msg:empty { display: none; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .q-prompt { color:var(--ink); font-weight:650; }
-    .context-box .bi, .feedback .bi { display:block; }
-    [data-mode="projector"] .q-prompt { font-size:28px; }
-    .btn { text-align:center; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; transform: none !important; }
+      #fx-canvas { display: none; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 12px 12px 32px; }
+      .topbar { padding: 12px; }
+      .actions { width: 100%; justify-content: flex-start; }
+    }
   </style>
 <link rel="stylesheet" href="assets/lesson-language.css"><script src="assets/lesson-language.js"></script>
 </head>
 <body data-mode="selfstudy">
+  <div class="studio-backdrop" aria-hidden="true">
+    <div class="bg-photo" id="bg-photo"></div>
+    <div class="bg-scrim"></div>
+  </div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <header class="topbar">
       <div>
@@ -166,9 +353,15 @@
         <span class="q-tag" id="q-tag">Ngữ cảnh • Vocabulary</span>
         <div class="q-prompt" id="q-prompt"></div>
         <div class="context-box" id="q-context"></div>
-        <div style="margin-bottom:12px;">
-          <button type="button" class="btn" id="btn-speak"><span class="bi"><span class="en-line" lang="en">Listen to the model</span><span class="vi-line" lang="vi">Nghe câu mẫu Anh–Anh</span></span></button>
+        <div class="audio-dock">
+          <div class="speak-lock" id="speak-lock"></div>
+          <button type="button" class="btn" id="btn-speak" hidden>
+            <span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="bi"><span class="en-line" lang="en">Listen to the model</span><span class="vi-line" lang="vi">Nghe câu mẫu Anh–Anh</span></span>
+          </button>
+          <audio id="model-audio" preload="none"></audio>
           <p id="voice-msg" role="status"></p>
+          <div class="pronounce-guide" id="pronounce-guide" hidden></div>
         </div>
         <div class="opts" id="q-opts"></div>
         <div class="feedback" id="q-fb" role="status" hidden></div>
@@ -386,55 +579,242 @@
       };
 
       const $ = (id) => document.getElementById(id);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const PHOTO_MAP = {
+        '7': './courtyard_360/unit5_grade7_food_and_drink_360/assets/images/San_truong_1_clean.jpg',
+        '9': './courtyard_360/unit5_grade9_our_experiences_360/assets/images/San_truong_2_clean.jpg'
+      };
       let audioCtx = null;
+      let speakSeq = 0;
 
-      function tone(freq, dur) {
+      const fxCanvas = $('fx-canvas');
+      const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+      const sparks = [];
+      let fxRaf = 0;
+
+      function resizeFx() {
+        if (!fxCanvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+        fxCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+        if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeFx);
+      resizeFx();
+
+      function tickFx() {
+        if (!fxCtx || !fxCanvas || sparks.length === 0) {
+          fxRaf = 0;
+          if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          return;
+        }
+        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = sparks.length - 1; i >= 0; i -= 1) {
+          const p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.life -= 0.022;
+          if (p.life <= 0) { sparks.splice(i, 1); continue; }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          fxCtx.fillStyle = p.color;
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          fxCtx.restore();
+          p.rot += p.vrot;
+        }
+        fxRaf = sparks.length ? requestAnimationFrame(tickFx) : 0;
+      }
+
+      function burstSparks(count = 26) {
+        if (reducedMotion.matches || !fxCtx) return;
+        const rect = $('stage-card').getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = Math.max(80, rect.top + rect.height * 0.35);
+        const palette = ['#0c5e69', '#f59e0b', '#16a34a', '#38bdf8', '#fb7185'];
+        for (let i = 0; i < count; i += 1) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = 2.6 + Math.random() * 5.2;
+          sparks.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: cy + (Math.random() - 0.5) * 30,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2.4,
+            size: 6 + Math.random() * 6,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            color: palette[i % palette.length]
+          });
+        }
+        if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
+      }
+
+      function triggerCardFlip() {
+        const card = $('stage-card');
+        if (!card || reducedMotion.matches) return;
+        card.classList.remove('stage-flip');
+        void card.offsetWidth;
+        card.classList.add('stage-flip');
+      }
+
+      if (!reducedMotion.matches) {
+        window.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          const bg = $('bg-photo');
+          if (!bg) return;
+          const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 14;
+          const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 10;
+          bg.style.transform = `translate3d(${(-nx).toFixed(1)}px, ${(-ny).toFixed(1)}px, 0) scale(1.05)`;
+        }, { passive: true });
+      }
+
+      function tone(freq, dur, delay = 0) {
         if (!state.sound) return;
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
           if (!audioCtx) audioCtx = new Ctx();
           if (audioCtx.state === 'suspended') audioCtx.resume();
+          const startAt = audioCtx.currentTime + delay;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.07, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          g.gain.setValueAtTime(0.06, startAt);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
           osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(); osc.stop(audioCtx.currentTime + dur);
+          osc.start(startAt); osc.stop(startAt + dur);
         } catch (_) {}
       }
 
+      function playChime(kind) {
+        if (!state.sound) return;
+        if (kind === 'ok') {
+          tone(523.25, 0.11, 0);
+          tone(659.25, 0.11, 0.08);
+          tone(783.99, 0.16, 0.16);
+        } else if (kind === 'err') {
+          tone(246.94, 0.13, 0);
+          tone(207.65, 0.16, 0.09);
+        } else if (kind === 'finish') {
+          tone(523.25, 0.11, 0);
+          tone(659.25, 0.11, 0.09);
+          tone(783.99, 0.12, 0.18);
+          tone(1046.5, 0.24, 0.27);
+        }
+      }
+
+      function stopModelAudio() {
+        speakSeq += 1;
+        const player = $('model-audio');
+        if (player) {
+          player.oncanplaythrough = null;
+          player.onerror = null;
+          player.onended = null;
+          try { player.pause(); player.removeAttribute('src'); player.load(); } catch (_) {}
+        }
+        $('btn-speak').classList.remove('is-playing');
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+      }
+
+      function showPronunciationGuide(text) {
+        if (!state.answered) return;
+        const guide = $('pronounce-guide');
+        const words = text.split(/\s+/).filter(Boolean);
+        const chipsHtml = words.map((w) => {
+          const clean = w.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '');
+          const stress = clean.length >= 4 && !/^(what|with|have|some|been|must|they|them|your|that|there|from)$/i.test(clean);
+          return `<span class="${stress ? 'is-stress' : ''}">${EnglishUI.escape(w)}</span>`;
+        }).join('');
+        guide.innerHTML =
+          `<div class="pronounce-head">` +
+            `<span>${EnglishUI.html('Pronunciation Guide · Read aloud smoothly', 'Hướng dẫn phát âm · Đọc theo nhịp nhấn')}</span>` +
+          `</div>` +
+          `<p class="pronounce-line" lang="en">${EnglishUI.escape(text)}</p>` +
+          `<div class="rhythm-chips" aria-label="Word rhythm">${chipsHtml}</div>`;
+        guide.hidden = false;
+        playChime('ok');
+      }
+
+      function tryLocalAudio(urls, idx, seq, onPlaying, onAllFailed) {
+        if (seq !== speakSeq || idx >= urls.length) {
+          if (seq === speakSeq) onAllFailed();
+          return;
+        }
+        const player = $('model-audio');
+        let settled = false;
+        player.oncanplaythrough = () => {
+          if (settled || seq !== speakSeq || !state.sound) return;
+          settled = true;
+          onPlaying();
+          player.play().catch(() => { if (seq === speakSeq) onAllFailed(); });
+        };
+        player.onended = () => { $('btn-speak').classList.remove('is-playing'); };
+        player.onerror = () => {
+          if (settled || seq !== speakSeq) return;
+          settled = true;
+          tryLocalAudio(urls, idx + 1, seq, onPlaying, onAllFailed);
+        };
+        player.src = urls[idx];
+        player.load();
+      }
+
       function speakEn(text) {
-        try {
-          if (!state.sound) return;
-          const synth = window.speechSynthesis;
-          const voice = synth?.getVoices().find(v => v.localService && /^en[-_]GB$/i.test(v.lang));
-          if (!voice) {
-            EnglishUI.text($('voice-msg'), 'Read aloud: ' + text, 'Máy chưa có giọng Anh–Anh cục bộ. Hãy đọc câu mẫu.');
-            return;
+        if (!state.answered || !state.sound) return;
+        stopModelAudio();
+        const seq = speakSeq;
+        const base = `./assets/audio/practice/g${state.grade}_q${state.idx + 1}`;
+        $('voice-msg').textContent = '';
+        tryLocalAudio([`${base}.wav`, `${base}.mp3`], 0, seq,
+          () => {
+            $('pronounce-guide').hidden = true;
+            $('btn-speak').classList.add('is-playing');
+          },
+          () => {
+            if (seq !== speakSeq || !state.sound) return;
+            try {
+              const synth = window.speechSynthesis;
+              const voice = synth?.getVoices().find(v => v.localService && /^en[-_]GB$/i.test(v.lang));
+              if (voice) {
+                $('pronounce-guide').hidden = true;
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-GB';
+                u.voice = voice;
+                u.rate = 0.95;
+                u.onstart = () => $('btn-speak').classList.add('is-playing');
+                u.onend = () => $('btn-speak').classList.remove('is-playing');
+                u.onerror = () => { $('btn-speak').classList.remove('is-playing'); showPronunciationGuide(text); };
+                $('btn-speak').classList.add('is-playing');
+                synth.speak(u);
+                return;
+              }
+            } catch (_) {}
+            showPronunciationGuide(text);
           }
-          $('voice-msg').textContent = '';
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-GB';
-          u.voice = voice;
-          u.rate = 0.95;
-          window.speechSynthesis.speak(u);
-        } catch (_) {}
+        );
       }
 
       function renderQuestion() {
         const bank = BANKS[state.grade];
         const q = bank.items[state.idx];
         state.answered = false;
+        stopModelAudio();
         $('voice-msg').textContent = '';
+        $('pronounce-guide').innerHTML = '';
+        $('pronounce-guide').hidden = true;
+        $('btn-speak').hidden = true;
+        $('btn-speak').disabled = true;
+        $('speak-lock').hidden = false;
+        EnglishUI.text($('speak-lock'), 'Model pronunciation unlocks after you choose an answer.', 'Câu mẫu Anh–Anh mở khóa sau khi bạn chọn đáp án.');
         const wording = lessonCopy[state.grade][state.idx];
         EnglishUI.text($('page-title'), state.grade === '7' ? 'Food and Drink · Practice Lab' : 'Our Experiences · Practice Lab', 'Luyện tập Unit 5 · Khối ' + state.grade);
         $('st-prog').textContent = `${state.idx + 1} / ${bank.items.length}`;
         $('st-score').textContent = String(state.score);
         $('st-streak').textContent = String(state.streak);
+        $('st-streak').classList.remove('streak-pop');
         $('q-tag').textContent = q.tag;
         EnglishUI.text($('q-prompt'), q.prompt, wording[2]);
         EnglishUI.text($('q-context'), wording[0], q.context);
@@ -451,6 +831,7 @@
           btn.addEventListener('click', () => choose(i));
           optsEl.appendChild(btn);
         });
+        triggerCardFlip();
       }
 
       function choose(i) {
@@ -463,14 +844,23 @@
           if (idx === q.ans) b.classList.add('is-ok');
           else if (idx === i) b.classList.add('is-err');
         });
+        $('speak-lock').hidden = true;
+        $('btn-speak').hidden = false;
+        $('btn-speak').disabled = !state.sound;
         if (i === q.ans) {
           state.correctCount += 1;
           state.streak += 1;
           state.score += 2;
-          tone(659.25, 0.12);
+          playChime('ok');
+          burstSparks(24);
+          const stEl = $('st-streak');
+          stEl.classList.remove('streak-pop');
+          void stEl.offsetWidth;
+          stEl.classList.add('streak-pop');
         } else {
           state.streak = 0;
-          tone(220, 0.14);
+          $('st-streak').classList.remove('streak-pop');
+          playChime('err');
         }
         $('st-score').textContent = String(state.score);
         $('st-streak').textContent = String(state.streak);
@@ -482,16 +872,23 @@
       }
 
       function showSummary() {
+        stopModelAudio();
         const bank = BANKS[state.grade];
         state.completed = state.answered && state.idx === bank.items.length - 1;
         $('save-form').querySelector('[type=submit]').disabled = !state.completed;
         $('play-view').hidden = true;
         $('summary-view').hidden = false;
+        triggerCardFlip();
+        if (state.completed) {
+          playChime('finish');
+          burstSparks(38);
+        }
         EnglishUI.text($('sum-line'), `${state.correctCount}/${bank.items.length} correct · ${state.score}/10 · ${$('st-timer').textContent}`, `Hoàn thành ${state.correctCount}/${bank.items.length} câu — Điểm: ${state.score}/10 (${$('st-timer').textContent}).`);
       }
 
       function setGrade(g) {
         state.grade = g === '9' ? '9' : '7';
+        if ($('bg-photo')) $('bg-photo').style.backgroundImage = `url("${PHOTO_MAP[state.grade]}")`;
         state.completed = false;
         state.attempt = null;
         state.saving = false;
@@ -527,9 +924,9 @@
       $('btn-sound').addEventListener('click', () => {
         state.sound = !state.sound;
         EnglishUI.text($('btn-sound'), state.sound ? 'Audio: On (M)' : 'Audio: Off (M)', state.sound ? 'Âm thanh bật' : 'Âm thanh tắt');
-        $('btn-speak').disabled = !state.sound;
+        $('btn-speak').disabled = !state.sound || !state.answered;
         if (!state.sound) {
-          window.speechSynthesis?.cancel();
+          stopModelAudio();
           if (audioCtx?.state === 'running') audioCtx.suspend().catch(() => {});
         }
         $('btn-sound').setAttribute('aria-pressed', String(state.sound));
@@ -577,7 +974,8 @@
           input.disabled = true;
           msg.dataset.error = 'false';
           EnglishUI.text(msg, 'Saved. Your group’s score is in the learning portal on this device.', 'Đã lưu kết quả. Bạn có thể xem điểm ở Cổng Học Liệu trên máy này.');
-          tone(783.99, 0.14);
+          playChime('finish');
+          burstSparks(28);
         } catch (error) {
           if (entry && state.attempt !== entry) return;
           msg.dataset.error = 'true';

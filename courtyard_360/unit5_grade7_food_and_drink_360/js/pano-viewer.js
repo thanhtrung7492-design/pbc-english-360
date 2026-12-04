@@ -91,6 +91,15 @@
     photo.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
     scene.photoWidth = width;
     scene.photoHeight = height;
+    if (scene.board) {
+      const bx = left + 0.75 * width;
+      const by = Math.max(76, Math.min(h - 110, top + 0.22 * height));
+      const ry = Math.max(-12, Math.min(2, -6 + (scene.x - 0.69) * 14));
+      scene.board.hidden = bx < -140 || bx > w + 140;
+      scene.board.style.left = bx + 'px';
+      scene.board.style.top = by + 'px';
+      scene.board.style.transform = `translate(-50%,-58%) perspective(900px) rotateY(${ry.toFixed(2)}deg) rotateX(2deg)`;
+    }
     scene.stops.forEach((stop, i) => {
       const pin = pins.children[i];
       const x = left + stop.point[0] * width, y = top + stop.point[1] * height;
@@ -114,6 +123,24 @@
           img.alt = scene.spec.alt;
           img.draggable = false;
           scene.layer.replaceChildren(img);
+          if (scene.key === 'lesson') {
+            const board = document.createElement('aside');
+            board.className = 'classroom-3d-board';
+            board.setAttribute('aria-hidden', 'true');
+            const isG7 = Number(course.grade) === 7;
+            const enSub = isG7
+              ? 'How much / How many · Could I have…, please?'
+              : 'Have you ever…? · Present Perfect · Since / For';
+            const viSub = isG7
+              ? 'Lượng từ & gọi món lịch sự tại gian hàng'
+              : 'Thì Hiện tại hoàn thành & chia sẻ trải nghiệm';
+            board.innerHTML =
+              '<span class="board-tag">' + EnglishUI.html('English ' + course.grade + ' · Unit 5', 'Tiếng Anh ' + course.grade + ' · Unit 5') + '</span>' +
+              '<strong>' + EnglishUI.escape(course.title) + '</strong>' +
+              '<span class="board-sub">' + EnglishUI.html(enSub, viSub) + '</span>';
+            scene.layer.append(board);
+            scene.board = board;
+          }
           scene.image = img;
           scene.renderer = 'photograph';
         } catch (_) {
@@ -185,7 +212,11 @@
     if(token!==generation)return;
     const before=active;active=next;
     if(before!==next){
-      if(before){before.layer.classList.remove('current');before.layer.classList.add('outgoing')}
+      if(before){
+        before.layer.classList.remove('current');before.layer.classList.add('outgoing');
+        const oldLayer=before.layer;
+        setTimeout(()=>{if(oldLayer.classList.contains('outgoing')&&active!==before)oldLayer.classList.remove('outgoing');},520);
+      }
       next.layer.classList.remove('outgoing');next.layer.getBoundingClientRect();makePins(next);
     }
     viewer.dataset.scene=key;viewer.dataset.renderer=next.renderer;viewer.setAttribute('aria-label',next.spec.title);
@@ -236,10 +267,19 @@
     }
     if(active===scenes.lesson)Array.from(pins.children).forEach((b,i)=>b.classList.toggle('on',i===index));
   }
-  surface.addEventListener('pointerdown',e=>{if(e.button!==0||drag||e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,vx:0,vy:0};surface.setPointerCapture(e.pointerId);surface.classList.add('dragging')});
-  surface.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const k=1.6/surface.clientWidth,dx=(drag.x-e.clientX)*k,dy=(e.clientY-drag.y)*k;
+  surface.addEventListener('pointerdown',e=>{if(e.button!==0||drag||e.target.closest('button'))return;stack.style.transform='';drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,vx:0,vy:0};surface.setPointerCapture(e.pointerId);surface.classList.add('dragging')});
+  surface.addEventListener('pointermove',e=>{
+    if(!drag&&!reduced.matches&&e.pointerType!=='touch'){
+      const rect=surface.getBoundingClientRect();
+      if(rect.width&&rect.height){
+        const nx=((e.clientX-rect.left)/rect.width-0.5)*2,ny=((e.clientY-rect.top)/rect.height-0.5)*2;
+        stack.style.transform=`perspective(1200px) rotateX(${(-ny*1.8).toFixed(2)}deg) rotateY(${(nx*2.2).toFixed(2)}deg) scale(1.012)`;
+      }
+    }
+    if(!drag||drag.id!==e.pointerId)return;const k=1.6/surface.clientWidth,dx=(drag.x-e.clientX)*k,dy=(e.clientY-drag.y)*k;
     const dt=Math.max(8,e.timeStamp-drag.t);drag.vx=.5*drag.vx+.5*dx/dt;drag.vy=.5*drag.vy+.5*dy/dt;
     shift(dx,dy);drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp});
+  surface.addEventListener('pointerleave',()=>{if(!drag)stack.style.transform='';});
   function release(e){if(drag&&drag.id===e.pointerId){
     if(e.type==='pointerup' && active?.image && !reduced.matches && e.timeStamp-drag.t<90){
       const glide=v=>Math.max(-.17,Math.min(.17,v*70));shift(glide(drag.vx),glide(drag.vy));
