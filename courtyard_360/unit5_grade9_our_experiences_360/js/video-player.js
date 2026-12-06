@@ -5,20 +5,32 @@
     const audio = /\.wav$/i.test(data.src);
     host.innerHTML='<div class="videoGrid"><div><div class="screen"></div><p class="caption model-line" hidden></p><p class="status" role="status"></p></div><details open class="transcript"><summary>'+html('Transcript','Lời thoại')+'</summary><div class="cueList"></div></details></div><button type="button" class="action continue"></button>';
     const screen=host.querySelector('.screen'),caption=host.querySelector('.caption'),notice=host.querySelector('.status');
-    const media=document.createElement(audio?'audio':'video');media.controls=false;media.hidden=audio;media.tabIndex=-1;media.preload=audio?'auto':'metadata';media.muted=!!window.__courtyardMuted;
+    const media=document.createElement(audio?'audio':'video');media.controls=false;media.hidden=audio;media.tabIndex=-1;// The short local clip fits in one read. A metadata-only probe can cancel a file: range mid-request.
+    media.preload='auto';media.muted=!!window.__courtyardMuted;
     media.setAttribute('aria-label',audio?'Restaurant dialogue in British English':'Presentation dialogue');
     const people=[];
     let bars=[];
     if(audio){
       const meter=document.createElement('div');meter.className='listening-desk';
+      const slot=document.createElement('div');slot.className='station-media-slot is-compact';
+      const slotImg=document.createElement('img');slotImg.className='station-media-img';slotImg.alt='';slotImg.decoding='async';
+      const inlineMap=window.__INLINE_TEXTURES__;
+      const fallbackSrc=(inlineMap&&inlineMap['assets/images/San_truong_1_v2.webp'])||'assets/images/San_truong_1_v2.webp';
+      const candidates=['webp','gif','png','jpg'].map(ext=>'../../assets/stations/g7_food_stall.'+ext);
+      let idx=0;
+      const tryNext=()=>{if(idx<candidates.length){slotImg.src=candidates[idx++];}else{slotImg.onerror=null;slotImg.src=fallbackSrc;}};
+      slotImg.onerror=tryNext;tryNext();
+      const hud=document.createElement('div');hud.className='station-media-hud';
       const badges=document.createElement('div');badges.className='speaker-pair';
       for(const name of ['Waiter','Customer']){
         const b=document.createElement('span');b.className='speaker-face';b.dataset.who=name;
-        b.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="currentColor" opacity=".16"/><circle cx="15" cy="11" r="4.5" fill="currentColor"/><path d="M6 24q1-9 9-9t9 9" fill="currentColor"/></svg><b>'+name+'</b>';badges.append(b);people.push(b);
+        b.innerHTML='<b>'+name+'</b>';badges.append(b);people.push(b);
       }
+      const cap=document.createElement('div');cap.className='station-media-caption';cap.innerHTML=html('Food Fair Counter · Audio Dialogue','Gian hàng ẩm thực · Hội thoại mẫu');
+      hud.append(badges,cap);slot.append(slotImg,hud);
       const wave=document.createElement('div');wave.className='waveform';wave.setAttribute('aria-hidden','true');
       for(let i=0;i<35;i++){const bar=document.createElement('i');wave.append(bar);bars.push(bar);}
-      meter.append(badges,wave);screen.append(meter);
+      meter.append(slot,wave);screen.append(meter);
     }else{media.playsInline=true;media.poster=data.poster;}
     screen.append(media);
     // Native media shadow controls consume page shortcuts in desktop Chromium.
@@ -52,7 +64,7 @@
       row.append(who);row.insertAdjacentHTML('beforeend',html(c.en,c.vi));host.querySelector('.cueList').append(row);return row;
     });
     let active=-1,raf=0,disposed=false;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
     function sync() {
       if(disposed)return;
       const t=media.currentTime;
@@ -73,20 +85,20 @@
       if(audio){
         const sample=Math.floor(t/.05),levels=window.RestaurantWaveform;
         bars.forEach((b,i)=>{
-          const value=reduced.matches ? (i%4===0?.52:.3) : .10+.9*(levels[sample+i-17]||0)/100;
+          const value=SchoolRoom.reduced ? (i%4===0?.52:.3) : .10+.9*(levels[sample+i-17]||0)/100;
           b.style.transform='scaleY('+value.toFixed(3)+')';
         });
       }
     }
-    function frame(){raf=0;sync();if(!disposed&&!media.paused&&!media.ended&&!reduced.matches)raf=requestAnimationFrame(frame);}
+    function frame(){raf=0;if(disposed || document.hidden)return;sync();if(audio && !media.paused && !media.ended && SchoolRoom.moving)raf=requestAnimationFrame(frame);}
     function restart(){if(raf)cancelAnimationFrame(raf);frame();}
     function onMute(){media.muted=!!window.__courtyardMuted;}
     function onError(){if(disposed)return;host.querySelector('.transcript').open=true;text(notice,'Read the transcript, then choose a response.','Đọc lời thoại rồi chọn cách đáp.');}
     for(const event of ['loadedmetadata','loadeddata','play','playing','pause','seeked','timeupdate','ended'])media.addEventListener(event,restart);
-    media.addEventListener('error',onError);reduced.addEventListener('change',restart);window.addEventListener('courtyard:mute',onMute);
+    media.addEventListener('error',onError);window.addEventListener('school:motion',restart);window.addEventListener('courtyard:mute',onMute);
     const next=host.querySelector('.continue');text(next,audio?'Choose your order →':'Choose a reply →',data.continueLabel);next.onclick=()=>{media.pause();showBranch();};
     media.src=data.src;sync();
-    return ()=>{disposed=true;cancelAnimationFrame(raf);reduced.removeEventListener('change',restart);window.removeEventListener('courtyard:mute',onMute);
+    return ()=>{disposed=true;cancelAnimationFrame(raf);window.removeEventListener('school:motion',restart);window.removeEventListener('courtyard:mute',onMute);
       media.removeEventListener('error',onError);for(const event of ['loadedmetadata','loadeddata','play','playing','pause','seeked','timeupdate','ended'])media.removeEventListener(event,restart);
       media.pause();media.removeAttribute('src');media.load();};
   };

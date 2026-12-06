@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  const trigger = document.querySelector('[data-open-qr]');
-  if (!trigger) return;
+  const triggers = [...document.querySelectorAll('[data-open-qr]')];
+  if (!triggers.length) return;
+  let trigger = triggers[0];
   const assetRoot = new URL('../qr_share/', document.currentScript.src);
   const urls = [
   "https://thanhtrung7492-design.github.io/pbc-english-360/",
@@ -31,6 +32,12 @@
   const tablist = dialog.querySelector('.qr-tabs');
   const picture = dialog.querySelector('img');
   const link = dialog.querySelector('.qr-link');
+  const local = location.protocol === 'file:';
+  const openLocal = document.createElement('a');
+  if(local){
+    openLocal.textContent='Mở học liệu trên máy này';openLocal.className='qr-local';
+    link.after(openLocal);link.removeAttribute('target');
+  }
   const status = dialog.querySelector('.qr-status');
   const title = dialog.querySelector('.qr-details h3');
   let active = 0;
@@ -59,7 +66,9 @@
     panel.setAttribute('aria-labelledby', tabs[index].id);
     title.textContent = page.title;
     link.textContent = urls[index];
-    link.href = urls[index];
+    const localPages = ['portal_index.html', 'courtyard_360/unit5_grade7_food_and_drink_360/index.html', 'courtyard_360/unit5_grade9_our_experiences_360/index.html'];
+    if(local)openLocal.href=new URL('../' + localPages[index], assetRoot).href;
+    else link.href=urls[index];
     picture.alt = 'Mã QR mở ' + page.title;
     picture.src = new URL(page.file, assetRoot).href;
     status.textContent = '';
@@ -100,11 +109,12 @@
       status.textContent = copied ? 'Đã sao chép link.' : 'Link đã được chọn. Dùng lệnh Sao chép của thiết bị.';
     }
   });
-  trigger.addEventListener('click', () => {
+  triggers.forEach(button => button.addEventListener('click', () => {
+    trigger = button;
     select(Number(trigger.dataset.openQr));
     dialog.showModal();
     tabs[active].focus({preventScroll: true});
-  });
+  }));
   dialog.querySelector('.qr-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;

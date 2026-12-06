@@ -34,8 +34,8 @@ window.__SCENARIO__ = {
   "wallPrompt": "Đọc thẻ trải nghiệm và chọn từ hoặc cụm từ để hoàn thành câu.",
   "wallLabel": "EXPERIENCE WALL",
   "wallNext": "Sang bàn phỏng vấn",
-  "roleNext": "Sang Experience Wall",
-  "videoPrompt": "Nhóm sắp thuyết trình nhưng người phụ trách đã để quên ảnh ở nhà. Đọc hoặc nghe cuộc trao đổi, rồi chọn lời đáp trong vai người quên ảnh.",
+  "roleNext": "Đến Góc trải nghiệm",
+  "videoPrompt": "Mười phút nữa nhóm sẽ thuyết trình. Bạn đã để quên ảnh in ở nhà. Hãy nghe hoặc đọc hội thoại rồi chọn lời đáp của bạn.",
   "videoLabel": "Quên ảnh thuyết trình",
   "continueLabel": "Chọn lời hồi đáp →",
   "posterAlt": "Phòng học tại Trường THCS Phan Bội Châu",
@@ -44,21 +44,21 @@ window.__SCENARIO__ = {
     "question": "Bạn là người quên ảnh. Cách đáp nào giúp nhóm tiếp tục chuẩn bị trong mười phút còn lại?",
     "choices": [
       {
-        "en": "I'm sorry I forgot the photos. I have digital copies on my phone. I'll put them on the slides now.",
+        "en": "I'm really sorry I forgot the photos. I have digital copies on my phone. I'll put them on the slides now.",
         "ok": true,
         "fb": [
-          "Bạn nhận trách nhiệm và cho nhóm biết vẫn còn bản ảnh số.",
-          "Forgot là quá khứ của forget. I’ll put … now nêu hành động bạn sẽ làm ngay.",
-          "Xin lỗi rõ việc rồi đề xuất dùng ảnh số trên slide để nhóm kịp giờ."
+          "Bạn nhận lỗi và cho nhóm biết mình có ảnh lưu trong điện thoại.",
+          "I’m really sorry I forgot … nêu rõ lý do xin lỗi. I’ll put … now cho biết bạn sẽ làm gì ngay lúc này.",
+          "Nhóm có thể dùng bản ảnh số để thuyết trình đúng giờ. Bạn cùng nhóm có thể đáp “That’s okay.” hoặc “No problem.”"
         ]
       },
       {
-        "en": "Sorry I forget the photos. Yesterday I have attended the course and it was bored.",
+        "en": "I'm really sorry I forgot the photos. I'll bring them to school tomorrow.",
         "ok": false,
         "fb": [
-          "Bạn muốn xin lỗi vì quên ảnh và kể về khóa học hôm qua. Người nghe vẫn cần biết nhóm sẽ lấy ảnh bằng cách nào.",
-          "Sửa ba chỗ: I forget → I forgot the photos (quá khứ); Yesterday I have attended → Yesterday I attended the course (Past Simple với yesterday); it was bored → it was boring (khóa học gây chán). Người cảm thấy chán nói I was bored.",
-          "Sau khi sửa câu, thêm hành động hỗ trợ nhóm: “I’m sorry I forgot the photos. I’ll put the digital copies on the slides now.”"
+          "Bạn xin lỗi và hứa ngày mai sẽ mang ảnh đến.",
+          "I’m really sorry I forgot … diễn đạt lời xin lỗi về một việc đã xảy ra. I’ll bring … là lời hứa.",
+          "Nhóm chỉ còn mười phút. Hãy đề xuất cách lấy ảnh ngay, chẳng hạn như dùng bản lưu trên điện thoại."
         ]
       },
       {
@@ -67,7 +67,7 @@ window.__SCENARIO__ = {
         "fb": [
           "Bạn phủ nhận trách nhiệm và cho rằng người kia lẽ ra phải nhắc mình.",
           "Cả hai câu đều đúng ngữ pháp. Didn’t đi với động từ nguyên mẫu remind.",
-          "Đây là lỗi ngữ dụng: đổ lỗi cho bạn dễ làm xung đột tăng lên mà nhóm vẫn thiếu ảnh. Hãy nhận phần trách nhiệm, đưa ra giải pháp rồi hỏi ý kiến: “I’m sorry I forgot them. Can we use my digital copies?”"
+          "Đổ lỗi cho bạn không giúp nhóm có ảnh. Hãy nhận lỗi rồi đề xuất dùng bản ảnh số."
         ]
       }
     ]
@@ -116,26 +116,26 @@ window.__SCENARIO__ = {
     "time": "2–3 phút + 30 giây",
     "heading": "Xin lỗi, khắc phục và phỏng vấn",
     "instruction": "Chọn 2 hoặc 3 phút. Mở đầu bằng lời xin lỗi vì quên ảnh và một hành động khắc phục. Sau đó hỏi đáp về một thẻ trải nghiệm. Hết giờ, dùng 30 giây để sửa một câu và nói lại.",
-    "model": "“I’m sorry I forgot the photos. I’ll use my digital copies.” · “Have you ever been camping?” · “When did you go?”",
+    "model": "I’m really sorry I forgot the photos. I’ll add the digital copies now. — That’s okay. Have you ever been camping? — Yes, I have. — When did you go? — I went last spring.",
     "roles": [
       {
-        "name": "Vai A · Presenter",
+        "name": "Interviewee",
         "text": "Xin lỗi vì quên ảnh, đề xuất cách đưa ảnh vào bài. Kể một trải nghiệm với thời điểm và cảm xúc. Có thể dùng tình huống giả định."
       },
       {
-        "name": "Vai B · Interviewer",
-        "text": "Phản hồi đề xuất của bạn. Hỏi Have you ever…? rồi dùng Past Simple để hỏi về lần cụ thể. Đổi vai ở lượt sau."
+        "name": "Interviewer",
+        "text": "Đáp lại lời xin lỗi, rồi hỏi “Have you ever …?”. Nếu bạn trả lời “Yes, I have.”, hãy dùng thì quá khứ đơn để hỏi thêm về lần đó."
       },
       {
-        "name": "Vai C · Observer",
-        "text": "Nghe A và B. Ghi hai điểm nhóm làm tốt và một câu có thể sửa. Đọc lại câu đã sửa cùng hai bạn. Sau mỗi lượt, đổi vai A → B → C → A."
+        "name": "Observer",
+        "text": "Nghe hai bạn, ghi hai điểm làm tốt và một câu có thể sửa. Cùng đọc lại câu đã sửa rồi luân phiên đổi vai."
       }
     ],
     "cards": [
       {
         "name": "Bắt buộc · Xin lỗi, khắc phục + 3 thông tin",
         "text": "Nói lời xin lỗi và đưa ra cách khắc phục. Khi kể trải nghiệm, nêu đủ (1) trải nghiệm gì, (2) khi nào, (3) cảm xúc.",
-        "en": "I’m sorry I forgot the photos. I’ll add the digital copies now. I went camping last spring. I felt proud."
+        "en": "I’m really sorry I forgot the photos. I’ll add the digital copies now. I went camping last spring. I felt proud."
       },
       {
         "name": "Mở rộng · 5 thông tin tổng cộng",
@@ -146,7 +146,7 @@ window.__SCENARIO__ = {
     "checks": [
       "Tôi xin lỗi về việc quên ảnh.",
       "Tôi đề xuất một hành động khắc phục cụ thể.",
-      "Tôi kể trải nghiệm gì đã xảy ra.",
+      "Tôi đã kể lại việc mình trải qua.",
       "Tôi nêu thời điểm.",
       "Tôi diễn tả cảm xúc."
     ],
@@ -192,9 +192,9 @@ window.__SCENARIO__ = {
   "stories": [
     {
       "name": "English Summer Course",
-      "text": "I attended an English summer course last July. I felt more confident after my first talk.",
+      "text": "I attended an English summer course last July. I felt more confident after my first talk in class.",
       "ever": "Have you ever attended an English summer course?",
-      "when": "When did you attend it? How did you feel after your first talk?"
+      "when": "When did you attend it? How did you feel after your first talk in class?"
     },
     {
       "name": "Camping Trip",
@@ -204,9 +204,9 @@ window.__SCENARIO__ = {
     },
     {
       "name": "Our School Folk Culture Festival",
-      "text": "I joined our school folk culture festival last month. I tried a folk game and felt excited.",
+      "text": "I took part in our school’s folk culture festival last month. I played a folk game and felt excited.",
       "ever": "Have you ever taken part in a folk culture festival?",
-      "when": "Which game did you try? How did you feel?"
+      "when": "Which game did you play? How did you feel?"
     }
   ]
 };

@@ -1,0 +1,163 @@
+
+/* The existing tour stylesheet also declares these surfaces by element id. */
+html[data-release="5.2"] :is(#activity,#helpDialog),html[data-release="5.2"] .spatial-tour.projector :is(#activity,#helpDialog) {background:#f5f8fd;color:#152f54;border-color:#c6d6e9}
+html[data-release="5.2"] #activity :is(.activityIcon,.activityIcon.tone0,.activityIcon.tone1,.activityIcon.tone2){background:#dce8ff;color:#254d96}
+html[data-release="5.2"] #activity .actType,html[data-release="5.2"] #activity .secondary{background:#edf2fa;color:#264875;border-color:#bfd0e6;--support-text:#405975}
+html[data-release="5.2"] #activity :is(.lessonGrid,.roleBlock,.activityHead,.unit-notes,.order-budget,.studyCards article,.role-task,.station-panel,.choice,.clue){color:#1c385e;border-color:#c5d3e6}
+html[data-release="5.2"] #activity :is(.order-budget,.studyCards article,.role-task,.station-panel,.choice,.clue,.lessonTimer){background:#f7faff}
+html[data-release="5.2"] #activity :is(.choice[aria-pressed=true],.role-task[data-leading=true]){background:#e1ebff;color:#183c7e;border-color:#88a5cd}
+html[data-release="5.2"] #activity :is(.activityHead h2,.roleBlock>h3,.studyCards h4){color:#163660}
+html[data-release="5.2"] .class-tools,html[data-release="5.2"] .school-strip{--tool-surface:#f7faff;--tool-ink:#183456;--tool-muted:#435c7c;--tool-border:#b4c8df;--tool-accent:#214da5;--tool-soft:#e8effb}
+html[data-release="5.2"] #viewer :is(.camera-tools button,.tour-back,.tour-header .options summary){background:#ecf2fbe8;color:#193c75;border-color:#e2edff}
+html[data-release="5.2"] .camera-tools button:focus-visible{outline-color:#ffc247}
+html[data-release="5.2"] #activity .food52-head :is(h3,p),html[data-release="5.2"] #activity .role52>header :is(h3,p){color:white}
+html[data-release="5.2"] #activity .cue52-head h4 {color:#173761}
+html[data-release="5.2"] .food52-pick {transition:transform .16s cubic-bezier(.22,.78,.24,1)}
+.portal-hero .text-cta,.portal-hero .text-cta:visited{color:#fff}
+@media(max-width:530px){
+ html[data-release="5.2"] .school-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:8px 9px;align-items:center}
+ html[data-release="5.2"] .school-brand{gap:5px}.school-brand .brand-seal{display:none}
+ html[data-release="5.2"] .school-brand strong{font-size:clamp(13px,3.5vw,17px);line-height:1.1;max-width:20ch}
+ html[data-release="5.2"] .school-brand small{margin-top:3px;font-size:7px;line-height:1.25;white-space:normal}
+ html[data-release="5.2"] .header-actions{gap:3px}
+ html[data-release="5.2"] .header-actions :is(.ui-button,.options summary){min-height:37px;min-width:34px}
+ html[data-release="5.2"] .header-actions #class-toggle{min-height:37px;min-width:34px;padding:4px}
+ html[data-release="5.2"] .header-actions .real-qr img{width:37px;height:37px}
+ html[data-release="5.2"] .header-actions .options-sheet{width:min(300px,calc(100vw - 24px))}
+}
+
+/* Unit 5 • the supporting line must stay legible inside the blue listening control. */
+html[data-release="5.2"] :is(#activity,#home-counter) .food52 .listen52,
+html[data-release="5.2"] #stage-card #btn-speak {
+  background:#1f489a;color:#fff;border-color:#1f489a;--support-text:rgba(255,255,255,.9);
+}
+html[data-release="5.2"] :is(#activity,#home-counter) .food52 .listen52 .bi>.en-line,
+html[data-release="5.2"] #stage-card #btn-speak .bi>.en-line {color:#fff}
+html[data-release="5.2"] :is(#activity,#home-counter) .food52 .listen52 .bi>.vi-line,
+html[data-release="5.2"] #stage-card #btn-speak .bi>.vi-line {
+  color:rgba(255,255,255,.9)!important;text-shadow:none;font-weight:550;
+}
+html[data-release="5.2"] :is(#activity,#home-counter,#stage-card) .rate52 button[aria-pressed="false"] {
+  background:transparent;color:#254264;box-shadow:none;
+}
+html[data-release="5.2"] :is(#activity,#home-counter,#stage-card) .rate52 button[aria-pressed="true"] {
+  background:#183862;color:#fff;box-shadow:0 1px 3px #142a492d;font-weight:800;
+}
+html[data-release="5.2"] :is(#activity,#home-counter) .food52-recording .play-local52 {
+  margin:6px 0 0;display:block;background:#edf4ff;color:#173d6b;padding:7px 11px;border:1px solid #b7cce1;border-radius:7px;
+}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;max-width:100%;
+  min-height:58px;padding:10px 15px;box-sizing:border-box;text-decoration:none;text-shadow:none;
+  font:650 15px/1.28 "PBC Be Vietnam Pro","Segoe UI",sans-serif;text-align:left;letter-spacing:0;
+  background:#113f55;color:#fff;border:1px solid #113f55;border-radius:11px;
+  box-shadow:0 2px 5px #0c2b4526;transition:background-color .18s ease;
+}
+html[data-release="5.2"] :is(#activity,#home-counter) .food52 a.food52-link {margin:4px 0 14px}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 .pho-title52 {min-width:0}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 strong {
+  display:block;color:inherit;font:750 1em/1.35 "PBC Be Vietnam Pro","Segoe UI",sans-serif;letter-spacing:0;
+}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 small {
+  display:block;font:580 .82em/1.42 var(--sans);color:#e1f3fc;margin-top:1px;
+}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 svg {width:31px;height:31px;flex:0 0 auto;color:#ffcd67}
+html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 .pho-arrow52 {width:19px;height:19px;margin-left:auto;color:inherit}
+html[data-release="5.2"] #hero-stage.portal-hero .hero-content a.pho-action52:not([hidden]) {
+  margin:14px 0 0;background:#fff3d1;border-color:#fff3d1;color:#112f49;box-shadow:0 4px 14px #06162740;
+}
+html[data-release="5.2"] #hero-stage.portal-hero .hero-content a.pho-action52 small {color:#284762}
+html[data-release="5.2"] #hero-stage.portal-hero .hero-content a.pho-action52 svg:not(.pho-arrow52) {color:#a13716}
+html[data-release="5.2"] :is(#activity,#home-counter) a.pho-action52:not([hidden]):hover {background:#14586a}
+html[data-release="5.2"] #hero-stage.portal-hero .hero-content a.pho-action52:not([hidden]):hover {background:#ffda83}
+html[data-release="5.2"] a.pho-action52:focus-visible {outline:3px solid #e8792d;outline-offset:3px}
+@media(max-width:700px){
+  html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52:not([hidden]){
+    gap:9px;padding:9px 10px;font-size:14px;min-height:54px;
+  }
+  html[data-release="5.2"] #hero-stage.portal-hero .hero-content a.pho-action52:not([hidden]){margin-top:11px;flex-shrink:0}
+  html[data-release="5.2"] .portal-hero:has(.pho-action52){height:auto;min-height:clamp(540px,77svh,740px)}
+  html[data-release="5.2"] .portal-hero .hero-content:has(.pho-action52){min-height:inherit;box-sizing:border-box;height:auto}
+  html[data-release="5.2"] :is(#activity,#home-counter,.portal-hero) a.pho-action52 svg {width:25px;height:25px}
+  html[data-release="5.2"] :is(#activity,#home-counter) .food52 a.food52-link{width:100%}
+}
+
+html[data-release="5.2"] :is(#activity,#home-counter) .food52 .listen52 .bi>.vi-line{
+  font-size:max(.86em,12px);line-height:1.42
+}
+
+
+/* One photo per lesson. The old portal hid both the real image and its poster with the same selector. */
+#catalog-grid .cover-link {isolation:isolate}
+#catalog-grid .lesson-spread .cover-link>img.school-poster {
+ position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0;
+ opacity:1;visibility:visible;object-fit:cover;pointer-events:none
+}
+#catalog-grid .cover-link :is(.cover-label,.cover-corner){z-index:1}
+#catalog-grid .light-rim{z-index:2}
+#catalog-grid .grade-7 .cover-link>img.school-poster{object-position:24% center}
+#catalog-grid .grade-9 .cover-link>img.school-poster{object-position:86% center}
+/* The dots indicate checked answers. The navy outline identifies the current question. */
+:is(#stage-card,#activity) .review-nav{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;scroll-margin-top:100px;
+ padding:0 0 13px;margin:0 0 15px;border-bottom:1px solid #cbd8e7
+}
+:is(#stage-card,#activity) .review-label{display:grid;gap:2px;color:#254871;font-size:14px;line-height:1.22;font-weight:750}
+:is(#stage-card,#activity) .review-label .vi-line{display:block;color:#4b627c;font-size:12px;font-weight:500}
+:is(#stage-card,#activity) .review-numbers{display:flex;align-items:center;gap:7px;max-width:100%}
+:is(#stage-card,#activity) .review-index{
+ position:relative;display:grid;place-items:center;min-width:0;width:41px;height:41px;box-sizing:border-box;
+ padding:0;margin:0;border-radius:9px;border:1px solid #becfe3;background:#f7faff;color:#234263;
+ cursor:pointer;font:750 15px/1 var(--sans);box-shadow:none
+}
+:is(#stage-card,#activity) .review-index[aria-current="step"]{
+ color:white;background:#214da5;border-color:#214da5;box-shadow:0 0 0 2px #fff,0 0 0 4px #8aa9d9
+}
+:is(#stage-card,#activity) .review-index:not([aria-current])[data-status="correct"]{background:#ddf4ec;border-color:#78b7a8;color:#0c5548}
+:is(#stage-card,#activity) .review-index:not([aria-current])[data-status="review"]{background:#fff1dc;border-color:#d9a05a;color:#7a3d0a}
+:is(#stage-card,#activity) .review-index:is([data-status="correct"],[data-status="review"])::after{
+ position:absolute;display:grid;place-items:center;right:-3px;top:-4px;box-sizing:border-box;
+ width:15px;height:15px;background:#14705d;color:white;border-radius:50%;border:1px solid white;
+ content:"✓";font:800 10px/1 "Segoe UI",sans-serif
+}
+:is(#stage-card,#activity) .review-index[data-status="review"]::after{content:"!";background:#9c511e}
+:is(#stage-card,#activity) .review-actions{display:flex;align-items:stretch;justify-content:flex-end;gap:12px;flex-wrap:nowrap;margin-top:16px}
+:is(#stage-card,#activity) .review-actions>button,#stage-card #review-last {
+ margin:0;display:inline-flex;align-items:center;justify-content:center;
+ min-height:47px;min-width:0;gap:6px;padding:9px 16px;white-space:normal;text-align:center;
+ font-size:15px;line-height:1.28;box-sizing:border-box;border-radius:10px;cursor:pointer
+}
+html[data-release="5.2"] :is(#stage-card,#activity) .review-prev,
+html[data-release="5.2"] #stage-card #review-results{background:#eef4ff;border:1px solid #a1bade;color:#193d78;box-shadow:none}
+html[data-release="5.2"] :is(#activity,#stage-card) .review-prev .vi-line,
+html[data-release="5.2"] #stage-card #review-results .vi-line{color:#405e87}
+html[data-release="5.2"] #activity .review-quiz .review-next,
+html[data-release="5.2"] #stage-card #btn-next{background:#214da5;color:#fff;border:1px solid #214da5;box-shadow:none}
+html[data-release="5.2"] #activity .review-next .vi-line,html[data-release="5.2"] #stage-card #btn-next .vi-line,
+html[data-release="5.2"] #activity .review-quiz .tour-listen .vi-line{color:rgba(255,255,255,.92)}
+:is(#stage-card,#activity) .review-actions button:disabled{cursor:default;opacity:.58}
+:is(#stage-card,#activity) :is(.review-actions,.review-nav,.tour-model) button:focus-visible{outline:3px solid #b35818;outline-offset:3px}
+#stage-card #review-results{margin-left:auto;padding:6px 12px;font-size:14px}
+#stage-card #review-last{margin-bottom:12px}
+#stage-card #q-prompt.model-complete .en-line{color:#143e65}
+#stage-card #q-opts .opt-btn.is-picked{outline:2px solid #3f6295;outline-offset:1px}
+#activity .review-quiz{scroll-margin-top:16px}
+#activity .review-quiz .quiz-main{min-width:0}
+#activity .review-quiz .review-nav{margin:0 0 10px;padding-bottom:12px;justify-content:space-between}
+#activity .review-quiz .tour-model{display:grid;gap:8px;justify-items:start;margin:13px 0;padding:12px;border-left:4px solid #277766;background:#e8f4f1;border-radius:7px}
+#activity .review-quiz .tour-model>span{font-size:16px;font-weight:650;color:#123c41}
+#activity .review-quiz .tour-listen{color:#fff;cursor:pointer;font-size:13px;border:0;border-radius:7px;padding:8px 12px;background:#1f489a}
+#activity .review-quiz .choice:disabled{opacity:1;cursor:default}
+#activity .review-quiz .review-actions>button{font-size:13px;padding:8px 10px;flex:1 1 0}
+#activity .review-quiz .review-actions .vi-line{font-size:12px}
+#activity .review-quiz .review-actions .bi{max-width:100%}
+#activity .review-quiz .review-actions .en-line{overflow-wrap:anywhere}
+@media(max-width:640px){
+ :is(#stage-card,#activity) .review-actions{gap:8px}
+ #stage-card .review-actions>button{font-size:14px;padding:8px;flex:1 1 0}
+ #stage-card .review-nav{gap:8px 10px}
+ #stage-card .review-label{display:none}
+ #stage-card .review-numbers{width:100%;justify-content:space-between;gap:6px}
+ #stage-card .review-index{width:min(43px,15.9%);height:40px}
+ #stage-card #review-results{margin:4px 0 0;width:100%}
+}

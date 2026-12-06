@@ -21,7 +21,7 @@
     const b=document.createElement('button');b.type='button';b.className=cls;text(b,en,vi);b.addEventListener('click',action);parent.append(b);return b;
   }
   function motion(el, frames) {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames,{duration:320,easing:'ease-out'});
+    if (SchoolRoom.moving) el.animate(frames,{duration:320,easing:'ease-out'});
   }
   const money = value => new Intl.NumberFormat('vi-VN').format(value)+' ₫';
   function menu(parent, data, copy, state) {
@@ -32,7 +32,7 @@
     function show(i, animate) {
       state.food=i;const [name,price,available]=data.prices[i],part=copy.portions[i],vi=copy.portionsVi[i];
       [...picks.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      card.innerHTML='<div class="menu-picture">'+foodArt(i)+'</div><div class="menu-vocab"><h4>'+html(name,copy.menuWords[i])+'</h4><span class="menu-price">'+money(price)+'</span></div><p class="model-line">'+html('How much is '+part+'?','Giá '+vi+' là bao nhiêu?')+'</p><p class="model-line">'+(available?html('I’d like '+part+', please.','Cho mình '+vi+' nhé.'):html('Sorry, the roast chicken is sold out.','Xin lỗi, quầy đã hết gà quay.'))+'</p>';
+      card.innerHTML='<div class="menu-picture">'+foodArt(i)+'</div><div class="menu-vocab"><h4>'+html(name,copy.menuWords[i])+'</h4><span class="menu-price">'+money(price)+'</span></div><p class="model-line">'+html('How much is '+part+'? — It’s '+price.toLocaleString('en-GB')+' dong.','Giá '+vi+' là bao nhiêu? — '+price.toLocaleString('vi-VN')+' đồng.')+'</p><p class="model-line">'+(available?html('I’d like '+part+', please.','Cho mình '+vi+' nhé.'):html('Sorry, the roast chicken is sold out.','Xin lỗi, quầy đã hết gà quay.'))+'</p>';
       if(animate)motion(card.querySelector('.menu-picture'),i>=4?[{transform:'rotate(-5deg)'},{transform:'rotate(3deg)',offset:.56},{transform:'none'}]:[{transform:'perspective(600px) rotateY(-15deg)',opacity:.6},{transform:'none',opacity:1}]);
     }
     data.prices.forEach(([name,price,available],i)=>{
@@ -41,36 +41,58 @@
     });
     show(state.food??1,false);
   }
-  function face(x, jersey, mood, active) {
-    const mouth={worried:'M-9 6q9-8 18 0',sorry:'M-9 6q8-3 16 0',hopeful:'M-9 3q10 9 18 0',pleased:'M-10 2q10 14 20 0'}[mood];
-    return '<g transform="translate('+x+' 62)" opacity="'+(active?1:.62)+'">'+(active?'<circle cy="0" r="38" fill="none" stroke="#e8a554" stroke-width="3" stroke-dasharray="3 4"/>':'')+'<path d="M-34 59q2-33 34-32t35 32" fill="'+jersey+'"/><ellipse cy="-2" rx="23" ry="28" fill="#ecc5a6"/><path d="M-24-5q-4-32 24-31 19 0 25 22-14 1-25-11-8 12-24 20" fill="#314641"/><g fill="#35413e"><circle cx="-8" cy="-4" r="2.3"/><circle cx="9" cy="-4" r="2.3"/></g><path d="'+mouth+'" fill="none" stroke="#733f32" stroke-width="2.6" stroke-linecap="round"/></g>';
+  function resolveStationVisual(baseName, fallbackKey) {
+    const inlineMap = window.__INLINE_TEXTURES__;
+    const fallbackSrc = (inlineMap && inlineMap[fallbackKey]) ? inlineMap[fallbackKey] : fallbackKey;
+    const candidates = ['webp', 'gif', 'png', 'jpg'].map((ext) => '../../assets/stations/' + baseName + '.' + ext);
+    return { candidates, fallbackSrc };
+  }
+  function mountStationSlot(container, baseName, fallbackKey, captionText, rolesHtml) {
+    const { candidates, fallbackSrc } = resolveStationVisual(baseName, fallbackKey);
+    container.innerHTML =
+      '<div class="station-media-slot">' +
+        '<img class="station-media-img" alt="" decoding="async">' +
+        '<div class="station-media-hud">' +
+          '<div class="station-media-badges">' + rolesHtml + '</div>' +
+          '<div class="station-media-caption">' + captionText + '</div>' +
+        '</div>' +
+      '</div>';
+    const img = container.querySelector('.station-media-img');
+    let idx = 0;
+    const tryNext = () => {
+      if (idx < candidates.length) {
+        img.src = candidates[idx++];
+      } else {
+        img.onerror = null;
+        img.src = fallbackSrc;
+      }
+    };
+    img.onerror = tryNext;
+    tryNext();
   }
   const turns=[
-    ['Partner','We present in ten minutes. What can we do?','Mười phút nữa nhóm mình thuyết trình. Mình làm gì được?','Ask about a solution','Hỏi cách giải quyết','worried'],
-    ['You','I’m sorry I forgot the photos.','Mình xin lỗi vì đã quên ảnh.','I’m sorry I …','Xin lỗi về việc mình đã làm','sorry'],
-    ['You','I’ll put the digital copies on the slides now.','Mình sẽ đưa ảnh số lên slide ngay.','I’ll + verb','Đề xuất cách khắc phục','hopeful'],
-    ['Partner','Thanks. That will help us finish on time.','Cảm ơn bạn. Như vậy nhóm mình sẽ kịp giờ.','Thanks. That will …','Đón nhận đề xuất','pleased']
+    ['Partner','We present in ten minutes. What can we do?','Mười phút nữa nhóm mình thuyết trình. Bây giờ chúng mình làm gì đây?','Ask about a solution','Hỏi cách giải quyết','worried'],
+    ['You','I’m really sorry I forgot the photos.','Mình thật sự xin lỗi vì đã quên mang ảnh.','I’m really sorry …','Nói rõ lý do xin lỗi','sorry'],
+    ['You','I’ll put the digital copies on the slides now.','Mình sẽ chèn ảnh số vào bài trình chiếu ngay.','I’ll + base verb','Đề xuất cách khắc phục','hopeful'],
+    ['Partner','That’s okay. Thanks for adding the photos.','Không sao đâu. Cảm ơn bạn đã chèn ảnh nhé.','That’s okay. / No problem.','Đáp lại lời xin lỗi','pleased']
   ];
   function apology(parent,state) {
-    const box=panel(parent,'Repair the conversation','Luyện xin lỗi và đáp lời');
+    const box=panel(parent,'Apologising and responding','Luyện xin lỗi và đáp lời');
     const layout=document.createElement('div');layout.className='dialogue-exhibit';box.append(layout);
     const picture=document.createElement('div');picture.className='cast-art';
     const speech=document.createElement('div');speech.className='speech-panel';speech.setAttribute('aria-live','polite');
     const line=document.createElement('div');line.className='turn-picks';box.append(line);layout.append(picture,speech);
     function show(i,animate) {
-      state.turn=i;const [who,en,vi,form,meaning,mood]=turns[i],right=who==='You';
-      const previous=picture.querySelector('svg:not(.previous-expression)');
-      picture.innerHTML=art('<path d="M24 116h192" stroke="#a9bfb2" stroke-width="2"/>'+face(69,'#428678',right?'worried':mood,!right)+face(169,'#c58352',right?mood:'hopeful',right));
-      if(animate && previous && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        previous.classList.add('previous-expression');picture.append(previous);
-        const fade=previous.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});
-        fade.onfinish=()=>previous.remove();
-      }
+      state.turn=i;const [who,en,vi,form,meaning]=turns[i],right=who==='You';
+      const badges =
+        '<span class="station-role-chip' + (!right ? ' is-active' : '') + '">Partner</span>' +
+        '<span class="station-role-chip' + (right ? ' is-active' : '') + '">You</span>';
+      mountStationSlot(picture, 'g9_apology_corner', 'assets/images/Lop_hoc_1_v2.webp', escape(who) + ' · ' + html(form, meaning), badges);
       speech.innerHTML='<span class="eyebrow">'+escape(who)+'</span><p class="model-line">'+html(en,vi)+'</p><p class="language-key">'+html(form,meaning)+'</p>';
       [...line.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       if(animate)motion(speech,[{transform:'translateY(5px)',opacity:.4},{transform:'none',opacity:1}]);
     }
-    [['Ask','Hỏi'],['Apologise','Xin lỗi'],['Offer help','Đề xuất'],['Respond','Đáp lời']].forEach(([en,vi],i)=>button(line,en,vi,()=>show(i,true)));
+    [['Ask','Hỏi'],['Apologise','Xin lỗi'],['Offer a solution','Đề xuất cách khắc phục'],['Respond','Đáp lời']].forEach(([en,vi],i)=>button(line,en,vi,()=>show(i,true)));
     show(state.turn??0,false);
   }
   function memoryArt(i) {
@@ -87,7 +109,7 @@
     function choose(i,animate) {
       state.story=i;const story=data.stories[i],vi=copy.stories[i];
       [...grid.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      detail.innerHTML='<p class="language-key">'+html(vi[3],vi[4])+'</p><p class="model-line">'+html(story.ever,vi[1])+'</p><p>'+html(story.text,vi[0])+'</p><p>'+html(story.when,vi[2])+'</p>';
+      detail.innerHTML='<p class="language-key">'+html(vi[3],vi[4])+'</p><p class="model-line">'+html(story.ever,vi[1])+'</p><p>'+html('Yes, I have. '+story.text,(i===1?'Mình đi rồi. ':'Mình từng tham gia rồi. ')+vi[0])+'</p><p>'+html(story.when,vi[2])+'</p>';
       if(animate)motion(detail,[{transform:'translateY(6px)',opacity:.6},{transform:'none',opacity:1}]);
     }
     data.stories.forEach((story,i)=>{const b=button(grid,story.name,copy.storyVi[i],()=>choose(i,true),'memory-card');b.insertAdjacentHTML('afterbegin',memoryArt(i));});

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Góc giáo viên · Duyệt bài</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192c2c;
+      --muted: #516563;
+      --line: #cddbd7;
+      --paper: #f4f7f4;
+      --accent: #176458;
+      --error: #98332d;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); overflow-wrap: anywhere; }
+    header, main { width: min(1060px, calc(100% - 32px)); margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 24px 0 17px; border-bottom: 1px solid var(--line); }
+    header strong { color: var(--accent); }
+    header a { color: var(--accent); font-weight: 650; text-underline-offset: 4px; }
+    main { padding: 26px 0 42px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.75rem); line-height: 1.08; letter-spacing: -.025em; }
+    h2 { font-size: 1.25rem; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, input, select { min-height: 44px; }
+    button, input, select, textarea { border: 1px solid #9dafab; border-radius: 8px; }
+    button { padding: 7px 12px; background: white; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid #217d6c; outline-offset: 3px; }
+    input, select, textarea { width: 100%; padding: 7px 9px; background: white; }
+    textarea { min-height: 66px; resize: vertical; display: block; }
+    label { display: grid; gap: 5px; font-weight: 650; min-width: 0; }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .surface { background: white; border: 1px solid var(--line); border-radius: 17px; }
+    .auth { width: min(100%, 440px); margin: 6vh auto 0; padding: clamp(18px, 6vw, 34px); }
+    .auth form { display: grid; gap: 13px; margin-top: 19px; }
+    .auth p, .secondary { color: var(--muted); }
+    .board-title, .card-head, .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .board-title, .card-head { justify-content: space-between; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; padding: 15px; margin: 18px 0 12px; }
+    .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 14px; margin-top: 12px; align-items: start; }
+    .card { padding: 15px; }
+    .card h3 { font-size: 1.12rem; }
+    .card .primary[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+    .card fieldset { display: grid; gap: 12px; padding: 0; border: 0; margin: 12px 0 0; min-inline-size: 0; }
+    .pill { font-size: .84rem; font-weight: 700; border-radius: 99px; padding: 4px 9px; background: #f6edd2; color: #654712; }
+    .pill[data-state="DaDuyet"] { background: #dcf1e6; color: #16513d; }
+    .pill[data-state="CanSua"] { background: #fae6e2; color: #842c22; }
+    .metrics { font-weight: 700; margin-top: 7px; }
+    .status { margin: 10px 0; color: var(--muted); }
+    .status:empty { display: none; }
+    .status[data-error="true"] { color: var(--error); }
+    .empty { padding: 22px; color: var(--muted); }
+    dialog { width: min(940px, calc(100% - 28px)); max-height: 92vh; padding: 13px; color: var(--ink); }
+    dialog::backdrop { background: rgb(20 31 29 / .7); }
+    dialog img { display: block; max-width: 100%; max-height: 74vh; margin: 8px auto 0; object-fit: contain; }
+    .showcase { position: fixed; z-index: 10; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(7px, 2vh, 19px); background: #101e23; color: #fff; padding: clamp(12px, 3vw, 42px); overflow: auto; }
+    .showcase button { color: #fff; background: #213a42; border-color: #729094; }
+    .showcase .status { color: #d3e5e6; }
+    .slide { min-height: 0; display: grid; align-content: start; text-align: center; gap: 8px; }
+    .slide h1 { font-size: clamp(1.7rem, 4.5vw, 4.1rem); }
+    .slide p { font-size: clamp(1rem, 2.5vw, 1.9rem); color: #d3e5e6; }
+    .slide img { min-height: 0; width: 100%; height: min(62vh, 900px); object-fit: contain; margin: 0 auto; }
+    .slide-controls { justify-content: center; }
+    @media (max-height: 570px) { .slide img { height: 48vh; } }
+  </style>
+</head>
+<body>
+  <div id="review-chrome">
+    <header>
+      <strong>Góc giáo viên</strong>
+      <a href="./portal_index.html">← Về Cổng Học Liệu</a>
+    </header>
+    <main>
+      <section class="auth surface" id="auth" aria-labelledby="auth-title">
+        <h1 id="auth-title">Duyệt bài học sinh</h1>
+        <form id="pin-form">
+          <label>Mã PIN giáo viên <input id="pin" type="password" required maxlength="128" autocomplete="off"></label>
+          <button class="primary" id="unlock" type="submit">Mở bảng duyệt</button>
+        </form>
+        <p class="status" id="auth-status" role="status"></p>
+      </section>
+
+      <section id="board" hidden aria-labelledby="board-title">
+        <div class="board-title">
+          <h1 id="board-title" tabindex="-1">Bảng duyệt bài</h1>
+          <div class="toolbar">
+            <button type="button" id="refresh">Tải lại</button>
+            <button type="button" id="project" class="primary">Chiếu lớp</button>
+            <button type="button" id="lock">Khoá lại</button>
+          </div>
+        </div>
+        <div class="filters surface">
+          <label>Lớp <select id="filter-class"></select></label>
+          <label>Bài học <select id="filter-lesson"></select></label>
+          <label>Trạng thái
+            <select id="filter-status">
+              <option value="">Tất cả trạng thái</option>
+              <option value="ChoDuyet">Chờ duyệt</option>
+              <option value="DaDuyet">Đã duyệt</option>
+              <option value="CanSua">Cần sửa</option>
+            </select>
+          </label>
+        </div>
+        <p class="status" id="board-status" role="status"></p>
+        <div class="list" id="review-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="surface" id="photo-dialog" aria-labelledby="photo-title">
+    <div class="card-head">
+      <h2 id="photo-title">Ảnh sản phẩm</h2>
+      <button id="close-photo" type="button" autofocus>Đóng ảnh</button>
+    </div>
+    <p class="status" id="photo-status" role="status"></p>
+    <img id="photo" alt="Ảnh sản phẩm đã tải lên" hidden>
+  </dialog>
+
+  <section class="showcase" id="showcase" hidden aria-label="Chế độ chiếu lớp">
+    <div class="board-title">
+      <strong>Chiếu lớp</strong>
+      <button type="button" id="exit-showcase">Thoát chiếu lớp</button>
+    </div>
+    <div class="slide" id="slide" aria-live="polite">
+      <h1 id="slide-title"></h1>
+      <p id="slide-caption"></p>
+      <p class="status" id="slide-status" role="status"></p>
+      <img id="slide-photo" alt="Ảnh sản phẩm đã duyệt" hidden>
+    </div>
+    <div class="slide-controls toolbar">
+      <button type="button" id="slide-prev">← Bài trước</button>
+      <span id="slide-position"></span>
+      <button type="button" id="slide-next">Bài sau →</button>
+    </div>
+  </section>
+
+  <script src="./assets/config/submission_config.js"></script>
+  <script src="./assets/submission-v5_3.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const api = window.StudentSubmissions;
+      const $ = id => document.getElementById(id);
+      const statusLabels = { ChoDuyet: 'Chờ duyệt', DaDuyet: 'Đã duyệt', CanSua: 'Cần sửa' };
+      const classes = ['7/2', '9/4', '9/6'];
+      const noteDrafts = new Map();
+      const pinField = $('pin');
+      const imageDialog = $('photo-dialog');
+      const stage = $('showcase');
+      let session = null;
+      let signIn = 0;
+      let photoRequest = 0;
+      let projection = null;
+      let hadFullscreen = false;
+
+      function text(id, value, failed = false) {
+        const element = $(id);
+        element.textContent = value;
+        element.dataset.error = String(failed);
+      }
+
+      function clearImage(id) {
+        const image = $(id);
+        image.hidden = true;
+        image.removeAttribute('src');
+      }
+
+      function node(tag, value, className) {
+        const element = document.createElement(tag);
+        if (value) element.textContent = value;
+        if (className) element.className = className;
+        return element;
+      }
+
+      function button(label, action, className) {
+        const element = node('button', label, className);
+        element.type = 'button';
+        element.addEventListener('click', action);
+        return element;
+      }
+
+      function selection() {
+        const classroom = $('filter-class').value;
+        const lesson = $('filter-lesson').value;
+        return item => (!classroom || item.Lop === classroom) && (!lesson || item.BaiHoc === lesson);
+      }
+
+      function options(id, values, all) {
+        const select = $(id);
+        const previous = select.value;
+        select.replaceChildren(new Option(all, ''), ...values.map(value => new Option(value, value)));
+        if (values.includes(previous)) select.value = previous;
+      }
+
+      function updateFilters() {
+        const items = session.items;
+        const classrooms = [...new Set([...classes, ...items.map(item => item.Lop).filter(Boolean)])];
+        const lessons = [...new Set(items.map(item => item.BaiHoc).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+        options('filter-class', classrooms, 'Tất cả lớp');
+        options('filter-lesson', lessons, 'Tất cả bài học');
+      }
+
+      function displayTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        return minutes + ' phút ' + (seconds % 60) + ' giây';
+      }
+
+      async function request(current, action, data = {}) {
+        try {
+          return await api.request({ action, pin: current.pin, ...data });
+        } catch (problem) {
+          if (current === session && problem.code === 'UNAUTHORIZED') lock(problem.message);
+          throw problem;
+        }
+      }
+
+      function card(item, current) {
+        const article = node('article', '', 'card surface');
+        const heading = node('div', '', 'card-head');
+        const badge = node('span', statusLabels[item.TrangThaiDuyet] || 'Chưa rõ', 'pill');
+        badge.dataset.state = item.TrangThaiDuyet;
+        heading.append(node('h3', item.HoVaTen), badge);
+        const meta = [item.Lop, item.Nhom, item.BaiHoc].filter(Boolean).join(' · ');
+        article.append(heading, node('p', meta, 'secondary'),
+          node('p', item.DiemSo + '/10 · ' + displayTime(item.ThoiGianLam), 'metrics'));
+
+        const controls = node('fieldset');
+        const actions = node('div', '', 'toolbar');
+        const label = node('label', 'Nhận xét giáo viên');
+        const note = node('textarea');
+        note.rows = 2;
+        note.maxLength = 500;
+        note.value = noteDrafts.get(item.MaBaiNop) ?? item.NhanXetGiaoVien ?? '';
+        note.addEventListener('input', () => noteDrafts.set(item.MaBaiNop, note.value));
+        label.append(note);
+
+        async function save(action, backToPending, buttonIndex) {
+          controls.disabled = true;
+          text('board-status', 'Đang lưu thay đổi…');
+          try {
+            const data = { MaBaiNop: item.MaBaiNop, NhanXetGiaoVien: note.value };
+            if (backToPending) data.TrangThaiDuyet = 'ChoDuyet';
+            const result = await request(current, action, data);
+            if (current !== session) return;
+            const index = current.items.findIndex(entry => entry.MaBaiNop === item.MaBaiNop);
+            current.items[index] = result.item;
+            noteDrafts.delete(item.MaBaiNop);
+            render(item.MaBaiNop, buttonIndex, 'Đã lưu thay đổi.');
+          } catch (problem) {
+            if (current === session) text('board-status', problem.message, true);
+          } finally {
+            controls.disabled = false;
+          }
+        }
+
+        const reviewActions = [
+          ['Duyệt', 'approve', 'DaDuyet', false],
+          ['Chờ duyệt', 'note', 'ChoDuyet', true],
+          ['Cần sửa', 'reject', 'CanSua', false],
+        ];
+        reviewActions.forEach(([title, action, state, pending], index) => {
+          const control = button(title, () => save(action, pending, index), action === 'approve' ? 'primary' : '');
+          control.setAttribute('aria-pressed', String(item.TrangThaiDuyet === state));
+          actions.append(control);
+        });
+        const noteActions = node('div', '', 'toolbar');
+        noteActions.append(button('Lưu nhận xét', () => save('note', false, 3)));
+        if (item.CoAnh) noteActions.append(button('Xem ảnh', () => showPhoto(item, current)));
+        controls.append(actions, label, noteActions);
+        article.append(controls);
+        return article;
+      }
+
+      function render(focusId, buttonIndex, notice) {
+        if (!session) return;
+        const matches = selection();
+        const status = $('filter-status').value;
+        const items = session.items.filter(item => matches(item) && (!status || item.TrangThaiDuyet === status));
+        const list = $('review-list');
+        const cards = items.map(item => card(item, session));
+        list.replaceChildren(...cards);
+        if (!items.length) list.append(node('p', 'Chưa có bài khớp với bộ lọc.', 'empty surface'));
+        text('board-status', (notice ? notice + ' ' : '') + 'Đang hiển thị ' + items.length + ' bài.');
+        if (focusId) {
+          const index = items.findIndex(item => item.MaBaiNop === focusId);
+          const focus = index < 0 ? $('filter-status') : cards[index].querySelectorAll('button')[buttonIndex];
+          focus?.focus();
+        }
+      }
+
+      function stopProjector(restoreFocus = true) {
+        if (!projection) return;
+        projection = null;
+        stage.hidden = true;
+        $('review-chrome').hidden = false;
+        clearImage('slide-photo');
+        ['slide-title', 'slide-caption', 'slide-status', 'slide-position'].forEach(id => text(id, ''));
+        if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
+        hadFullscreen = false;
+        if (restoreFocus && session) $('project').focus();
+      }
+
+      function lock(message = '') {
+        session = null;
+        signIn++;
+        photoRequest++;
+        noteDrafts.clear();
+        stopProjector(false);
+        if (imageDialog.open) imageDialog.close();
+        clearImage('photo');
+        text('photo-status', '');
+        $('review-list').replaceChildren();
+        $('filter-class').replaceChildren();
+        $('filter-lesson').replaceChildren();
+        $('filter-status').value = '';
+        $('board').hidden = true;
+        $('auth').hidden = false;
+        $('unlock').disabled = false;
+        $('refresh').disabled = false;
+        pinField.value = '';
+        pinField.disabled = false;
+        text('auth-status', message, Boolean(message));
+      }
+
+      async function showPhoto(item, current) {
+        const sequence = ++photoRequest;
+        clearImage('photo');
+        text('photo-status', 'Đang tải ảnh…');
+        imageDialog.showModal();
+        try {
+          const image = await request(current, 'image', { MaBaiNop: item.MaBaiNop });
+          if (current !== session || sequence !== photoRequest || !imageDialog.open) return;
+          $('photo').src = api.imageDataUrl(image);
+          $('photo').hidden = false;
+          text('photo-status', '');
+        } catch (problem) {
+          if (current === session && sequence === photoRequest) text('photo-status', problem.message, true);
+        }
+      }
+
+      async function paintSlide(run) {
+        const turn = ++run.turn;
+        const item = run.items[run.index];
+        clearImage('slide-photo');
+        text('slide-title', item?.BaiHoc || 'Chưa có bài đã duyệt');
+        text('slide-caption', item ? ['Lớp ' + item.Lop, item.Nhom].filter(Boolean).join(' · ') : '');
+        text('slide-position', item ? (run.index + 1) + ' / ' + run.items.length : '');
+        $('slide-prev').disabled = run.index <= 0;
+        $('slide-next').disabled = run.index + 1 >= run.items.length;
+        text('slide-status', '');
+        if (!item?.CoAnh) return;
+        text('slide-status', 'Đang tải ảnh…');
+        try {
+          const image = await request(run.session, 'image', { MaBaiNop: item.MaBaiNop, approvedOnly: true });
+          if (run !== projection || turn !== run.turn) return;
+          $('slide-photo').src = api.imageDataUrl(image);
+          $('slide-photo').hidden = false;
+          text('slide-status', '');
+        } catch (problem) {
+          if (run === projection && turn === run.turn) text('slide-status', problem.message, true);
+        }
+      }
+
+      async function startProjector() {
+        if (!session || projection) return;
+        const run = { session, items: [], index: 0, turn: 0 };
+        projection = run;
+        const matches = selection();
+        $('review-chrome').hidden = true;
+        stage.hidden = false;
+        $('slide-prev').disabled = $('slide-next').disabled = true;
+        text('slide-title', 'Chiếu bài đã duyệt');
+        text('slide-status', 'Đang tải danh sách…');
+        $('exit-showcase').focus();
+        stage.requestFullscreen?.().catch(() => {});
+        try {
+          const result = await request(run.session, 'list', { approvedOnly: true });
+          if (projection !== run) return;
+          run.items = result.items.filter(item => item.TrangThaiDuyet === 'DaDuyet' && matches(item));
+          paintSlide(run);
+        } catch (problem) {
+          if (projection === run) text('slide-status', problem.message, true);
+        }
+      }
+
+      function moveSlide(offset) {
+        if (!projection) return;
+        const next = projection.index + offset;
+        if (next < 0 || next >= projection.items.length) return;
+        projection.index = next;
+        paintSlide(projection);
+      }
+
+      $('pin-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if ($('unlock').disabled) return;
+        const attempt = ++signIn;
+        const pin = pinField.value;
+        $('unlock').disabled = pinField.disabled = true;
+        text('auth-status', 'Đang kiểm tra mã PIN…');
+        try {
+          const result = await api.request({ action: 'list', pin });
+          if (attempt !== signIn) return;
+          session = { pin, items: result.items };
+          pinField.value = '';
+          $('auth').hidden = true;
+          $('board').hidden = false;
+          updateFilters();
+          render();
+          $('board-title').focus();
+        } catch (problem) {
+          if (attempt === signIn) {
+            text('auth-status', problem.message, true);
+            pinField.select();
+          }
+        } finally {
+          if (attempt === signIn) $('unlock').disabled = pinField.disabled = false;
+        }
+      });
+
+      $('refresh').addEventListener('click', async () => {
+        const current = session;
+        if (!current) return;
+        $('refresh').disabled = true;
+        text('board-status', 'Đang tải lại…');
+        try {
+          const result = await request(current, 'list');
+          if (current !== session) return;
+          current.items = result.items;
+          updateFilters();
+          render();
+        } catch (problem) {
+          if (current === session) text('board-status', problem.message, true);
+        } finally {
+          if (current === session) $('refresh').disabled = false;
+        }
+      });
+
+      ['filter-class', 'filter-lesson', 'filter-status'].forEach(id => $(id).addEventListener('change', () => render()));
+      $('lock').addEventListener('click', () => { lock(); pinField.focus(); });
+      $('project').addEventListener('click', startProjector);
+      $('exit-showcase').addEventListener('click', () => stopProjector());
+      $('slide-prev').addEventListener('click', () => moveSlide(-1));
+      $('slide-next').addEventListener('click', () => moveSlide(1));
+      $('close-photo').addEventListener('click', () => imageDialog.close());
+      imageDialog.addEventListener('close', () => { photoRequest++; clearImage('photo'); text('photo-status', ''); });
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement === stage) hadFullscreen = true;
+        else if (hadFullscreen) stopProjector();
+      });
+      document.addEventListener('keydown', event => {
+        if (!projection) return;
+        if (event.key === 'Escape') stopProjector();
+        if (event.key === 'ArrowLeft') moveSlide(-1);
+        if (event.key === 'ArrowRight') moveSlide(1);
+      });
+      window.addEventListener('pageshow', event => { if (event.persisted) lock(); });
+      try {
+        if (!api.endpoint()) text('auth-status', 'Cổng nộp bài đang ở chế độ thử nghiệm cục bộ. Hãy cấu hình URL Apps Script để duyệt bài.');
+      } catch (problem) {
+        text('auth-status', problem.message, true);
+      }
+    })();
+  </script>
+</body>
+</html>

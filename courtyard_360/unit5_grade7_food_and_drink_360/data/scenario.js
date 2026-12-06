@@ -39,15 +39,15 @@ window.__SCENARIO__ = {
     ],
     [
       "Lemonade",
-      15000,
+      20000,
       true
     ]
   ],
   "wallPrompt": "Chọn cụm từ phù hợp để hoàn thành câu hỏi.",
   "wallLabel": "GỌI MÓN",
-  "wallNext": "Sang Food Stall",
-  "roleNext": "Sang Role-play Corner",
-  "videoPrompt": "Bạn có 50.000đ. Quầy vừa hết một món. Đọc lời thoại hoặc nghe bản thu của giáo viên, rồi chọn cách gọi món.",
+  "wallNext": "Đến Quầy gọi món",
+  "roleNext": "Đến Góc đóng vai",
+  "videoPrompt": "Hãy nghe hoặc đọc hội thoại ở nhà hàng. Sau đó, tại hội chợ trường, bạn có 50.000 đồng để gọi một món ăn và một đồ uống. Quầy đã hết gà quay.",
   "videoLabel": "Hội thoại tại quầy ẩm thực",
   "continueLabel": "Tiếp tục chọn món →",
   "posterAlt": "Phòng học tại Trường THCS Phan Bội Châu",
@@ -60,26 +60,26 @@ window.__SCENARIO__ = {
         "ok": true,
         "fb": [
           "Bạn chọn một bát phở bò và một ly nước cam, cả hai đều còn hàng.",
-          "A bowl of beef noodle soup và a glass of orange juice nêu rõ khẩu phần. Could I have …, please? là cách gọi lịch sự.",
+          "A bowl of beef noodle soup và a glass of orange juice nêu rõ khẩu phần. Dùng “Could I have …, please?” để gọi món lịch sự.",
           "35.000đ + 15.000đ = 50.000đ. Bạn dùng vừa hết ngân sách."
         ]
       },
       {
-        "en": "Give me two waters and many beef soup. How many money?",
+        "en": "Could I have a bowl of beef noodle soup and two bottles of mineral water, please?",
         "ok": false,
         "fb": [
-          "Bạn muốn gọi nước và phở bò rồi hỏi tổng giá. Ở quán ăn, two waters đôi khi là cách nói tắt thân mật cho hai suất hoặc hai chai nước.",
-          "Trong bài này, dùng two bottles of water và a bowl of beef noodle soup để nêu đơn vị. Soup và money là danh từ không đếm được trong các câu này. Hỏi lượng tiền: How much money? Hỏi giá cả đơn: How much are they?",
-          "Give me … nghe như ra lệnh. Thử “Could I have a bowl of beef noodle soup and a bottle of water, please? How much are they?” Một bát và một chai hết 45.000đ; nếu gọi hai chai, tổng là 55.000đ."
+          "Bạn gọi một bát phở bò và hai chai nước khoáng.",
+          "Two bottles of mineral water là hai chai nước khoáng. Dùng How many để hỏi số chai và How much để hỏi giá.",
+          "35.000 + 2 × 10.000 = 55.000 đồng. Nếu chỉ gọi một chai thì tổng tiền là 45.000 đồng."
         ]
       },
       {
-        "en": "OK.",
+        "en": "Could I have a portion of roast chicken and a bottle of mineral water, please?",
         "ok": false,
         "fb": [
-          "Bạn đã nghe thông báo hết món.",
-          "OK là một lời đáp ngắn hợp lệ. Dùng I’d like … hoặc Could I have …? để nói tiếp.",
-          "Người bán vẫn cần biết bạn chọn món ăn và đồ uống nào."
+          "Bạn gọi gà quay và nước khoáng.",
+          "Could I have …, please? là cách gọi món lịch sự.",
+          "Tổng tiền là 50.000 đồng, nhưng quầy đã hết gà quay. Hãy chọn một món còn bán."
         ]
       }
     ]
@@ -88,14 +88,14 @@ window.__SCENARIO__ = {
     "time": "2 phút + 30 giây",
     "heading": "Một lượt mua, một lượt bán",
     "instruction": "Đóng vai trong 1 phút, sau đó đổi vai thêm 1 phút. Dùng bảng giá của quầy và chọn một trong hai thẻ tình huống giả định bên dưới. Sau 2 phút, dùng 30 giây để sửa cách gọi đơn vị hoặc cách hỏi giá và nói lại.",
-    "model": "“How much is a bowl of beef noodle soup?” · “How many bottles of water would you like?”",
+    "model": "How much is a bowl of beef noodle soup? — It’s 35,000 dong. How many bottles of water would you like? — One, please.",
     "roles": [
       {
         "name": "A · Customer",
         "text": "Bạn có 50.000đ. Khi quầy hết gà quay, hãy gọi một món ăn và một đồ uống còn hàng, hỏi tổng tiền và cảm ơn."
       },
       {
-        "name": "B · Seller",
+        "name": "B · Waiter",
         "text": "Báo hết gà quay, giới thiệu món còn hàng và báo giá theo thực đơn. Nếu khách hỏi thành phần, hãy đề nghị kiểm tra với người phụ trách quầy."
       }
     ],
@@ -165,7 +165,7 @@ window.__SCENARIO__ = {
       ]
     },
     {
-      "question": "_____ bottles of water do we need?",
+      "question": "_____ bottles of water would you like?",
       "answers": [
         "How much",
         "How many"
@@ -174,7 +174,7 @@ window.__SCENARIO__ = {
       "example": "Two bottles of water, please.",
       "hint": "Water không đếm được, nhưng bottle là đơn vị đếm được. Two bottles of water nghĩa là hai chai nước.",
       "good": [
-        "Bạn đang hỏi cần bao nhiêu chai nước.",
+        "Bạn hỏi khách muốn dùng bao nhiêu chai nước.",
         "How many đi với danh từ đếm được số nhiều bottles.",
         "Bạn có thể gọi hai chai bằng câu “Two bottles of water, please.”"
       ],
@@ -208,7 +208,7 @@ window.__SCENARIO__ = {
         "end": 18.6,
         "who": "Waiter",
         "en": "Certainly. Our beef broth is stewed fresh every morning, and the spring rolls are nice and crispy. Would you like anything to drink?",
-        "vi": "Chắc chắn rồi. Nước dùng bò được ninh tươi mỗi sáng, còn nem rán thì giòn rụm. Bạn có muốn gọi thêm đồ uống không?"
+        "vi": "Vâng ạ. Nhà hàng ninh nước dùng phở bò mỗi sáng, còn nem rán thì giòn rụm. Bạn có muốn uống gì không?"
       },
       {
         "start": 18.6,
@@ -222,14 +222,14 @@ window.__SCENARIO__ = {
         "end": 27.6,
         "who": "Waiter",
         "en": "It's 20,000 dong. Would you like it with a little sugar or lots of ice?",
-        "vi": "20.000 đồng ạ. Bạn muốn ít đường hay nhiều đá?"
+        "vi": "20.000 đồng một ly ạ. Bạn muốn cho một ít đường hay nhiều đá?"
       },
       {
         "start": 27.6,
         "end": 31.8,
         "who": "Customer",
         "en": "Just a little sugar and a little ice, please. Thank you.",
-        "vi": "Chỉ một ít đường và một ít đá thôi nhé. Cảm ơn bạn."
+        "vi": "Cho mình một ít đường và một ít đá thôi nhé. Cảm ơn bạn."
       }
     ],
     "label": "Hội thoại tại quầy ẩm thực",

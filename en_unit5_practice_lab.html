@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-release="5.2">
 <head><link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Unit 5 English Interactive Practice — GDPT 2018</title>
+  <title>Unit 5 · Practice Lab · Phan Boi Chau Secondary School</title>
   <style>
     :root {
       --bg: #f6f3eb;
@@ -301,8 +301,7 @@
         .opt-btn, .field label, .field input, #sum-line, .speak-lock, .pronounce-head, .pronounce-line, .rhythm-chips span, .feedback) { font-size: 24px; }
     body[data-mode="projector"] :is(.q-prompt, h1) { font-size: clamp(26px, 2.4vw, 36px); }
     body[data-mode="projector"] .stat-v { font-size: 28px; }
-    #save-msg[data-error="true"] { color: var(--err); }
-    #voice-msg:empty, #save-msg:empty { display: none; }
+    #voice-msg:empty { display: none; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; transform: none !important; }
@@ -314,44 +313,35 @@
       .actions { width: 100%; justify-content: flex-start; }
     }
   </style>
-<link rel="stylesheet" href="assets/lesson-language.css"><script src="assets/lesson-language.js"></script>
-</head>
-<body data-mode="selfstudy">
-  <div class="studio-backdrop" aria-hidden="true">
-    <div class="bg-photo" id="bg-photo"></div>
-    <div class="bg-scrim"></div>
-  </div>
-  <canvas id="fx-canvas" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <header class="topbar">
-      <div>
-        <h1 id="page-title">Unit 5: Food &amp; Drink — Interactive Practice (Lớp 7)</h1>
-        <p class="sub"><span class="bi"><span class="en-line" lang="en">Practise five questions and save your group’s score.</span><span class="vi-line" lang="vi">Luyện năm câu rồi lưu điểm nhóm về cổng học liệu.</span></span></p>
-      </div>
-      <div class="actions">
-        <a class="btn" href="./portal_index.html"><span class="bi"><span class="en-line" lang="en">← Learning Portal</span><span class="vi-line" lang="vi">← Cổng Học Liệu</span></span></a>
-        <button type="button" class="btn" id="btn-mode" aria-keyshortcuts="P" aria-pressed="false"><span class="bi"><span class="en-line" lang="en">Projector (P)</span><span class="vi-line" lang="vi">Chế độ: Tự học (P)</span></span></button>
-        <button type="button" class="btn" id="btn-sound" aria-keyshortcuts="M" aria-pressed="true"><span class="bi"><span class="en-line" lang="en">Audio: On (M)</span><span class="vi-line" lang="vi">Âm thanh: Bật (M)</span></span></button>
-        <button type="button" id="vi-toggle" class="btn" aria-keyshortcuts="V" aria-pressed="true" title="Vietnamese support (V)">VI: On</button>
-      </div>
-    </header>
+<link rel="stylesheet" href="assets/v5_2/language.css"><script src="assets/lesson-language.js"></script>
+<link rel="stylesheet" href="./assets/classroom-tools.css"><script src="./assets/classroom-tools-v5_1.js"></script>
+<link rel="stylesheet" href="assets/qr-dialog.css"><link rel="stylesheet" href="assets/daylight.css"><link rel="stylesheet" href="assets/practice-daylight.css"><script defer src="assets/qr-dialog.js"></script><link rel="stylesheet" href="assets/v5_2/theme.css"><link rel="stylesheet" href="assets/v5_2/finishes.css"><link rel="stylesheet" href="./assets/submission-v5_3.css"></head>
+<body data-mode="selfstudy" class="practice"><svg xmlns="http://www.w3.org/2000/svg" class="craft-symbols" aria-hidden="true"><symbol id="craft-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v13c-3-1-6 0-9 2-3-2-6-3-9-2z M12 7v13"/></symbol><symbol id="craft-compass" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0 M16 8l-2.5 5.5L8 16l2.5-5.5z"/></symbol><symbol id="craft-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="craft-diagonal" viewBox="0 0 24 24"><path d="M6 17 18 5M7 5h11v11"/></symbol><symbol id="craft-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol><symbol id="craft-sliders" viewBox="0 0 24 24"><path d="M4 8h9m4 0h3M4 16h3m4 0h9 M13 5v6M8 13v6"/></symbol><symbol id="craft-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z M14 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/></symbol><symbol id="craft-classroom" viewBox="0 0 24 24"><path d="M3 4h18v13H3z M8 21l4-4 4 4 M8 9h8"/></symbol><symbol id="craft-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 .01 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></symbol><symbol id="craft-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol><symbol id="craft-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="craft-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol><symbol id="craft-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol><symbol id="craft-leaf" viewBox="0 0 24 24"><path d="M19 4C9 3 4 8 5 14s13 4 14-10zM4 20l10-11"/></symbol><symbol id="craft-sound" viewBox="0 0 24 24"><path d="M4 10h4l5-5v14l-5-5H4zM16 8c3 2 3 6 0 8"/></symbol><symbol id="craft-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0 M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18"/></symbol><symbol id="craft-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol></svg>
+<header class="school-header"><a class="school-brand" href="./portal_index.html"><span class="brand-seal"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-book"/></svg></span><span><strong lang="en">Phan Boi Chau Secondary School</strong><small>English Discovery Studio</small></span></a><a class="lab-home" href="./portal_index.html"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-back"/></svg> Learning portal</a><div class="header-actions"><div data-class-tools-host></div><button type="button" class="ui-button" id="vi-toggle" aria-keyshortcuts="V" aria-pressed="true">VI</button><button type="button" class="real-qr " data-open-qr="0" aria-label="Mã QR cổng học liệu, bấm để phóng to" aria-haspopup="dialog" aria-controls="qr-dialog" title="Quét hoặc bấm phóng to"><img alt="" src="./qr_share/QR_01_Cong_Hoc_Lieu_360.svg"></button><details class="options"><summary aria-label="Practice settings" title="Practice settings"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-sliders"/></svg></summary><div class="options-sheet"><button type="button" id="btn-mode" aria-keyshortcuts="P" aria-pressed="false">Projector · P</button><button id="btn-sound" type="button" aria-keyshortcuts="M" aria-pressed="true">Audio · M</button><div data-school-strip></div></div></details></div></header>
+<div class="practice-layout"><section class="practice-intro" aria-labelledby="page-title"><p class="overline"><span></span> UNIT 05 <b>/</b> PRACTICE LAB</p><h1 id="page-title"></h1>
+<p class="sub">Answer five questions and save your group’s score.<span class="vi-line" lang="vi">Làm năm câu hỏi rồi lưu điểm của nhóm.</span></p>
+    <div class="grade-switch" aria-label="Choose a grade">
+      <button type="button" class="btn" id="btn-g7" aria-pressed="true"><span class="bi"><span class="en-line" lang="en">Grade 7 · Food and Drink</span><span class="vi-line" lang="vi">Khối 7 · Đồ ăn và thức uống</span></span></button>
+      <button type="button" class="btn" id="btn-g9" aria-pressed="false"><span class="bi"><span class="en-line" lang="en">Grade 9 · Our Experiences</span><span class="vi-line" lang="vi">Khối 9 · Những trải nghiệm của chúng ta</span></span></button>
+    </div>
 
-    <div class="hud">
+<figure class="lab-figure"><div id="bg-photo" role="img" aria-label="School learning space"></div><figcaption><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-pin"/></svg> Phan Boi Chau Secondary School</figcaption></figure></section>
+<div class="practice-work">    <div class="hud">
       <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Progress</span><span class="vi-line" lang="vi">Tiến độ</span></span></div><div class="stat-v" id="st-prog">1 / 5</div></div>
       <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Score</span><span class="vi-line" lang="vi">Điểm hiện tại</span></span></div><div class="stat-v" id="st-score">0</div></div>
       <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Correct streak</span><span class="vi-line" lang="vi">Chuỗi đúng</span></span></div><div class="stat-v" id="st-streak">0</div></div>
       <div class="stat"><div class="stat-k"><span class="bi"><span class="en-line" lang="en">Time</span><span class="vi-line" lang="vi">Thời gian</span></span></div><div class="stat-v" id="st-timer">00:00</div></div>
     </div>
 
-    <div class="grade-switch" aria-label="Choose a grade">
-      <button type="button" class="btn" id="btn-g7" aria-pressed="true"><span class="bi"><span class="en-line" lang="en">Grade 7 · Food and Drink</span><span class="vi-line" lang="vi">Khối 7 · Đồ ăn và thức uống</span></span></button>
-      <button type="button" class="btn" id="btn-g9" aria-pressed="false"><span class="bi"><span class="en-line" lang="en">Grade 9 · Our Experiences</span><span class="vi-line" lang="vi">Khối 9 · Những trải nghiệm của chúng ta</span></span></button>
-    </div>
-
     <main class="card" id="stage-card">
+      <nav class="review-nav" id="review-nav" aria-label="Question navigation / Chuyển câu">
+        <span class="review-label"><span lang="en">Questions</span><span lang="vi" class="vi-line">Câu hỏi</span></span>
+        <div class="review-numbers" id="question-numbers" role="group" aria-label="Questions 1–5"></div>
+        <button type="button" class="btn" id="review-results" hidden><span class="bi"><span class="en-line" lang="en">Results</span><span class="vi-line" lang="vi">Tổng kết</span></span></button>
+      </nav>
       <div id="play-view">
         <span class="q-tag" id="q-tag">Ngữ cảnh • Vocabulary</span>
-        <div class="q-prompt" id="q-prompt"></div>
+        <div class="q-prompt" id="q-prompt" tabindex="-1"></div>
         <div class="context-box" id="q-context"></div>
         <div class="audio-dock">
           <div class="speak-lock" id="speak-lock"></div>
@@ -359,35 +349,33 @@
             <span class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <span class="bi"><span class="en-line" lang="en">Listen to the model</span><span class="vi-line" lang="vi">Nghe câu mẫu Anh–Anh</span></span>
           </button>
+          <button type="button" id="btn-local-audio" class="btn" hidden>My recording · Bản thu riêng</button>
           <audio id="model-audio" preload="none"></audio>
+          <div id="model-pace" hidden></div>
           <p id="voice-msg" role="status"></p>
           <div class="pronounce-guide" id="pronounce-guide" hidden></div>
         </div>
         <div class="opts" id="q-opts"></div>
         <div class="feedback" id="q-fb" role="status" hidden></div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-pri" id="btn-next" hidden><span class="bi"><span class="en-line" lang="en">Next question →</span><span class="vi-line" lang="vi">Câu tiếp theo →</span></span></button>
+        <div class="review-actions" id="question-actions">
+          <button type="button" class="btn review-prev" id="btn-prev" disabled><span class="bi"><span class="en-line" lang="en">← Previous</span><span class="vi-line" lang="vi">Câu trước</span></span></button>
+          <button type="button" class="btn btn-pri" id="btn-next"><span class="bi"><span class="en-line" lang="en">Next question →</span><span class="vi-line" lang="vi">Câu tiếp theo →</span></span></button>
         </div>
       </div>
 
       <div id="summary-view" hidden>
         <h2 style="margin-top:0;"><span class="bi"><span class="en-line" lang="en">Your results</span><span class="vi-line" lang="vi">Tổng kết chặng luyện tập</span></span></h2>
         <p id="sum-line" style="font-weight:600;"></p>
-        <form id="save-form" class="save-row">
-          <div class="field">
-            <label for="s-code"><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></label>
-            <input id="s-code" type="text" required placeholder="NHOM-A" maxlength="32" autocomplete="off">
-          </div>
-          <button type="submit" class="btn btn-pri"><span class="bi"><span class="en-line" lang="en">Save to the learning portal</span><span class="vi-line" lang="vi">Lưu kết quả về Cổng Học Liệu</span></span></button>
-          <button type="button" class="btn" id="btn-restart"><span class="bi"><span class="en-line" lang="en">Try again</span><span class="vi-line" lang="vi">Làm lại</span></span></button>
-        </form>
-        <p id="save-msg" role="status" aria-live="polite" style="font-weight:600; margin-top:10px;"></p>
+        <button type="button" class="btn review-prev" id="review-last"><span class="bi"><span class="en-line" lang="en">← Previous</span><span lang="vi" class="vi-line">Câu trước</span></span></button>
+        <div id="practice-submission"></div>
+        <button type="button" class="btn" id="btn-restart"><span class="bi"><span class="en-line" lang="en">Try again</span><span class="vi-line" lang="vi">Làm lại</span></span></button>
       </div>
     </main>
-    <footer class="teacher-credit" lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
-  </div>
+</div></div><footer class="teacher-credit" lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+  <script src="./assets/audio/practice/recordings.js"></script>
+  <script src="./assets/v5_2/audio.js"></script>
 
-  <script src="./assets/results-store.js"></script>
+  <script src="./assets/config/submission_config.js"></script><script src="./assets/submission-v5_3.js"></script><script src="assets/v5_2/posters-fast.js"></script>
   <script>
     (function () {
       'use strict';
@@ -457,7 +445,7 @@
               tag: 'Grammar • Countable / Uncountable',
               prompt: 'Lan: "_____ milk do we need for the pancakes?"',
               context: 'Tình huống: Hai bạn chuẩn bị nguyên liệu làm bánh xèo/pancake trong bếp.',
-              speak: 'How much milk do we need for the pancakes?',
+              speak: "How much milk do we need for the pancakes?",
               opts: ['How many', 'How much', 'How long', 'What kind'],
               ans: 1,
               fb: 'Đáp án: How much. "Milk" là danh từ không đếm được (uncountable noun), nên hỏi số lượng bằng "How much".'
@@ -466,7 +454,7 @@
               tag: 'Vocabulary • Cooking Verbs',
               prompt: 'First, _____ the onions and garlic before frying them in oil.',
               context: 'Hướng dẫn bước sơ chế nguyên liệu trước khi phi thơm.',
-              speak: 'First, chop the onions and garlic before frying them in oil.',
+              speak: "First, chop the onions and garlic before frying them in oil.",
               opts: ['chop', 'boil', 'pour', 'bake'],
               ans: 0,
               fb: 'Đáp án: chop (băm/thái nhỏ). "Boil" là luộc, "pour" là rót, "bake" là nướng.'
@@ -475,16 +463,16 @@
               tag: 'Grammar • Some / Any',
               prompt: 'Waiter: "Would you like _____ green tea after your meal?"',
               context: 'Ngữ cảnh lịch sự: Nhân viên phục vụ mời đồ uống.',
-              speak: 'Would you like some green tea after your meal?',
+              speak: "Would you like some green tea after your meal?",
               opts: ['any', 'some', 'a few', 'many'],
               ans: 1,
               fb: 'Đáp án: some. Trong câu mời lịch sự ("Would you like...?"), ta dùng "some" thay vì "any".'
             },
             {
               tag: 'Communication • Ordering Food',
-              prompt: 'Customer: "_____" — Waiter: "Yes, a bowl of beef noodle soup, please wait 5 minutes."',
+              prompt: 'Customer: "_____" — Waiter: "Yes, a bowl of beef noodle soup. Please wait five minutes."',
               context: 'Chọn câu gọi món tự nhiên nhất ở quán ăn.',
-              speak: 'Could I have a bowl of beef noodle soup, please?',
+              speak: "Could I have a bowl of beef noodle soup, please? Yes, a bowl of beef noodle soup. Please wait five minutes.",
               opts: [
                 'Give me beef noodle soup now.',
                 'Could I have a bowl of beef noodle soup, please?',
@@ -498,7 +486,7 @@
               tag: 'Grammar • Quantifiers',
               prompt: 'There are only _____ eggs left in the fridge, so we should buy more.',
               context: 'Kiểm tra nguyên liệu còn lại trong tủ lạnh.',
-              speak: 'There are only a few eggs left in the fridge.',
+              speak: "There are only a few eggs left in the fridge, so we should buy more.",
               opts: ['a little', 'a few', 'much', 'any'],
               ans: 1,
               fb: 'Đáp án: a few. "Eggs" là danh từ đếm được số nhiều, chỉ số lượng ít dùng "a few" (không dùng "a little").'
@@ -513,7 +501,7 @@
               tag: 'Grammar • Present Perfect',
               prompt: '_____ Minh ever _____ a coral reef while snorkelling in Phu Quoc?',
               context: 'Hỏi/kể về một trải nghiệm đáng nhớ từ trước đến nay.',
-              speak: 'Has Minh ever seen a coral reef while snorkelling in Phu Quoc?',
+              speak: "Has Minh ever seen a coral reef while snorkelling in Phu Quoc?",
               opts: ['Did / see', 'Has / seen', 'Was / seeing', 'Does / see'],
               ans: 1,
               fb: 'Đáp án: Has / seen. Trạng từ "ever" hỏi về trải nghiệm dùng thì Hiện tại hoàn thành (Has + S + V3/ed).'
@@ -522,7 +510,7 @@
               tag: 'Vocabulary • Describing Experiences',
               prompt: 'Walking across the glass bridge for the first time was really _____.',
               context: 'Miêu tả cảm giác hồi hộp, phấn khích khi trải nghiệm điều mới.',
-              speak: 'Walking across the glass bridge for the first time was really exhilarating.',
+              speak: "Walking across the glass bridge for the first time was really exhilarating.",
               opts: ['exhilarating', 'helpless', 'embarrassing', 'unpleasant'],
               ans: 0,
               fb: 'Đáp án: exhilarating (phấn khích, sảng khoái). Ba từ còn lại mang sắc thái tiêu cực.'
@@ -531,7 +519,7 @@
               tag: 'Grammar • Since / For',
               prompt: 'Our school club has organised outdoor camping trips _____ 2022.',
               context: 'Mốc thời gian bắt đầu của một chuỗi hoạt động.',
-              speak: 'Our school club has organised outdoor camping trips since 2022.',
+              speak: "Our school club has organised outdoor camping trips since twenty twenty-two.",
               opts: ['for', 'since', 'during', 'ago'],
               ans: 1,
               fb: 'Đáp án: since. Đứng trước mốc thời gian cụ thể (2022) trong thì Hiện tại hoàn thành ta dùng "since".'
@@ -540,7 +528,7 @@
               tag: 'Vocabulary • Collocations',
               prompt: 'During the eco-tour, students had a chance to _____ the local wildlife.',
               context: 'Hoạt động quan sát thiên nhiên trong chuyến đi thực tế.',
-              speak: 'During the eco-tour, students had a chance to explore the local wildlife.',
+              speak: "During the eco-tour, students had a chance to explore the local wildlife.",
               opts: ['explore', 'forget', 'attend', 'memorise'],
               ans: 0,
               fb: 'Đáp án: explore (khám phá). Kết hợp tự nhiên với "local wildlife" trong chủ đề trải nghiệm.'
@@ -549,7 +537,7 @@
               tag: 'Communication • Responding to News',
               prompt: 'A: "I forgot my lines right in front of the whole school!" — B: "_____"',
               context: 'Phản hồi đồng cảm trước một kỷ niệm ngượng ngùng.',
-              speak: 'Oh no, that must have been really embarrassing!',
+              speak: "I forgot my lines right in front of the whole school! Oh no, that must have been really embarrassing!",
               opts: [
                 'Congratulations on your prize!',
                 'Oh no, that must have been really embarrassing!',
@@ -563,7 +551,7 @@
         }
       };
 
-      const state = {
+      let state = {
         grade: '7',
         mode: 'selfstudy',
         sound: true,
@@ -573,121 +561,39 @@
         streak: 0,
         answered: false,
         sec: 0,
-        completed: false,
-        attempt: null,
-        saving: false
+        completed: false
       };
 
       const $ = (id) => document.getElementById(id);
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const PHOTO_MAP = {
-        '7': './courtyard_360/unit5_grade7_food_and_drink_360/assets/images/San_truong_1_clean.jpg',
-        '9': './courtyard_360/unit5_grade9_our_experiences_360/assets/images/San_truong_2_clean.jpg'
-      };
-      let audioCtx = null;
-      let speakSeq = 0;
 
-      const fxCanvas = $('fx-canvas');
-      const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
-      const sparks = [];
-      let fxRaf = 0;
-
-      function resizeFx() {
-        if (!fxCanvas) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        fxCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-        fxCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-        if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener('resize', resizeFx);
-      resizeFx();
-
-      function tickFx() {
-        if (!fxCtx || !fxCanvas || sparks.length === 0) {
-          fxRaf = 0;
-          if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-          return;
-        }
-        fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        for (let i = sparks.length - 1; i >= 0; i -= 1) {
-          const p = sparks[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.16;
-          p.life -= 0.022;
-          if (p.life <= 0) { sparks.splice(i, 1); continue; }
-          fxCtx.save();
-          fxCtx.globalAlpha = Math.max(0, p.life);
-          fxCtx.fillStyle = p.color;
-          fxCtx.translate(p.x, p.y);
-          fxCtx.rotate(p.rot);
-          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-          fxCtx.restore();
-          p.rot += p.vrot;
-        }
-        fxRaf = sparks.length ? requestAnimationFrame(tickFx) : 0;
-      }
-
-      function burstSparks(count = 26) {
-        if (reducedMotion.matches || !fxCtx) return;
-        const rect = $('stage-card').getBoundingClientRect();
-        const cx = rect.left + rect.width * 0.5;
-        const cy = Math.max(80, rect.top + rect.height * 0.35);
-        const palette = ['#0c5e69', '#f59e0b', '#16a34a', '#38bdf8', '#fb7185'];
-        for (let i = 0; i < count; i += 1) {
-          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-          const spd = 2.6 + Math.random() * 5.2;
-          sparks.push({
-            x: cx + (Math.random() - 0.5) * 80,
-            y: cy + (Math.random() - 0.5) * 30,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 2.4,
-            size: 6 + Math.random() * 6,
-            rot: Math.random() * Math.PI,
-            vrot: (Math.random() - 0.5) * 0.25,
-            life: 1,
-            color: palette[i % palette.length]
-          });
-        }
-        if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
-      }
+      state.sound = SchoolRoom.initialSound(state.sound);
+      SchoolRoom.setSound(state.sound, false);
+      const modelController = PBCListening.controller($('model-audio'),(phase,detail)=>{
+        $('btn-speak').dataset.voice=phase;
+        $('btn-speak').classList.toggle('is-playing',phase==='media'||phase==='speech');
+        if(phase==='error'){EnglishUI.text($('voice-msg'),'Choose a local recording or practise with the text.','Hãy chọn bản thu trên máy hoặc đọc theo câu mẫu.');showPronunciationGuide(BANKS[state.grade].items[state.idx].speak);}
+        else if(phase==='speech')$('voice-msg').textContent=detail;
+        else $('voice-msg').textContent='';
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)modelController.stop();});
+      const replayModel = () => speakEn(false);
+      const modelPace = PBCListening.mount($('model-pace'), {
+        onChange() {
+          modelController.rateChanged();
+        },
+        replay: replayModel
+      });
 
       function triggerCardFlip() {
         const card = $('stage-card');
-        if (!card || reducedMotion.matches) return;
+        if (!card || !SchoolRoom.moving) return;
         card.classList.remove('stage-flip');
         void card.offsetWidth;
         card.classList.add('stage-flip');
       }
 
-      if (!reducedMotion.matches) {
-        window.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch') return;
-          const bg = $('bg-photo');
-          if (!bg) return;
-          const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 14;
-          const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 10;
-          bg.style.transform = `translate3d(${(-nx).toFixed(1)}px, ${(-ny).toFixed(1)}px, 0) scale(1.05)`;
-        }, { passive: true });
-      }
-
       function tone(freq, dur, delay = 0) {
-        if (!state.sound) return;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          if (!audioCtx) audioCtx = new Ctx();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const startAt = audioCtx.currentTime + delay;
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freq;
-          g.gain.setValueAtTime(0.06, startAt);
-          g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(startAt); osc.stop(startAt + dur);
-        } catch (_) {}
+        if (state.sound) SchoolRoom.tone(freq, dur, delay, 'triangle', .04);
       }
 
       function playChime(kind) {
@@ -707,19 +613,11 @@
         }
       }
 
-      function stopModelAudio() {
-        speakSeq += 1;
-        const player = $('model-audio');
-        if (player) {
-          player.oncanplaythrough = null;
-          player.onerror = null;
-          player.onended = null;
-          try { player.pause(); player.removeAttribute('src'); player.load(); } catch (_) {}
-        }
-        $('btn-speak').classList.remove('is-playing');
-        try { window.speechSynthesis?.cancel(); } catch (_) {}
+      function stopModelAudio(){
+        modelController.stop();
+        const audio=$('model-audio');
+        if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();}
       }
-
       function showPronunciationGuide(text) {
         if (!state.answered) return;
         const guide = $('pronounce-guide');
@@ -739,169 +637,180 @@
         playChime('ok');
       }
 
-      function tryLocalAudio(urls, idx, seq, onPlaying, onAllFailed) {
-        if (seq !== speakSeq || idx >= urls.length) {
-          if (seq === speakSeq) onAllFailed();
-          return;
-        }
-        const player = $('model-audio');
-        let settled = false;
-        player.oncanplaythrough = () => {
-          if (settled || seq !== speakSeq || !state.sound) return;
-          settled = true;
-          onPlaying();
-          player.play().catch(() => { if (seq === speakSeq) onAllFailed(); });
-        };
-        player.onended = () => { $('btn-speak').classList.remove('is-playing'); };
-        player.onerror = () => {
-          if (settled || seq !== speakSeq) return;
-          settled = true;
-          tryLocalAudio(urls, idx + 1, seq, onPlaying, onAllFailed);
-        };
-        player.src = urls[idx];
-        player.load();
+      const chosenRecordings = new Map();
+      function filesForSlot(slot) {
+        const installed = window.PBCPracticeRecordings?.[slot];
+        const bundled = /^(wav|mp3)$/.test(installed) ? ['./assets/audio/practice/' + slot + '.' + installed] : [];
+        return [chosenRecordings.get(slot), ...bundled].filter(Boolean);
       }
-
-      function speakEn(text) {
-        if (!state.answered || !state.sound) return;
-        stopModelAudio();
-        const seq = speakSeq;
-        const base = `./assets/audio/practice/g${state.grade}_q${state.idx + 1}`;
-        $('voice-msg').textContent = '';
-        tryLocalAudio([`${base}.wav`, `${base}.mp3`], 0, seq,
-          () => {
-            $('pronounce-guide').hidden = true;
-            $('btn-speak').classList.add('is-playing');
-          },
-          () => {
-            if (seq !== speakSeq || !state.sound) return;
-            try {
-              const synth = window.speechSynthesis;
-              const voice = synth?.getVoices().find(v => v.localService && /^en[-_]GB$/i.test(v.lang));
-              if (voice) {
-                $('pronounce-guide').hidden = true;
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = 'en-GB';
-                u.voice = voice;
-                u.rate = 0.95;
-                u.onstart = () => $('btn-speak').classList.add('is-playing');
-                u.onend = () => $('btn-speak').classList.remove('is-playing');
-                u.onerror = () => { $('btn-speak').classList.remove('is-playing'); showPronunciationGuide(text); };
-                $('btn-speak').classList.add('is-playing');
-                synth.speak(u);
-                return;
-              }
-            } catch (_) {}
-            showPronunciationGuide(text);
+      document.addEventListener('DOMContentLoaded', () => {
+        const panel = $('class-panel');
+        if (!panel) return;
+        const label = document.createElement('label');
+        label.className = 'recording-picker';
+        label.innerHTML = EnglishUI.html('Use local recordings', 'Chọn tệp giọng mẫu trên máy');
+        const input = document.createElement('input');
+        input.id = 'practice-recordings'; input.type = 'file'; input.multiple = true; input.accept = '.wav,.mp3';
+        const result = document.createElement('output'); result.setAttribute('aria-live', 'polite');
+        input.onchange = () => {
+          stopModelAudio();
+          for (const file of input.files) {
+            const match = /^(g[79]_q[1-5])\.(wav|mp3)$/i.exec(file.name);
+            if (!match) continue;
+            const slot = match[1].toLowerCase(), previous = chosenRecordings.get(slot);
+            if (previous) URL.revokeObjectURL(previous);
+            chosenRecordings.set(slot, URL.createObjectURL(file));
           }
-        );
-      }
+          const n = new Set([...chosenRecordings.keys(),...Object.keys(window.PBCPracticeRecordings||{}).filter(key=>filesForSlot(key).length)]).size;
+          $('btn-local-audio').hidden=!state.answered||!filesForSlot('g'+state.grade+'_q'+(state.idx+1)).length;
+          EnglishUI.text(result, n + '/10 recordings ready', 'Đã có ' + n + '/10 tệp giọng mẫu');
+        };
+        label.append(input, result); panel.append(label);
+      }, {once:true});
 
+      // The text on screen and the voice both come from the same completed question.
+      // A recording is eligible only while its verified transcript still matches.
+      function modelFor(q) {
+        const inserts=q.opts[q.ans].split(' / ');
+        const full=q.prompt.replace(/_+/g,()=>inserts.shift() || '');
+        const turns=Array.from(full.matchAll(/"([^"]+)"/g),m=>m[1]);
+        const parts=(turns.length?turns:[full]).map(line=>line
+          .normalize('NFC').replace(/[‘’]/g,"'").replace(/\b2022\b/g,'twenty twenty-two')
+          .replace(/\b5 minutes\b/g,'five minutes').replace(/\s+/g,' ').trim());
+        return {full,parts,verified:parts.join(' ')===q.speak};
+      }
+      function speakEn(personal=false) {
+        if(!state.answered || $('play-view').hidden)return;
+        const q=BANKS[state.grade].items[state.idx];
+        const slot='g'+state.grade+'_q'+(state.idx+1),model=modelFor(q);
+        if(!model.parts.length || model.parts.some(x=>!x || /[_<>]/.test(x)))return;
+        const current='./assets/audio/unit5-lab-en-GB-20261206/'+slot.replace('_','-')+'.mp3';
+        $('pronounce-guide').hidden=true;
+        modelController.play(model.parts,personal?filesForSlot(slot):(model.verified?[current]:[]));
+      }
+      function paintNav() {
+        const bank=BANKS[state.grade],nav=$('question-numbers');
+        nav.replaceChildren();
+        bank.items.forEach((item,index)=>{
+          const b=document.createElement('button'),value=state.picks[index];
+          const status=value===null?'unanswered':value===item.ans?'correct':'review';
+          b.type='button';b.className='review-index';b.dataset.status=status;b.dataset.index=index;
+          b.textContent=String(index+1);
+          b.setAttribute('aria-label','Question '+(index+1)+' / Câu '+(index+1)+' · '+status);
+          if(!state.summary && index===state.idx)b.setAttribute('aria-current','step');
+          b.addEventListener('click',()=>go(index));nav.append(b);
+        });
+        $('review-results').hidden=!state.completed||state.summary;
+        $('btn-prev').disabled=state.idx===0;
+        const last=state.idx===bank.items.length-1;
+        EnglishUI.text($('btn-next'),last?(state.completed?'View results →':'Next unanswered →'):'Next question →',
+          last?(state.completed?'Xem tổng kết →':'Câu chưa làm →'):'Câu tiếp theo →');
+      }
+      function paintAnswer() {
+        const q=BANKS[state.grade].items[state.idx],value=state.picks[state.idx];
+        const answered=value!==null,wording=lessonCopy[state.grade][state.idx];
+        state.answered=answered;
+        const slot='g'+state.grade+'_q'+(state.idx+1);
+        EnglishUI.text($('q-prompt'),answered?modelFor(q).full:q.prompt,wording[2]);
+        $('q-prompt').classList.toggle('model-complete',answered);
+        const opts=$('q-opts').querySelectorAll('button');
+        opts.forEach((b,i)=>{
+          b.disabled=answered;
+          b.classList.toggle('is-picked',answered && value===i);
+          b.classList.toggle('is-ok',answered && i===q.ans);
+          b.classList.toggle('is-err',answered && value===i && i!==q.ans);
+          b.setAttribute('aria-pressed',String(answered&&value===i));
+        });
+        $('speak-lock').hidden=answered;
+        $('btn-speak').hidden=$('model-pace').hidden=!answered;
+        modelPace.replay.disabled=$('btn-speak').disabled=!answered;
+        $('btn-local-audio').hidden=!answered || !filesForSlot(slot).length;
+        $('q-fb').hidden=!answered;
+        if(answered){
+          $('stage-card').dataset.response=value===q.ans?'correct':'retry';
+          EnglishUI.text($('q-fb'),wording[1],q.fb);
+        }else{
+          delete $('stage-card').dataset.response;
+          $('q-fb').replaceChildren();
+        }
+        $('st-score').textContent=String(state.score);
+        $('st-streak').textContent=String(state.streak);
+        paintNav();
+      }
       function renderQuestion() {
-        const bank = BANKS[state.grade];
-        const q = bank.items[state.idx];
-        state.answered = false;
+        const bank=BANKS[state.grade],q=bank.items[state.idx],copy=lessonCopy[state.grade][state.idx];
         stopModelAudio();
-        $('voice-msg').textContent = '';
-        $('pronounce-guide').innerHTML = '';
-        $('pronounce-guide').hidden = true;
-        $('btn-speak').hidden = true;
-        $('btn-speak').disabled = true;
-        $('speak-lock').hidden = false;
-        EnglishUI.text($('speak-lock'), 'Model pronunciation unlocks after you choose an answer.', 'Câu mẫu Anh–Anh mở khóa sau khi bạn chọn đáp án.');
-        const wording = lessonCopy[state.grade][state.idx];
-        EnglishUI.text($('page-title'), state.grade === '7' ? 'Food and Drink · Practice Lab' : 'Our Experiences · Practice Lab', 'Luyện tập Unit 5 · Khối ' + state.grade);
-        $('st-prog').textContent = `${state.idx + 1} / ${bank.items.length}`;
-        $('st-score').textContent = String(state.score);
-        $('st-streak').textContent = String(state.streak);
+        state.summary=false;
+        $('play-view').hidden=false;$('summary-view').hidden=true;
+        $('voice-msg').replaceChildren();$('pronounce-guide').replaceChildren();$('pronounce-guide').hidden=true;
+        EnglishUI.text($('speak-lock'),'Model pronunciation unlocks after you choose an answer.','Câu mẫu Anh–Anh mở khóa sau khi bạn chọn đáp án.');
+        EnglishUI.text($('page-title'),state.grade==='7'?'Food and Drink':'Our Experiences','Luyện tập Unit 5 · Khối '+state.grade);
+        $('st-prog').textContent=(state.idx+1)+' / '+bank.items.length;
         $('st-streak').classList.remove('streak-pop');
-        $('q-tag').textContent = q.tag;
-        EnglishUI.text($('q-prompt'), q.prompt, wording[2]);
-        EnglishUI.text($('q-context'), wording[0], q.context);
-        $('q-fb').hidden = true;
-        $('btn-next').hidden = true;
-
-        const optsEl = $('q-opts');
-        optsEl.innerHTML = '';
-        q.opts.forEach((label, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'opt-btn';
-          btn.textContent = `${String.fromCharCode(65 + i)}. ${label}`;
-          btn.addEventListener('click', () => choose(i));
-          optsEl.appendChild(btn);
+        $('q-tag').textContent=q.tag;
+        EnglishUI.text($('q-context'),copy[0],q.context);
+        const options=$('q-opts');options.replaceChildren();
+        q.opts.forEach((value,i)=>{
+          const b=document.createElement('button');b.type='button';b.className='opt-btn';
+          b.textContent=String.fromCharCode(65+i)+'. '+value;b.onclick=()=>choose(i);options.append(b);
         });
-        triggerCardFlip();
+        paintAnswer();
       }
-
+      function go(index) {
+        if(!Number.isInteger(index)||index<0||index>=state.picks.length)return;
+        state.idx=index;renderQuestion();
+        $('q-prompt').focus({preventScroll:true});
+        const nav=$('review-nav'),rect=nav.getBoundingClientRect();
+        if(rect.top<64||rect.bottom>innerHeight)nav.scrollIntoView({block:'start',behavior:'instant'});
+      }
       function choose(i) {
-        if (state.answered) return;
-        state.answered = true;
-        const q = BANKS[state.grade].items[state.idx];
-        const btns = $('q-opts').querySelectorAll('button');
-        btns.forEach((b, idx) => {
-          b.disabled = true;
-          if (idx === q.ans) b.classList.add('is-ok');
-          else if (idx === i) b.classList.add('is-err');
-        });
-        $('speak-lock').hidden = true;
-        $('btn-speak').hidden = false;
-        $('btn-speak').disabled = !state.sound;
-        if (i === q.ans) {
-          state.correctCount += 1;
-          state.streak += 1;
-          state.score += 2;
-          playChime('ok');
-          burstSparks(24);
-          const stEl = $('st-streak');
-          stEl.classList.remove('streak-pop');
-          void stEl.offsetWidth;
-          stEl.classList.add('streak-pop');
-        } else {
-          state.streak = 0;
-          $('st-streak').classList.remove('streak-pop');
-          playChime('err');
-        }
-        $('st-score').textContent = String(state.score);
-        $('st-streak').textContent = String(state.streak);
-        EnglishUI.text($('q-fb'), lessonCopy[state.grade][state.idx][1], q.fb);
-        $('q-fb').hidden = false;
-        const last = state.idx + 1 === BANKS[state.grade].items.length;
-        EnglishUI.text($('btn-next'), last ? 'View results →' : 'Next question →', last ? 'Xem tổng kết' : 'Câu tiếp theo');
-        $('btn-next').hidden = false;
+        // Review never re-enters this path. A wrong first answer is also final for this attempt.
+        const bank=BANKS[state.grade],q=bank.items[state.idx];
+        if(state.summary || state.picks[state.idx]!==null || i<0 || i>=q.opts.length)return;
+        state.picks[state.idx]=i;
+        state.correctCount=state.picks.reduce((n,v,j)=>n+Number(v===bank.items[j].ans),0);
+        state.score=state.correctCount*2;
+        state.completed=state.picks.every(x=>x!==null);
+        state.streak=i===q.ans?state.streak+1:0;
+        paintAnswer();
+        if(SchoolRoom.moving && navigator.vibrate)navigator.vibrate(i===q.ans?16:[10,35,10]);
+        const st=$('st-streak');st.classList.remove('streak-pop');
+        if(i===q.ans){PBCListening.reward(state.sound);void st.offsetWidth;st.classList.add('streak-pop');}
+        else playChime('err');
       }
-
       function showSummary() {
-        stopModelAudio();
-        const bank = BANKS[state.grade];
-        state.completed = state.answered && state.idx === bank.items.length - 1;
-        $('save-form').querySelector('[type=submit]').disabled = !state.completed;
-        $('play-view').hidden = true;
-        $('summary-view').hidden = false;
-        triggerCardFlip();
-        if (state.completed) {
-          playChime('finish');
-          burstSparks(38);
-        }
-        EnglishUI.text($('sum-line'), `${state.correctCount}/${bank.items.length} correct · ${state.score}/10 · ${$('st-timer').textContent}`, `Hoàn thành ${state.correctCount}/${bank.items.length} câu — Điểm: ${state.score}/10 (${$('st-timer').textContent}).`);
+        if(!state.completed){go(state.picks.indexOf(null));return;}
+        stopModelAudio();state.summary=true;
+        $('play-view').hidden=true;$('summary-view').hidden=false;
+        paintNav();
+        if(!state.seenResults){state.seenResults=true;triggerCardFlip();playChime('finish');}
+        const count=state.correctCount+'/'+state.picks.length,score=state.score+'/10',clock=$('st-timer').textContent;
+        EnglishUI.text($('sum-line'),count+' correct · '+score+' · '+clock,'Hoàn thành '+count+' câu — Điểm '+score+' · '+clock);
       }
-
-      function setGrade(g) {
-        state.grade = g === '9' ? '9' : '7';
-        if ($('bg-photo')) $('bg-photo').style.backgroundImage = `url("${PHOTO_MAP[state.grade]}")`;
-        state.completed = false;
-        state.attempt = null;
-        state.saving = false;
-        $('s-code').disabled = false;
-        $('s-code').value = '';
-        $('save-msg').textContent = '';
-        $('st-timer').textContent = '00:00';
-        state.idx = 0; state.score = 0; state.correctCount = 0; state.streak = 0; state.sec = 0;
-        $('btn-g7').setAttribute('aria-pressed', String(state.grade === '7'));
-        $('btn-g9').setAttribute('aria-pressed', String(state.grade === '9'));
-        $('play-view').hidden = false;
-        $('summary-view').hidden = true;
-        renderQuestion();
+      const sessions=new Map();
+      const submission=StudentSubmissions.mount($('practice-submission'), {
+        getResult() {
+          if (!state.completed || !state.summary) return null;
+          return { BaiHoc: BANKS[state.grade].title, DiemSo: state.score, ThoiGianLam: state.sec };
+        },
+        onSaved: () => playChime('finish'),
+      });
+      function setGrade(g,restart=false) {
+        if(submission.isBusy())return;
+        PBCListening.stopPraise();stopModelAudio();
+        const grade=g==='9'?'9':'7';
+        const prev=sessions.get(grade);
+        const next=prev&&!restart?prev:{
+          grade,idx:0,picks:BANKS[grade].items.map(()=>null),score:0,correctCount:0,streak:0,sec:0,
+          answered:false,completed:false,summary:false,seenResults:false,submissionDraft:StudentSubmissions.newDraft()
+        };
+        next.mode=state.mode;next.sound=state.sound;state=next;sessions.set(grade,state);
+        if($('bg-photo'))SchoolPosters.show($('bg-photo'),grade);
+        submission.setDraft(state.submissionDraft);
+        $('st-timer').textContent=String(Math.floor(state.sec/60)).padStart(2,'0')+':'+String(state.sec%60).padStart(2,'0');
+        $('btn-g7').setAttribute('aria-pressed',String(grade==='7'));
+        $('btn-g9').setAttribute('aria-pressed',String(grade==='9'));
+        const wasSummary=state.summary;renderQuestion();if(wasSummary)showSummary();
       }
 
       const params = new URLSearchParams(window.location.search);
@@ -921,13 +830,18 @@
         $('btn-mode').setAttribute('aria-pressed', String(isP));
       });
 
+      if (!state.sound) {
+        EnglishUI.text($('btn-sound'), 'Audio: Off (M)', 'Âm thanh tắt');
+        $('btn-sound').setAttribute('aria-pressed', 'false');
+      }
       $('btn-sound').addEventListener('click', () => {
         state.sound = !state.sound;
+        SchoolRoom.setSound(state.sound);
         EnglishUI.text($('btn-sound'), state.sound ? 'Audio: On (M)' : 'Audio: Off (M)', state.sound ? 'Âm thanh bật' : 'Âm thanh tắt');
-        $('btn-speak').disabled = !state.sound || !state.answered;
+        modelPace.replay.disabled = $('btn-speak').disabled = !state.answered;
         if (!state.sound) {
+          PBCListening.stopPraise();
           stopModelAudio();
-          if (audioCtx?.state === 'running') audioCtx.suspend().catch(() => {});
         }
         $('btn-sound').setAttribute('aria-pressed', String(state.sound));
       });
@@ -941,50 +855,17 @@
 
       $('btn-g7').addEventListener('click', () => setGrade('7'));
       $('btn-g9').addEventListener('click', () => setGrade('9'));
-      $('btn-speak').addEventListener('click', () => speakEn(BANKS[state.grade].items[state.idx].speak));
-      $('btn-next').addEventListener('click', () => {
-        if (!state.answered || state.completed) return;
-        if (state.idx + 1 < BANKS[state.grade].items.length) {
-          state.idx += 1;
-          renderQuestion();
-        } else {
-          showSummary();
-        }
+      $('btn-speak').addEventListener('click', replayModel);
+      $('btn-local-audio').addEventListener('click',()=>speakEn(true));
+      $('btn-prev').addEventListener('click',()=>go(state.idx-1));
+      $('btn-next').addEventListener('click',()=>{
+        if(state.idx+1<state.picks.length)go(state.idx+1);
+        else if(state.completed)showSummary();
+        else go(state.picks.indexOf(null));
       });
-      $('btn-restart').addEventListener('click', () => setGrade(state.grade));
-
-      $('save-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        const input = $('s-code');
-        const submit = e.currentTarget.querySelector('[type=submit]');
-        if (!state.completed || state.saving || submit.disabled || !input.value.trim()) return;
-        const bank = BANKS[state.grade];
-        const msg = $('save-msg');
-        state.saving = true;
-        submit.disabled = true;
-        let entry;
-        try {
-          if (!state.attempt) state.attempt = {
-            id: EduResults.newId(), ts: new Date().toISOString(),
-            itemId: bank.id, itemTitle: bank.title, score: state.score, synced: false
-          };
-          entry = state.attempt;
-          await EduResults.save({ ...entry, code: input.value.trim() });
-          if (state.attempt !== entry) return;
-          input.disabled = true;
-          msg.dataset.error = 'false';
-          EnglishUI.text(msg, 'Saved. Your group’s score is in the learning portal on this device.', 'Đã lưu kết quả. Bạn có thể xem điểm ở Cổng Học Liệu trên máy này.');
-          playChime('finish');
-          burstSparks(28);
-        } catch (error) {
-          if (entry && state.attempt !== entry) return;
-          msg.dataset.error = 'true';
-          EnglishUI.text(msg, 'The save could not be confirmed. Check the gradebook and try again.', EduResults.explain(error));
-          submit.disabled = false;
-        } finally {
-          if (!entry || state.attempt === entry) state.saving = false;
-        }
-      });
+      $('review-results').addEventListener('click',showSummary);
+      $('review-last').addEventListener('click',()=>go(state.idx));
+      $('btn-restart').addEventListener('click',()=>setGrade(state.grade,true));
 
       setInterval(() => {
         if (state.completed) return;
@@ -998,5 +879,5 @@
       if (params.get('uidemo') === 'summary') showSummary();
     })();
   </script>
-</body>
+<script src="assets/v5_2/gsap-splittext.js"></script><script src="assets/v5_2/motion-final.js"></script></body>
 </html>

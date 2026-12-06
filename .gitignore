@@ -1,0 +1,5 @@
+*.bak
+*.orig
+*.backup-ledger.json
+nghiem_thu/
+apps_script_backend/

@@ -18,8 +18,8 @@ window.StationCopy = {
     "wallPrompt": "Choose the phrase that completes the question.",
     "wallNext": "Go to the food stall",
     "roleNext": "Go to role-play",
-    "videoPrompt": "You have 50,000 dong. Listen to the restaurant dialogue, then use the food fair prices to order one available dish and one drink.",
-    "question": "You have 50,000 dong. Which polite order buys one available dish and one drink?",
+    "videoPrompt": "Listen to or read the restaurant dialogue. Then order one dish and one drink at the school food fair. You have 50,000 dong. The roast chicken has sold out.",
+    "question": "Which polite order includes one available dish and one drink and costs no more than 50,000 dong?",
     "good": [
       [
         "You are asking how much rice the customer wants.",
@@ -47,41 +47,41 @@ window.StationCopy = {
     "branchFeedback": [
       [
         "Both the beef noodle soup and orange juice are available.",
-        "A bowl of and a glass of specify portions. Could I have …, please? sounds polite.",
+        "“A bowl of” and “a glass of” specify the portions. “Could I have …, please?” is a polite request.",
         "35,000 + 15,000 = 50,000 dong. The order fits the budget."
       ],
       [
-        "Two waters can mean two servings in casual speech.",
-        "Here, use bottles of water and a bowl of soup. Ask “How much are they?” for the total.",
-        "Try “Could I have a bowl of soup and a bottle of water, please?” One bottle makes 45,000 dong. Two make 55,000."
+        "You ordered beef noodle soup and two bottles of mineral water.",
+        "Use “How many” to ask about the number of bottles and “How much” to ask about the price.",
+        "35,000 + 2 × 10,000 = 55,000 dong. With just one bottle, the order costs 45,000 dong."
       ],
       [
-        "You have acknowledged that an item has sold out.",
-        "Continue with I’d like … or Could I have …?",
-        "Tell the waiter which dish and drink to prepare."
+        "You ordered roast chicken and mineral water.",
+        "“Could I have …, please?” is a polite way to order.",
+        "The meal costs 50,000 dong, but the roast chicken has sold out. Choose a dish that is still available."
       ]
     ],
     "roleHeading": "Order, serve, then swap",
-    "roleInstruction": "Speak for one minute in each role. Use the food fair prices and one role card. Take 30 seconds to improve a quantity or price question and say it again.",
+    "roleInstruction": "Choose a role card. Use the food fair menu and speak for one minute in each role. Take 30 seconds to improve a question about quantity or price, then ask it again.",
     "roleLabels": [
       "Customer",
       "Waiter"
     ],
     "roleTasks": [
-      "Spend up to 50,000 dong on an available dish and drink. Ask for the total and thank the waiter.",
-      "Explain that the roast chicken has sold out. Suggest another dish and give its price. Ask the cook if you are unsure about ingredients."
+      "Order one available dish and one drink for up to 50,000 dong. Ask for the total and thank the waiter.",
+      "Explain that the roast chicken has sold out. Suggest another dish and give its price. Offer to check the ingredients with the cook."
     ],
     "cardNames": [
       "Preference",
       "Food allergy"
     ],
     "cardTasks": [
-      "Your character prefers rice to noodles. Tell the waiter your choice.",
-      "Your character is allergic to peanuts. Ask about ingredients. The waiter can offer to check with the cook."
+      "Your character prefers fried rice to noodles. Tell the waiter what you would like.",
+      "Imagine you are allergic to peanuts. Tell the waiter and ask about the ingredients. Use only this fictional situation."
     ],
     "checks": [
       "I ordered an available dish and drink for 50,000 dong or less.",
-      "I used a quantity such as a bowl of or a bottle of.",
+      "I used a phrase such as “a bowl of” or “a bottle of” to specify the quantity.",
       "I used the language for the preference or allergy on my role card."
     ],
     "menuWords": [
@@ -110,6 +110,20 @@ window.StationCopy = {
       "một chai nước khoáng",
       "một ly nước cam",
       "một ly nước chanh"
+    ],
+    "choicesVi": [
+      "Cho mình một bát phở bò và một ly nước cam nhé.",
+      "Cho mình một bát phở bò và hai chai nước khoáng nhé.",
+      "Cho mình một phần gà quay và một chai nước khoáng nhé."
+    ],
+    "modelVi": "Một bát phở bò giá bao nhiêu? — 35.000 đồng. Bạn muốn mấy chai nước? — Cho mình một chai.",
+    "cardsVi": [
+      "Mình thích cơm chiên hơn. Cho mình một phần nhé.",
+      "Mình dị ứng với lạc. Món này có lạc không? — Để mình hỏi đầu bếp nhé."
+    ],
+    "questionVi": [
+      "Bạn muốn dùng bao nhiêu cơm?",
+      "Bạn muốn mấy chai nước?"
     ]
   },
   "9": {
@@ -125,13 +139,13 @@ window.StationCopy = {
       "Pair or group interview"
     ],
     "hint": [
-      "Use Have you ever + past participle to ask about life experience.",
+      "Ask “Have you ever …?” with a past participle to find out about someone’s experience.",
       "Yesterday is a finished time. Use the past simple."
     ],
     "wallPrompt": "Read a memory card. Choose the form that completes the sentence.",
     "wallNext": "Go to the interview desk",
     "roleNext": "Go to the experience wall",
-    "videoPrompt": "Your group presents in ten minutes. A classmate has left the photos at home. Listen, then respond as the person who forgot them.",
+    "videoPrompt": "Your group is presenting in ten minutes. You left the printed photos at home. Listen to or read the conversation and choose your reply.",
     "question": "You forgot the photos. Which reply helps your group get ready in the next ten minutes?",
     "good": [
       [
@@ -141,7 +155,7 @@ window.StationCopy = {
       ],
       [
         "You are reporting what happened yesterday.",
-        "Yesterday, I attended the course uses the past simple.",
+        "“Yesterday, I attended the course” is in the past simple.",
         "Follow up with “How did you feel?”"
       ]
     ],
@@ -159,14 +173,14 @@ window.StationCopy = {
     ],
     "branchFeedback": [
       [
-        "You accept responsibility and offer digital copies.",
-        "Forgot is the past of forget. I’ll put … now explains your next action.",
-        "Your group can use the digital photos and present on time."
+        "You take responsibility and mention the digital copies on your phone.",
+        "“I’m really sorry I forgot …” explains why you are apologising. “I’ll put … now” describes your next action.",
+        "Your group can present on time. Your partner could say “That’s okay.” or “No problem.”"
       ],
       [
-        "The group still needs a way to get the photos.",
-        "Use I forgot, Yesterday I attended and it was boring. A person who feels this way says I was bored.",
-        "After apologising, offer to put your digital copies on the slides."
+        "You apologise and promise to bring the photos tomorrow.",
+        "“I’m really sorry I forgot …” refers to a past mistake. “I’ll bring …” makes a promise.",
+        "Your group has ten minutes. Suggest a way to get the photos now, such as using the copies on your phone."
       ],
       [
         "You pass the blame to your partner.",
@@ -175,15 +189,15 @@ window.StationCopy = {
       ]
     ],
     "roleHeading": "Interview and give feedback",
-    "roleInstruction": "Choose two or three minutes. Apologise for the missing photos and suggest a repair. Interview a partner about one experience. Take 30 seconds to improve one sentence and say it again.",
+    "roleInstruction": "Choose two or three minutes. Apologise for forgetting the photos and suggest a solution. Interview a partner about an experience. Take 30 seconds to improve one sentence and say it again.",
     "roleLabels": [
       "Interviewee",
       "Interviewer",
       "Observer"
     ],
     "roleTasks": [
-      "Apologise for the photos and offer a solution. Tell your partner what happened, when and how you felt. You may invent an example.",
-      "Respond to the solution. Ask Have you ever …? Use the past simple to ask about one occasion.",
+      "Apologise for forgetting the photos and offer a solution. Tell your partner what happened, when it happened and how you felt. You may invent an example.",
+      "Respond to the apology, then ask “Have you ever …?” If your partner says “Yes, I have”, use the past simple to ask about one occasion.",
       "Listen to both partners. Note two strengths and one sentence to improve. Read the revised sentence together, then rotate roles."
     ],
     "cardNames": [
@@ -228,10 +242,24 @@ window.StationCopy = {
       [
         "Mình tham gia lễ hội văn hóa dân gian của trường tháng trước. Mình chơi trò chơi dân gian và thấy hào hứng.",
         "Bạn đã từng tham gia lễ hội văn hóa dân gian chưa?",
-        "Bạn thử trò chơi nào? Bạn thấy thế nào?",
+        "Bạn đã chơi trò gì? Bạn cảm thấy thế nào?",
         "take part in a festival",
         "tham gia lễ hội"
       ]
+    ],
+    "choicesVi": [
+      "Mình thật sự xin lỗi vì quên mang ảnh. Điện thoại mình có lưu ảnh. Mình sẽ chèn vào bài trình chiếu ngay.",
+      "Mình thật sự xin lỗi vì quên mang ảnh. Ngày mai mình sẽ mang ảnh đến trường.",
+      "Đâu phải lỗi của mình. Bạn có nhắc mình đâu."
+    ],
+    "modelVi": "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. — Không sao đâu. Bạn đã từng đi cắm trại chưa? — Mình đi rồi. — Bạn đi khi nào? — Mùa xuân năm ngoái.",
+    "cardsVi": [
+      "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. Mùa xuân năm ngoái mình đi cắm trại. Mình thấy tự hào.",
+      "Chúng mình cắm trại gần một hồ nước. Mình đã học được cách dựng lều."
+    ],
+    "questionVi": [
+      "Bạn đã từng tham gia một khóa tiếng Anh hè chưa?",
+      "Hôm qua mình đã tham gia khóa học đó."
     ]
   }
 };

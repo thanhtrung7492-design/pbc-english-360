@@ -1,0 +1,7 @@
+British-English model recordings, synthesized locally with Piper en_GB-alba-medium.
+Voice dataset: CSTR VCTK Corpus, University of Edinburgh, https://datashare.ed.ac.uk/handle/10283/3270
+Base model voice: Cori Samuel, Hi-Fi TTS (reader 92), https://www.openslr.org/109/
+Dataset licenses: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+The application includes audio renders. Voice weights and synthesis dependencies are used offline at authoring time.
+English dialogue, price questions and praise rendered offline. en_GB-alba-medium revision a6a610ca99eea18a5730d7db5b46ad129b80d5ac.
+Audio files only. eSpeak NG and the voice model are not bundled with these clips.
