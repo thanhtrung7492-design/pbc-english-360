@@ -11,8 +11,7 @@
     const state={index:0,done:[false,false,false],q:0,answers:data.menu.map(()=>null),order:null,branch:false,
       checks:data.role.checks.map(()=>false),extra:(data.role.extra||[]).map(()=>false)};
     let release=()=>{};
-    window.__courtyardMuted = !SchoolRoom.initialSound(true);
-    SchoolRoom.setSound(!window.__courtyardMuted, false);
+    window.__courtyardMuted = !SchoolRoom.initialSound();
     function progress(){
       $('progValue').textContent=state.done.filter(Boolean).length+'/3';
 
@@ -272,8 +271,7 @@
     $('help').onclick=()=>dialog.showModal();$('closeHelp').onclick=()=>dialog.close();
     proj.onclick=()=>{const v=document.body.classList.toggle('projector');proj.setAttribute('aria-pressed',String(v));};
     function paintMute() {
-      mute.setAttribute('aria-pressed',String(window.__courtyardMuted));
-      text(mute,window.__courtyardMuted?'Audio: Off (M)':'Audio: On (M)',window.__courtyardMuted?'Đã tắt âm thanh':'Âm thanh bật');
+      SchoolRoom.paintSound(mute, true);
     }
     paintMute();
     mute.onclick=()=>{

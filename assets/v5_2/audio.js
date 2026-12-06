@@ -66,7 +66,7 @@
   }
 
   const praise=['Good job!','Great!','Well done!','Excellent!'];
-  let context=null, applause=null, praiseAudio=null, spoken=null, last=-1;
+  let applause=null, praiseAudio=null, spoken=null, last=-1;
   function stopPraise() {
     if (applause) {try{applause.stop();}catch{} applause=null;}
     if (praiseAudio) {praiseAudio.onerror=null;praiseAudio.pause();}
@@ -74,11 +74,9 @@
   }
   // A soft burst of handclaps. The filtered noise has no pitched melody.
   function clap() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if(!AudioCtx)return;
+    const context = SchoolRoom.audioContext();
+    if (!context) return;
     try {
-      if(!context || context.state==='closed')context = new AudioCtx();
-      if(context.state==='suspended')context.resume().catch(()=>{});
       const hz=context.sampleRate;
       const buf=context.createBuffer(1,Math.round(hz*.47),hz);
       const samples=buf.getChannelData(0);

@@ -18,8 +18,7 @@
   let light = passed.get('light') || read('light');
   if (!Object.hasOwn(lightNames, light)) light = 'clear';
   let less = passed.has('still') ? passed.get('still') === '1' : read('still') === '1';
-  let soundPref = passed.has('sound') ? passed.get('sound') : read('sound');
-  let sound = soundPref !== '0';
+  let soundEnabled = true;
   const reduced = () => less || systemMotion.matches;
   const canMove = () => !reduced() && !document.hidden;
   function applyEffects() {
@@ -31,32 +30,48 @@
 
   let context, master, unlocked = false;
   const notes = new Set();
-  function unlock(event) {
-    if (!event.isTrusted) return;
-    unlocked = true;
-    if (context?.state === 'suspended' && sound) context.resume().catch(() => {});
-  }
-  for (const type of ['pointerdown', 'keydown', 'click']) document.addEventListener(type, unlock, true);
-  function setSound(enabled, save = true) {
-    sound = !!enabled;
-    if (save) { soundPref = sound ? '1' : '0'; remember('sound', soundPref); }
-    if (master) master.gain.value = sound ? 1 : 0;
-    if (!sound) {
-      for (const oscillator of notes) { try { oscillator.stop(); } catch {} }
-      notes.clear();
-    }
-  }
-  function tone(hz, length, delay = 0, shape = 'sine', level = .048, pan = 0) {
-    if (!unlocked || !sound || document.hidden) return;
+  const gesture = new AbortController();
+  function audioContext() {
+    if (!unlocked || !soundEnabled || document.hidden) return null;
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
+    if (!Audio) return null;
     try {
-      if (!context) {
+      if (!context || context.state === 'closed') {
         context = new Audio();
         master = context.createGain();
         master.connect(context.destination);
       }
-      if (context.state === 'suspended') context.resume().catch(() => {});
+      if (context.state === 'running') gesture.abort();
+      else context.resume().then(() => gesture.abort(), () => {});
+      return context;
+    } catch { return null; }
+  }
+  function unlock(event) {
+    if (!event.isTrusted || navigator.userActivation?.hasBeenActive === false) return;
+    unlocked = true;
+    audioContext();
+  }
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    window.addEventListener(type, unlock, {capture: true, passive: true, signal: gesture.signal});
+  }
+  function setSound(enabled) {
+    soundEnabled = Boolean(enabled);
+    if (master) master.gain.value = soundEnabled ? 1 : 0;
+    if (!soundEnabled) {
+      for (const oscillator of notes) { try { oscillator.stop(); } catch {} }
+      notes.clear();
+    }
+  }
+  function paintSound(button, shortcut = false) {
+    button.setAttribute('aria-pressed', String(soundEnabled));
+    const icon = button.querySelector('[data-audio-icon]');
+    if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+    const en = (soundEnabled ? 'Audio: On' : 'Audio: Off') + (shortcut ? ' (M)' : '');
+    EnglishUI.text(button.querySelector('[data-audio-label]') || button, en, soundEnabled ? 'Âm thanh bật' : 'Âm thanh tắt');
+  }
+  function tone(hz, length, delay = 0, shape = 'sine', level = .048, pan = 0) {
+    if (!audioContext()) return;
+    try {
       const at = context.currentTime + delay;
       const oscillator = context.createOscillator(), envelope = context.createGain();
       oscillator.type = shape;
@@ -105,8 +120,7 @@
     if (visited) url.searchParams.set('trail', visited);
     if (light !== 'clear') url.searchParams.set('light', light);
     if (less) url.searchParams.set('still', '1');
-    if (!sound) url.searchParams.set('sound', '0');
-    else url.searchParams.delete('sound');
+    url.searchParams.delete('sound');
     return url.href;
   }
   document.addEventListener('click', e => {
@@ -158,7 +172,7 @@
     if (!document.hidden) refreshTrail();
   });
   window.SchoolRoom = Object.freeze({
-    tone, cue, setSound, initialSound: fallback => soundPref === null ? fallback : sound,
+    tone, cue, setSound, paintSound, audioContext, initialSound: () => soundEnabled,
     visit, localLink, aim, resetLook, get reduced() { return reduced(); }, get moving() { return canMove(); }
   });
 

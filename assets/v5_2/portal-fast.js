@@ -52,8 +52,7 @@
       function applyPrefsFromQueryAndStorage() {
         const saved = readJson(STORAGE_PREFS, {});
         if (saved.mode === 'projector' || saved.mode === 'selfstudy') state.mode = saved.mode;
-        state.sound = SchoolRoom.initialSound(typeof saved.sound === 'boolean' ? saved.sound : true);
-        SchoolRoom.setSound(state.sound, false);
+        state.sound = SchoolRoom.initialSound();
 
         const params = new URLSearchParams(window.location.search);
         const qMode = params.get('mode');
@@ -74,8 +73,7 @@
         EnglishUI.text($('mode-label'), 'Projector', isProj ? 'Máy chiếu bật' : 'Máy chiếu tắt');
         $('btn-mode').setAttribute('aria-pressed', String(isProj));
         $('btn-mode').classList.toggle('is-active', isProj);
-        EnglishUI.text($('sound-label'), state.sound ? 'Audio: On' : 'Audio: Off', state.sound ? 'Âm thanh bật' : 'Âm thanh tắt');
-        $('btn-sound').setAttribute('aria-pressed', String(state.sound));
+        SchoolRoom.paintSound($('btn-sound'));
         $('btn-sound').classList.toggle('is-active', state.sound);
       }
 
@@ -265,7 +263,7 @@
       function initEvents() {
         $('btn-mode').addEventListener('click', () => {
           state.mode = state.mode === 'projector' ? 'selfstudy' : 'projector';
-          writeJson(STORAGE_PREFS, { mode: state.mode, sound: state.sound });
+          writeJson(STORAGE_PREFS, { mode: state.mode });
           syncModeUI();
           playTone(440, 0.09);
         });
@@ -273,7 +271,6 @@
         $('btn-sound').addEventListener('click', () => {
           state.sound = !state.sound;
           SchoolRoom.setSound(state.sound);
-          writeJson(STORAGE_PREFS, { mode: state.mode, sound: state.sound });
           syncModeUI();
           if (state.sound) playTone(523.25, 0.1);
         });
