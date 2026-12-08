@@ -165,6 +165,10 @@
     return window.StudentGuide25D?.poses?.[char + '_' + pose] || '';
   }
 
+  function guideCharacter(grade) {
+    return grade === 7 ? 'boy' : 'girl';
+  }
+
   function guidePosterSrc(char, pose) {
     return poseSrc(char, pose) || (videoBase ? videoBase + char + '_intro_en_poster.png' : '');
   }
@@ -237,7 +241,7 @@
     guideChip.setAttribute('aria-label', 'Guide character · Nhân vật dẫn đường (chạm để dừng Tự động)');
     guideChipImg = document.createElement('img');
     guideChipImg.alt = '';
-    guideChipImg.src = poseSrc(grade === 9 ? 'boy' : 'girl', 'wave');
+    guideChipImg.src = guidePosterSrc(guideCharacter(grade), 'wave');
     guideChip.append(guideChipImg);
     guideChip.addEventListener('click', () => lastCtx?.onStopAuto?.());
 
@@ -315,21 +319,21 @@
   }
 
   function updateGuideOverlay(ctx) {
-    const active = Boolean(ctx.guided);
-    const gradeChar = ctx.grade === 7 ? 'boy' : 'girl';
-    if (!active) {
+    // Prepare the chip before Auto starts. The viewer sets data-tour-phase
+    // in the click handler, before the camera's next layout can run sync().
+    const compactGuide = ctx.compact || ctx.width <= 1040;
+    guideChip.toggleAttribute('hidden', !compactGuide);
+    if (!ctx.guided) {
       showGuideImage();
       if (guideStage) {
         guideStage.classList.remove('is-visible');
         guideStage.hidden = true;
       }
-      if (guideChip) guideChip.hidden = true;
       return;
     }
 
     const g = ctx.guided;
-    // Keep viewer.js camera framing independent of the guide's available space.
-    const compactGuide = ctx.compact || ctx.width <= 1040;
+    const gradeChar = guideCharacter(ctx.grade);
     const targetPose = g.stepKey === 'entry' ? 'wave' : 'point';
     const fallbackSrc = guidePosterSrc(gradeChar, targetPose);
     if (guideImg && guideImg.src !== fallbackSrc) guideImg.src = fallbackSrc;
@@ -365,13 +369,9 @@
 
     if (compactGuide) {
       if (guideStage) { guideStage.hidden = true; guideStage.classList.remove('is-visible'); }
-      if (guideChip) guideChip.hidden = false;
-    } else {
-      if (guideChip) guideChip.hidden = true;
-      if (guideStage) {
-        guideStage.hidden = false;
-        guideStage.classList.add('is-visible');
-      }
+    } else if (guideStage) {
+      guideStage.hidden = false;
+      guideStage.classList.add('is-visible');
     }
   }
 

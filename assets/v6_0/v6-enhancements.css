@@ -252,7 +252,8 @@ html[data-vi="off"] .guide25d-bubble .vi-line {
   border-radius: 50%;
 }
 
-/* The guide script selects exactly one layout from the viewer dimensions. */
+/* The viewer switches Auto on/off synchronously. JS selects the layout. */
+#viewer:not([data-tour-phase]) > .guide25d-chip,
 .guide25d-stage[hidden],
 .guide25d-chip[hidden],
 .guide25d-video[hidden],
@@ -368,6 +369,41 @@ body:is(.projector, [data-mode="projector"]) .spatial-dock :is(.station-meta, .s
   font-size: 11px;
   font-weight: 500;
   opacity: 0.86;
+}
+
+/* Short landscape screens need the header to scroll away with the page. */
+@media (orientation: landscape) and (max-height: 450px) {
+  html:has(> body.portal) { scroll-padding-top: 16px; }
+
+  body.portal .school-header {
+    position: relative;
+    top: auto;
+    padding-block: 4px;
+  }
+}
+
+/* Keep projector labels at full size and give the navigation its own row. */
+@media (min-width: 801px) and (max-width: 1200px) and (max-height: 450px) {
+  body.portal[data-mode="projector"] .school-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    gap: 2px 8px;
+    padding-inline: 14px;
+  }
+
+  body.portal[data-mode="projector"] .school-brand small {
+    letter-spacing: .02em;
+  }
+
+  body.portal[data-mode="projector"] .portal-nav {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+  }
+
+  body.portal[data-mode="projector"] .portal-nav :is(a, button) {
+    min-height: 44px;
+    padding-block: 4px;
+  }
 }
 
 .portal-dishes3d {
