@@ -16,9 +16,10 @@
   const money = value => new Intl.NumberFormat('vi-VN').format(value)+' ₫';
   const menu=window.FoodCounter52;
   function resolveStationVisual(baseName, fallbackKey) {
-    const inlineMap = window.__INLINE_TEXTURES__;
-    const fallbackSrc = (inlineMap && inlineMap[fallbackKey]) ? inlineMap[fallbackKey] : fallbackKey;
-    const candidates = ['webp', 'gif', 'png', 'jpg'].map((ext) => '../../assets/stations/' + baseName + '.' + ext);
+    const inlineImage = window.__INLINE_TEXTURES__?.[fallbackKey];
+    const fallbackSrc = inlineImage || 'assets/images/' + fallbackKey;
+    const candidates = location.protocol === 'file:' && inlineImage ? [] :
+      ['webp', 'gif', 'png', 'jpg'].map(ext => '../../assets/stations/' + baseName + '.' + ext);
     return { candidates, fallbackSrc };
   }
   function mountStationSlot(container, baseName, fallbackKey, captionText, rolesHtml) {
@@ -50,7 +51,7 @@
     ['You','I’ll put the digital copies on the slides now.','Mình sẽ chèn ảnh số vào bài trình chiếu ngay.','I’ll + base verb','Đề xuất cách khắc phục','hopeful'],
     ['Partner','That’s okay. Thanks for adding the photos.','Không sao đâu. Cảm ơn bạn đã chèn ảnh nhé.','That’s okay. / No problem.','Đáp lại lời xin lỗi','pleased']
   ];
-  function apology(parent,state) {
+  function apology(parent,state,playLine) {
     const box=panel(parent,'Apologising and responding','Luyện xin lỗi và đáp lời');
     const layout=document.createElement('div');layout.className='dialogue-exhibit';box.append(layout);
     const picture=document.createElement('div');picture.className='cast-art';
@@ -61,8 +62,15 @@
       const badges =
         '<span class="station-role-chip' + (!right ? ' is-active' : '') + '">Partner</span>' +
         '<span class="station-role-chip' + (right ? ' is-active' : '') + '">You</span>';
-      mountStationSlot(picture, 'g9_apology_corner', 'assets/images/Lop_hoc_1_v2.webp', escape(who) + ' · ' + html(form, meaning), badges);
-      speech.innerHTML='<span class="eyebrow">'+escape(who)+'</span><p class="model-line">'+html(en,vi)+'</p><p class="language-key">'+html(form,meaning)+'</p>';
+      mountStationSlot(picture, 'g9_apology_corner', 'Lop_hoc_1_clean.jpg', escape(who) + ' · ' + html(form, meaning), badges);
+      speech.innerHTML='<span class="eyebrow">'+escape(who)+'</span><p class="language-key">'+html(form,meaning)+'</p>';
+      const utterance=document.createElement('button');
+      utterance.type='button';
+      utterance.className='model-line speech-line dialogue-turn';
+      utterance.innerHTML=PBCListening.speakerIcon+html(en,vi);
+      speech.querySelector('.language-key').before(utterance);
+      utterance.onclick=()=>playLine(en,speaking=>utterance.classList.toggle('is-speaking',speaking));
+      if(animate)utterance.click();
       [...line.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       if(animate)motion(speech,[{transform:'translateY(5px)',opacity:.4},{transform:'none',opacity:1}]);
     }

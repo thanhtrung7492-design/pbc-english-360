@@ -1,5 +1,28 @@
 *.bak
 *.orig
 *.backup-ledger.json
+*.blend
+*.blend1
+**/backup_20261208_before_nails/
+*_V1.html
+!assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html
+
+# Keep source media local. Processed clips and posters are published.
+assets/videos/*_raw.mp4
+assets/videos/unit5_station03_start_frame.png
+assets/models_3d_lab/Student_Guide_25D/*.png
+assets/models_3d_lab/Student_Guide_Video/*.mp4
+assets/audio/praise/README.txt
+
+# The standalone pottery page embeds the model, images and narration.
+assets/models_3d_lab/ThanhHaPottery_3D_Interactive/*.glb
+assets/models_3d_lab/ThanhHaPottery_3D_Interactive/*.webp
+assets/models_3d_lab/ThanhHaPottery_3D_Interactive/audio/
+assets/models_3d_lab/ThanhHaPottery_3D_Interactive/thumbnails/
+
+work/
 nghiem_thu/
 apps_script_backend/
+portal_preview_*.png
+.playwright-cli/
+assets/models_3d_lab/Student_Guide_3D/

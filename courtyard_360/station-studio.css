@@ -381,3 +381,88 @@ body.projector .media-time, body.projector .media-volume {font-size:24px;}
   .tourBtn { font-size: 11px; padding: 4px 9px; min-height: 30px; }
   .classroom-3d-board { max-width: 170px; padding: 7px 10px; }
 }
+
+/* V5.4 listening controls */
+:root {
+  --dialogue-paper: #fffdf6;
+  --dialogue-active: #edf6ef;
+  --dialogue-ring: #19756b;
+  --dialogue-dark: #102c32;
+  --dialogue-light: #f8fafc;
+  --dialogue-key: #ffdf89;
+}
+body.projector {
+  --dialogue-paper: #142631;
+  --dialogue-active: #25483f;
+  --dialogue-ring: #9ce5dd;
+}
+#activity .cue.dialogue-turn,
+#activity .speech-line {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--dialogue-paper);
+  color: var(--primary-text);
+  padding: 9px 11px;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+#activity .cue.dialogue-turn + .cue.dialogue-turn { margin-top: 5px; }
+#activity .cue.dialogue-turn.active,
+#activity .dialogue-turn:hover:not(:disabled) {
+  background: var(--dialogue-active);
+  border-color: var(--dialogue-ring);
+}
+#activity .dialogue-turn.is-speaking {
+  border-color: var(--dialogue-ring);
+  box-shadow: inset 0 0 0 1px var(--dialogue-ring);
+}
+#activity .dialogue-turn:focus-visible {
+  outline: 3px solid var(--dialogue-ring);
+  outline-offset: 2px;
+}
+#activity .cue-who,
+#activity .speech-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#activity .speech-line { margin-top: 8px; }
+#activity .dialogue-sound {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: currentColor;
+  vertical-align: middle;
+}
+#activity .caption.station-subtitles {
+  min-height: 5.6em;
+  margin: 0 0 9px;
+  padding: .58em .76em;
+  border-left-color: var(--dialogue-key);
+  background: var(--dialogue-dark);
+  color: var(--dialogue-light);
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.38;
+  overflow-wrap: break-word;
+}
+#activity .station-subtitles mark {
+  color: var(--dialogue-key);
+  background: transparent;
+  font-weight: 750;
+}
+#activity .listening-desk .station-media-caption {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--dialogue-dark);
+  color: var(--dialogue-light);
+  --support-text: var(--dialogue-light);
+}
+#activity .listening-desk .station-media-caption .vi-line { font-size: 1em; }
+body.projector #activity .caption.station-subtitles { font-size: 24px; }
+@media (max-width: 560px) {
+  #activity .caption.station-subtitles { min-height: 7em; }
+}

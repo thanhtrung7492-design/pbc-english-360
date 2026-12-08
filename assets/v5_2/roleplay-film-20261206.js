@@ -1,16 +1,16 @@
 (() => {
   'use strict';
   const asset = new URL('.', document.currentScript.src);
-  const film = new URL('../videos/unit5_roleplay_3d.mp4', asset).href;
+  const film = new URL('../videos/unit5_roleplay_live_v6.mp4', asset).href;
   const poster = new URL('../videos/unit5_roleplay_3d.poster.webp', asset).href;
-  const filmDigest = 'fe371dc20c9bd5a628bb245ea969a0e06f8faecaf7d71ef94ad514185f9c12e1';
+  const filmDigest = '1ba034e6b7fedc499bf9559aa8a01aae3712846787e06f62bf43c19cb6efbbec';
   // Offline mirror of the UTF-8 JSON sidecar. file:// does not need fetch or a local server.
   const json = document.createElement('script');
   json.type = 'application/json';
   const old = document.getElementById('role52-cues');
   if (old) old.id = 'role52-rehearsal-template';
   json.id = 'role52-cues';
-  json.textContent = "{\n  \"version\": 1,\n  \"media\": \"unit5_roleplay_3d.mp4\",\n  \"timebase\": \"media-seconds\",\n  \"languages\": [\n    \"en\",\n    \"vi\"\n  ],\n  \"cues\": [\n    {\n      \"id\": \"order\",\n      \"start\": 0.08,\n      \"end\": 2.24,\n      \"en\": \"How much is a bowl of beef noodle soup?\",\n      \"vi\": \"Một bát phở bò giá bao nhiêu?\",\n      \"focus\": {\n        \"en\": [\n          \"How much\",\n          \"a bowl of beef noodle soup\"\n        ],\n        \"vi\": [\n          \"Một bát phở bò\",\n          \"giá bao nhiêu\"\n        ]\n      }\n    },\n    {\n      \"id\": \"price\",\n      \"start\": 2.46,\n      \"end\": 4.23,\n      \"en\": \"It's 35,000 dong.\",\n      \"vi\": \"Giá là 35.000 đồng.\",\n      \"focus\": {\n        \"en\": [\n          \"35,000 dong\"\n        ],\n        \"vi\": [\n          \"35.000 đồng\"\n        ]\n      }\n    },\n    {\n      \"id\": \"offer\",\n      \"start\": 5.46,\n      \"end\": 7.22,\n      \"en\": \"Would you like some orange juice too?\",\n      \"vi\": \"Bạn có muốn uống thêm chút nước cam không?\",\n      \"focus\": {\n        \"en\": [\n          \"some orange juice\"\n        ],\n        \"vi\": [\n          \"chút nước cam\"\n        ]\n      }\n    }\n  ]\n}\n";
+  json.textContent = "{\n  \"version\": 1,\n  \"media\": \"unit5_roleplay_live_v6.mp4\",\n  \"timebase\": \"media-seconds\",\n  \"languages\": [\n    \"en\",\n    \"vi\"\n  ],\n  \"cues\": [\n    {\n      \"id\": \"order\",\n      \"start\": 0.08,\n      \"end\": 2.24,\n      \"en\": \"How much is a bowl of beef noodle soup?\",\n      \"vi\": \"Một bát phở bò giá bao nhiêu?\",\n      \"focus\": {\n        \"en\": [\n          \"How much\",\n          \"a bowl of beef noodle soup\"\n        ],\n        \"vi\": [\n          \"Một bát phở bò\",\n          \"giá bao nhiêu\"\n        ]\n      }\n    },\n    {\n      \"id\": \"price\",\n      \"start\": 2.46,\n      \"end\": 4.23,\n      \"en\": \"It's 35,000 dong.\",\n      \"vi\": \"Giá là 35.000 đồng.\",\n      \"focus\": {\n        \"en\": [\n          \"35,000 dong\"\n        ],\n        \"vi\": [\n          \"35.000 đồng\"\n        ]\n      }\n    },\n    {\n      \"id\": \"offer\",\n      \"start\": 5.46,\n      \"end\": 7.22,\n      \"en\": \"Would you like some orange juice too?\",\n      \"vi\": \"Bạn có muốn uống thêm chút nước cam không?\",\n      \"focus\": {\n        \"en\": [\n          \"some orange juice\"\n        ],\n        \"vi\": [\n          \"chút nước cam\"\n        ]\n      }\n    }\n  ]\n}\n";
   document.head.append(json);
   const {cues} = JSON.parse(json.textContent);
   function el(tag, cls, value) {
@@ -51,7 +51,10 @@
     const controller = new AbortController();
     const on = (target, event, f) => target.addEventListener(event, f, {signal:controller.signal});
     let rate = 0.85, current = -2, mode = '', disposed = false, matched = true, generation = 0;
-    let temp = null, frame = null, wantTime = null, fault = false;
+    let temp = null, frame = null, wantTime = null, fault = false, speaking = null;
+    const limit = PBCListening.segmentEnd(v);
+    v.muted = !!window.__courtyardMuted;
+    on(window,'courtyard:mute',()=>{v.muted=!!window.__courtyardMuted;});
     v.poster = poster;
     function applyRate() {
       v.defaultPlaybackRate = rate; v.playbackRate = rate; v.preservesPitch = true;
@@ -82,6 +85,12 @@
         else if (v.paused && t < cues[0].start) gap.textContent = 'Nhấn Phát để nghe hội thoại.';
         for (const [j, b] of [...cueList.children].entries()) b.setAttribute('aria-current', i === j ? 'true' : 'false');
       }
+      const activeTurn = !v.paused && !v.ended ? cueList.children[i] || null : null;
+      if (activeTurn !== speaking) {
+        speaking?.classList.remove('is-speaking');
+        activeTurn?.classList.add('is-speaking');
+        speaking = activeTurn;
+      }
       seek.value = String(t); q('.film52-clock').textContent = stamp(t);
       seek.setAttribute('aria-valuetext', t.toFixed(1)+' giây');
     }
@@ -105,22 +114,29 @@
       if (disposed) return;
       if (fault) {tell('Không thể mở phim. Dùng mục Chọn video trên máy để nạp lại tệp MP4.'); return;}
       if (Number.isFinite(at)) jump(at);
+      PBCListening.stopPraise();
       applyRate(); try {await v.play();} catch(err) {
         if (!disposed && err.name !== 'AbortError') tell('Chrome chưa phát được phim. Kiểm tra tệp MP4 rồi nhấn Phát.');
       }
     }
     applyRate();
     on(play,'click',()=>{if(v.paused||v.ended)start(v.ended?0:undefined);else v.pause();});
-    on(q('.film52-again'),'click',()=>start(0));
+    on(q('.film52-again'),'click',()=>{limit.clear();start(0);});
     on(cc,'change',()=>display(v.currentTime,true));
-    on(seek,'input',()=>jump(Number(seek.value)));
+    on(seek,'input',()=>{limit.clear();jump(Number(seek.value));});
     const track = v.addTextTrack('captions','English / Tiếng Việt','en'); track.mode='hidden';
     for (const c of cues) {
       const cue = new VTTCue(c.start,c.end,c.en+'\n'+c.vi); cue.id=c.id; track.addCue(cue);
-      const b=el('button','film52-cueturn'); b.type='button';
-      const n=el('span','film52-index',String(cueList.children.length+1).padStart(2,'0'));
+      const b=el('button','film52-cueturn dialogue-turn'); b.type='button';
+      const n=el('span','film52-index'); n.innerHTML=PBCListening.speakerIcon;
       const pair=el('span','film52-pair'); pair.append(line(c,'en'),line(c,'vi')); b.append(n,pair); cueList.append(b);
-      on(b,'click',()=>{if(matched && !fault)jump(c.start+.01);});
+      on(b,'click',()=>{
+        if(!matched || fault)return;
+        limit.clear();
+        jump(c.start);
+        limit.at(c.end);
+        start();
+      });
     }
     on(track,'cuechange',refresh);
     on(v,'loadedmetadata',()=>{
@@ -133,7 +149,7 @@
     on(v,'error',()=>{fault=true;seek.disabled=true;stopFrames();transport();tell('Chrome không thể đọc tệp phim. Hãy mở mục Chọn video trên máy.');});
     on(document,'visibilitychange',()=>{if(document.hidden)v.pause();});
     function setSource(url,isLesson) {
-      v.pause();stopFrames();fault=false;matched=isLesson;wantTime=null;current=-2;
+      limit.clear();v.pause();stopFrames();fault=false;matched=isLesson;wantTime=null;current=-2;
       v.poster=isLesson?poster:'';track.mode=isLesson?'hidden':'disabled';
       for(const b of cueList.children)b.disabled=!isLesson; v.src=url;applyRate();transport();
       tell(isLesson?'':'Đang phát video tự chọn. Phụ đề của bài học chỉ dùng với đúng bản phim.');
@@ -143,7 +159,7 @@
       if(!file)return;
       if(!/\.mp4$/i.test(file.name) && file.type!=='video/mp4'){tell('Vui lòng chọn tệp MP4.');return;}
       const request=++generation; let same=false;
-      if (file.size === 8529273 && globalThis.crypto?.subtle) {
+      if (file.size === 4905293 && globalThis.crypto?.subtle) {
         try {const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());same=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===filmDigest;} catch {}
       }
       if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same);start(0);
@@ -153,7 +169,7 @@
     on(q('.film52-picture'),'drop',event=>{event.preventDefault();choose(event.dataTransfer?.files[0]);});
     on(q('.film52-restore'),'click',()=>{generation++;v.pause();revoke();setSource(film,true);start(0);});
     setSource(film,true);
-    return () => {disposed=true;generation++;controller.abort();stopFrames();v.pause();v.removeAttribute('src');v.load();revoke();};
+    return () => {disposed=true;generation++;controller.abort();limit.dispose();stopFrames();v.pause();v.removeAttribute('src');v.load();revoke();};
   }
   window.PBCRoleFilm52 = Object.freeze({mount});
 })();

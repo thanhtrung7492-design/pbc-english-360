@@ -188,45 +188,46 @@ window.__SCENARIO__ = {
   "video": {
     "src": "assets/audio/dialogue_restaurant_en_gb.wav",
     "poster": "assets/images/Lop_hoc_1_clean.jpg",
+    // Boundaries measured in the 31.76 s WAV. The small gaps preserve the ends of words.
     "cues": [
       {
         "start": 0,
-        "end": 5.2,
+        "end": 4.68,
         "who": "Waiter",
         "en": "Good afternoon. Welcome to our Vietnamese restaurant. What would you like to order today?",
         "vi": "Chào buổi chiều. Chào mừng bạn đến với nhà hàng Việt Nam của chúng tôi. Hôm nay bạn muốn gọi món gì?"
       },
       {
-        "start": 5.2,
-        "end": 10.6,
+        "start": 4.91,
+        "end": 10.43,
         "who": "Customer",
         "en": "Hello, could I have a bowl of beef noodle soup and some spring rolls, please?",
         "vi": "Xin chào, cho mình một bát phở bò và một ít nem rán nhé?"
       },
       {
-        "start": 10.6,
-        "end": 18.6,
+        "start": 10.55,
+        "end": 18.67,
         "who": "Waiter",
         "en": "Certainly. Our beef broth is stewed fresh every morning, and the spring rolls are nice and crispy. Would you like anything to drink?",
         "vi": "Vâng ạ. Nhà hàng ninh nước dùng phở bò mỗi sáng, còn nem rán thì giòn rụm. Bạn có muốn uống gì không?"
       },
       {
-        "start": 18.6,
-        "end": 22.8,
+        "start": 18.81,
+        "end": 22.65,
         "who": "Customer",
         "en": "Yes, please. How much is a glass of fresh lemonade?",
         "vi": "Có chứ. Một ly nước chanh tươi giá bao nhiêu vậy?"
       },
       {
-        "start": 22.8,
-        "end": 27.6,
+        "start": 22.78,
+        "end": 28.02,
         "who": "Waiter",
         "en": "It's 20,000 dong. Would you like it with a little sugar or lots of ice?",
         "vi": "20.000 đồng một ly ạ. Bạn muốn cho một ít đường hay nhiều đá?"
       },
       {
-        "start": 27.6,
-        "end": 31.8,
+        "start": 28.19,
+        "end": 31.76,
         "who": "Customer",
         "en": "Just a little sugar and a little ice, please. Thank you.",
         "vi": "Cho mình một ít đường và một ít đá thôi nhé. Cảm ơn bạn."

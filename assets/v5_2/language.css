@@ -32,3 +32,25 @@ body[data-mode="projector"] .studio-shell .timer-sub { font-size:24px; }
 body:is(.projector,[data-mode="projector"]) #qr-dialog :is(button,.qr-link, h2, h3) { font-size: max(24px,1em); }
 body[data-mode="projector"] .studio-shell select { min-width:0; max-width:100%; }
 body[data-mode="projector"] .studio-shell .timer-ring-wrap { width:150px; height:150px; flex:none; }
+
+/* The active portal uses body.portal and a mix of bilingual and single-line labels. */
+body.portal[data-mode="projector"] :is(
+  .skip-link, .school-brand strong, .school-brand small, .portal-nav a, .portal-nav button,
+  .portal-nav button span, .header-actions :is(button, summary, a, span),
+  .bi > .en-line, .vi-line, .overline, .overline b, .hero-links a, .pho-title52 :is(strong,small),
+  .photo-note :is(span,small), .show-title p, .cover-label, .lesson-meta span, .lesson-outline :is(summary,li,strong),
+  .eyebrow52, .dish52-no, .photo52-index, .food52-price, .rate52 button,
+  .timer-fold summary, .timer-fold summary span, .timer-sub, .timer-digits, .submission-entry summary, .mini-chip, .pill-btn,
+  .studio-pill, .studio-pill span, .drawer-shell :is(label,input,select,button,th,td,p),
+  .submission-form :is(h3,label,span,button,input,select,p), #result-message, footer
+) { font-size: max(1em, 24px); line-height: 1.3; }
+/* The inline food-counter styles set their own compact label sizes. */
+body.portal[data-mode="projector"] :is(.pho-title52 strong,.pho-title52 small,.sold52,.food52-recording summary,.listen52 .bi > .vi-line) {
+  font-size: max(1em, 24px) !important;
+}
+body.portal[data-mode="projector"] :is(.portal-nav,.hero-links,.lesson-meta,.timer-presets,.drawer-actions,.drawer-title-group) {
+  flex-wrap: wrap;
+}
+body.portal[data-mode="projector"] :is(.lesson-meta,.cover-label,.studio-pill,.pill-btn) {
+  height: auto; white-space: normal;
+}

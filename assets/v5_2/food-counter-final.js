@@ -5,17 +5,48 @@ const thumbs=["data:image/webp;base64,UklGRrQWAABXRUJQVlA4IKgWAAAwTwCdASqgAHgAPm
 const dishes=[["Roast chicken", "gà quay", 40000, false, "a portion of roast chicken", "một phần gà quay"], ["Beef noodle soup", "phở bò", 35000, true, "a bowl of beef noodle soup", "một bát phở bò"], ["Fried rice", "cơm chiên", 30000, true, "a plate of fried rice", "một đĩa cơm chiên"], ["Spring rolls", "nem rán", 25000, true, "a portion of spring rolls", "một phần nem rán"], ["Mineral water", "nước khoáng", 10000, true, "a bottle of mineral water", "một chai nước khoáng"], ["Orange juice", "nước cam", 15000, true, "a glass of orange juice", "một ly nước cam"], ["Lemonade", "nước chanh", 20000, true, "a glass of lemonade", "một ly nước chanh"]];
 const node=(tag,cls='')=>Object.assign(document.createElement(tag),{className:cls});
 const pair=(el,en,vi)=>EnglishUI.text(el,en.normalize('NFC'),vi.normalize('NFC'));
+const models3D={
+  1:{file:'PhoBo_3D_V2_Interactive/PhoBo_V2_1.html',shortVi:'Phở bò 3D',vi:'Tự tay chế biến Phở bò 3D',en:'(Interactive 3D Beef Pho)'},
+  3:{file:'SpringRolls_3D_Interactive/SpringRolls_V1_1.html',shortVi:'Nem rán 3D',vi:'Tự tay cuốn Nem rán 3D',en:'(Interactive 3D Spring Rolls)'},
+  5:{file:'OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html',shortVi:'Nước cam 3D',vi:'Tự tay pha Nước cam 3D',en:'(Interactive 3D Orange Juice)'},
+  6:{file:'Lemonade_3D_Interactive/Lemonade_V1_1.html',shortVi:'Nước chanh 3D',vi:'Tự tay pha Nước chanh 3D',en:'(Interactive 3D Lemonade)'}
+};
 function food(parent,data,copy,state={}){
  const section=node('section','food52');section.setAttribute('aria-label','At the food counter');
- section.innerHTML='<header class="food52-head"><div><span class="eyebrow52">GRADE 7 <i></i> FOOD FAIR</span><h3>At the food counter</h3><p class="vi-line" lang="vi">Tại quầy ẩm thực</p></div><span class="counter52-issue" aria-hidden="true">01<span> / 03</span></span></header><div class="counter52-body"><div class="food52-picks" role="group" aria-label="Food and drink menu"></div><article class="food52-card"><div class="food52-photo"></div><div class="food52-copy"><div class="food52-price"></div><h4></h4><p class="food52-model"></p><p class="food52-question"></p><a class="food52-link"></a><div class="food52-audio"><button class="listen52" type="button"><span class="bars52" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="listen52-label"></span></button><div class="food52-pace"></div></div><p class="voice52" role="status"></p><details class="food52-recording"><summary></summary><input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></details></div></article></div>';
+ section.innerHTML='<header class="food52-head"><div><span class="eyebrow52">GRADE 7 <i></i> FOOD FAIR</span><h3>At the food counter</h3><p class="vi-line" lang="vi">Tại quầy ẩm thực</p></div><span class="counter52-issue" aria-hidden="true">01<span> / 03</span></span></header><div class="counter52-body"><div class="food52-picks" role="group" aria-label="Food and drink menu"></div><article class="food52-card"><div class="food52-photo"></div><div class="food52-copy"><div class="food52-price"></div><h4></h4><p class="food52-model"></p><p class="food52-question"></p><a class="food52-link"></a><div class="dishes3d-strip" role="group" aria-label="4 Interactive 3D Dishes"></div><div class="food52-audio"><button class="listen52" type="button"><span class="bars52" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="listen52-label"></span></button><div class="food52-pace"></div></div><p class="voice52" role="status"></p><details class="food52-recording"><summary></summary><input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></details></div></article></div>';
  parent.append(section);
- const q=s=>section.querySelector(s),picks=q('.food52-picks'),picture=q('.food52-photo'),card=q('article'),listen=q('.listen52'),link=q('.food52-link'),status=q('.voice52');
+ const q=s=>section.querySelector(s),picks=q('.food52-picks'),picture=q('.food52-photo'),card=q('article'),listen=q('.listen52'),link=q('.food52-link'),strip=q('.dishes3d-strip'),status=q('.voice52');
  const audio=node('audio');audio.preload='none';card.append(audio);
  pair(q('.listen52-label'),'Listen to the model','Nghe câu mẫu Anh–Anh');
  link.classList.add('pho-action52');
- link.setAttribute('aria-label',"Tự tay chế biến Phở bò 3D (Interactive 3D Beef Pho)");
- link.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 36 36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 17h30c-1 7-6 12-15 12S4 24 3 17ZM12 31h12M9 13c4-3-3-5 1-8m7 8c4-4-3-6 1-10m6 10 8-8m-5 9 7-5\"/></svg><span class=\"pho-title52\"><strong lang=\"vi\">Tự tay chế biến Phở bò 3D</strong> <small lang=\"en\">(Interactive 3D Beef Pho)</small></span><svg aria-hidden=\"true\" class=\"pho-arrow52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg>";
- const tour=!!document.getElementById('viewer');link.href=(tour?'../../':'')+'assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html';
+ const tour=!!document.getElementById('viewer');
+ function dishHref(entry){
+   const raw=(tour?'../../':'')+'assets/models_3d_lab/'+entry.file+'?from='+(tour?'station1':'portal');
+   return window.SchoolRoom?.localLink?SchoolRoom.localLink(raw):raw;
+ }
+ function mark3DBonus(){
+   window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'dish3d'}}));
+ }
+ function paintModelLink(entry){
+   const m=entry||models3D[1];
+   link.setAttribute('aria-label',m.vi+' '+m.en);
+   link.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 36 36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 17h30c-1 7-6 12-15 12S4 24 3 17ZM12 31h12M9 13c4-3-3-5 1-8m7 8c4-4-3-6 1-10m6 10 8-8m-5 9 7-5\"/></svg><span class=\"pho-title52\"><strong lang=\"vi\">"+m.vi+"</strong> <small lang=\"en\">"+m.en+"</small></span><svg aria-hidden=\"true\" class=\"pho-arrow52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg>";
+   link.href=dishHref(m);
+ }
+ paintModelLink(models3D[1]);
+ link.addEventListener('click',()=>{
+   const m=models3D[idx]||models3D[1];
+   link.href=dishHref(m);
+   mark3DBonus();
+ });
+ Object.entries(models3D).forEach(([k,m])=>{
+   const a=node('a','dish3d-chip');
+   a.dataset.dishId=k;
+   a.href=dishHref(m);
+   a.innerHTML='<span lang="vi">'+m.shortVi+'</span><small lang="en">'+m.en.replace(/[()]/g,'')+'</small>';
+   a.addEventListener('click',()=>{a.href=dishHref(m);mark3DBonus();});
+   strip.append(a);
+ });
  pair(q('summary'),'Use a recording for this dish','Chọn bản thu cho món này');const picker=q('input');picker.setAttribute('aria-label','Local British English recording for the selected dish');
  const fileMap=new Map();
  const playLocal=node('button','play-local52');playLocal.type='button';
@@ -27,8 +58,7 @@ function food(parent,data,copy,state={}){
    if(s==='error'){pair(status,'No local voice is available. Choose a recording below.','Máy chưa phát được giọng đọc. Bạn có thể chọn bản thu bên dưới.');}
    else if(s==='speech'){status.textContent=detail;}else status.replaceChildren();
  });
- // This model always includes the price exchange. A teacher's optional recording has its own control.
- function say(){if(alive)controller.play(model,[PBCListening.clip('food-'+idx)]);}
+ function say(){if(alive)controller.play(model,[fileMap.get(idx),PBCListening.clip('food-'+idx)]);}
  playLocal.onclick=()=>{if(alive && fileMap.has(idx))controller.play(model,[fileMap.get(idx)]);};
  function change(i){
    if(idx===i)return;controller.stop();idx=i;state.food=i;const [en,vi,price,available,part,vpart]=dishes[i];
@@ -41,7 +71,11 @@ function food(parent,data,copy,state={}){
    pair(q('h4'),en,vi);q('.food52-price').textContent=price.toLocaleString('vi-VN')+' ₫';
    pair(q('.food52-model'),order,available?'Cho mình '+vpart+' nhé.':'Xin lỗi, quầy đã hết gà quay.');
    pair(q('.food52-question'),question+" — It's "+price.toLocaleString('en-GB')+" dong.",'Giá '+vpart+' là bao nhiêu? — '+price.toLocaleString('vi-VN')+' đồng.');
-   link.hidden=i!==1;picker.value='';playLocal.hidden=!fileMap.has(i);
+   const modelEntry=models3D[i];
+   link.hidden=!modelEntry;
+   if(modelEntry)paintModelLink(modelEntry);
+   for(const a of strip.children)a.classList.toggle('is-current',Number(a.dataset.dishId)===i);
+   picker.value='';playLocal.hidden=!fileMap.has(i);
  }
  dishes.forEach(([en,vi,price,available],i)=>{const b=node('button','food52-pick');b.type='button';b.dataset.dish=String(i);
    const img=new Image(64,52);img.decoding='async';img.src=thumbs[i];img.alt='';const nm=node('span','dish52-name');pair(nm,en,vi);

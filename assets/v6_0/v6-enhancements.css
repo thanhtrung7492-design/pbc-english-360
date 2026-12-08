@@ -1,0 +1,659 @@
+/* V6.0 Living Classroom 2.5D Characters, Teacher Dock & 4-Dish Integrations
+   Pure additive overlay — keeps Codex Wave 1 CSS untouched. */
+
+.npc25d-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.24s ease-out;
+}
+
+.in-passage .npc25d-layer {
+  opacity: 0;
+  transition: none;
+}
+
+.npc25d-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.npc25d-actor:focus-visible {
+  outline: 3px solid #f4bb51;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.pan-surface.dragging .npc25d-actor {
+  cursor: grabbing;
+}
+
+.npc25d-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 68%;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 26, 22, 0.44) 0%, rgba(10, 26, 22, 0.16) 52%, transparent 78%);
+  pointer-events: none;
+}
+
+.npc25d-breath {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: npc25d-breathe 3.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.pan-surface.dragging .npc25d-breath {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .npc25d-breath,
+  .guide25d-breath,
+  .npc25d-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-effects="still"] .npc25d-breath,
+html[data-effects="still"] .guide25d-breath,
+.pan-surface.dragging .npc25d-breath {
+  animation: none !important;
+}
+
+@keyframes npc25d-breathe {
+  0% { transform: translate3d(0, 0, 0) scaleY(1); }
+  100% { transform: translate3d(0, -1.5px, 0) scaleY(1.013); }
+}
+
+.npc25d-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(9, 24, 20, 0.28));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+}
+
+.npc25d-actor:is(:hover, :focus-visible, .is-pointing) .npc25d-img {
+  transform: translate3d(0, -4px, 0) scale(1.028);
+  filter: drop-shadow(0 14px 22px rgba(9, 24, 20, 0.36));
+}
+
+.npc25d-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate3d(-50%, 6px, 0) scale(0.95);
+  width: max-content;
+  max-width: min(210px, 44vw);
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 253, 244, 0.96);
+  color: #16365b;
+  box-shadow: 0 6px 18px rgba(8, 25, 21, 0.22);
+  font: 650 12px/1.25 var(--sans, "Segoe UI", sans-serif);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
+}
+
+.npc25d-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(255, 253, 244, 0.96);
+}
+
+.npc25d-bubble .vi-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #36574c;
+}
+
+html[data-vi="off"] .npc25d-bubble .vi-line,
+html[data-vi="off"] .guide25d-bubble .vi-line {
+  display: none !important;
+}
+
+.npc25d-actor:is(:hover, :focus-visible, .is-pointing) .npc25d-bubble {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.spatial-beacon {
+  z-index: 4;
+}
+
+/* Auto Tour Guide Overlay */
+.guide25d-stage {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(14px, 2vh, 24px);
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guide25d-stage.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.guide25d-bubble {
+  pointer-events: auto;
+  max-width: min(240px, 24vw);
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 253, 244, 0.97);
+  color: #16365b;
+  box-shadow: 0 8px 22px rgba(9, 25, 20, 0.24);
+  font: 650 12.5px/1.28 var(--sans, "Segoe UI", sans-serif);
+}
+
+.guide25d-bubble .vi-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #36574c;
+}
+
+.guide25d-figure {
+  position: relative;
+  width: 56px;
+  height: 108px;
+  flex: none;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.guide25d-breath {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: npc25d-breathe 3.4s ease-in-out infinite alternate;
+}
+
+.guide25d-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(9, 24, 20, 0.32));
+}
+
+.guide25d-chip {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left, 0px));
+  bottom: max(186px, calc(env(safe-area-inset-bottom, 0px) + 178px));
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid #fffdf4;
+  background: linear-gradient(155deg, #214a91, #153e35);
+  box-shadow: 0 6px 16px rgba(8, 25, 21, 0.34);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.guide25d-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 8%;
+  border-radius: 50%;
+}
+
+/* The guide script selects exactly one layout from the viewer dimensions. */
+.guide25d-stage[hidden],
+.guide25d-chip[hidden],
+.guide25d-video[hidden],
+.guide25d-figure img[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 560px) {
+  .npc25d-bubble {
+    font-size: 11px;
+    padding: 5px 8px;
+    max-width: 158px;
+  }
+}
+
+/* Teacher Dock Enhancements (30/45/60s, Groups 1-8, Projector P) */
+#class-panel .v6-clock-pills,
+#class-panel .v6-group-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#class-panel .v6-pill {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--tool-border, #bfd0e6);
+  background: var(--tool-surface, #fff);
+  color: var(--tool-ink, #183456);
+  font: 700 13px/1.15 "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+#class-panel .v6-pill[aria-pressed="true"] {
+  background: var(--tool-accent, #214da5);
+  color: var(--tool-surface, #fff);
+  border-color: var(--tool-accent, #214da5);
+}
+
+#class-panel .v6-proj-row {
+  display: flex;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--tool-border, #c7d1be);
+}
+
+#class-panel #v6-dock-projector {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#class-panel #v6-dock-projector[aria-pressed="true"] {
+  background: var(--tool-accent, #214da5);
+  color: var(--tool-surface, #fff);
+  --support-text: var(--tool-surface, #fff);
+}
+
+body:is(.projector, [data-mode="projector"]) #class-panel .v6-pill,
+body:is(.projector, [data-mode="projector"]) #class-panel #v6-dock-projector {
+  font-size: max(1em, 24px);
+}
+
+body:is(.projector, [data-mode="projector"]) .spatial-dock :is(.station-meta, .station-meta strong, #stops .stop, .tour-label) {
+  font-size: max(1em, 24px);
+}
+
+/* 4-Dish 3D Strip on Food Counter & Portal */
+.dishes3d-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dish3d-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid #b8cde1;
+  background: #f3f7fe;
+  color: #153860;
+  text-decoration: none;
+  font: 650 13.5px/1.25 "PBC Be Vietnam Pro", "Segoe UI", sans-serif;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.dish3d-chip:hover,
+.dish3d-chip:focus-visible {
+  background: #e2eeff;
+  border-color: #214da5;
+  transform: translateY(-1px);
+}
+
+.dish3d-chip.is-current {
+  background: #173f5b;
+  color: #fff;
+  border-color: #173f5b;
+}
+
+.dish3d-chip small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.86;
+}
+
+.portal-dishes3d {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.portal-dishes3d .dish3d-chip {
+  background: rgba(255, 248, 226, 0.96);
+  border-color: rgba(255, 232, 179, 0.9);
+  color: #122f49;
+}
+
+.portal-dishes3d .dish3d-chip:hover {
+  background: #ffe08c;
+}
+
+body.projector .dishes3d-strip .dish3d-chip,
+body[data-mode="projector"] .dishes3d-strip .dish3d-chip {
+  font-size: max(1em, 24px);
+}
+
+.portal-progress-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e6f2ec;
+  color: #134d3f;
+  font: 700 12px/1.2 var(--sans, "Segoe UI", sans-serif);
+  margin-left: auto;
+}
+
+body[data-mode="projector"] .portal-progress-badge {
+  font-size: 24px;
+}
+
+.guide25d-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(8, 22, 18, 0.34));
+  pointer-events: none;
+}
+
+.g9-tour-pottery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 248, 226, 0.96);
+  border: 1px solid rgba(255, 232, 179, 0.9);
+  color: #16365b;
+  font: 700 12.5px/1.2 var(--sans, "Segoe UI", sans-serif);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(8, 25, 21, 0.18);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.g9-tour-pottery-chip:hover {
+  background: #ffe08c;
+  transform: translateY(-1px);
+}
+
+.portal-dishes3d .dish3d-pottery {
+  background: #f9ebc9;
+  border-color: #e6c47a;
+}
+
+.g9-exp-lab {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(22, 54, 91, 0.16);
+  background: #f8fbff;
+}
+
+.g9-exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.g9-exp-titlewrap h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  color: #122f49;
+}
+
+.g9-pottery-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: #16365b;
+  color: #fffdf4;
+  text-decoration: none;
+  font: 600 13px/1.2 var(--sans, "Segoe UI", sans-serif);
+  box-shadow: 0 4px 12px rgba(22, 54, 91, 0.22);
+}
+
+.g9-pottery-btn small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.g9-exp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.g9-exp-tab {
+  flex: 1 1 150px;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(22, 54, 91, 0.18);
+  background: #ffffff;
+  color: #16365b;
+  cursor: pointer;
+}
+
+.g9-exp-tab small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  opacity: 0.72;
+}
+
+.g9-exp-tab strong {
+  display: block;
+  font-size: 13px;
+}
+
+.g9-exp-tab span {
+  display: block;
+  font-size: 11.5px;
+  color: #48637e;
+}
+
+.g9-exp-tab.is-active {
+  background: #e8f1fb;
+  border-color: #1c5da0;
+}
+
+.g9-exp-stage {
+  display: grid;
+  gap: 10px;
+}
+
+.g9-exp-video {
+  width: 100%;
+  max-height: 320px;
+  border-radius: 12px;
+  background: #0c1824;
+}
+
+.g9-exp-subbox {
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #102438;
+  color: #f4f8fc;
+}
+
+.g9-sub-en {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.g9-sub-vi {
+  margin: 0;
+  font-size: 13px;
+  color: #c7d9ec;
+}
+
+.g9-sub-idle {
+  margin: 0;
+  font-size: 13px;
+  color: #c7d9ec;
+}
+
+.g9-sub-hl {
+  background: #f4bb51;
+  color: #102438;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.g9-exp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.g9-exp-play,
+.g9-rate-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 54, 91, 0.22);
+  background: #ffffff;
+  color: #122f49;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.g9-rate-btn[aria-pressed="true"] {
+  background: #16365b;
+  color: #ffffff;
+}
+
+.g9-exp-rates {
+  display: flex;
+  gap: 6px;
+}
+
+.g9-exp-quiz {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(22, 54, 91, 0.2);
+}
+
+.g9-quiz-prompt {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #122f49;
+}
+
+.g9-quiz-options {
+  display: grid;
+  gap: 7px;
+}
+
+.g9-quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(22, 54, 91, 0.2);
+  background: #ffffff;
+  color: #122f49;
+  text-align: left;
+  cursor: pointer;
+}
+
+.g9-quiz-opt[aria-pressed="true"] {
+  border-color: #1c5da0;
+  background: #e8f1fb;
+}
+
+.g9-quiz-fb {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.g9-quiz-fb.is-ok { color: #136c45; }
+.g9-quiz-fb.is-retry { color: #a8421b; }
+
+.g9-exp-status {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #48637e;
+}
+
+@media (max-width: 600px) {
+  .g9-tour-pottery-chip {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+}

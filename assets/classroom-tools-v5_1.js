@@ -235,14 +235,25 @@
         '<header><h2 id="class-title">' + html('Classroom tools', 'Công cụ giáo viên') + '</h2>' +
         '<button type="button" class="hud-close" aria-label="Close classroom tools">×</button></header>' +
         '<div class="class-clock"><div><strong id="class-phase" role="status"></strong><output id="class-time" role="timer"></output></div>' +
+        '<div class="v6-clock-pills" role="group" aria-label="Quick countdown">' +
+          '<button type="button" class="v6-pill" data-quick-sec="30" aria-pressed="false">30s</button>' +
+          '<button type="button" class="v6-pill" data-quick-sec="45" aria-pressed="false">45s</button>' +
+          '<button type="button" class="v6-pill" data-quick-sec="60" aria-pressed="false">60s</button>' +
+        '</div>' +
         '<label>' + html('Think / discuss', 'Suy nghĩ / thảo luận') + '<select id="class-length"><option value="15,30">15 s + 30 s</option><option value="30,90" selected>30 s + 90 s</option><option value="60,120">1 min + 2 min</option></select></label>' +
         '<div class="hud-row"><button type="button" id="class-start"></button><button type="button" id="class-reset">' + html('Reset', 'Đặt lại') + '</button></div></div>' +
         '<div class="group-tools"><div class="hud-row"><label>' + html('Choose from', 'Chọn trong') +
-        '<select id="class-kind"><option value="pair">Pairs</option><option value="group">Groups</option></select></label>' +
-        '<label>' + html('How many?', 'Số cặp / nhóm') + '<input id="class-count" type="number" inputmode="numeric" min="1" max="60" value="6"></label></div>' +
-        '<div class="hud-row"><button type="button" id="class-pick">' + html('Pick one', 'Chọn ngẫu nhiên') + '</button>' +
+        '<select id="class-kind"><option value="group" selected>Groups</option><option value="pair">Pairs</option></select></label>' +
+        '<label>' + html('How many?', 'Số nhóm / cặp') + '<input id="class-count" type="number" inputmode="numeric" min="1" max="60" value="8"></label></div>' +
+        '<div class="v6-group-pills" role="group" aria-label="Group presets">' +
+          '<button type="button" class="v6-pill" data-group-preset="4">1–4</button>' +
+          '<button type="button" class="v6-pill" data-group-preset="6">1–6</button>' +
+          '<button type="button" class="v6-pill" data-group-preset="8" aria-pressed="true">1–8</button>' +
+        '</div>' +
+        '<div class="hud-row"><button type="button" id="class-pick">' + html('Pick one', 'Bốc nhóm ngẫu nhiên') + '</button>' +
         '<button type="button" id="class-star"><span aria-hidden="true">★</span> ' + html('Give a star', 'Tặng sao') + '</button></div>' +
-        '<output id="class-result" aria-live="polite"></output></div></section>' +
+        '<output id="class-result" aria-live="polite"></output>' +
+        '<div class="v6-proj-row"><button type="button" id="v6-dock-projector" class="v6-pill" aria-pressed="false">' + html('Projector (P)', 'Chế độ Máy chiếu · P') + '</button></div></div></section>' +
       '<button type="button" id="class-toggle" aria-controls="class-panel" aria-expanded="false">' +
         '<span class="tool-glyph" aria-hidden="true">☷</span><span>' + html('Class tools', 'Giáo viên') + '</span></button>';
     (document.querySelector('[data-class-tools-host]') || document.body).append(hud);
@@ -261,25 +272,37 @@
 
     const lengths = $('class-length'), start = $('class-start'), phaseText = $('class-phase'), clock = $('class-time');
     const labels = [['Individual thinking','Suy nghĩ cá nhân'],['Pair / group discussion','Thảo luận cặp / nhóm'],['Time is up','Hết giờ']];
-    const durations = () => lengths.value.split(',').map(n => 1000 * Number(n));
+    let singleSec = 0;
+    const durations = () => singleSec ? [singleSec * 1000, 0] : lengths.value.split(',').map(n => 1000 * Number(n));
     let phase = 0, remaining = durations()[0], deadline = 0, timer = 0;
     function paintClock() {
       const sec = Math.ceil(remaining / 1000), display = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
       if (clock.textContent !== display) clock.textContent = display;
-      if (phaseText.dataset.phase !== String(phase)) { phaseText.dataset.phase = phase; text(phaseText, ...labels[phase]); }
+      const phaseKey = singleSec && phase === 0 ? 'countdown' : String(phase);
+      if (phaseText.dataset.phase !== phaseKey) {
+        phaseText.dataset.phase = phaseKey;
+        if (singleSec && phase === 0) text(phaseText, 'Class timer (' + singleSec + 's)', 'Đếm ngược nhanh (' + singleSec + 's)');
+        else text(phaseText, ...labels[phase]);
+      }
       const mode = deadline ? 'Pause' : phase === 2 ? 'Start again' : remaining < durations()[phase] ? 'Resume' : 'Start';
       if (start.dataset.mode !== mode) {
         start.dataset.mode = mode; text(start, mode, {Pause:'Tạm dừng','Start again':'Chạy lại',Resume:'Tiếp tục',Start:'Bắt đầu'}[mode]);
       }
-      lengths.disabled = !!deadline || phase === 1 || (phase === 0 && remaining < durations()[0]);
+      lengths.disabled = !singleSec && (!!deadline || phase === 1 || (phase === 0 && remaining < durations()[0]));
     }
     function tick() {
       clearTimeout(timer);
       if (deadline) {
         const now = performance.now(), old = phase;
-        if (phase === 0 && now >= deadline) { phase = 1; deadline += durations()[1]; }
-        remaining = Math.max(0, deadline - now);
-        if (remaining === 0) { phase = 2; deadline = 0; }
+        if (phase === 0 && now >= deadline) {
+          const nextDur = durations()[1];
+          if (nextDur > 0) { phase = 1; deadline += nextDur; }
+          else { phase = 2; deadline = 0; remaining = 0; }
+        }
+        if (phase !== 2) {
+          remaining = Math.max(0, deadline - now);
+          if (remaining === 0) { phase = 2; deadline = 0; }
+        }
         if (phase !== old && !document.hidden) cue('bell');
         if (deadline && !document.hidden) timer = setTimeout(tick, Math.min(remaining, (remaining % 1000) || 1000) + 2);
       }
@@ -291,10 +314,54 @@
       else { if (phase === 2) reset(); deadline = performance.now() + remaining; tick(); }
       cue('tap');
     };
-    lengths.onchange = reset; $('class-reset').onclick = reset;
+    const quickButtons = [...panel.querySelectorAll('[data-quick-sec]')];
+    quickButtons.forEach(btn => {
+      btn.onclick = () => {
+        singleSec = Number(btn.dataset.quickSec) || 0;
+        quickButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        reset();
+        cue('tap');
+      };
+    });
+    lengths.onchange = () => {
+      singleSec = 0;
+      quickButtons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      reset();
+    };
+    $('class-reset').onclick = reset;
     document.addEventListener('visibilitychange', tick); paintClock();
 
     const count = $('class-count'), kind = $('class-kind'), picked = $('class-result'), stars = new Map();
+    const groupButtons = [...panel.querySelectorAll('[data-group-preset]')];
+    groupButtons.forEach(btn => {
+      btn.onclick = () => {
+        count.value = btn.dataset.groupPreset;
+        groupButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        last = 0;
+        announce();
+        cue('tap');
+      };
+    });
+    const projBtn = $('v6-dock-projector');
+    function syncProjDock() {
+      if (!projBtn) return;
+      const isP = document.body.classList.contains('projector') || document.body.getAttribute('data-mode') === 'projector';
+      projBtn.setAttribute('aria-pressed', String(isP));
+    }
+    if (projBtn) {
+      projBtn.onclick = () => {
+        const hostBtn = $('projectorBtn') || $('btn-mode');
+        if (hostBtn) hostBtn.click();
+        else {
+          const isP = document.body.classList.toggle('projector');
+          document.body.setAttribute('data-mode', isP ? 'projector' : 'selfstudy');
+        }
+        syncProjDock();
+        cue('tap');
+      };
+      new MutationObserver(syncProjDock).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-mode'] });
+      syncProjDock();
+    }
     let last = 0;
     function announce() {
       const group = kind.value === 'group', key = last ? kind.value + last : 'class';
@@ -302,7 +369,10 @@
       text(picked, (last ? (group ? 'Group ' : 'Pair ') + last : 'Class') + ' · ' + n + (n === 1 ? ' star' : ' stars'),
         (last ? (group ? 'Nhóm ' : 'Cặp ') + last : 'Cả lớp') + ' · ' + n + ' sao');
     }
-    kind.onchange = count.oninput = () => { last = 0; announce(); };
+    kind.onchange = count.oninput = () => {
+      groupButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.groupPreset === count.value)));
+      last = 0; announce();
+    };
     $('class-pick').onclick = () => {
       if (!count.reportValidity() || !count.value) { count.focus(); return; }
       const n = Number(count.value);

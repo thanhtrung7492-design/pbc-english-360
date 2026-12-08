@@ -160,3 +160,187 @@ html[data-effects=still] #pins :is(.goal-hit,.chalk-panel)::after{transition:non
 .unit-notes .form{background:#eaf4eb;padding-left:9px;padding-right:9px}
 .study-drawer .order-budget output .bi{min-width:0}
 .study-drawer .model-line .vi-line{line-height:1.48}
+
+/* Captions and guided camera controls for the two Unit 5 panoramas. */
+body.spatial-tour {
+  --tour-ink: #16365b;
+  --tour-surface: #f6f9fc;
+  --tour-line: #bfd0e1;
+  --tour-active: #214a91;
+  --tour-focus: #f4bb51;
+  --tour-paper: #fffdf4;
+}
+.spatial-tour .tour-label {
+  display: inline-grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  max-width: 100%;
+  color: inherit;
+  font: 650 12px/1.15 var(--sans);
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+}
+.spatial-tour .tour-label > [lang=vi] { font: 500 11px/1.2 var(--sans); color: inherit; }
+.spatial-tour #viewer .tour-control,
+.spatial-tour :is(#activity,#helpDialog,#qr-dialog) .tour-control {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; box-sizing: border-box; cursor: pointer;
+}
+.spatial-tour #viewer :is(.tour-control,.spatial-beacon):focus-visible,
+.spatial-tour :is(#activity,#helpDialog,#qr-dialog) :is(button,summary):focus-visible {
+  outline: 3px solid var(--tour-focus); outline-offset: 2px;
+}
+.spatial-tour #viewer .tour-header :is(.tour-back,.options summary) {
+  width: auto; min-width: 62px; height: 65px; padding: 5px 8px; border-radius: 14px;
+}
+.spatial-tour #viewer .tour-header .tour-control .ui-icon { width: 19px; height: 19px; }
+.spatial-tour #viewer .tour-header .real-qr {
+  width: auto; height: auto; min-width: 66px; padding: 4px 5px; gap: 2px;
+  color: var(--tour-ink); background: var(--tour-paper); border-radius: 9px;
+}
+.spatial-tour #viewer .tour-header .real-qr img { width: 52px; height: 52px; }
+.spatial-tour #viewer .tour-header .real-qr .tour-label { display: grid; gap: 0; font-size: 10.75px; }
+.spatial-tour #viewer .tour-header .real-qr .tour-label > [lang=vi] { font-size: inherit; }
+.spatial-tour #pins :is(.board-caption,.goal-caption .tour-label) > span + span::before { content: "· "; }
+.spatial-tour #viewer .camera-tools {
+  z-index: 5; gap: 3px; align-items: stretch; padding: 4px; border: 1px solid var(--tour-line);
+  border-radius: 17px; background: var(--tour-surface); box-shadow: var(--shade);
+}
+.spatial-tour #viewer .camera-tools .tour-control {
+  width: auto; min-width: 57px; height: auto; min-height: 54px; padding: 4px 7px;
+  gap: 2px; border: 0; border-radius: 11px; color: var(--tour-ink); background: transparent; box-shadow: none;
+}
+.spatial-tour #viewer .camera-tools .ui-icon { width: 16px; height: 16px; }
+.spatial-tour #viewer .camera-tools #autoTourBtn { background: #dfebfa; }
+.spatial-tour #viewer .camera-tools #autoTourBtn[aria-pressed=true] {
+  color: white; background: var(--tour-active);
+}
+.spatial-tour #viewer #autoTourBtn[aria-pressed=true] .ui-icon {
+  width: 12px; height: 12px; margin: 2px; border-radius: 2px; background: currentColor;
+}
+.spatial-tour #viewer #autoTourBtn[aria-pressed=true] use { visibility: hidden; }
+.spatial-tour #viewer .camera-tools button:disabled { opacity: .6; cursor: default; }
+.spatial-tour #viewer .camera-tools [hidden], .spatial-tour #viewer .real-qr.dock-qr { display: none; }
+.spatial-tour #viewer .spatial-dock { gap: 9px; }
+.spatial-tour #viewer .sceneSwitch .tour-control { min-width: 78px; min-height: 55px; gap: 2px; padding: 4px 8px; }
+.spatial-tour #viewer .sceneSwitch .ui-icon { width: 17px; height: 17px; }
+.spatial-tour #viewer #stops .stop {
+  width: auto; min-width: 66px; min-height: 54px; height: auto; padding: 4px 6px; gap: 2px; border-radius: 12px;
+}
+.spatial-tour #viewer .tour-number { font: 750 14px/1 var(--sans); }
+.spatial-tour #viewer #stops .tour-target { outline: 2px solid var(--tour-active); outline-offset: 1px; }
+.spatial-tour #viewer .dock-utility { gap: 4px; }
+.spatial-tour #viewer .dock-utility :is(#class-toggle,#vi-toggle) {
+  min-width: 62px; width: auto; height: auto; min-height: 54px; padding: 4px 5px; gap: 2px; color: var(--tour-ink);
+}
+.spatial-tour #viewer .dock-utility .ui-icon { width: 17px; height: 17px; }
+.spatial-tour #viewer .dock-utility #class-toggle > .tour-label { display: inline-grid; }
+.spatial-tour #viewer #vi-toggle[aria-pressed=true] .ui-icon { color: var(--tour-active); }
+.spatial-tour #viewer #vi-toggle[aria-pressed=false] .ui-icon { opacity: .55; }
+.spatial-tour #viewer .options-sheet :is(.tour-control,.tour-text-control) { min-height: 44px; }
+.spatial-tour #viewer .options-sheet #muteBtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.spatial-tour :is(#viewer,#qr-dialog,#activity,#helpDialog) .tour-text-control .bi { text-align: inherit; }
+html[data-vi=off] body.spatial-tour .tour-text-control .bi > .vi-line {
+  display: block !important; opacity: 1;
+}
+.spatial-tour :is(#activity,#helpDialog,#qr-dialog,#class-panel) :is(#close-activity,#closeHelp,.qr-close,.hud-close) {
+  width: auto; min-width: 47px; height: auto; min-height: 51px; padding: 4px 7px;
+  border-radius: 11px; gap: 2px; color: var(--tour-ink); background: var(--tour-surface);
+}
+.spatial-tour :is(#activity,#helpDialog,#qr-dialog,#class-panel) .tour-control svg { width: 16px; height: 16px; }
+.spatial-tour .tour-action-label {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3px; margin-top: 3px;
+  font-size: 11px; line-height: 1.2; color: inherit; text-align: inherit;
+}
+.spatial-tour .tour-action-label > [lang=vi] { font-size: inherit; }
+.spatial-tour .tour-action-label > span + span::before { content: "· "; }
+.spatial-tour #activity :is(.review-index,.rate52 button,.film52-rates button,.video52-pace button) {
+  width: auto; height: auto; min-width: 44px; min-height: 44px; padding: 4px 7px;
+}
+.spatial-tour #activity .review-index .tour-action-label { display: grid; gap: 1px; }
+.spatial-tour #activity .review-index .tour-action-label > span + span::before { content: none; }
+.spatial-tour #activity :is(.choice,.film52-play,.film52-again,.film52-restore):has(.tour-action-label) {
+  display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+}
+.spatial-tour #activity :is(.rate52,.film52-rates,.review-numbers,.film52-controls) { flex-wrap: wrap; }
+.spatial-tour #viewer #pins .spatial-beacon .beacon-label {
+  position: absolute; top: calc(100% + 1px); bottom: auto;
+  left: calc(50% + var(--caption-offset,0px)); right: auto; width: max-content; max-width: 134px;
+  padding: 4px 7px; text-align: center; color: var(--tour-ink); background: var(--tour-paper);
+  transform: translateX(-50%); transition: none; pointer-events: auto;
+}
+.spatial-tour #viewer #pins .spatial-beacon .beacon-core::before { content: none; }
+.spatial-tour #viewer #pins .tour-target .beacon-core { outline: 3px solid var(--tour-active); outline-offset: 3px; }
+.spatial-tour #viewer #pins :is(.board-caption,.goal-caption) {
+  position: absolute; top: 0; left: 0; z-index: 1; padding: 2px 5px; white-space: nowrap;
+  border-radius: 4px; background: var(--tour-paper); color: var(--tour-ink);
+  cursor: pointer; pointer-events: auto; box-shadow: 0 1px 3px #0c253d40;
+}
+.spatial-tour #viewer #pins :is(.board-caption,.goal-caption .tour-label) {
+  display: inline-flex; align-items: baseline; gap: 2px; font-size: 10.5px;
+}
+.spatial-tour #viewer #pins :is(.board-caption,.goal-caption .tour-label) > [lang=vi] { font-size: inherit; }
+.spatial-tour #viewer #pins [hidden] { display: none !important; }
+.spatial-tour #viewer #autoTourStatus {
+  display: inline-flex; margin: 3px 0 0; padding: 5px 9px; border-radius: 7px;
+  color: var(--tour-ink); background: var(--tour-paper); text-shadow: none;
+}
+.spatial-tour #viewer #autoTourStatus .tour-label { justify-items: start; text-align: left; }
+.spatial-tour #viewer #autoTourStatus[hidden], .spatial-tour #viewer[data-tour-phase] #sceneHint { display: none; }
+@media (min-aspect-ratio:4/3) {
+  .spatial-tour #viewer .camera-tools .board-view { display: none; }
+}
+@media (max-width:780px) {
+  .spatial-tour #viewer .dock-utility { padding-left: 5px; }
+  .spatial-tour #viewer .spatial-dock { gap: 5px; }
+  .spatial-tour #viewer #stops { gap: 3px; }
+  .spatial-tour #viewer #stops .stop { min-width: 53px; padding-inline: 4px; }
+  .spatial-tour #viewer .dock-utility :is(#class-toggle,#vi-toggle) { min-width: 49px; padding-inline: 2px; }
+}
+@media (max-width:560px) {
+  .spatial-tour #viewer {
+    --tour-gutter: clamp(16px, 4.6vw, 22px);
+    --tour-left: max(var(--tour-gutter), env(safe-area-inset-left, 0px));
+    --tour-right: max(var(--tour-gutter), env(safe-area-inset-right, 0px));
+  }
+  .spatial-tour #viewer .tour-header {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px;
+    left: var(--tour-left); right: var(--tour-right); top: max(16px, env(safe-area-inset-top, 0px));
+  }
+  .spatial-tour #viewer .tour-header :is(.tour-back,.options summary) { min-width: 48px; height: 54px; padding: 3px 5px; }
+  .spatial-tour #viewer .tour-header .real-qr { min-width: 60px; padding: 3px; }
+  .spatial-tour #viewer .tour-header .real-qr img { width: 46px; height: 46px; }
+  .spatial-tour #viewer .tour-header-actions { gap: 7px; }
+  .spatial-tour #viewer .tour-identity { min-width: 0; overflow-wrap: anywhere; }
+  .spatial-tour #viewer .camera-tools {
+    top: calc(max(16px, env(safe-area-inset-top, 0px)) + 95px); bottom: auto;
+    right: var(--tour-right); max-width: calc(100% - var(--tour-left) - var(--tour-right));
+  }
+  .spatial-tour #viewer .camera-tools .tour-control { min-width: 51px; padding-inline: 6px; }
+  .spatial-tour #viewer .tour-label { font-size: 11.5px; }
+  .spatial-tour #viewer .tour-label > [lang=vi] { font-size: 10.75px; }
+  .spatial-tour #viewer[data-scene=campus] .scene-caption { top: calc(max(16px, env(safe-area-inset-top, 0px)) + 175px); bottom: auto; }
+  .spatial-tour #viewer[data-scene=lesson] .scene-caption { bottom: 174px; }
+  .spatial-tour #viewer[data-scene=lesson] .scene-caption .overline { display: none; }
+  .spatial-tour #viewer[data-scene=lesson] .scene-caption h2 { font-size: 28px; }
+  .spatial-tour #viewer .dock-anchor { padding-inline: var(--tour-left) var(--tour-right); bottom: max(44px,calc(env(safe-area-inset-bottom) + 36px)); }
+  .spatial-tour #viewer #pins [data-point=entry] .beacon-label { display: flex; align-items: baseline; gap: 3px; }
+  .spatial-tour #viewer #pins [data-point=entry] .beacon-label > span + span::before { content: "· "; }
+  .spatial-tour #viewer .spatial-dock { width: min(390px,100%); grid-template-columns: minmax(0,1fr) auto; gap: 4px; padding: 5px; }
+  .spatial-tour #viewer .dock-route { min-width: 0; }
+  .spatial-tour #viewer .sceneSwitch { margin-left: 62px; width: calc(100% - 62px); }
+  .spatial-tour #viewer .station-meta { position: absolute; top: 14px; left: 12px; }
+  .spatial-tour #viewer #stops { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; }
+  .spatial-tour #viewer #stops .stop { min-width: 0; width: 100%; padding-inline: 1px; }
+  .spatial-tour #viewer #stops .tour-label { white-space: nowrap; }
+  .spatial-tour #viewer .sceneSwitch .tour-control { flex-direction: column; min-height: 51px; gap: 2px; }
+  .spatial-tour #viewer .dock-utility .tour-label { white-space: normal; }
+  .spatial-tour #viewer .station-meta { font-size: 7px; }
+}
+@media (max-width:365px) {
+  .spatial-tour #viewer .dock-utility .tour-label { font-size: 10.75px; }
+  .spatial-tour #viewer :is(.dock-route,.dock-utility) { gap: 2px; }
+  .spatial-tour #viewer .tour-header .real-qr .tour-label { display: grid; gap: 0; }
+}

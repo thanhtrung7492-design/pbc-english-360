@@ -19,7 +19,7 @@
     IMAGE_TOO_LARGE: 'Ảnh sau khi nén cần nhỏ hơn 2 MB. Hãy chọn ảnh khác.',
     REQUEST_TOO_LARGE: 'Bài nộp quá lớn. Hãy chọn ảnh khác.',
     NOT_FOUND: 'Không còn tìm thấy bài nộp hoặc ảnh này.',
-    LOCAL_STORAGE: 'Trình duyệt chưa lưu được bài thử. Hãy kiểm tra quyền lưu trữ.',
+    LOCAL_STORAGE: 'Trình duyệt chưa lưu được bài trên thiết bị này. Hãy cho phép lưu trữ hoặc thử lại trên thiết bị khác.',
   };
 
   function error(code, message = messages[code] || 'Máy chủ chưa xử lý được yêu cầu. Hãy thử lại.') {
@@ -73,31 +73,50 @@
     }
   }
 
-  function localSave(record) {
+  function localRecord(id, record) {
     return new Promise((resolve, reject) => {
-      const failure = () => reject(error('LOCAL_STORAGE'));
+      let abandoned = false;
+      const fail = () => { abandoned = true; reject(error('LOCAL_STORAGE')); };
       let open;
       try {
         open = indexedDB.open('edu-portal-submission-v53', 1);
       } catch (_) {
-        failure();
+        fail();
         return;
       }
-      open.onblocked = open.onerror = failure;
-      open.onupgradeneeded = () => open.result.createObjectStore('submissions', { keyPath: 'MaBaiNop' });
+      open.onblocked = open.onerror = fail;
+      open.onupgradeneeded = () => {
+        const db = open.result;
+        if (!db.objectStoreNames.contains('submissions')) db.createObjectStore('submissions', { keyPath: 'MaBaiNop' });
+      };
       open.onsuccess = () => {
         const db = open.result;
+        if (abandoned) { db.close(); return; }
         try {
-          const tx = db.transaction('submissions', 'readwrite');
-          tx.oncomplete = () => { db.close(); resolve(); };
-          tx.onabort = () => { db.close(); failure(); };
-          tx.objectStore('submissions').put(record);
+          const tx = db.transaction('submissions', record ? 'readwrite' : 'readonly');
+          const store = tx.objectStore('submissions');
+          const op = record ? store.put(record) : store.get(id);
+          tx.oncomplete = () => { db.close(); resolve(op.result); };
+          tx.onabort = () => { db.close(); fail(); };
         } catch (_) {
           db.close();
-          failure();
+          fail();
         }
       };
     });
+  }
+
+  const receiptKey = 'edu-v53:last-local:' + location.pathname;
+  async function savePending(record, connectionFailed) {
+    const pending = { ...record, ThoiDiemNop: new Date().toISOString(), TrangThaiDuyet: 'ChoDuyet' };
+    await localRecord(record.MaBaiNop, pending);
+    const stored = await localRecord(record.MaBaiNop);
+    if (stored?.MaBaiNop !== record.MaBaiNop || stored.TrangThaiDuyet !== 'ChoDuyet') throw error('LOCAL_STORAGE');
+    // sessionStorage carries only the receipt ID for this tab. The submission lives in IndexedDB.
+    try { sessionStorage.setItem(receiptKey, record.MaBaiNop); } catch (_) {}
+    return connectionFailed
+      ? 'Đã lưu bản chờ trên thiết bị này. Chưa xác nhận máy chủ đã nhận bài.'
+      : 'Đã lưu bài thử trong trình duyệt này. Bài chưa được gửi cho giáo viên.';
   }
 
   function newDraft() {
@@ -140,7 +159,8 @@
     form.className = 'submission-form';
     form.innerHTML =
       '<h3>Nộp kết quả và sản phẩm cho giáo viên</h3>' +
-      '<p class="submission-mode"></p>' +
+      '<p>Gửi vào phòng chờ giáo viên · Chỉ hiện lên TV khi thầy/cô duyệt</p>' +
+      '<p class="submission-mode"></p><p class="submission-receipt" role="status" hidden></p>' +
       '<fieldset class="submission-fields" aria-label="Thông tin bài nộp">' +
         '<label class="submission-field"><span>Họ và tên</span><input name="name" required maxlength="120" autocomplete="off"></label>' +
         '<label class="submission-field"><span>Lớp</span><select name="classroom" required>' +
@@ -191,6 +211,23 @@
     } catch (problem) {
       mode.textContent = problem.message;
     }
+
+    const receipt = form.querySelector('.submission-receipt');
+    async function restoreReceipt() {
+      let id;
+      try { id = sessionStorage.getItem(receiptKey); } catch (_) { return; }
+      if (!id) return;
+      try {
+        const stored = await localRecord(id);
+        receipt.textContent = stored?.MaBaiNop === id && stored.TrangThaiDuyet === 'ChoDuyet'
+          ? 'Đã tìm thấy bản chờ của lần nộp trước trong trình duyệt này.'
+          : 'Không tìm thấy bản chờ của lần nộp trước trên thiết bị này.';
+      } catch (problem) {
+        receipt.textContent = 'Chưa đọc được bản chờ của lần nộp trước. Hãy kiểm tra quyền lưu trữ.';
+      }
+      receipt.hidden = false;
+    }
+    restoreReceipt();
 
     function message(text, failure = false) {
       status.textContent = text;
@@ -299,12 +336,16 @@
           ...draft.photo,
         };
         if (endpoint()) {
-          const ack = await request({ action: 'submit', ...record });
-          if (ack.MaBaiNop !== record.MaBaiNop) throw error('CONNECTION');
-          draft.saved = 'Đã nộp bài cho giáo viên. Trạng thái ban đầu: Chờ duyệt.';
+          try {
+            const ack = await request({ action: 'submit', ...record });
+            if (ack.MaBaiNop !== record.MaBaiNop) throw error('CONNECTION');
+            draft.saved = 'Đã nộp bài cho giáo viên. Trạng thái ban đầu: Chờ duyệt.';
+          } catch (problem) {
+            if (location.protocol !== 'file:' || problem.code !== 'FILE_CONNECTION') throw problem;
+            draft.saved = await savePending(record, true);
+          }
         } else {
-          await localSave({ ...record, ThoiDiemNop: new Date().toISOString(), TrangThaiDuyet: 'ChoDuyet' });
-          draft.saved = 'Đã lưu bài thử trong trình duyệt này. Bài chưa được gửi cho giáo viên.';
+          draft.saved = await savePending(record, false);
         }
         message(draft.saved);
       } catch (problem) {

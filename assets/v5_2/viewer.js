@@ -9,6 +9,9 @@
   const moving = () => !SchoolRoom.reduced && !document.hidden;
   let atlas;
   const scenes = {}, overlays = ['left','middle','right'];
+  const stationLabels = lesson.grade === 7
+    ? [['Menu', 'Thực đơn'], ['Food stall', 'Quầy ăn'], ['Role-play', 'Đóng vai']]
+    : [['Apology', 'Xin lỗi'], ['Stories', 'Trải nghiệm'], ['Interview', 'Phỏng vấn']];
   const subject=art.info(lesson.grade);
   const labels=['Phan Boi Chau Secondary School · English · Grade '+lesson.grade,
     'Unit 5. '+subject.title+' · '+subject.vn,'Three stations. Select the door to enter.'];
@@ -21,6 +24,162 @@
   const tour = $('tourBtn'), goalsBtn = document.createElement('button');
   goalsBtn.type='button'; goalsBtn.className='camera-tour board-view'; goalsBtn.hidden=true;
   tour.after(goalsBtn);
+
+  // The guided route shares the manual camera, the scene manifest and the render loop.
+  const autoButton = document.createElement('button');
+  autoButton.type = 'button';
+  autoButton.id = 'autoTourBtn';
+  autoButton.disabled = true;
+  autoButton.setAttribute('aria-pressed', 'false');
+  tour.before(autoButton);
+  paintControl(autoButton, 'Auto', 'Tự động', 'craft-play');
+  setIntroCaption(false);
+
+  const tourStatus = document.createElement('p');
+  tourStatus.id = 'autoTourStatus';
+  tourStatus.setAttribute('role', 'status');
+  tourStatus.hidden = true;
+  $('sceneHint').after(tourStatus);
+  let guided = null;
+  let dwellTimer = 0;
+
+  function setIntroCaption(playing) {
+    paintControl(tour, playing ? 'Skip intro' : 'Replay intro', playing ? 'Bỏ mở đầu' : 'Xem mở đầu', 'i-route');
+  }
+
+  function guidedMeta() {
+    if (!guided) return null;
+    return {
+      stepKey: guided.key,
+      station: typeof guided.index === 'number' && guided.index >= 0 ? guided.index : null,
+      phase: guided.phase,
+      en: guided.en,
+      vi: guided.vi
+    };
+  }
+
+  function sync25D() {
+    if (!ready || !window.Pano25D) return;
+    const s = scenes[current];
+    window.Pano25D.sync({
+      scene: current,
+      view: s,
+      width,
+      height,
+      compact: compact(),
+      done,
+      grade: lesson.grade,
+      reduced: SchoolRoom.reduced,
+      dragging: surface.classList.contains('dragging'),
+      guided: guidedMeta(),
+      project: (u, v) => project(s, u, v),
+      suppressClick: () => suppressClick,
+      onStopAuto: stopGuidedTour,
+      onEnterClass: () => activate('lesson'),
+      onOpenStation: i => window.CourtyardLesson?.open(i, true)
+    });
+  }
+
+  function showStop(step) {
+    const campus = step === 'entry';
+    const isBoard = step === 'board';
+    const index = typeof step === 'number' ? step : -1;
+    const scene = scenes[current];
+    const point = campus ? scene.info.points.entry : (isBoard ? [.785, .505] : scene.info.points[stops[index].id]);
+    const en = campus ? 'Classroom door' : (isBoard ? 'Chalkboard & Goals' : stops[index].name);
+    const vi = campus ? 'Cửa lớp học' : (isBoard ? 'Bảng xanh & mục tiêu' : copy.names[index]);
+    guided.key = isBoard ? 'board' : (campus ? 'entry' : stops[index].id);
+    guided.index = index;
+    guided.en = campus ? 'Welcome! Entering classroom...' : (isBoard ? 'Check the board & 4 goals.' : en);
+    guided.vi = campus ? 'Chào bạn! Cùng vào lớp học nhé.' : (isBoard ? 'Xem bảng xanh & 4 mục tiêu bài học.' : vi);
+    guided.phase = 'travel';
+    stage.dataset.tourPhase = 'travel';
+    stage.dataset.tourStation = guided.key;
+    for (const pin of markers) {
+      pin.classList.toggle('tour-target', pin.dataset.point === stage.dataset.tourStation);
+    }
+    [...$('stops').children].forEach((button, i) => button.classList.toggle('tour-target', i === index));
+    const count = index >= 0 ? (index + 1) + '/' + stops.length + ' · ' : 'Auto · ';
+    tourStatus.replaceChildren(makeCaption(count + en, vi));
+    // Match the projection limits so the camera never spends a hold easing past an edge.
+    const edge = Math.min(.5, Math.atan(.482 * scene.rise * scene.zoom * width / height) / scene.arc);
+    const top = Math.min(.5, .482 * scene.zoom);
+    moveTo(clamp(point[0], edge, 1 - edge), clamp(point[1], top, 1 - top), campus ? 1500 : (isBoard ? 1850 : 2100));
+  }
+
+  function updateGuidedTour() {
+    if (!guided || trip || drift) return;
+    if (guided.phase === 'enter') { showStop('board'); return; }
+    if (guided.phase !== 'travel') return;
+    guided.phase = 'hold';
+    stage.dataset.tourPhase = 'hold';
+    sync25D();
+    const run = guided;
+    const waitMs = run.key === 'entry' ? 1150 : (run.key === 'board' ? 1950 : 2850);
+    dwellTimer = setTimeout(() => {
+      dwellTimer = 0;
+      if (guided !== run) return;
+      if (run.key === 'entry') {
+        run.phase = 'enter';
+        stage.dataset.tourPhase = 'enter';
+        activate('lesson');
+      } else if (run.key === 'board') {
+        showStop(0);
+      } else if (run.index + 1 < stops.length) {
+        showStop(run.index + 1);
+      } else {
+        stopGuidedTour();
+      }
+    }, waitMs);
+  }
+
+  function stopGuidedTour() {
+    if (!guided) return;
+    guided = null;
+    clearTimeout(dwellTimer);
+    dwellTimer = 0;
+    stopIntro();
+    aim = null;
+    if (trip) {
+      // On a mid-fade takeover, retain the panorama that is actually dominant.
+      const visible = sceneMix < .5 ? trip.from.key : current;
+      finishTrip();
+      if (visible !== current) { current = visible; sceneUI(); makePins(); }
+    }
+    for (const el of stage.querySelectorAll('.tour-target')) el.classList.remove('tour-target');
+    delete stage.dataset.tourStation;
+    delete stage.dataset.tourPhase;
+    autoButton.setAttribute('aria-pressed', 'false');
+    tourStatus.hidden = true;
+    tourStatus.replaceChildren();
+    pinDirty = true;
+    sync25D();
+    request();
+  }
+
+  autoButton.addEventListener('click', () => {
+    if (guided) { stopGuidedTour(); return; }
+    if (!ready || document.hidden || inBackground()) return;
+    finishTrip();
+    stopIntro();
+    aim = null;
+    drag = null;
+    guided = {key: current === 'campus' ? 'entry' : 'board', index: -1, phase: 'travel', en: '', vi: ''};
+    tourStatus.hidden = false;
+    autoButton.setAttribute('aria-pressed', 'true');
+    showStop(current === 'campus' ? 'entry' : 'board');
+  });
+  function takeOver(event) {
+    if (!guided) return;
+    const onToggle = autoButton.contains(event.target);
+    if (onToggle && (event.type === 'pointerdown' || event.type === 'click' || event.type === 'focusin' ||
+        (event.type === 'keydown' && (event.key === 'Enter' || event.key === ' ')))) return;
+    stopGuidedTour();
+  }
+  for (const name of ['pointerdown', 'click', 'keydown', 'focusin', 'wheel']) {
+    document.addEventListener(name, takeOver, {capture:true, passive:true});
+  }
+  window.addEventListener('pagehide', stopGuidedTour);
 
   atlas=art.create(lesson.grade,withVI());
   const pending=[];
@@ -255,6 +414,18 @@
       (l*(1+h)-x)/100,(b*(1+h)-y)/100,0,h/100,0,0,1,0,x,y,0,1].join(',')+')';
     return true;
   }
+  function positionBoardCaption(label, scene, corners, fraction, side) {
+    const left = project(scene, corners[3][0] / scene.w, corners[3][1] / scene.h);
+    const right = project(scene, corners[2][0] / scene.w, corners[2][1] / scene.h);
+    const low = Math.max(0, left[0]), high = Math.min(width, right[0]);
+    const y = left[1] + (right[1] - left[1]) * fraction;
+    const show = left[2] && right[2] && low < high && y > 52 && y < height - 48;
+    label.hidden = !show;
+    if (!show) return;
+    const px = clamp(low + (high - low) * fraction + side, 54, width - 54);
+    label.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + (y+2).toFixed(1) + 'px,0) translateX(-50%)';
+  }
+
   function layout(s){
     for(const pin of markers){
       const [x,y,front]=project(s,...s.info.points[pin.dataset.point]);
@@ -262,20 +433,28 @@
       if(pin.hidden!==hide)pin.hidden=hide;
       if(hide)continue;
       pin.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';
-      pin.classList.toggle('label-left',x>width-207 || (x>width*.64 && pin.dataset.point!=='entry'));
+      const captionWidth = Math.min(134, width - 24);
+      const offset = clamp(x, 8 + captionWidth / 2, width - 8 - captionWidth / 2) - x;
+      pin.style.setProperty('--caption-offset', offset.toFixed(1) + 'px');
     }
     if(board){
       let seen=false;
       for(let i=0;i<3;i++)seen=placePanel(board.children[i],s,art.corners[overlays[i]])||seen;
       if(board.hidden===seen)board.hidden=!seen;
-      for(const row of goalRows)placePanel(row,s,row.corners);
+      const boardPart = [1,0,2].find(i => !board.children[i].hidden);
+      if (boardPart !== undefined) positionBoardCaption(board.lastElementChild, s, art.corners[overlays[boardPart]], .25, 0);
+      for(const row of goalRows){
+        const visible=placePanel(row,s,row.corners);
+        if(visible)positionBoardCaption(row.caption,s,row.corners,1,32);
+        else row.caption.hidden=true;
+      }
       const atGoals=s.cx>.796;
       if(goalsBtn.dataset.viewing!==(atGoals?'goals':'board')){
         goalsBtn.dataset.viewing=atGoals?'goals':'board';
-        goalsBtn.textContent=atGoals?'← Chalkboard':'Goals →';
-        goalsBtn.setAttribute('aria-label',atGoals?'Look at the chalkboard':'Look at lesson goals and progress');
+        paintControl(goalsBtn, atGoals ? 'Board' : 'Goals', atGoals ? 'Bảng học' : 'Mục tiêu', atGoals ? 'craft-book' : 'craft-layers');
       }
     }
+    sync25D();
     pinDirty=false;
   }
   function draw(){
@@ -321,13 +500,13 @@
     return true;
   }
   function stopIntro(){
-    if(drift?.intro)tour.textContent='Replay tour';
+    if(drift?.intro)setIntroCaption(false);
     drift=null;
   }
   let worldTime=0;
   const activity=$('activity');
   const inBackground=()=>activity.open||$('helpDialog').open||document.getElementById('qr-dialog')?.open;
-  const resume=new MutationObserver(()=>{if(!inBackground()){lastDraw=0;request()}});
+  const resume=new MutationObserver(()=>{if(inBackground())stopGuidedTour();else{lastDraw=0;request()}});
   for(const el of [activity,$('helpDialog')])resume.observe(el,{attributes:true,attributeFilter:['open']});
   document.addEventListener('DOMContentLoaded',()=>{
     if($('qr-dialog'))resume.observe($('qr-dialog'),{attributes:true,attributeFilter:['open']});
@@ -367,6 +546,7 @@
       s.cx+=dx*f;s.cy+=dy*f;pinDirty=true;
       if(Math.abs(dx)+Math.abs(dy)<.000035){s.cx=aim.x;s.cy=aim.y;aim=null}
     }
+    updateGuidedTour();
     const animateLED=led(now);
     draw();
     if(trip||drift||aim||(!inBackground()&&(animateLED||(renderer&&moving()))))request();
@@ -376,7 +556,7 @@
     aim=null;stopIntro();
     if(!moving()){s.cx=x;s.cy=y;pinDirty=true}
     else drift={start:performance.now(),ms,x:s.cx,y:s.cy,to:x,up:y,intro};
-    if(intro)tour.textContent='Skip tour';
+    if(intro)setIntroCaption(true);
     request();
   }
   function intro(){
@@ -406,7 +586,9 @@
     function beacon(point,en,vi,index){
       const b=document.createElement('button');
       b.type='button';b.className='spatial-beacon';b.dataset.point=point;
-      b.innerHTML='<span class="beacon-core"></span><span class="beacon-label">'+EnglishUI.html(en,vi)+'</span>';
+      b.innerHTML='<span class="beacon-core"></span>';
+      const caption=index===null ? ['Enter class','Vào lớp'] : stationLabels[index];
+      const label=makeCaption(...caption); label.classList.add('beacon-label'); b.append(label);
       b.setAttribute('aria-label',en+' · '+vi);
       if(index===null){
         b.querySelector('.beacon-core').innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="#craft-diagonal"/></svg>';
@@ -426,7 +608,10 @@
         const pane=document.createElement('span');pane.className='chalk-panel';
         pane.dataset.panel=part;pane.setAttribute('aria-hidden','true');board.append(pane);
       }
-      board.onclick=e=>{if(!e.detail||!suppressClick)CourtyardLesson.open(wall,true)};
+      const boardLabel=makeCaption('Board','Bảng học');
+      boardLabel.classList.add('board-caption');
+      board.append(boardLabel);
+      board.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(wall,true)}};
       pins.append(board);
       // Use the same trapezoid for visible rows and hit regions, including during a drag.
       const [[x,y],[r,t],[u,v],[l,b]]=art.corners.white;
@@ -437,8 +622,13 @@
         row.corners=[...rowAt(q),...rowAt(q+48/240).reverse()];
         row.setAttribute('aria-label',name);row.setAttribute('aria-controls','activity');
         row.setAttribute('aria-haspopup','dialog');
-        row.onclick=e=>{if(!e.detail||!suppressClick)CourtyardLesson.open(i,true)};
-        goalRows.push(row);pins.append(row);
+        row.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(i,true)}};
+        row.id='tour-goal-'+i;
+        const label=document.createElement('label');
+        label.htmlFor=row.id; label.className='goal-caption';
+        label.append(makeCaption('Goal '+(i+1),'Mục tiêu '+(i+1)));
+        row.caption=label;
+        goalRows.push(row);pins.append(row,label);
       });
       stops.forEach((s,i)=>beacon(s.id,s.name,copy.names[i],i));
       setCompleted(done);
@@ -543,6 +733,7 @@
   document.addEventListener('fullscreenchange',()=>{$('expand').setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));dirty=true;request()});
   window.addEventListener('school:motion',()=>{
     if(!ready)return;
+    stopGuidedTour();
     if(SchoolRoom.reduced){if(drift?.intro)resetView(scenes.campus);stopIntro();aim=null;finishTrip();pinDirty=true}
     clearTimeout(wake);wake=0;sceneUI();request();
   });
@@ -555,15 +746,141 @@
   }).observe(surface);
   document.addEventListener('visibilitychange',()=>{
     clearTimeout(wake);wake=0;
-    if(document.hidden){cancelAnimationFrame(frame);frame=0}else request();
+    if(document.hidden){stopGuidedTour();cancelAnimationFrame(frame);frame=0}else request();
   });
   const settings=stage.querySelector('.options');
   document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target))settings.open=false});
+  function makeCaption(en, vi) {
+    const label = document.createElement('span');
+    label.className = 'tour-label';
+    for (const [lang, value] of [['en', en], ['vi', vi]]) {
+      const line = document.createElement('span');
+      line.lang = lang;
+      line.textContent = value;
+      label.append(line);
+    }
+    return label;
+  }
+
+  function controlIcon(symbol) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'ui-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#' + symbol);
+    svg.append(use);
+    return svg;
+  }
+
+  function paintControl(el, en, vi, icon, keepName = false) {
+    if (!el) return;
+    const label = makeCaption(en, vi);
+    const mark = typeof icon === 'string' ? controlIcon(icon) : icon;
+    el.replaceChildren(...(mark ? [mark, label] : [label]));
+    el.classList.add('tour-control');
+    if (!keepName) el.setAttribute('aria-label', en + ' · ' + vi);
+  }
+
+  function installControlLabels() {
+    const controls = [
+      ['.tour-back','Back','Quay lại'], ['.tour-header summary','Settings','Cài đặt'],
+      ['button[data-open-qr]','QR code','Mã QR'], ['#turnLeft','Pan left','Xoay trái'],
+      ['#turnRight','Pan right','Xoay phải'], ['button[data-view=campus]','Courtyard','Sân trường'],
+      ['button[data-view=lesson]','Classroom','Lớp học'], ['#close-activity,#closeHelp,.hud-close,.qr-close','Close','Đóng','craft-close'],
+      ['#class-toggle','Tools','Công cụ','craft-grid'], ['#vi-toggle','VI help','Tiếng Việt','craft-globe'],
+      ['button[data-light=morning]','Morning','Buổi sáng'], ['button[data-light=noon]','Noon','Buổi trưa'],
+      ['button[data-light=golden]','Sunset','Hoàng hôn'], ['#projectorBtn','Projector','Máy chiếu'],
+      ['#help','Guide','Hướng dẫn'], ['#expand','Fullscreen','Toàn màn hình'],
+      ['a.qr-local','Open locally','Mở trên máy']
+    ];
+    for (const [selector, en, vi, symbol] of controls) {
+      for (const el of document.querySelectorAll(selector)) {
+        paintControl(el, en, vi, symbol || el.querySelector('svg,img'));
+      }
+    }
+
+    // Learning and language controls replace their own contents when the state changes.
+    // Observe only their control containers; camera transforms never trigger this work.
+    function labelButton(b) {
+      if (b.matches('#vi-toggle')) {
+        if (!b.querySelector('.tour-label')) paintControl(b, 'VI help', 'Tiếng Việt', 'craft-globe');
+        return;
+      }
+      if (b.matches('#stops .stop')) {
+        if (b.querySelector('.tour-label')) return;
+        const index = [...b.parentElement.children].indexOf(b);
+        const number = document.createElement('span');
+        number.className = 'tour-number';
+        number.textContent = b.textContent;
+        paintControl(b, ...stationLabels[index], number, true);
+        return;
+      }
+      if (b.matches('.tour-control') || b.querySelector(':scope > .tour-action-label')) return;
+      let words;
+      if (b.matches('.rate52 button,.film52-rates button,.video52-pace button')) words = ['Speed','Tốc độ'];
+      else if (b.matches('.review-index')) words = ['Question','Câu hỏi'];
+      else if (b.matches('.choice')) words = ['Answer','Trả lời'];
+      else if (b.matches('.film52-play')) words = /tạm dừng|pause/i.test(b.getAttribute('aria-label') + ' ' + b.textContent) ? ['Pause','Tạm dừng'] : ['Play','Phát'];
+      else if (b.matches('.film52-again')) words = ['Replay','Xem lại'];
+      else if (b.matches('.film52-restore,.load52')) words = ['Lesson film','Phim bài học'];
+      else if (b.matches('.film52-local summary,.file52 summary') && !b.querySelector('.bi')) words = ['Local video','Video trên máy'];
+      else if (b.matches('.film52-transcript summary')) words = ['Transcript','Lời thoại'];
+      else if (b.matches('.dialogue-turn,.cue,.cues52 button')) words = ['Listen','Nghe'];
+      else if (b.matches('.food52-pick,.memory-card')) words = ['Select','Chọn'];
+      if (words) {
+        const caption = makeCaption(...words);
+        caption.classList.add('tour-action-label');
+        // The original answer, rate, progress number or media state stays above its caption.
+        b.append(caption);
+        if (b.matches('.film52-play,.film52-again,.film52-restore,.load52')) b.setAttribute('aria-label', words.join(' · '));
+      } else if (b.querySelector('.bi .en-line') && b.querySelector('.bi .vi-line')) {
+        b.classList.add('tour-text-control');
+      }
+    }
+    const selector = 'button,summary,a.qr-local';
+    function scan(root) {
+      if (!(root instanceof Element)) return;
+      if (root.matches(selector)) labelButton(root);
+      root.querySelectorAll(selector).forEach(labelButton);
+    }
+    const observer = new MutationObserver(records => {
+      const roots = new Set();
+      for (const record of records) {
+        const owner = record.target.closest?.(selector);
+        if (owner) roots.add(owner);
+        for (const added of record.addedNodes) if (added.nodeType === 1 && !added.matches('.tour-label,.tour-number')) roots.add(added);
+      }
+      for (const root of roots) if (root.isConnected) scan(root);
+    });
+    for (const region of [document.querySelector('.spatial-dock'), document.querySelector('.options-sheet'),
+        $('activity'), $('helpDialog'), $('qr-dialog')]) {
+      if (region) { scan(region); observer.observe(region, {childList:true, subtree:true}); }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', installControlLabels, {once:true});
   window.Pano={select(index,focus){if(focus)activate('lesson',index)},setCompleted,collapse(){}};
   Promise.all(pending).then(()=>{
     startRenderer();
     if(renderer)stage.dataset.renderer='webgl';else startFlat();
-    ready=true;size();resetView(scenes.campus);sceneUI();makePins();epoch=performance.now();
-    intro();request();
+    ready=true;
+    const params=new URLSearchParams(location.search);
+    if(params.get('returned3d')==='1')window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'dish3d'}}));
+    const stParam=params.get('station');
+    let stIdx=stParam!==null?(/^\d+$/.test(stParam)?Number(stParam):stops.findIndex(s=>s.id===stParam)):-1;
+    if(params.get('view')==='lesson'||(stIdx>=0&&stIdx<stops.length)){
+      current='lesson';
+      size();resetView(scenes.lesson);sceneUI();makePins();epoch=performance.now();
+      autoButton.disabled=false;
+      sync25D();request();
+      if(stIdx>=0&&stIdx<stops.length)window.CourtyardLesson?.open(stIdx,true);
+    }else{
+      size();resetView(scenes.campus);sceneUI();makePins();epoch=performance.now();
+      autoButton.disabled=false;
+      if(moving())intro();
+      sync25D();request();
+    }
   });
 })();

@@ -3,8 +3,9 @@
   'use strict';
   const DEFAULT_RATE = 0.85;
   const rates = [0.75, DEFAULT_RATE, 1];
-  const voiceRoot = new URL((document.getElementById('viewer')?'../../':'')+'assets/audio/unit5-en-GB-20261206/',document.baseURI);
-  const clip = name => new URL(name + '.mp3',voiceRoot).href;
+  const audioRoot = new URL('../audio/', document.currentScript.src);
+  const clip = name => new URL('unit5-en-GB-20261206/' + name + '.mp3', audioRoot).href;
+  const speakerIcon = '<svg class="dialogue-sound" aria-hidden="true" focusable="false"><use href="#craft-sound"/></svg>';
   let pace = DEFAULT_RATE;
   const label = (el,en,vi) => window.EnglishUI ? EnglishUI.text(el,en,vi) : (el.textContent=en);
   function apply(media) {
@@ -42,6 +43,39 @@
     }
     return {replay:again,group};
   }
+  // A single deadline follows the media clock through seeks, buffering and speed changes.
+  function segmentEnd(media) {
+    const listeners = new AbortController();
+    let end = null;
+    let timer = 0;
+    function clear() {
+      end = null;
+      clearTimeout(timer);
+    }
+    function check() {
+      clearTimeout(timer);
+      if (end === null || media.paused || media.seeking) return;
+      const remaining = end - media.currentTime;
+      if (remaining <= 0) {
+        const position = end;
+        clear();
+        media.pause();
+        if (!media.ended && media.currentTime !== position) media.currentTime = position;
+      } else if (media.readyState >= media.HAVE_FUTURE_DATA) {
+        timer = setTimeout(check, Math.max(6, 1000 * remaining / media.playbackRate));
+      }
+    }
+    for (const event of ['playing', 'seeking', 'seeked', 'ratechange', 'timeupdate', 'pause']) {
+      media.addEventListener(event, check, {signal: listeners.signal});
+    }
+    media.addEventListener('ended', clear, {signal: listeners.signal});
+    return {
+      at(seconds) { end = seconds; check(); },
+      clear,
+      dispose() { clear(); listeners.abort(); }
+    };
+  }
+
   // Back/forward restoration can retain both button state and a previously changed audio rate.
   window.addEventListener('pageshow',e=>{
     if(!e.persisted)return;
@@ -57,71 +91,135 @@
   }
   try { window.speechSynthesis?.getVoices(); } catch {}
   const clean = text => String(text).normalize('NFC').replace(/[‘’ʼ]/g,"'").replace(/\s+/g,' ').trim();
-  function localSpeech(text,rate) {
-    const voice=preferred();
+  function localSpeech(text, rate, pitch) {
+    const voice = preferred();
     if (!voice || !window.SpeechSynthesisUtterance) return null;
-    const u=new SpeechSynthesisUtterance(clean(text));
-    u.voice=voice;u.lang=voice.lang;u.rate=rate;u.pitch=1;
-    return u;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+    return utterance;
   }
 
-  const praise=['Good job!','Great!','Well done!','Excellent!'];
-  let applause=null, praiseAudio=null, spoken=null, last=-1;
+  const praise = [
+    {text: 'Good job!', pitch: 1.22},
+    {text: 'Great!', pitch: 1.29},
+    {text: 'Well done!', pitch: 1.19},
+    {text: 'Excellent!', pitch: 1.26}
+  ];
+  let celebration = null, fanfare = null, praiseAudio = null, spoken = null, last = -1;
+
   function stopPraise() {
-    if (applause) {try{applause.stop();}catch{} applause=null;}
-    if (praiseAudio) {praiseAudio.onerror=null;praiseAudio.pause();}
-    if (spoken) {spoken=null;try{window.speechSynthesis.cancel();}catch{}}
+    if (celebration) {
+      celebration.stop();
+      celebration = null;
+    }
+    if (praiseAudio) {
+      praiseAudio.onerror = null;
+      praiseAudio.pause();
+    }
+    if (spoken) {
+      spoken = null;
+      window.speechSynthesis.cancel();
+    }
   }
-  // A soft burst of handclaps. The filtered noise has no pitched melody.
-  function clap() {
+
+  function renderFanfare(context) {
+    const hz = context.sampleRate;
+    const buffer = context.createBuffer(1, Math.ceil(hz * .79), hz);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < 12; i++) {
+      const offset = Math.round(hz * (i * .023 + Math.random() * .025));
+      const volume = (.09 + Math.random() * .04) * (1 - i * .053);
+      let previous = 0;
+      for (let j = 0; j < hz * .085; j++) {
+        const time = j / hz;
+        const noise = 2 * Math.random() - 1;
+        const envelope = Math.min(1, time / .0015) * Math.exp(-time * 56);
+        samples[offset + j] += (noise - .65 * previous) * envelope * volume;
+        previous = noise;
+      }
+    }
+
+    // C major, with a gentle upper partial and a short, bell-like decay.
+    for (const [index, frequency] of [523.25, 659.25, 783.99, 1046.50].entries()) {
+      const offset = Math.round(hz * (.055 + index * .098));
+      for (let j = 0; j < hz * .42; j++) {
+        const time = j / hz;
+        const phase = 2 * Math.PI * frequency * time;
+        const envelope = Math.min(1, time / .007) * Math.exp(-time * 12) * (1 - time / .42);
+        samples[offset + j] += .085 * envelope * (Math.sin(phase) + .22 * Math.sin(phase * 2) + .08 * Math.sin(phase * 3));
+      }
+    }
+    return buffer;
+  }
+
+  function celebrate() {
     const context = SchoolRoom.audioContext();
     if (!context) return;
     try {
-      const hz=context.sampleRate;
-      const buf=context.createBuffer(1,Math.round(hz*.47),hz);
-      const samples=buf.getChannelData(0);
-      for(let k=0;k<13;k++){
-        const start=Math.floor(hz*(k*.025+Math.random()*.027));
-        const level=(.072+.045*Math.random())*(1-.042*k);
-        for(let j=0;j<.09*hz && j+start<samples.length;j++){
-          const t=j/hz, env=Math.min(1,t/.0016)*Math.exp(-t*65);
-          samples[start+j]+=(2*Math.random()-1)*env*level;
-        }
-      }
-      const src=context.createBufferSource(),band=context.createBiquadFilter();
-      src.buffer=buf;band.type='bandpass';band.frequency.value=1500;band.Q.value=.63;
-      src.connect(band);band.connect(context.destination);
-      src.onended=()=>{src.disconnect();band.disconnect();if(applause===src)applause=null;};
-      applause=src;src.start();
-    } catch { /* Spoken praise still works on devices without Web Audio. */ }
+      if (!fanfare || fanfare.sampleRate !== context.sampleRate) fanfare = renderFanfare(context);
+      const source = context.createBufferSource();
+      source.buffer = fanfare;
+      source.connect(context.destination);
+      source.onended = () => {
+        source.disconnect();
+        if (celebration === source) celebration = null;
+      };
+      source.start();
+      celebration = source;
+    } catch { /* Spoken praise can still play without Web Audio. */ }
   }
-  function reward(enabled=true) {
-    if(!enabled || document.hidden || window.__courtyardMuted===true)return;
-    stopPraise();clap();
-    // Avoid repeating the same response on consecutive correct choices.
-    const pick=last<0?Math.floor(Math.random()*praise.length):(last+1+Math.floor(Math.random()*(praise.length-1)))%praise.length;
-    last=pick;
-    if(!praiseAudio){
-      praiseAudio=document.createElement('audio');praiseAudio.id='pbc-praise';
-      praiseAudio.hidden=true;praiseAudio.preload='none';document.body.append(praiseAudio);
+
+  function reward(enabled = true) {
+    if (!enabled || document.hidden || window.__courtyardMuted === true) return;
+    stopPraise();
+    celebrate();
+    const pick = last < 0
+      ? Math.floor(Math.random() * praise.length)
+      : (last + 1 + Math.floor(Math.random() * (praise.length - 1))) % praise.length;
+    last = pick;
+    const phrase = praise[pick];
+    if (!praiseAudio) {
+      praiseAudio = document.createElement('audio');
+      praiseAudio.id = 'pbc-praise';
+      praiseAudio.hidden = true;
+      praiseAudio.preload = 'none';
+      document.body.append(praiseAudio);
     }
-    const audio=praiseAudio;
-    audio.src=clip('praise-'+pick);audio.setAttribute('aria-label',praise[pick]);
-    audio.volume=.82;apply(audio);
-    const fallback=()=>{
-      if(audio.onerror!==fallback || document.hidden)return;
-      audio.onerror=null;spoken=localSpeech(praise[pick],pace);
-      if(!spoken)return;
-      const u=spoken;
-      u.onend=u.onerror=()=>{if(spoken===u)spoken=null;};
-      try{window.speechSynthesis.speak(u);}catch{spoken=null;}
-    };
-    audio.onerror=fallback;
-    audio.play().catch(e=>{if(e.name!=='AbortError')fallback();});
+    const media = praiseAudio;
+    const name = 'praise-' + pick;
+    media.setAttribute('aria-label', phrase.text);
+    media.volume = .82;
+
+    function useSource(url, next) {
+      const fallback = () => {
+        if (media.onerror !== fallback || document.hidden) return;
+        media.onerror = null;
+        next();
+      };
+      media.onerror = fallback;
+      media.src = url;
+      apply(media);
+      media.play().catch(error => { if (error.name !== 'AbortError') fallback(); });
+    }
+    function speakPraise() {
+      const utterance = localSpeech(phrase.text, pace, phrase.pitch);
+      if (!utterance) return;
+      spoken = utterance;
+      utterance.onend = utterance.onerror = () => {
+        if (spoken === utterance) spoken = null;
+      };
+      try { window.speechSynthesis.speak(utterance); }
+      catch { spoken = null; }
+    }
+    useSource(new URL('praise/' + name + '.mp3', audioRoot).href, () => useSource(clip(name), speakPraise));
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPraise();});
-  window.addEventListener('pagehide',stopPraise);
-  window.addEventListener('courtyard:mute',()=>{if(window.__courtyardMuted)stopPraise();});
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPraise(); });
+  window.addEventListener('pagehide', stopPraise);
+  window.addEventListener('courtyard:mute', () => { if (window.__courtyardMuted) stopPraise(); });
 
   function controller(media,state) {
     let generation=0,utterance=null,kind='idle',gap=0;
@@ -136,20 +234,24 @@
     }
     function play(words,urls=[]) {
       stopPraise();stop();
-      const ticket=generation,parts=(Array.isArray(words)?words:[words]).map(clean).filter(Boolean);
+      const ticket=generation;
+      const turns=(Array.isArray(words)?words:[words]).map(clean).filter(Boolean);
+      const parts=turns.flatMap(turn=>turn.split(/(?<=[.!?])\s+(?=[A-Z])/u));
       const choices=urls.filter(Boolean),live=()=>ticket===generation;
       // One utterance per turn. Start the next only after the local voice finishes the previous turn.
       function say(i) {
         if(!live())return;
         if(i===parts.length){signal('ended');return;}
-        const u=localSpeech(parts[i],pace);
+        const sentence=parts[i];
+        const pitch=/\?$/.test(sentence)?1.12:/!$/.test(sentence)?1.18:1.02;
+        const u=localSpeech(sentence,pace,pitch);
         if(!u){signal('error','No local English voice.');return;}
         utterance=u;
         u.onstart=()=>{if(live() && utterance===u)signal('speech',u.lang);};
         u.onend=()=>{
           if(!live() || utterance!==u)return;
           utterance=null;
-          if(i+1<parts.length)gap=setTimeout(()=>say(i+1),i===1?570:350);
+          if(i+1<parts.length)gap=setTimeout(()=>say(i+1),/[?!]$/.test(sentence)?355:245);
           else signal('ended');
         };
         u.onerror=e=>{if(live() && utterance===u){utterance=null;signal('error',e.error);}};
@@ -171,5 +273,5 @@
     }
     return {play,stop,rateChanged(){apply(media);},get kind(){return kind;}};
   }
-  window.PBCListening=Object.freeze({mount,apply,controller,clip,reward,stopPraise,get rate(){return pace;}});
+  window.PBCListening=Object.freeze({mount,apply,controller,segmentEnd,clip,speakerIcon,reward,stopPraise,get rate(){return pace;}});
 })();

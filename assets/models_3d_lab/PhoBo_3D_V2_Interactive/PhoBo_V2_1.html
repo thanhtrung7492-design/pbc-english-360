@@ -244,6 +244,122 @@ h2{font-weight:600;letter-spacing:-.86px}
 #voice-pace select:focus-visible { outline: 3px solid #367147; outline-offset: 2px; }
 
 </style>
+<style id="v55-controls">
+/* V5.5 — bilingual controls for the recipe viewer */
+.v55-label { display:block; font:600 12px/1.2 system-ui,sans-serif; letter-spacing:0; white-space:normal; text-align:center; }
+.v55-label [lang] { display:inline; white-space:nowrap; }
+.v55-label [lang=vi] { font-weight:450; }
+.v55-label .v55-dot { display:inline; }
+body :is(button, a).v55-control { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; height:auto; min-height:44px; min-width:44px; padding:5px 9px; line-height:1; text-align:center; box-sizing:border-box; }
+body .v55-control > svg { flex:none; width:17px; height:17px; margin:0; pointer-events:none; }
+body .v55-control :is(.v55-label, .v55-label span) { pointer-events:none; }
+body .v55-control:focus-visible { outline:3px solid #a54c16; outline-offset:2px; }
+body .v55-control:disabled { cursor:default; }
+body #tour { position:relative; }
+#tour .tour-stop, #tour[aria-pressed=true] .tour-play { display:none; }
+#tour[aria-pressed=true] .tour-stop { display:inline; }
+#tour > svg { fill:currentColor; stroke-width:1.3; }
+body #tour[aria-pressed=true] { background:#24523d; color:#fff; box-shadow:inset 0 0 0 1px #173f30; }
+body .v55-control .v55-label { display:block; }
+body .v55-control .v55-label [lang] { display:inline; }
+body #leave.v55-control { align-self:center; border-radius:11px; color:#fff; background:#294d3d; text-decoration:none; }
+body #leave.v55-control svg { width:17px; height:17px; }
+body .top, body .page header { height:auto; min-height:70px; padding-block:7px; }
+body .top-start, .v55-brand { display:flex; gap:12px; align-items:center; min-width:0; }
+body .utilities, body .toptools { display:flex; gap:6px; }
+body :is(.utilities,.toptools) :is(#sound,#fs) { width:auto; min-width:64px; border:1px solid #aab5a9; border-radius:11px; padding:5px 9px; color:#213d31; background:#fafbf5; }
+body :is(.utilities,.toptools) #sound[aria-pressed=true] { background:#e6eee4; color:#244330; }
+body .tools, body .viewtools { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:3px 4px; border-radius:15px; background:#fcfbf3f2; color:#263d32; border:1px solid #c8ccbc; }
+body .tools>i { display:none; }
+body :is(.tools,.viewtools) button.v55-control { width:auto; min-width:0; border-radius:11px; padding:5px 8px; }
+body :is(.tools,.viewtools) button.v55-control[aria-pressed=true] { background:#244735; color:white; }
+body .view-top .modes, body .page nav { border-radius:15px; padding:3px; gap:3px; background:#f5f4eaf2; border:1px solid #c5cbbd; }
+body :is(.modes,nav) button.v55-control { width:auto; border-radius:11px; padding:5px 13px; }
+body :is(.modes,nav) button.v55-control[aria-pressed=true]:not(#tour) { background:var(--ink,#233e37); color:white; }
+html[data-tour=on] :is(.modes,nav) #build { background:transparent; box-shadow:none; color:#334b3c; }
+body :is(.step-tools,#replay) button.v55-control { min-width:58px; width:auto; padding:4px 7px; border-radius:9px; }
+body .step-tools, body #replay:not(.small-button) { gap:4px; }
+body :is(.utilities,.toptools,.step-tools,.tools,.viewtools,.audio-controls,#replay,.lessonTools) .v55-control .v55-label [lang],
+body #leave.v55-control .v55-label [lang] { display:block; }
+body :is(.utilities,.toptools,.step-tools,.tools,.viewtools,.audio-controls,#replay,.lessonTools) .v55-control .v55-dot,
+body #leave.v55-control .v55-dot { display:none; }
+body .v55-control .v55-label { color:inherit; }
+body .view-bottom { display:flex; flex-direction:column; align-items:center; gap:5px; }
+body .view-bottom .hint { align-self:center; max-width:none; margin:0; }
+html[data-tour=on] .view-bottom .hint { display:none; }
+.v55-step { display:inline-flex; align-items:center; gap:8px; max-width:calc(100% - 12px); padding:5px 12px; border-radius:16px; background:#fffef6f5; color:#243c30; border:1px solid #c7cdbf; box-shadow:0 2px 6px #25320c0a; font:500 12px/1.3 system-ui,sans-serif; overflow-wrap:anywhere; }
+.v55-step b { color:#275138; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.show > .v55-step { position:absolute; z-index:2; bottom:73px; left:50%; transform:translateX(-50%); width:max-content; pointer-events:none; }
+body .show #stage { bottom:61px; }
+body .page .tools { z-index:1; }
+body .steps, body #entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+body .step { border:0; min-width:0; }
+body #entries button.row, body .steps .step button { position:relative; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:3px; height:100%; min-height:76px; width:100%; padding:4px 3px 6px; border:0; border-bottom:1px solid #cbd0c2; border-radius:7px; text-align:center; overflow-wrap:break-word; }
+body .steps .step img, body #entries button.row img { display:block; width:64px; height:40px; min-width:0; max-height:40px; object-fit:contain; }
+body .steps .step button>span:not(.mark), body #entries button.row .names { display:block; flex:none; text-align:center; line-height:1.22; }
+body .steps .step button strong, body #entries button.row .names [lang=en] { display:block; padding:0; font:650 13px/1.18 system-ui,sans-serif; color:inherit; }
+body .steps .step button small, body #entries button.row .names [lang=vi] { display:block; margin:2px 0 0; font:450 12px/1.16 system-ui,sans-serif; color:inherit; }
+body #entries button.row .mark, body .steps .step button .mark { display:grid; position:absolute; inset:4px 4px auto auto; place-items:center; width:17px; height:17px; font:600 10px/1 system-ui,sans-serif; }
+body #entries button.row .mark svg { width:12px; height:12px; }
+body :is(#loadVoice,#replayVoice,#voiceLoad,#replay.small-button) { border-radius:10px; }
+body .audio-controls { justify-content:flex-start; gap:8px; align-items:center; }
+.v55-speed { display:flex; flex-direction:column; align-items:center; gap:3px; font:500 12px/1.2 system-ui,sans-serif; }
+body .v55-speed #rate { min-height:35px; }
+body #voice-pace label { display:flex; flex-direction:column-reverse; align-items:flex-start; gap:3px; }
+body #start.v55-control { width:100%; min-height:47px; margin-block-start:12px; gap:3px; }
+body #start.v55-control .v55-label { font-size:14px; }
+@media(max-width:1100px){
+ body .page header nav button.v55-control { padding-inline:8px; }
+ body :is(.modes,nav) .v55-control .v55-label [lang] { display:block; }
+ body :is(.modes,nav) .v55-control .v55-dot { display:none; }
+}
+@media(max-width:860px){
+ body .v55-brand { grid-column:1; grid-row:1; gap:8px; }
+ body .page nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ body .page header { gap:6px; padding-block:6px; }
+ body .page .show { min-height:0; }
+ body .page .show #stage { bottom:61px; }
+ body .page .tools { align-self:center; width:min(100%,430px); }
+}
+@media(max-width:760px){
+ body .top { padding:6px clamp(9px,3vw,18px); }
+ body .top-start { gap:8px; }
+ body .toptools,body .utilities { gap:4px; }
+ body :is(.utilities,.toptools) :is(#sound,#fs),body #leave.v55-control { min-width:46px; padding:4px 6px; }
+ body .v55-label { font-size:11.5px; line-height:1.17; }
+ body :is(.viewtools,.tools) button.v55-control { min-height:54px; padding:3px 1px; }
+ body .view-bottom { left:10px; right:10px; bottom:8px; }
+ body .viewtools { width:min(100%,430px); }
+ body .view-top { left:10px; right:10px; }
+ body .modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(100%,430px); }
+ body :is(.modes,nav) button.v55-control { padding:4px 3px; }
+ body .view-bottom .hint { font-size:11px; }
+ body .v55-step { font-size:11.5px; }
+ body .steps .step button,body #entries button.row { min-height:75px; }
+ body .panel { padding-block:18px; }
+ body .show>.v55-step { bottom:67px; }
+ body .v55-brand .grade { display:none; }
+}
+@media(max-width:374px){
+ body .v55-brand .brandmark { display:none; }
+}
+[hidden]{display:none!important}
+
+body #leave.v55-control,body #replay button.v55-control { height:auto; min-height:55px; }
+html[data-tour=on] body :is(nav,.modes) #build.v55-control { background:transparent; color:#334b3c; box-shadow:none; }
+body #tour.v55-control[aria-pressed=true] { background:#27543e; }
+
+body .utilities #sound.v55-control>.v55-label { display:block; }
+body .utilities #sound.v55-control .v55-label [lang] { display:block; }
+body .utilities #sound.v55-control .v55-label .v55-dot { display:none; }
+body :is(.tools,.viewtools,.step-tools) button.v55-control { height:auto; min-height:58px; }
+body .panelhead { height:auto; min-height:40px; }
+@media(max-width:760px){body .viewtools button.v55-control { min-height:54px; }}
+
+body button.v55-control:disabled { opacity:1; color:#505a51; background:#eceee6; border-color:#cbd0c5; }
+body .steps .step button:disabled, body #entries button.row:disabled { opacity:1; color:#505a51; }
+.v55-step [lang=vi]::before { content:"· "; color:#596957; }
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -268,13 +384,13 @@ h2{font-weight:600;letter-spacing:-.86px}
 </defs></svg>
 <div class="page">
 <header>
-<div class="identity"><svg class="brandmark"><use href="#i-bowl"/></svg><strong>Bếp Việt</strong><span class="grade">Tiếng Anh 7</span></div>
+<div class="v55-brand"><a id="leave" href="../../../courtyard_360/unit5_grade7_food_and_drink_360/index.html" class="v55-control" title="Back · Quay lại"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span class="v55-label"><span lang="en">Back</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Quay lại</span></span></a><div class="identity"><svg class="brandmark"><use href="#i-bowl"/></svg><strong>Bếp Việt</strong><span class="grade">Tiếng Anh 7</span></div></div>
 <nav aria-label="Chế độ xem">
-<button id="full" aria-pressed="true" title="Full Bowl"><svg><use href="#i-bowl"/></svg>Xem hoàn chỉnh</button>
-<button id="build" aria-pressed="false" title="Build Step-by-Step"><svg><use href="#i-cook"/></svg>Tự tay chế biến</button>
+<button id="full" aria-pressed="true" class="v55-control" title="Full view · Xem trọn món"><svg><use href="#i-bowl"/></svg><span class="v55-label"><span lang="en">Full view</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Xem trọn món</span></span></button>
+<button id="build" aria-pressed="false" class="v55-control" title="Step by step · Từng bước"><svg><use href="#i-cook"/></svg><span class="v55-label"><span lang="en">Step by step</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Từng bước</span></span></button><button type="button" id="tour" aria-pressed="false" disabled class="v55-control" title="Auto · Tự động"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path class="tour-play" d="m8 4 12 8-12 8z"/><path class="tour-stop" d="M6 6h12v12H6z"/></svg><span class="v55-label"><span lang="en">Auto</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Tự động</span></span></button>
 </nav>
-<div class="utilities"><button id="sound" aria-pressed="true" title="Tắt âm thanh" aria-label="Tắt âm thanh"><svg><use href="#i-audio"/></svg><span>Âm thanh</span></button>
-<button id="fs" title="Toàn màn hình" aria-label="Toàn màn hình"><svg><use href="#i-expand"/></svg></button></div>
+<div class="utilities"><button id="sound" aria-pressed="true" class="v55-control" title="Sound · Âm thanh"><svg><use href="#i-audio"/></svg><span class="v55-label"><span lang="en">Sound</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Âm thanh</span></span></button>
+<button id="fs" class="v55-control" title="Fullscreen · Toàn màn hình"><svg><use href="#i-expand"/></svg><span class="v55-label"><span lang="en">Fullscreen</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Toàn màn hình</span></span></button></div>
 </header>
 <main>
 <section class="show" aria-labelledby="title">
@@ -288,17 +404,18 @@ h2{font-weight:600;letter-spacing:-.86px}
 <canvas id="steam" aria-hidden="true"></canvas>
 <div id="state" role="status">Đang chuẩn bị tô phở…</div><div class="tag" id="tag" hidden></div><div class="tag" id="chilli" hidden>Ớt<span lang="en">Chilli</span></div>
 </div>
+<div id="tourStep" class="v55-step" hidden><b></b><span lang="en"></span><span lang="vi"></span></div>
 <div class="tools" role="group" aria-label="Điều khiển góc nhìn">
-<button id="spin" title="Tự xoay" aria-label="Tự xoay" aria-pressed="false"><svg><use href="#i-spin"/></svg></button><i></i>
-<button id="minus" title="Thu nhỏ" aria-label="Thu nhỏ"><svg><use href="#i-minus"/></svg></button>
-<button id="plus" title="Phóng to" aria-label="Phóng to"><svg><use href="#i-plus"/></svg></button><i></i>
-<button id="home" title="Góc nhìn ban đầu" aria-label="Góc nhìn ban đầu"><svg><use href="#i-reset"/></svg></button>
-<button id="save" title="Lưu ảnh góc nhìn hiện tại" aria-label="Lưu ảnh góc nhìn hiện tại"><svg><use href="#i-camera"/></svg></button>
+<button id="spin" aria-pressed="false" class="v55-control" title="Rotate · Xoay"><svg><use href="#i-spin"/></svg><span class="v55-label"><span lang="en">Rotate</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Xoay</span></span></button><i></i>
+<button id="minus" class="v55-control" title="Zoom out · Thu nhỏ"><svg><use href="#i-minus"/></svg><span class="v55-label"><span lang="en">Zoom out</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Thu nhỏ</span></span></button>
+<button id="plus" class="v55-control" title="Zoom in · Phóng to"><svg><use href="#i-plus"/></svg><span class="v55-label"><span lang="en">Zoom in</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Phóng to</span></span></button><i></i>
+<button id="home" class="v55-control" title="Reset · Đặt lại"><svg><use href="#i-reset"/></svg><span class="v55-label"><span lang="en">Reset</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Đặt lại</span></span></button>
+<button id="save" class="v55-control" title="Save image · Lưu ảnh"><svg><use href="#i-camera"/></svg><span class="v55-label"><span lang="en">Save image</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Lưu ảnh</span></span></button>
 </div>
 </section>
 <aside aria-labelledby="listTitle">
 <div class="panelhead"><div><h2 id="listTitle">Nguyên liệu</h2><span class="translation" lang="en">Ingredients</span></div>
-<div id="replay" hidden><button id="undo" title="Lùi một bước" aria-label="Lùi một bước"><svg><use href="#i-undo"/></svg></button><button id="again" title="Làm lại từ đầu" aria-label="Làm lại từ đầu"><svg><use href="#i-reset"/></svg></button></div>
+<div id="replay" hidden><button id="undo" class="v55-control" title="Undo step · Lùi một bước"><svg><use href="#i-undo"/></svg><span class="v55-label"><span lang="en">Undo step</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Lùi một bước</span></span></button><button id="again" class="v55-control" title="Restart · Làm lại"><svg><use href="#i-reset"/></svg><span class="v55-label"><span lang="en">Restart</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Làm lại</span></span></button></div>
 <svg class="rosette" viewBox="0 0 48 48" aria-hidden="true"><g id="petal"><path d="M24 24C17 16 19 8 24 2c5 6 7 14 0 22Zm0 0V9"/><path d="M24 24C30 14 35 12 40 12c-1 6-7 12-16 12Z"/></g><use href="#petal" transform="rotate(90 24 24)"/><use href="#petal" transform="rotate(180 24 24)"/><use href="#petal" transform="rotate(270 24 24)"/><circle cx="24" cy="24" r="4" fill="#fffdf7"/></svg>
 </div>
 <div class="meter" hidden><div id="bar"></div></div>
@@ -306,15 +423,15 @@ h2{font-weight:600;letter-spacing:-.86px}
 <div id="lesson" hidden>
  <div class="lessonTools">
   <span id="step"></span>
-  <button type="button" id="replayVoice" aria-label="Nghe lại / Replay" title="Nghe lại / Replay" disabled><svg aria-hidden="true"><use href="#i-audio"/></svg>Nghe lại</button>
-  <button type="button" id="loadVoice" title="Chọn bản đọc tiếng Anh từ máy (WAV hoặc MP3)" aria-label="Nạp bản thu tiếng Anh từ máy, WAV hoặc MP3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h6l2 3h10v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg>Nạp bản thu</button>
+  <button type="button" id="replayVoice" disabled class="v55-control" title="Replay · Nghe lại"><svg aria-hidden="true"><use href="#i-audio"/></svg><span class="v55-label"><span lang="en">Replay</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Nghe lại</span></span></button>
+  <button type="button" id="loadVoice" class="v55-control" title="Load audio · Nạp bản thu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h6l2 3h10v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><span class="v55-label"><span lang="en">Load audio</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Nạp bản thu</span></span></button>
   <input id="voiceFiles" type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" multiple hidden>
  </div>
  <div id="voice-pace"></div>
   <div id="directions" aria-live="polite" aria-atomic="true"><strong id="english" lang="en-GB"></strong><span id="vietnamese"></span></div>
  <span id="voiceStatus" role="status" aria-live="polite"></span>
 </div>
-<button id="start"><svg><use href="#i-cook"/></svg><span>Bắt đầu chế biến</span><svg><use href="#i-arr"/></svg></button>
+<button id="start" class="v55-control" title="Start cooking · Bắt đầu chế biến"><svg><use href="#i-cook"/></svg><span class="v55-label"><span lang="en">Start cooking</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Bắt đầu chế biến</span></span></button>
 </aside>
 </main>
 <div class="lesson-footer"><div class="hint"><svg><use href="#i-drag"/></svg>Kéo để xoay <i></i><span class="mouse">Cuộn để thu phóng</span><span class="touch">Chụm hai ngón để thu phóng</span></div>
@@ -344,10 +461,10 @@ h2{font-weight:600;letter-spacing:-.86px}
     host.classList.add('listening-pace');
     const field = document.createElement('label');
     const title = document.createElement('span');
-    label(title, 'Reading speed', 'Tốc độ đọc', vietnameseFirst);
+    title.innerHTML = '<span class="v55-label"><span lang="en">Speed</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Tốc độ</span></span>';
     const select = document.createElement('select');
     select.dataset.listeningRate = '';
-    select.setAttribute('aria-label', 'Tốc độ đọc / Reading speed');
+    select.setAttribute('aria-label', 'Speed · Tốc độ');
     for (const [value, text] of rates) {
       select.add(new Option(text, value, value === 0.85, value === rate));
     }
@@ -404,6 +521,7 @@ h2{font-weight:600;letter-spacing:-.86px}
 </script>
 <script type="module">
 const $=id=>document.getElementById(id),canvas=$('canvas'),stage=$('stage'),msg=$('state'),tag=$('tag'),status=document.documentElement.dataset,start=performance.now();
+(()=>{const el=$('leave');if(!el)return;const sp=new URLSearchParams(location.search),from=sp.get('from');const keep=['trail','light','still'].map(k=>[k,sp.get(k)]).filter(([,v])=>v);let target='../../../courtyard_360/unit5_grade7_food_and_drink_360/index.html';if(from==='station1')target='../../../courtyard_360/unit5_grade7_food_and_drink_360/index.html?view=lesson&station=0&returned3d=1';else if(from==='portal'||from==='hero'||(!from&&history.length<=1))target=from==='hero'?'../../../portal_index.html':'../../../portal_index.html#home-counter';const u=new URL(target,location.href);for(const[k,v]of keep)u.searchParams.set(k,v);el.href=u.href;el.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;if(!from&&history.length>1&&document.referrer){e.preventDefault();history.back();}});})();
 const items=[
  ["Bánh phở","Rice noodles","Put some rice noodles into the bowl.","Cho một ít bánh phở vào tô.",[.047,.077,.046],"step1_rice_noodles"],
  ["Thịt bò","Beef","Add a few thin slices of beef on top.","Xếp vài lát thịt bò mỏng lên trên.",[-.033,.084,.032],"step2_beef"],
@@ -627,11 +745,11 @@ let w=1,h=1,base=1,raf=0,last=0,turn=false,intro=!reduced.matches,selected=-1,re
 let mode='full',done=6,active=0,elapsed=0,duration=0,wet=1,ringAge=12,autoNext=false;
 const rows=items.map(([vi,en],i)=>{
  const b=document.createElement('button');b.className='row';b.dataset.i=i;
- b.innerHTML='<img alt="" draggable="false" src="data:image/webp;base64,'+thumbs[i]+'"><span class="names"><b>'+vi+'</b><span lang="en">'+en+'</span></span><span aria-hidden="true" class="mark"></span>';
+ b.innerHTML='<img alt="" draggable="false" src="data:image/webp;base64,'+thumbs[i]+'"><span class="names"><b lang="en">'+en+'</b><span lang="vi">'+vi+'</span></span><span aria-hidden="true" class="mark"></span>';
  b.onclick=()=>mode==='full'?focus(i):add(i);$('entries').appendChild(b);return b
 });
 function icon(name){return '<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>'}
-function button(id,label,key){const b=$(id);b.title=label;b.setAttribute('aria-label',label);if(key)b.querySelector('use').setAttribute('href','#i-'+key)}
+function button(id,label,key){const b=$(id);b.title=label;if(key)b.querySelector('use').setAttribute('href','#i-'+key)}
 function noise(type){
  if(!soundEnabled||!audio||!master)return;
  const pouring=type===3,leaf=type===4||type===5,time=audio.currentTime,dt=pouring?.95:leaf?.23:.165;
@@ -658,6 +776,145 @@ const localTakes=new Map();
    if(utterance && currentStep()) narrate(currentStep());
   }
  });
+
+// V5.5 — one narrated tour, driven by the viewer's existing drawing loop.
+function createRecipeTour(view) {
+  const toggle = document.getElementById('tour');
+  const marker = document.getElementById('tourStep');
+  const root = document.documentElement;
+  let running = false, step = 0, timer = 0, previousRate = '';
+  let started = 0, settled = 0, lastPosition = -1, progressed = 0;
+
+  function display(active) {
+    toggle.setAttribute('aria-pressed', String(active));
+    toggle.title = active ? 'Stop Auto · Dừng tự động' : 'Auto · Tự động';
+    root.dataset.tour = active ? 'on' : 'off';
+    marker.hidden = !active;
+  }
+
+  function stop(interrupted = true) {
+    if (!running) return;
+    running = false;
+    clearTimeout(timer);
+    display(false);
+    view.handoff(interrupted);
+    view.setRate(previousRate);
+  }
+
+  function advance() {
+    step++;
+    const [en, vi] = view.names(step);
+    marker.children[0].textContent = step + ' / 6';
+    marker.children[1].textContent = en;
+    marker.children[2].textContent = vi;
+    started = progressed = performance.now();
+    settled = 0;
+    lastPosition = -1;
+    view.addStep(step);
+    timer = setTimeout(check, 100);
+  }
+
+  function check() {
+    if (!running) return;
+    const now = performance.now();
+    const voice = view.voice();
+    if (voice.pending) {
+      if (voice.position !== lastPosition) {
+        progressed = now;
+        lastPosition = voice.position;
+      }
+      if (now - progressed > 14000) { stop(); return; }
+    }
+    const dwell = voice.available ? 1100 : 3400;
+    if (!voice.pending && view.completed() >= step && now - started >= dwell) {
+      if (!settled) settled = now;
+      if (now - settled >= 350) {
+        if (step === 6) stop(false);
+        else advance();
+        return;
+      }
+    } else settled = 0;
+    timer = setTimeout(check, 100);
+  }
+
+  function toggleTour() {
+    if (running) { stop(); return; }
+    if (!view.ready()) return;
+    previousRate = view.getRate();
+    running = true;
+    step = 0;
+    display(true);
+    view.prepare();
+    view.setRate('0.85');
+    advance();
+  }
+  // A touch drag can suppress Chromium's next synthesized click. Handle a
+  // deliberate tap on pointerup and consume only its matching native click.
+  let touch = null, handledTouch = -Infinity;
+  toggle.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      touch = { id:event.pointerId, x:event.clientX, y:event.clientY };
+    }
+  });
+  toggle.addEventListener('pointercancel', () => { touch = null; });
+  toggle.addEventListener('pointerup', event => {
+    if (!touch || touch.id !== event.pointerId) return;
+    const origin = touch;
+    touch = null;
+    const box = toggle.getBoundingClientRect();
+    if (Math.hypot(event.clientX-origin.x, event.clientY-origin.y) > 12 ||
+        event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) return;
+    handledTouch = performance.now();
+    toggleTour();
+  });
+  toggle.addEventListener('click', event => {
+    const fromTouch = event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents;
+    if (fromTouch && event.detail && performance.now()-handledTouch < 800) return;
+    toggleTour();
+  });
+  const interrupt = event => {
+    if (running && !toggle.contains(event.target)) stop();
+  };
+  document.addEventListener('pointerdown', interrupt, { capture:true, passive:true });
+  document.addEventListener('click', interrupt, true);
+  document.addEventListener('wheel', () => stop(), { capture:true, passive:true });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || !toggle.contains(event.target)) stop();
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  document.getElementById('canvas').addEventListener('webglcontextlost', () => stop());
+  window.addEventListener('pagehide', () => stop());
+  display(false);
+  return { get running() { return running; } };
+}
+
+const tour = createRecipeTour({
+  ready: () => ready,
+  getRate: () => voicePace.select.value,
+  setRate(value) {
+    if (voicePace.select.value === value) return;
+    voicePace.select.value = value;
+    voicePace.select.dispatchEvent(new Event('change'));
+  },
+  prepare() {
+    intro = false; turn = false; Object.assign(goal, pose);
+    rotate(false); change('build', 0, true);
+  },
+  handoff(interrupted) {
+    turn = false; Object.assign(goal, pose);
+    if (interrupted) { stopEffect(); stopVoice(); if (active) finish(); }
+    draw();
+  },
+  names: n => [items[n-1][1], items[n-1][0]],
+  addStep: n => add(n-1),
+  completed: () => done,
+  voice: () => ({
+    pending: Boolean(player || waiting || utterance),
+    available: soundEnabled && Boolean(embeddedVoice[scriptLines[(active || done || 1)-1].key]),
+    position: player?.currentTime ?? 0
+  })
+});
 const currentStep=()=>mode==='build'?(active||done):0;
 function notice(text='',warning=false){
  $('voiceStatus').textContent=text;
@@ -883,7 +1140,7 @@ function change(next,n=next==='full'?6:0,keep=false){
 }
 function add(i){
  if(mode!=='build'||active||i!==done||done>=6)return;
- if(pose.zoom>1.16||pose.pitch<.35)home();
+ if(!tour.running&&(pose.zoom>1.16||pose.pitch<.35))home();
  active=i+1;duration=active===3?1.33:.91;elapsed=0;ringAge=12;autoNext=document.activeElement===rows[i]&&rows[i].matches(':focus-visible');
  stopEffect();refresh();narrate(active);if(!soundEnabled)notice('Bật Âm thanh để nghe hướng dẫn.');
  if(active===3)noise(3);compose();if(reduced.matches)finish();draw()
@@ -944,6 +1201,8 @@ function tick(now){
  if(!reduced.matches)clock.value+=dt;
  if(intro){boot+=dt;const k=1-smooth(boot/2.3);pose.yaw=-.27*k;pose.pitch=.635+.115*k;pose.zoom=1-.073*k;if(!k)intro=false}
  if(turn)goal.yaw+=dt*.303;
+ const orbiting=tour.running&&!reduced.matches;
+ if(orbiting)goal.yaw+=dt*.205;
  let busy=false;
  if(!intro)for(const k of ['yaw','pitch','zoom']){
   const d=goal[k]-pose[k];if(Math.abs(d)>.00007){pose[k]+=d*(reduced.matches||pointers.size?1:1-Math.exp(-dt*14));busy=true}else pose[k]=goal[k]
@@ -955,8 +1214,8 @@ function tick(now){
  }
  ringAge+=dt;salt.value=ringAge;wave.value=reduced.matches||wet<.45?0:Math.exp(-ringAge*2.34)*(active===3?2.1:1);
  renderScene();
- if(!ready){ready=true;msg.hidden=true;status.glb=hash;status.meshes=Object.keys(mesh).length;status.triangles=tris;status.ms=Math.round(performance.now()-start);status.ready='yes'}
- if(busy||turn||intro||active||(wet>.5&&!reduced.matches))draw()
+ if(!ready){ready=true;$('tour').disabled=false;msg.hidden=true;status.glb=hash;status.meshes=Object.keys(mesh).length;status.triangles=tris;status.ms=Math.round(performance.now()-start);status.ready='yes'}
+ if(busy||turn||orbiting||intro||active||(wet>.5&&!reduced.matches))draw()
 }
 $('save').onclick=()=>{
  const c=surface(canvas.width,canvas.height),x=c.getContext('2d');
@@ -966,6 +1225,7 @@ $('save').onclick=()=>{
 reduced.addEventListener('change',()=>{if(reduced.matches){grab();if(active)finish()}draw()});
 document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){stopEffect();stopVoice();cancelAnimationFrame(raf);raf=0}else draw()});
 new ResizeObserver(resize).observe(stage);
+window.__recipeStudio={state:()=>({mode,done,active,ready,enabled:soundEnabled,rate:Number(voicePace.select.value),spin:turn,tour:tour.running,yaw:pose.yaw,pitch:pose.pitch,zoom:pose.zoom,frameCount:render.info.render.frame})};
 refresh();compose();resize()
 }
 launch().catch(report);

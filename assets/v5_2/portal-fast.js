@@ -93,7 +93,7 @@
           card.className = 'lesson-spread grade-' + grade;
           card.innerHTML = `<a class="cover-link" href="${tour.href}" aria-label="Enter the tour · ${name}"><img class="school-poster" src="${photos[grade][0]}" loading="eager" decoding="async" fetchpriority="high" alt="${photos[grade][1]}">
             <span class="cover-label"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-globe"/></svg> 360° TOUR</span><span class="cover-corner"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-diagonal"/></svg></span></a>
-            <div class="lesson-meta"><span>GRADE ${grade}</span><i></i><span>UNIT 05</span><i></i><span>${tour.durationMin} MIN</span></div>
+            <div class="lesson-meta"><span>GRADE ${grade}</span><i></i><span>UNIT 05</span><i></i><span>${tour.durationMin} MIN</span><span class="portal-progress-badge" data-grade-progress="${grade}">0/4</span></div>
             <h3>${name}</h3><p class="lesson-deck">${EnglishUI.html(sub, vi)}</p>
             <div class="lesson-links"><a class="cta" href="${tour.href}">Enter the tour <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-arrow"/></svg></a><a class="lab-link" href="${lab.href}"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-book"/></svg> Start practice</a></div>
             <details class="lesson-outline"><summary>Learning steps <span aria-hidden="true">+</span></summary><ol>${tour.steps.map((v,i)=>'<li>'+EnglishUI.html(tour.stepsEn[i],v)+'</li>').join('')}</ol><strong>Practice Lab</strong><ol>${lab.steps.map((v,i)=>'<li>'+EnglishUI.html(lab.stepsEn[i],v)+'</li>').join('')}</ol></details>`;
@@ -190,7 +190,25 @@
         EnglishUI.text($('result-message'), 'The operation could not be confirmed. Check the gradebook and try again.', EduResults.explain(error));
       }
 
+      function readTourProgress(grade) {
+        try {
+          const raw = localStorage.getItem('edu_v6_tour_progress_v1_g' + grade);
+          if (!raw) return 0;
+          const p = JSON.parse(raw);
+          const stations = Array.isArray(p?.done) ? p.done.filter(Boolean).length : 0;
+          return Math.min(4, stations + (p?.bonus ? 1 : 0));
+        } catch (_) { return 0; }
+      }
+
+      function refreshTourProgressBadges() {
+        document.querySelectorAll('[data-grade-progress]').forEach(el => {
+          const n = readTourProgress(el.dataset.gradeProgress);
+          EnglishUI.text(el, `Progress ${n}/4`, `Tiến độ ${n}/4`);
+        });
+      }
+
       function renderResults() {
+        refreshTourProgressBadges();
         let results;
         try { results = EduResults.read(); }
         catch (error) {

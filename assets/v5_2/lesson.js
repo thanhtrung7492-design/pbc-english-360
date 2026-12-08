@@ -8,12 +8,50 @@
     const copy=StationCopy[data.grade], grade7=data.grade===7;
     const lesson=$('activityBody'),nav=$('stops');
     const wall=data.stops.findIndex(s=>s.id===data.wallId),video=data.stops.findIndex(s=>s.id===data.videoId),role=data.stops.findIndex(s=>s.id===data.roleId);
-    const state={index:0,done:[false,false,false],q:0,answers:data.menu.map(()=>null),order:null,branch:false,
-      checks:data.role.checks.map(()=>false),extra:(data.role.extra||[]).map(()=>false)};
+    const optionSets=data.menu.map(question=>PBCQuiz.fromAnswers(question.answers,question.correct));
+    const replyIndex=wall<video?optionSets.length:0;
+    optionSets.splice(replyIndex,0,data.stall.choices.map((choice,id)=>({
+      id,text:choice.en,correct:choice.ok,translation:copy.choicesVi[id],
+      feedback:copy.branchFeedback[id],localizedFeedback:choice.fb
+    })));
+    const wallQuiz=PBCQuiz.shuffle(optionSets);
+    const [replyQuiz]=wallQuiz.splice(replyIndex,1);
+    const STORAGE_KEY='edu_v6_tour_progress_v1_g'+data.grade;
+    function readSaved(){
+      try{
+        const raw=localStorage.getItem(STORAGE_KEY);
+        return raw?JSON.parse(raw):null;
+      }catch{return null;}
+    }
+    const saved=readSaved();
+    const state={
+      index:0,
+      done:Array.isArray(saved?.done)&&saved.done.length===3?saved.done.map(Boolean):[false,false,false],
+      bonus:Boolean(saved?.bonus)||new URLSearchParams(location.search).get('returned3d')==='1',
+      q:0,
+      answers:Array.isArray(saved?.answers)&&saved.answers.length===wallQuiz.length?saved.answers:wallQuiz.map(()=>null),
+      order:saved?.order??null,
+      branch:Boolean(saved?.branch),
+      story:typeof saved?.story==='number'?saved.story:undefined,
+      turn:typeof saved?.turn==='number'?saved.turn:undefined,
+      checks:Array.isArray(saved?.checks)&&saved.checks.length===data.role.checks.length?saved.checks.map(Boolean):data.role.checks.map(()=>false),
+      extra:Array.isArray(saved?.extra)&&saved.extra.length===(data.role.extra||[]).length?saved.extra.map(Boolean):(data.role.extra||[]).map(()=>false)
+    };
+    function saveProgress(){
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify({
+          done:state.done,bonus:state.bonus,answers:state.answers,order:state.order,branch:state.branch,
+          story:state.story,turn:state.turn,checks:state.checks,extra:state.extra
+        }));
+      }catch{}
+    }
     let release=()=>{};
     window.__courtyardMuted = !SchoolRoom.initialSound();
     function progress(){
-      $('progValue').textContent=state.done.filter(Boolean).length+'/3';
+      const count=state.done.filter(Boolean).length+(state.bonus?1:0);
+      const pv=$('progValue');
+      pv.textContent=count+'/4';
+      pv.dataset.complete=String(count===4);
 
       [...nav.children].forEach((b,i)=>{
         b.classList.toggle('on',i===state.index);b.classList.toggle('done',state.done[i]);
@@ -22,8 +60,12 @@
         b.setAttribute('aria-label','Station '+(i+1)+' · '+data.stops[i].name+' · '+copy.names[i]+(state.done[i]?' · Complete':''));
         b.title=data.stops[i].name+' · '+copy.names[i];
       });
+      saveProgress();
       window.Pano.setCompleted(state.done);
     }
+    window.addEventListener('edu:v6-bonus',()=>{
+      if(!state.bonus){state.bonus=true;progress();}
+    });
     data.stops.forEach((s,i)=>{
       const b=document.createElement('button');b.className='stop';b.type='button';
       b.setAttribute('aria-controls','activity');b.setAttribute('aria-haspopup','dialog');
@@ -62,16 +104,20 @@
         if((grade7?[0,2,5]:[0,3]).includes(i))item.className='form';
         text(item,en,vi);list.append(item);
       });
-      section.append(title,list);lesson.prepend(section);
+      section.append(title,list);
+      section.addEventListener('toggle',()=>{
+        if(section.open&&!state.bonus){state.bonus=true;progress();}
+      });
+      lesson.prepend(section);
     }
     function menu(){
       release();release=()=>{};
       lesson.replaceChildren();
-      if(grade7)release=StationActivities.menu(lesson,data,copy,state);else StationActivities.memories(lesson,data,copy,state);
+      if(grade7)release=StationActivities.menu(lesson,data,copy,state);else{StationActivities.memories(lesson,data,copy,state);const g9Release=window.PBCG9Experiences?window.PBCG9Experiences.mount(lesson):null;if(g9Release)release=g9Release;}
       lessonNotes();
       const tourRecordings={"tour7-q1": "How much rice would you like?", "tour7-q2": "How many bottles of water would you like?", "tour9-q1": "Have you ever attended an English summer course?", "tour9-q2": "Yesterday, I attended the course."};
       // Keep the activity and its completed examples in place while navigating its real questions.
-      const n=data.menu.length;
+      const n=wallQuiz.length;
       const section=document.createElement('div');
       section.className='lessonGrid review-quiz';
       lesson.append(section);
@@ -101,7 +147,7 @@
       function ask(index,focus) {
         if(index<0||index>=n)return;
         stopExample();state.q=index;
-        const q=data.menu[index],full=q.question.replace(/_+/,q.answers[q.correct]);
+        const q=data.menu[index],quiz=wallQuiz[index],full=q.question.replace(/_+/,quiz.correct.text);
         const file='tour'+data.grade+'-q'+(index+1);
         section.innerHTML='<div class="quiz-main"><nav class="review-nav" aria-label="Question navigation / Chuyển câu"><span class="review-label">'+html('Question '+(index+1)+' / '+n,'Câu '+(index+1)+' / '+n)+'</span><div class="review-numbers" role="group" aria-label="Questions"></div></nav><h3 tabindex="-1">'+html(q.question,copy.questionVi[index])+'</h3><p class="bodyText">'+html(copy.wallPrompt,data.wallPrompt)+'</p><div class="choices"></div><div class="tour-model" hidden><span lang="en"></span></div><div class="response" role="status"></div><div class="advance review-actions"></div></div><aside class="clue"><h4>'+html('Language tip','Gợi ý ngôn ngữ')+'</h4><p>'+html(copy.hint[index],q.hint)+'</p></aside>';
         const find=sel=>section.querySelector(sel),choices=find('.choices'),advance=find('.advance'),numbers=find('.review-numbers'),example=find('.tour-model');
@@ -110,20 +156,21 @@
           lesson.querySelector('.food52 audio')?.pause();
           model.play([full],tourRecordings[file]===full?['../../assets/audio/unit5-lab-en-GB-20261206/'+file+'.mp3']:[]);
         },'tour-listen');
-        data.menu.forEach((item,i)=>{
+        wallQuiz.forEach((_,i)=>{
           const b=document.createElement('button');b.className='review-index';b.type='button';b.textContent=i+1;
           b.dataset.index=i;b.setAttribute('aria-label','Question '+(i+1)+' / Câu '+(i+1));
           if(i===index)b.setAttribute('aria-current','step');
           b.onclick=()=>ask(i,true);numbers.append(b);
         });
         function update(){
-          const pick=state.answers[index],ok=pick===q.correct;
+          const pick=state.answers[index],ok=pick===quiz.correct.id;
           [...numbers.children].forEach((b,i)=>{
             const selected=state.answers[i];
-            b.dataset.status=selected===null?'unanswered':selected===data.menu[i].correct?'correct':'review';
+            b.dataset.status=selected===null?'unanswered':selected===wallQuiz[i].correct.id?'correct':'review';
           });
           [...choices.children].forEach((b,i)=>{
-            b.setAttribute('aria-pressed',String(i===pick));b.classList.toggle('bad',i===pick&&!ok);
+            const selected=quiz.options[i].id===pick;
+            b.setAttribute('aria-pressed',String(selected));b.classList.toggle('bad',selected&&!ok);
             b.disabled=ok; // a correct choice stays earned during review, retries remain available on a miss
           });
           example.hidden=pick===null;
@@ -137,16 +184,15 @@
           const next=button(advance,label,vi,()=>{
             if(!last){ask(index+1,true);return;}
             if(done){open(grade7?video:role,true);return;}
-            const first=state.answers.findIndex((v,k)=>v!==data.menu[k].correct);
+            const first=state.answers.findIndex((v,k)=>v!==wallQuiz[k].correct.id);
             if(first>=0&&first!==index)ask(first,true);
           },'action review-next');
-          next.disabled=last&&!done&&state.answers.every((v,k)=>k===index||v===data.menu[k].correct);
+          next.disabled=last&&!done&&state.answers.every((v,k)=>k===index||v===wallQuiz[k].correct.id);
         }
-        q.answers.forEach((ans,i)=>button(choices,ans,'',()=>{
-          if(state.answers[index]===q.correct)return;
-          const newlyCorrect=i===q.correct;
-          state.answers[index]=i;state.done[wall]=state.answers.every((v,k)=>v===data.menu[k].correct);
-          progress();update();if(newlyCorrect)PBCListening.reward(!window.__courtyardMuted);
+        quiz.options.forEach(option=>button(choices,option.text,'',()=>{
+          if(state.answers[index]===quiz.correct.id)return;
+          state.answers[index]=option.id;state.done[wall]=state.answers.every((id,k)=>id===wallQuiz[k].correct.id);
+          progress();update();if(option.correct)PBCListening.reward(!window.__courtyardMuted);
         },'choice'));
         update();
         if(focus){
@@ -162,27 +208,32 @@
       section.innerHTML='<span class="eyebrow">'+html('Your reply','Chọn lời đáp')+'</span><h3 tabindex="-1">'+html(copy.question,data.stall.question)+'</h3><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div>';
       const choices=section.querySelector('.choices');
       function update(){
-        const j=state.order;if(j===null)return;
-        const choice=data.stall.choices[j];
-        [...choices.children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===j));b.classList.toggle('bad',i===j&&!choice.ok);});
-        feedback(section.querySelector('.response'),copy.branchFeedback[j],choice.fb,choice.ok);
+        const picked=state.order;if(picked===null)return;
+        const option=replyQuiz.options.find(choice=>choice.id===picked);
+        [...choices.children].forEach((b,i)=>{
+          const selected=replyQuiz.options[i].id===picked;
+          b.setAttribute('aria-pressed',String(selected));b.classList.toggle('bad',selected&&!option.correct);
+        });
+        feedback(section.querySelector('.response'),option.feedback,option.localizedFeedback,option.correct);
         const next=section.querySelector('.advance');next.replaceChildren();
-        if(choice.ok)button(next,copy.roleNext+' →',data.roleNext,()=>open(grade7?role:wall,true),'action');
+        if(option.correct)button(next,copy.roleNext+' →',data.roleNext,()=>open(grade7?role:wall,true),'action');
       }
-      data.stall.choices.forEach((c,i)=>button(choices,String.fromCharCode(65+i)+' · '+c.en,copy.choicesVi[i],()=>{
-        const newlyCorrect=c.ok && state.order!==i;
-        state.order=i;state.done[video]=c.ok;progress();update();
+      replyQuiz.options.forEach((option,i)=>button(choices,String.fromCharCode(65+i)+' · '+option.text,option.translation,()=>{
+        const newlyCorrect=option.correct && state.order!==option.id;
+        state.order=option.id;state.done[video]=option.correct;progress();update();
         if(newlyCorrect)PBCListening.reward(!window.__courtyardMuted);
       },'choice'));
       update();if(focus){section.querySelector('h3').focus();section.scrollIntoView({block:'nearest'});}
     }
     function listening(){
       lesson.replaceChildren();
-      if(!grade7)StationActivities.apology(lesson,state);
       const area=document.createElement('div');area.className='videoArea';
       area.innerHTML='<p class="bodyText">'+html(copy.videoPrompt,data.videoPrompt)+'</p><div class="playerMount"></div>';
-      const response=document.createElement('section');response.className='branch';response.hidden=true;lesson.append(area,response);
-      release=LessonVideo(area.querySelector('.playerMount'),data.video,()=>{state.branch=true;branch(true);});
+      const response=document.createElement('section');response.className='branch';response.hidden=true;
+      const player=LessonVideo(area.querySelector('.playerMount'),data.video,()=>{state.branch=true;branch(true);});
+      if(!grade7)StationActivities.apology(lesson,state,player.playLine);
+      lesson.append(area,response);
+      release=player.dispose;
       if(state.branch)branch(false);
       if(grade7)budget(area);
     }

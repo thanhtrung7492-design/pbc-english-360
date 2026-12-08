@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const here=new URL('.',document.currentScript.src),clip=new URL('../videos/unit5_roleplay_3d.mp4',here).href;
+const here=new URL('.',document.currentScript.src),clip=new URL('../videos/unit5_roleplay_live_v6.mp4',here).href;
 const cues=JSON.parse(document.getElementById('role52-cues').textContent);
 function mount(parent){
  const box=document.createElement('section');box.className='role52';box.setAttribute('aria-label','Role-play film and rehearsal');
