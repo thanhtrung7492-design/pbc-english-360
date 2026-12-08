@@ -26,3 +26,6 @@ apps_script_backend/
 portal_preview_*.png
 .playwright-cli/
 assets/models_3d_lab/Student_Guide_3D/
+
+# Private local verification, browser profile and Phase B models
+_v61a-qa/

@@ -1,16 +1,16 @@
 (() => {
   'use strict';
   const asset = new URL('.', document.currentScript.src);
-  const film = new URL('../videos/unit5_roleplay_live_v6.mp4', asset).href;
+  const film = new URL('../videos/unit5_roleplay_live_v6_clean_v61a.mp4', asset).href;
   const poster = new URL('../videos/unit5_roleplay_3d.poster.webp', asset).href;
-  const filmDigest = '1ba034e6b7fedc499bf9559aa8a01aae3712846787e06f62bf43c19cb6efbbec';
+  const filmDigest = '1a8fc38ff69f5ca4bd9e4f1c7cb0485b08e4e2f9b88656a74c3592d7893a5f77';
   // Offline mirror of the UTF-8 JSON sidecar. file:// does not need fetch or a local server.
   const json = document.createElement('script');
   json.type = 'application/json';
   const old = document.getElementById('role52-cues');
   if (old) old.id = 'role52-rehearsal-template';
   json.id = 'role52-cues';
-  json.textContent = "{\n  \"version\": 1,\n  \"media\": \"unit5_roleplay_live_v6.mp4\",\n  \"timebase\": \"media-seconds\",\n  \"languages\": [\n    \"en\",\n    \"vi\"\n  ],\n  \"cues\": [\n    {\n      \"id\": \"order\",\n      \"start\": 0.08,\n      \"end\": 2.24,\n      \"en\": \"How much is a bowl of beef noodle soup?\",\n      \"vi\": \"Một bát phở bò giá bao nhiêu?\",\n      \"focus\": {\n        \"en\": [\n          \"How much\",\n          \"a bowl of beef noodle soup\"\n        ],\n        \"vi\": [\n          \"Một bát phở bò\",\n          \"giá bao nhiêu\"\n        ]\n      }\n    },\n    {\n      \"id\": \"price\",\n      \"start\": 2.46,\n      \"end\": 4.23,\n      \"en\": \"It's 35,000 dong.\",\n      \"vi\": \"Giá là 35.000 đồng.\",\n      \"focus\": {\n        \"en\": [\n          \"35,000 dong\"\n        ],\n        \"vi\": [\n          \"35.000 đồng\"\n        ]\n      }\n    },\n    {\n      \"id\": \"offer\",\n      \"start\": 5.46,\n      \"end\": 7.22,\n      \"en\": \"Would you like some orange juice too?\",\n      \"vi\": \"Bạn có muốn uống thêm chút nước cam không?\",\n      \"focus\": {\n        \"en\": [\n          \"some orange juice\"\n        ],\n        \"vi\": [\n          \"chút nước cam\"\n        ]\n      }\n    }\n  ]\n}\n";
+  json.textContent = "{\n  \"version\": 1,\n  \"media\": \"unit5_roleplay_live_v6_clean_v61a.mp4\",\n  \"timebase\": \"media-seconds\",\n  \"languages\": [\n    \"en\",\n    \"vi\"\n  ],\n  \"cues\": [\n    {\n      \"id\": \"order\",\n      \"start\": 0.08,\n      \"end\": 2.24,\n      \"en\": \"How much is a bowl of beef noodle soup?\",\n      \"vi\": \"Một bát phở bò giá bao nhiêu?\",\n      \"focus\": {\n        \"en\": [\n          \"How much\",\n          \"a bowl of beef noodle soup\"\n        ],\n        \"vi\": [\n          \"Một bát phở bò\",\n          \"giá bao nhiêu\"\n        ]\n      }\n    },\n    {\n      \"id\": \"price\",\n      \"start\": 2.46,\n      \"end\": 4.23,\n      \"en\": \"It's 35,000 dong.\",\n      \"vi\": \"Giá là 35.000 đồng.\",\n      \"focus\": {\n        \"en\": [\n          \"35,000 dong\"\n        ],\n        \"vi\": [\n          \"35.000 đồng\"\n        ]\n      }\n    },\n    {\n      \"id\": \"offer\",\n      \"start\": 5.46,\n      \"end\": 7.22,\n      \"en\": \"Would you like some orange juice too?\",\n      \"vi\": \"Bạn có muốn uống thêm chút nước cam không?\",\n      \"focus\": {\n        \"en\": [\n          \"some orange juice\"\n        ],\n        \"vi\": [\n          \"chút nước cam\"\n        ]\n      }\n    }\n  ]\n}\n";
   document.head.append(json);
   const {cues} = JSON.parse(json.textContent);
   function el(tag, cls, value) {
@@ -159,7 +159,7 @@
       if(!file)return;
       if(!/\.mp4$/i.test(file.name) && file.type!=='video/mp4'){tell('Vui lòng chọn tệp MP4.');return;}
       const request=++generation; let same=false;
-      if (file.size === 4905293 && globalThis.crypto?.subtle) {
+      if (file.size === 16692744 && globalThis.crypto?.subtle) {
         try {const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());same=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===filmDigest;} catch {}
       }
       if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same);start(0);

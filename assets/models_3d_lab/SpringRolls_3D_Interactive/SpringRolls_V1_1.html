@@ -194,6 +194,16 @@ const defaultYaw=yaw,defaultPitch=pitch;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 
 // V5.5 — one narrated tour, driven by the viewer's existing drawing loop.
+// One native narration channel per standalone page. Its first play() is
+// synchronous with the Auto tap. Keep it attached and reuse it across sources.
+const voiceChannel = document.createElement('audio');
+voiceChannel.hidden = true;
+voiceChannel.preload = 'auto';
+voiceChannel.lang = 'en-GB';
+voiceChannel.preservesPitch = true;
+voiceChannel.setAttribute('playsinline', '');
+voiceChannel.dataset.narration = 'v61a';
+document.body.append(voiceChannel);
 function createRecipeTour(view) {
   const toggle = document.getElementById('tour');
   const marker = document.getElementById('tourStep');
@@ -239,7 +249,7 @@ function createRecipeTour(view) {
         progressed = now;
         lastPosition = voice.position;
       }
-      if (now - progressed > 14000) { stop(); return; }
+      if (now - progressed > 14000) { tour.block(); return; }
     }
     const dwell = voice.available ? 1100 : 3400;
     if (!voice.pending && view.completed() >= step && now - started >= dwell) {
@@ -302,7 +312,10 @@ function createRecipeTour(view) {
   document.getElementById('canvas').addEventListener('webglcontextlost', () => stop());
   window.addEventListener('pagehide', () => stop());
   display(false);
-  return { get running() { return running; } };
+  return { get running() { return running; }, block() {
+    stop();
+    view.report('Không phát được lời đọc. Chạm Auto để thử lại hoặc kiểm tra âm thanh.');
+  }};
 }
 
 const tour = createRecipeTour({
@@ -320,6 +333,7 @@ const tour = createRecipeTour({
   },
   names: n => steps[n-1],
   addStep: add,
+  report: text => notice(text),
   completed: () => done,
   voice: () => ({
     pending: Boolean((playing && !playing.ended) || speech),
@@ -371,7 +385,7 @@ function refresh(){
 }
 function stopSfx(){if(sfxNode){try{sfxNode.stop()}catch{}sfxNode=null}}
 function stopVoice(){
-  ticket++;if(playing){playing.onerror=null;playing.onended=null;playing.pause();playing.remove();playing=null}
+  ticket++;if(playing){playing.onerror=null;playing.onended=null;playing.pause();playing=null}
   if(speech){window.speechSynthesis?.cancel();speech=null}stopSfx();$('replay').removeAttribute('data-playing');notice();
 }
 function fallbackSpeech(n,id){
@@ -386,12 +400,21 @@ function narrate(n){
   const sources=[];if(urls.has(n))sources.push(urls.get(n));if(D.voices[n-1])sources.push('data:audio/mpeg;base64,'+D.voices[n-1]);
   function playNext(){
     if(ticket!==id||!enabled||document.hidden)return;
-    if(playing){playing.onerror=null;playing.pause();playing.remove();playing=null}
-    if(!sources.length){fallbackSpeech(n,id);return}
-    const a=document.createElement('audio');playing=a;a.hidden=true;a.dataset.step=n;a.lang='en-GB';a.preload='auto';a.src=sources.shift();a.defaultPlaybackRate=rate;a.playbackRate=rate;a.preservesPitch=true;document.body.append(a);
-    let failed=false;const fail=()=>{if(failed||ticket!==id||playing!==a)return;failed=true;playNext()};
-    a.onerror=fail;a.onended=()=>{if(ticket===id)$('replay').removeAttribute('data-playing')};
-    a.play().then(()=>{if(ticket===id&&playing===a)$('replay').dataset.playing='true'}).catch(fail);
+    if(playing){playing.onerror=null;playing.pause();playing=null}
+    if(!sources.length){if(tour.running)tour.block();else fallbackSpeech(n,id);return}
+    const a=voiceChannel;playing=a;a.dataset.step=String(n);
+    let failed=false;
+    const fail=error=>{
+      if(failed||ticket!==id||playing!==a)return;
+      failed=true;
+      if(tour.running&&error?.name==='NotAllowedError'){tour.block();return}
+      playNext();
+    };
+    a.onerror=()=>{if(a.error)fail()};
+    a.onended=()=>{if(ticket===id&&a.ended)$('replay').removeAttribute('data-playing')};
+    a.src=sources.shift();a.defaultPlaybackRate=rate;a.playbackRate=rate;
+    try{a.play().then(()=>{if(!failed&&ticket===id&&playing===a)$('replay').dataset.playing='true'}).catch(fail)}
+    catch(error){fail(error)}
   }playNext();
 }
 function sfx(n){
@@ -412,7 +435,7 @@ $('voiceFiles').onchange=()=>{const files=Array.from($('voiceFiles').files||[]);
   if(enabled&&choices.has(current()))narrate(current());notice('Đã nạp '+choices.size+' bản thu cho phiên này.')};
 function setMode(next){stopVoice();mode=next;done=next==='full'?6:0;active=0;progress=0;selected=0;refresh();compose();draw()}
 function finish(){if(!active)return;done=active;active=0;progress=0;compose();refresh();draw()}
-function add(n){if(mode!=='build'||active||n!==done+1||n>6)return;active=n;progress=0;refresh();narrate(n);sfx(n);if(motion.matches||!ready||lost)finish();else{compose();draw()}}
+function add(n){if(mode!=='build'||active||n!==done+1||n>6)return;active=n;progress=0;refresh();narrate(n);if(!tour.running)sfx(n);if(motion.matches||!ready||lost)finish();else{compose();draw()}}
 $('full').onclick=()=>{if(mode!=='full')setMode('full')};$('build').onclick=()=>{if(mode!=='build')setMode('build')};
 $('start').onclick=()=>{if(mode==='full')setMode('build');else if(done===6)setMode('full');else add(done+1)};
 $('again').onclick=()=>setMode('build');$('undo').onclick=()=>{if(mode!=='build')return;stopVoice();if(!active)done=Math.max(0,done-1);active=0;progress=0;refresh();compose();draw()};

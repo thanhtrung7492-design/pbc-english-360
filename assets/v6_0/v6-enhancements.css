@@ -693,3 +693,172 @@ body[data-mode="projector"] .portal-progress-badge {
     padding: 5px 8px;
   }
 }
+
+/* V6.1a | keep navigation, labels and the projected figures in separate bands. */
+body.spatial-tour #viewer {
+  --edge-x:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --top-inset:max(12px,env(safe-area-inset-top));
+  --hud-height:56px;
+}
+#viewer .tour-header {
+  inset:var(--top-inset) var(--edge-x) auto !important;
+  display:grid !important; grid-template-columns:48px minmax(0,1fr) max-content !important;
+  align-items:center !important; column-gap:12px !important;
+  padding:0 !important; min-height:0 !important; height:var(--hud-height) !important; width:auto !important;
+}
+#viewer .tour-identity {min-width:0;display:grid;align-content:center;gap:2px}
+#viewer .tour-identity :is(h1,.overline){margin:0 !important;line-height:1.12 !important}
+#viewer .tour-header-actions {display:flex !important;align-items:center !important;gap:8px !important}
+#viewer .tour-header :is(.tour-back,button.real-qr,details.options>summary),
+body .school-header .header-actions .real-qr[data-open-qr] {
+  box-sizing:border-box !important; width:46px !important;min-width:46px !important;
+  height:46px !important;min-height:46px !important;padding:5px !important;gap:0 !important;
+  align-items:center!important;justify-content:center!important;display:inline-flex!important;
+  flex:0 0 46px !important; border-radius:13px!important;
+}
+#viewer .tour-header :is(.tour-back,.real-qr,.options>summary) .tour-label,
+body .school-header .header-actions .real-qr::after, #viewer .tour-header .real-qr::after {display:none !important}
+#viewer .tour-header .real-qr img,body .school-header .header-actions .real-qr img {
+  display:block !important;width:34px !important;height:34px !important;min-width:0 !important;object-fit:contain !important;
+}
+#viewer .tour-header :is(.tour-back,details>summary) svg{display:block !important;width:21px !important;height:21px !important}
+body.spatial-tour #viewer .scene-caption {
+  position:absolute !important;box-sizing:border-box !important;
+  inset:calc(var(--top-inset) + var(--hud-height) + 20px) auto auto var(--edge-x) !important;
+  width:fit-content !important;max-width:min(420px,48vw) !important;
+  padding:15px 20px 16px !important; border:1px solid #ffffff35;
+  background:linear-gradient(108deg,rgba(6,28,35,.94),rgba(7,33,42,.82)) !important;
+  color:#fff !important; border-radius:18px;
+  box-shadow:0 6px 22px #06192321; transform:none !important;
+  text-shadow:none !important;pointer-events:none;
+}
+#viewer .scene-caption :is(h2.sceneName,.overline,#sceneHint,#autoTourStatus,.en-line,.vi-line,.bi) {
+  color:#fff !important;opacity:1 !important;text-shadow:none !important; overflow-wrap:anywhere;
+}
+#viewer .scene-caption h2.sceneName {font-size:clamp(26px,2.7vw,40px) !important;line-height:1.12 !important;margin:3px 0 5px !important}
+#viewer .scene-caption .overline {font-size:10px !important;line-height:1.25!important;letter-spacing:.09em!important;color:#bdeddb !important}
+#viewer .scene-caption :is(#sceneHint,#autoTourStatus){margin:0!important;font-size:13px!important;line-height:1.31!important}
+#viewer .scene-caption #sceneHint .vi-line {color:#cfede6 !important}
+#viewer[data-tour-phase] #sceneHint {display:none !important}
+#viewer .camera-tools {
+  position:absolute !important;
+  inset:calc(var(--top-inset) + var(--hud-height) + 20px) var(--edge-x) auto auto !important;
+  display:flex !important; gap:6px !important; align-items:center !important;
+  flex-wrap:nowrap !important;width:auto!important;max-width:none!important;
+  transform:none !important;margin:0 !important;
+}
+#viewer .camera-tools > button:not([hidden]) {
+  display:inline-flex!important;flex-flow:row nowrap !important; align-items:center !important;
+  min-width:44px !important; min-height:44px!important; height:46px!important; width:auto!important;
+  padding:5px 11px !important;gap:6px!important;white-space:nowrap !important;
+}
+#viewer .camera-tools > button[hidden],#viewer :is(.npc25d-actor,.spatial-beacon)[hidden]{display:none!important}
+#viewer .camera-tools .tour-label span{font-size:11px!important;line-height:1.2!important}
+#viewer .camera-tools :is(#turnLeft,#turnRight) .tour-label{display:none!important}
+#viewer .camera-tools :is(#turnLeft,#turnRight) svg {display:block!important;width:18px!important;height:18px!important}
+#viewer .camera-tools :is(#turnLeft,#turnRight) {padding:0!important;width:44px!important;flex:0 0 44px!important}
+/* Pin and bilingual label form a single touch target. No floating label below a face. */
+body.spatial-tour #viewer #pins .spatial-beacon:not([hidden]) {
+  position:absolute!important; display:flex !important;flex-direction:row !important;align-items:center!important;justify-content:flex-start!important;
+  box-sizing:border-box !important; width:132px!important;min-width:0!important;height:50px!important;min-height:0!important;
+  padding:5px 7px!important;gap:7px!important;border-radius:14px!important;
+  color:#143936!important;background:#fffdf4fa!important;border:1px solid #dddaca!important;
+  box-shadow:0 3px 12px #142e3329!important;overflow:visible;left:0!important;top:0!important;
+  transition:background-color 140ms ease,box-shadow 140ms ease!important;
+}
+#viewer #pins .spatial-beacon::before,#viewer #pins .spatial-beacon::after{display:none!important}
+#viewer #pins .spatial-beacon .beacon-core {
+  display:grid !important;place-items:center!important;position:static!important;
+  flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:0!important;
+  border-radius:50%!important;color:#fff!important;background:#165349!important;
+  font:700 13px/1 var(--sans,system-ui)!important;
+  transform:none!important;margin:0!important;box-shadow:none!important;animation:none!important;
+}
+#viewer #pins .spatial-beacon .beacon-core svg{display:block;width:18px;height:18px}
+#viewer #pins .spatial-beacon .beacon-label {
+  position:static !important;display:flex !important;flex-flow:column nowrap!important;
+  align-items:flex-start!important;justify-content:center!important;gap:2px!important;
+  width:auto !important; max-width:none !important; min-width:0 !important;
+  color:#103f37 !important;text-shadow:none!important;
+  background:none !important;box-shadow:none!important;transform:none !important;
+  border:0!important; padding:0 !important;margin:0 !important; opacity:1 !important;
+}
+#viewer #pins .beacon-label span {
+  font-size:12px!important;line-height:1.15 !important;font-weight:750!important;
+  white-space:nowrap !important;color:#103f37!important;letter-spacing:0!important;
+}
+#viewer #pins .beacon-label [lang=vi]{color:#42665e!important;font-size:11px !important;font-weight:550!important}
+#viewer #pins .spatial-beacon:is(:hover,:focus-visible,.tour-target){outline:3px solid #f4bc51;outline-offset:2px}
+#viewer .npc25d-actor .npc25d-bubble {display:none !important}
+#viewer .npc25d-actor[data-speaking] .npc25d-shadow {box-shadow:0 0 0 3px #f8d681aa}
+#viewer #pins .goal-caption:not([hidden]),#viewer #pins .board-caption:not([hidden]) {transition:none!important}
+#viewer #pins .goal-hit:not(:hover):not(:focus-visible) + .goal-caption {visibility:hidden!important}
+#viewer .guide25d-chip {inset:calc(var(--top-inset) + var(--hud-height) + 85px) var(--edge-x) auto auto !important}
+#viewer .guide25d-stage {top:calc(var(--top-inset) + 140px);right:var(--edge-x);bottom:auto}
+#viewer .guide25d-stage .guide25d-figure{height:min(22vh,185px);width:min(12vh,95px)}
+/* A single group label is available to screen readers. Each number stays on one line. */
+body #activity :is(.film52-rates,.rate52,.video52-pace,.g9-exp-rates),body .practice-layout .rate52 {
+  display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:center !important; gap:5px !important; width:100%!important;min-width:0!important;
+  margin:0 !important;box-sizing:border-box !important;
+}
+body #activity :is(.film52-rates,.rate52,.video52-pace,.g9-exp-rates) > button,
+body .practice-layout .rate52 > button {
+  display:flex!important;align-items:center !important;justify-content:center!important;
+  padding:5px 3px!important;min-width:0!important;width:100%!important;
+  box-sizing:border-box!important;min-height:44px!important;height:44px!important;
+  font-variant-numeric:tabular-nums;font-size:14px!important;line-height:1.2!important;
+  white-space:nowrap!important;
+}
+body #activity :is(.film52-rates,.rate52,.video52-pace,.g9-exp-rates) > span,
+body #activity :is(.film52-rates,.rate52,.video52-pace,.g9-exp-rates) .tour-action-label {display:none!important}
+#activity .film52-console .film52-controls{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto!important;align-items:center;gap:8px!important}
+#activity .g9-exp-controls .g9-exp-rates{max-width:310px}
+@media(max-width:980px){
+  #activity .film52-console .film52-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  #activity .film52-console .film52-rates {grid-column:1/-1!important}
+  #activity .film52-console :is(.film52-play,.film52-again){width:100%!important;min-width:0!important}
+  #activity .g9-exp-controls .g9-exp-rates {max-width:none}
+}
+@media(max-width:680px){
+  body.spatial-tour #viewer {--edge-x:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--hud-height:48px;--top-inset:max(10px,env(safe-area-inset-top))}
+  #viewer .tour-header{column-gap:8px!important}
+  #viewer .tour-header .tour-identity h1{font-size:clamp(16px,4.7vw,20px)!important;letter-spacing:-.025em!important}
+  #viewer .tour-header .tour-identity .overline{font-size:10px!important;letter-spacing:.08em!important}
+  #viewer .tour-header .tour-header-actions {gap:6px!important}
+  #viewer .camera-tools {
+    top:calc(var(--top-inset) + 57px)!important;gap:5px!important;
+    max-width:calc(100% - 2 * var(--edge-x))!important;
+  }
+  #viewer .camera-tools > button:not([hidden]){height:44px!important;padding:4px 9px!important;gap:5px!important}
+  #viewer .camera-tools > .camera-tour .ui-icon {display:none!important}
+  body.spatial-tour #viewer .scene-caption {
+    top:calc(var(--top-inset) + 113px)!important;max-width:calc(100% - 86px)!important;
+    padding:11px 14px 12px!important;border-radius:15px;
+  }
+  #viewer .scene-caption .overline{display:none !important}
+  #viewer .scene-caption h2.sceneName {font-size:clamp(22px,6.2vw,26px)!important;margin:0 0 4px!important}
+  #viewer .scene-caption :is(#sceneHint,#autoTourStatus) {font-size:12px!important;line-height:1.29!important}
+  #viewer .scene-caption #sceneHint .vi-line {display:block}
+  #viewer .guide25d-chip {top:calc(var(--top-inset) + 118px)!important}
+  body .school-header {min-height:64px!important;height:auto!important;padding:8px max(9px,env(safe-area-inset-right)) 8px max(9px,env(safe-area-inset-left))!important;gap:6px!important}
+  body .school-header .school-brand {flex:1 1 auto!important;min-width:0!important;max-width:none!important}
+  body .school-header .school-brand strong{font-size:12px!important;line-height:1.2!important}
+  body .school-header .header-actions {gap:4px!important;flex:0 0 auto!important}
+  body .school-header .header-actions :is(#vi-toggle,#class-toggle,.options>summary){
+    width:40px!important;min-width:40px!important;min-height:44px!important;padding:4px!important;
+  }
+  #activity .activityHead {row-gap:6px!important;padding-block:8px!important}
+  #activity .activityHead #activityTitle {font-size:clamp(21px,6vw,25px)!important;line-height:1.13!important}
+  #activity .g9-exp-controls{display:grid;grid-template-columns:minmax(0,1fr)}
+  #activity .film52-console .film52-cc{grid-column:1/-1;justify-self:start}
+}
+@media(orientation:landscape) and (max-height:520px){
+  body.spatial-tour #viewer {--top-inset:max(5px,env(safe-area-inset-top));--hud-height:46px}
+  #viewer .scene-caption :is(.overline,#sceneHint){display:none!important}
+  body.spatial-tour #viewer .scene-caption {top:calc(var(--top-inset) + 52px)!important;padding:8px 13px !important;max-width:42vw!important;border-radius:12px}
+  #viewer .scene-caption h2.sceneName {font-size:20px!important;line-height:1.16!important;margin:0!important}
+  #viewer .camera-tools {top:calc(var(--top-inset) + 52px)!important}
+  #viewer .camera-tools > button:not([hidden]){height:44px!important;min-height:44px!important}
+  #viewer .guide25d-chip{top:calc(var(--top-inset) + 53px)!important;right:calc(50% - 15px)!important}
+}

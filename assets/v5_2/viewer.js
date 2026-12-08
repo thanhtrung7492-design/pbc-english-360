@@ -61,6 +61,7 @@
   function sync25D() {
     if (!ready || !window.Pano25D) return;
     const s = scenes[current];
+    if(!s?.info||(!renderer&&!s.flat))return;
     window.Pano25D.sync({
       scene: current,
       view: s,
@@ -115,7 +116,7 @@
     stage.dataset.tourPhase = 'hold';
     sync25D();
     const run = guided;
-    const waitMs = run.key === 'entry' ? 1150 : (run.key === 'board' ? 1950 : 2850);
+    const waitMs = window.__courtyardMuted ? 2400 : 3800;
     dwellTimer = setTimeout(() => {
       dwellTimer = 0;
       if (guided !== run) return;
@@ -136,6 +137,7 @@
   function stopGuidedTour() {
     if (!guided) return;
     guided = null;
+    window.Pano25D?.stop();
     clearTimeout(dwellTimer);
     dwellTimer = 0;
     stopIntro();
@@ -482,7 +484,7 @@
   function size(){
     width=Math.max(1,surface.clientWidth);height=Math.max(1,surface.clientHeight);
     if(renderer){
-      const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(4200000/(width*height)));
+      const dpr=Math.min(devicePixelRatio||1,width<980?1.5:2,Math.sqrt(3600000/(width*height)));
       renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     }
     dirty=false;pinDirty=true;
@@ -665,7 +667,7 @@
       sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
     }
     current=key;if(current==='campus')epoch=performance.now();
-    sceneUI();makePins();request();SchoolRoom.cue('bell',key==='lesson'?.15:-.15);
+    sceneUI();makePins();request();
   }
   function pan(dx,dy){
     if(!ready)return;
@@ -700,7 +702,7 @@
     if(e.type==='lostpointercapture' && e.target!==surface)return;
     if(!drag||e.pointerId!==drag.id)return;
     if(drag.started && e.type==='pointerup' && moving() && e.timeStamp-drag.time<90)pan(clamp(drag.v*95,-.065,.065),0);
-    drag=null;surface.classList.remove('dragging');
+    drag=null;surface.classList.remove('dragging');pinDirty=true;request();
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,release);
   surface.addEventListener('pointerleave',e=>{if(drag&&!drag.started)release(e)});
@@ -744,6 +746,8 @@
     if(before!==(surface.clientWidth/surface.clientHeight<.84)&&nearHome&&!trip){size();resetView(s)}
     request();
   }).observe(surface);
+  const hudResize = new ResizeObserver(()=>{pinDirty=true;request()});
+  for(const elem of stage.querySelectorAll('.scene-caption,.camera-tools,.spatial-dock,.tour-header'))hudResize.observe(elem);
   document.addEventListener('visibilitychange',()=>{
     clearTimeout(wake);wake=0;
     if(document.hidden){stopGuidedTour();cancelAnimationFrame(frame);frame=0}else request();

@@ -9,18 +9,21 @@
   const CLIPS = [
     {
       file: 'unit5_g9_exp_ecotour.mp4',
+      source: 'unit5_g9_exp_ecotour_clean_v61a.mp4',
       labelEn: 'Eco-tour',
       labelVi: 'Du lịch sinh thái',
       badge: 'CLIP 01'
     },
     {
       file: 'unit5_g9_exp_coral_reef.mp4',
+      source: 'unit5_g9_exp_coral_reef_clean_v61a.mp4',
       labelEn: 'Coral Reef',
       labelVi: 'Rạn san hô',
       badge: 'CLIP 02'
     },
     {
       file: 'unit5_g9_exp_pottery.mp4',
+      source: 'unit5_g9_exp_pottery_clean_v61a.mp4',
       labelEn: 'Thanh Ha Pottery',
       labelVi: 'Làng gốm Thanh Hà',
       badge: 'CLIP 03'
@@ -215,7 +218,8 @@
       }
       const clip = CLIPS[idx];
       video.pause();
-      video.src = new URL(clip.file, videosBase).href;
+      // The transcript and quiz use stable lesson IDs, independent of the delivery file.
+      video.src = new URL(clip.source, videosBase).href;
       applyRateAndMute();
       paintSubtitles(true);
       renderQuiz();

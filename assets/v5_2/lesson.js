@@ -304,7 +304,7 @@
       if(focus&&!drawer.open)returnTo=document.activeElement;
       if(closing){closing.kill();closing=null;gsap.set(drawer,{clearProps:'transform,opacity'});}
       release();release=()=>{};state.index=i;const s=data.stops[i];
-      if (focus) { SchoolRoom.visit(data.grade, i); SchoolRoom.cue('bell', (i - 1) * .23); }
+      if (focus) { SchoolRoom.visit(data.grade, i); }
       $('activityHead').innerHTML='<span class="activityIcon tone'+i+'">'+icon(s.icon)+'</span><div><span class="eyebrow">Station 0'+(i+1)+'</span><h2 id="activityTitle" tabindex="-1">'+html(s.name,copy.names[i])+'</h2></div><span class="actType">'+html(copy.kinds[i],s.kind)+'</span>';
       lesson.classList.remove('station-enter');void lesson.offsetWidth;lesson.classList.add('station-enter');
       if(i===wall)menu();else if(i===video)listening();else rolePlay();
@@ -315,6 +315,7 @@
           if(!SchoolRoom.reduced)gsap.fromTo(drawer,{y:28,opacity:.32},{y:0,opacity:1,duration:.42,ease:'back.out(1.05)',clearProps:'transform,opacity'});
         }
         drawer.scrollTop=0;$('activityTitle').focus({preventScroll:true});
+        window.Pano25D?.greetStation(data.grade,i);
       }
     }
     window.CourtyardLesson={open};progress();
