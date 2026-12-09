@@ -2,9 +2,15 @@
   'use strict';
   const asset = new URL('.', document.currentScript.src);
   // One timed transcript is shared by the main film and the offline player.
-  const {media, cues} = JSON.parse(document.getElementById('role52-cues').textContent);
+  const {media, cues: originalCues} = JSON.parse(document.getElementById('role52-cues').textContent);
   const film = LessonVoice.url('food-fair-1');
+  const pupilCues = originalCues.map((cue, index) => {
+    const {start, end} = LessonVoice.cast['food-fair-' + (index + 1)];
+    const time = value => start + (value - cue.start) * (end - start) / (cue.end - cue.start);
+    return {...cue, start, end, beats: cue.beats.map(beat => beat.map(time))};
+  });
   const filmDigests = new Map([
+    [2403717, 'aeec264143336f2fc46e5c306dd91bc2e18ca1ecd79ebaf2ff2394caaccd80c9'],
     [2435821, '20248d22a4ff07d71fb7aac0a418bd28707e7651dc8e6f85ceb0ce266bd09978'],
     [2390419, '71a9d922e5bf3b5462e29dd4f618a163a70fa5a23d663e1b54f0c32a8babb828']
   ]);
@@ -31,6 +37,7 @@
   }
   const stamp = n => '0:' + String(Math.floor(Math.max(0, n) + 0.000001)).padStart(2, '0');
   function mount(host) {
+    let cues = pupilCues;
     const panel = el('section', 'role52 film52-edition'); panel.id = 'film52-player';
     panel.dataset.mode = 'film'; panel.setAttribute('aria-label', 'At the school food fair · Phim hội thoại mẫu');
     panel.innerHTML = '<div class="film52-mast"><div><span class="film52-kicker"><i></i> LISTEN &amp; SPEAK</span><h3>At the school food fair</h3></div><span class="film52-reel">3D <i></i> <span>SHORT FILM</span></span></div>'
@@ -127,16 +134,17 @@
     on(cc,'change',()=>display(v.currentTime,true));
     on(seek,'input',()=>{limit.clear();jump(Number(seek.value));});
     const track = v.addTextTrack('captions','English / Tiếng Việt','en'); track.mode='hidden';
-    for (const c of cues) {
-      const cue = new VTTCue(c.start,c.end,c.en+'\n'+c.vi); cue.id=c.id; track.addCue(cue);
+    const trackCues = [];
+    for (const [index, c] of cues.entries()) {
+      const cue = new VTTCue(c.start,c.end,c.en+'\n'+c.vi); cue.id=c.id; track.addCue(cue); trackCues.push(cue);
       const b=el('button','film52-cueturn dialogue-turn'); b.type='button';
       const n=el('span','film52-index'); n.innerHTML=PBCListening.speakerIcon;
       const pair=el('span','film52-pair'); pair.append(line(c,'en'),line(c,'vi')); b.append(n,pair); cueList.append(b);
       on(b,'click',()=>{
         if(!matched || fault)return;
         limit.clear();
-        jump(c.start);
-        limit.at(c.end);
+        jump(cues[index].start);
+        limit.at(cues[index].end);
         start();
       });
     }
@@ -150,7 +158,9 @@
     for(const event of ['pause','ended'])on(v,event,()=>{stopFrames();transport();});
     on(v,'error',()=>{fault=true;seek.disabled=true;stopFrames();transport();tell('Chrome không thể đọc tệp phim. Hãy mở mục Chọn video trên máy.');});
     on(document,'visibilitychange',()=>{if(document.hidden)v.pause();});
-    function setSource(url,isLesson) {
+    function setSource(url,isLesson,timing=pupilCues) {
+      cues=timing;
+      for(const [i,cue] of trackCues.entries()){cue.startTime=timing[i].start;cue.endTime=timing[i].end;}
       limit.clear();v.pause();stopFrames();fault=false;matched=isLesson;wantTime=null;current=-2;
       track.mode=isLesson?'hidden':'disabled';
       for(const b of cueList.children)b.disabled=!isLesson; v.src=url;applyRate();transport();
@@ -164,7 +174,7 @@
       if (filmDigests.has(file.size)) {
         try {same=await lessonSha256(await file.arrayBuffer())===filmDigests.get(file.size);} catch {}
       }
-      if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same);start(0);
+      if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same,file.size===2403717?pupilCues:originalCues);start(0);
     }
     on(q('input[type=file]'),'change',event=>choose(event.target.files[0]));
     on(q('.film52-picture'),'dragover',event=>event.preventDefault());

@@ -374,6 +374,8 @@
     </main>
 </div></div><footer class="teacher-credit" lang="vi"><span class="credit-teacher">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ</span><span class="credit-break"> – </span><span class="credit-school">Trường THCS Phan Bội Châu</span></footer>
   <script src="./assets/audio/practice/recordings.js"></script>
+  <script src="./assets/v6_2/voices.js"></script>
+  <script src="./assets/v6_2/channel.js"></script>
   <script src="./assets/v5_2/audio.js"></script>
   <script src="./assets/v5_2/quiz-shuffle.js"></script>
 
@@ -569,6 +571,7 @@
       const $ = (id) => document.getElementById(id);
 
       state.sound = SchoolRoom.initialSound();
+      window.__courtyardMuted = !state.sound;
       const modelController = PBCListening.controller($('model-audio'),(phase,detail)=>{
         $('btn-speak').dataset.voice=phase;
         $('btn-speak').classList.toggle('is-playing',phase==='media'||phase==='speech');
@@ -839,6 +842,8 @@
       $('btn-sound').addEventListener('click', () => {
         state.sound = !state.sound;
         SchoolRoom.setSound(state.sound);
+        window.__courtyardMuted = !state.sound;
+        window.dispatchEvent(new Event('courtyard:mute'));
         SchoolRoom.paintSound($('btn-sound'), true);
         modelPace.replay.disabled = $('btn-speak').disabled = !state.answered;
         if (!state.sound) {

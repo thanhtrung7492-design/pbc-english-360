@@ -6,8 +6,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
   "unit5_g9_exp_ecotour.mp4": {
     "cues": [
       {
-        "start": 1.95,
-        "end": 4.25,
+        "start": 1.6,
+        "end": 4.4,
         "en": "Wow, this eco-tour is amazing!",
         "vi": "Ôi, chuyến du lịch sinh thái này tuyệt vời quá!",
         "highlights": [
@@ -16,8 +16,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
         ]
       },
       {
-        "start": 4.45,
-        "end": 6.35,
+        "start": 4.41,
+        "end": 6.42,
         "en": "Look at that clear forest stream!",
         "vi": "Nhìn dòng suối trong rừng trong vắt kia kìa!",
         "highlights": [
@@ -70,8 +70,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
   "unit5_g9_exp_pottery.mp4": {
     "cues": [
       {
-        "start": 0.6,
-        "end": 3.3,
+        "start": 0.15,
+        "end": 3.607,
         "en": "Visiting Thanh Ha Pottery Village in Da Nang",
         "vi": "Chuyến tham quan Làng gốm Thanh Hà ở Đà Nẵng",
         "highlights": [
@@ -79,8 +79,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
         ]
       },
       {
-        "start": 3.4,
-        "end": 7.08,
+        "start": 3.685,
+        "end": 6.937,
         "en": "was an unforgettable hands-on experience for our class!",
         "vi": "là một trải nghiệm thực hành khó quên đối với lớp chúng mình!",
         "highlights": [

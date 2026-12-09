@@ -52,13 +52,14 @@
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
     window.addEventListener(type, unlock, {capture: true, passive: true});
   }
+  function stopTones() {
+    for (const oscillator of notes) { try { oscillator.stop(); } catch {} }
+    notes.clear();
+  }
   function setSound(enabled) {
     soundEnabled = Boolean(enabled);
     if (master) master.gain.value = soundEnabled ? 1 : 0;
-    if (!soundEnabled) {
-      for (const oscillator of notes) { try { oscillator.stop(); } catch {} }
-      notes.clear();
-    }
+    if (!soundEnabled) stopTones();
   }
   function paintSound(button, shortcut = false) {
     button.setAttribute('aria-pressed', String(soundEnabled));
@@ -68,7 +69,7 @@
     EnglishUI.text(button.querySelector('[data-audio-label]') || button, en, soundEnabled ? 'Âm thanh bật' : 'Âm thanh tắt');
   }
   function tone(hz, length, delay = 0, shape = 'sine', level = .048, pan = 0) {
-    if (!audioContext()) return;
+    if (window.LessonVoice?.busy() || !audioContext()) return;
     try {
       const at = context.currentTime + delay;
       const oscillator = context.createOscillator(), envelope = context.createGain();
@@ -173,7 +174,7 @@
     }
   });
   window.SchoolRoom = Object.freeze({
-    tone, cue, setSound, paintSound, audioContext, initialSound: () => soundEnabled,
+    tone, cue, stopTones, setSound, paintSound, audioContext, initialSound: () => soundEnabled,
     visit, localLink, aim, resetLook, get reduced() { return reduced(); }, get moving() { return canMove(); }
   });
 

@@ -3,12 +3,14 @@ import argparse
 import ctypes
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
+
 import numpy as np
 import onnxruntime as ort
 from speech_en_gb import for_speech
+
 
 def render(voice, text, destination, rate):
     root = Path(__file__).resolve().parents[1]

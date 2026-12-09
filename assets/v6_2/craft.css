@@ -41,6 +41,7 @@ html[data-craft] body.spatial-tour #viewer .scene-caption {
 html[data-craft] body.spatial-tour #viewer .scene-caption h2.sceneName,
 html[data-craft] #activity .activityHead #activityTitle {font-size:clamp(28px,6vw,68px)!important;line-height:1.035!important;font-weight:760}
 html[data-craft] #viewer .scene-caption .overline {color:var(--craft-accent)!important}
+html[data-craft] #viewer .scene-caption .overline b {opacity:1}
 html[data-craft] #viewer .scene-caption :is(.overline,#sceneHint,#autoTourStatus) {line-height:1.42!important}
 html[data-craft] #viewer .scene-caption #autoTourStatus {box-shadow:inset 2px 0 var(--craft-accent);border-radius:0;padding-inline-start:8px}
 html[data-craft] .npc25d-breath {translate:calc(var(--craft-dx)*2px) calc(var(--craft-dy)*1.5px);filter:drop-shadow(0 -1px 1.2px rgb(var(--craft-edge)/.64))}

@@ -48,6 +48,7 @@
   function play(owner, key, source, options={}) {
     if (!source || document.hidden || window.__courtyardMuted) return false;
     stop(undefined,active?.owner===owner);
+    window.SchoolRoom?.stopTones?.();
     const turn = active = {owner,stopped:options.stopped};
     const live = () => active === turn;
     const failed = () => {if (live()) {stop(owner); options.error?.();}};
@@ -84,6 +85,7 @@
   function claimMedia(media) {
     if (active?.native === media) return;
     stop();
+    window.SchoolRoom?.stopTones?.();
     output.pause();
     active = {owner: media, native: media};
   }
