@@ -23,13 +23,13 @@
     const screen = host.querySelector('.screen');
     const caption = host.querySelector('.caption');
     const notice = host.querySelector('.status');
-    const media = document.createElement('video');
+    const media = document.createElement(audio ? 'audio' : 'video');
+    media.setAttribute('playsinline', '');
     const group=audio?'restaurant':'presentation';
     const unlink=LessonVoice.link(media,group);
     media.hidden = audio;
     media.tabIndex = -1;
     media.preload = 'auto';
-    media.muted = true;
     media.setAttribute('aria-label', audio ? 'Restaurant dialogue in British English' : 'Presentation dialogue');
     const people = [];
     const bars = [];
@@ -151,7 +151,7 @@
       stopPraise();
       apply(media);
       try {
-        await media.play();
+        await LessonVoice.playMedia(media);
         if (!disposed && fault) {
           fault = false;
           notice.replaceChildren();
@@ -317,7 +317,6 @@
     on(media, 'error', onError);
     on(window, 'school:motion', restart);
     on(window, 'courtyard:mute', () => {
-      media.muted = true;
       if (window.__courtyardMuted && spokenLine) stopLineVoice();
     });
     on(document, 'visibilitychange', () => { if (document.hidden) pause(); else restart(); });

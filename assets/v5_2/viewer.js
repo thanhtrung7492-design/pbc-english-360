@@ -810,6 +810,21 @@
     if(before!==(surface.clientWidth/surface.clientHeight<.84)&&nearHome&&!trip){size();resetView(s)}
     request();
   }).observe(surface);
+  const stationToggle = $('station-toggle');
+  const dock = stationToggle.closest('.spatial-dock');
+  stationToggle.addEventListener('click', () => {
+    const closing = stationToggle.getAttribute('aria-expanded') === 'true';
+    for (const id of stationToggle.getAttribute('aria-controls').split(' ')) {
+      $(id).hidden = closing;
+      $(id).inert = closing;
+    }
+    dock.classList.toggle('is-collapsed', closing);
+    stationToggle.setAttribute('aria-expanded', String(!closing));
+    stationToggle.setAttribute('aria-label', closing ? 'Mở rộng bảng trạm · Show stations' : 'Thu gọn bảng trạm · Hide stations');
+    stationToggle.querySelector('.station-action').textContent = closing ? 'Mở rộng' : 'Thu gọn';
+    pinDirty = true;
+    request();
+  });
   const hudResize = new ResizeObserver(()=>{pinDirty=true;request()});
   for(const elem of stage.querySelectorAll('.scene-caption,.camera-tools,.spatial-dock,.tour-header'))hudResize.observe(elem);
   document.addEventListener('visibilitychange',()=>{

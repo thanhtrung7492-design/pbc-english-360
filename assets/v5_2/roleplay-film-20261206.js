@@ -4,7 +4,10 @@
   // One timed transcript is shared by the main film and the offline player.
   const {media, cues} = JSON.parse(document.getElementById('role52-cues').textContent);
   const film = LessonVoice.url('food-fair-1');
-  const filmDigest = '20248d22a4ff07d71fb7aac0a418bd28707e7651dc8e6f85ceb0ce266bd09978';
+  const filmDigests = new Map([
+    [2435821, '20248d22a4ff07d71fb7aac0a418bd28707e7651dc8e6f85ceb0ce266bd09978'],
+    [2390419, '71a9d922e5bf3b5462e29dd4f618a163a70fa5a23d663e1b54f0c32a8babb828']
+  ]);
   function el(tag, cls, value) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -114,7 +117,7 @@
       if (fault) {tell('Không thể mở phim. Dùng mục Chọn video trên máy để nạp lại tệp MP4.'); return;}
       if (Number.isFinite(at)) jump(at);
       PBCListening.stopPraise();
-      applyRate(); try {await v.play();} catch(err) {
+      applyRate(); try {await LessonVoice.playMedia(v);} catch(err) {
         if (!disposed && err.name !== 'AbortError') tell('Chrome chưa phát được phim. Kiểm tra tệp MP4 rồi nhấn Phát.');
       }
     }
@@ -158,8 +161,8 @@
       if(!file)return;
       if(!/\.mp4$/i.test(file.name) && file.type!=='video/mp4'){tell('Vui lòng chọn tệp MP4.');return;}
       const request=++generation; let same=false;
-      if (file.size === 2435821 && globalThis.crypto?.subtle) {
-        try {const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());same=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===filmDigest;} catch {}
+      if (filmDigests.has(file.size)) {
+        try {same=await lessonSha256(await file.arrayBuffer())===filmDigests.get(file.size);} catch {}
       }
       if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same);start(0);
     }

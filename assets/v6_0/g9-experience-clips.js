@@ -130,7 +130,6 @@
       video.playbackRate = rate;
       video.preservesPitch = true;
       if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
-      video.muted = true;
       for (const b of rateGroup.querySelectorAll('button')) {
         b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === rate));
       }
@@ -213,6 +212,12 @@
       statusLine.textContent = 'Listening check: ' + solved.size + '/3 clips completed.';
     }
 
+    function startVideo() {
+      LessonVoice.playMedia(video).catch(error => {
+        if (!disposed && error.name !== 'AbortError')
+          statusLine.textContent = 'Tap Play to retry · Chạm Phát để thử lại.';
+      });
+    }
     function selectClip(idx, autoplay = false) {
       LessonVoice.stop(video);
       activeIndex = idx;
@@ -231,7 +236,7 @@
       renderQuiz();
       playBtn.textContent = '▶ Play · Phát';
       if (autoplay) {
-        video.play().catch(() => {});
+        startVideo();
       }
     }
 
@@ -247,7 +252,7 @@
     on(playBtn, 'click', () => {
       if (video.paused || video.ended) {
         applyRateAndMute();
-        video.play().catch(() => {});
+        startVideo();
       } else {
         video.pause();
       }
@@ -261,7 +266,6 @@
     on(video, 'loadedmetadata', applyRateAndMute);
     on(video, 'timeupdate', () => paintSubtitles(false));
     on(video, 'seeked', () => paintSubtitles(true));
-    on(window, 'courtyard:mute', () => { video.muted = true; });
     on(document, 'visibilitychange', () => { if (document.hidden) video.pause(); });
 
     selectClip(0, false);

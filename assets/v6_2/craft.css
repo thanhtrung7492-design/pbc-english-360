@@ -97,3 +97,23 @@ html[data-craft] #hero-stage .dish3d-chip small {color:#fff4d9!important;opacity
 html[data-craft] #viewer .tour-identity {background:linear-gradient(100deg,rgba(9,22,25,.72) 0 calc(100% - 8px),transparent);padding:4px 13px 5px 9px;border-radius:6px;min-width:0}
 html[data-craft] #viewer .tour-identity :is(h1,.overline,.overline b) {color:#fff8eb!important;opacity:1!important;text-shadow:none!important}
 html[data-craft] #activity .drawer-cap b {color:#765023}
+
+/* The toggle occupies the existing progress slot and remains reachable when folded. */
+.spatial-tour #viewer #station-toggle {
+  display: grid; place-content:center; gap:2px; min-width:52px; min-height:44px; flex:none;
+  margin:0; padding:3px 5px; border:1px solid #727f84; border-radius:10px;
+  background:#fff5df; color:#26384a; font:650 12px/1.15 var(--sans,sans-serif);
+  letter-spacing:normal; text-align:center; cursor:pointer;
+}
+#station-toggle .station-count {font-size:8px; letter-spacing:.03em}
+.spatial-tour #viewer #station-toggle strong {display:inline; font:inherit}
+.spatial-tour #viewer .spatial-dock [hidden] {display:none!important}
+.spatial-tour #viewer .spatial-dock.is-collapsed {
+  display:flex; width:auto; max-width:100%; padding:2px; border-radius:12px;
+}
+.spatial-tour #viewer .is-collapsed .dock-route {border:0; margin:0; padding:0}
+.spatial-tour #viewer .is-collapsed #station-toggle {position:static; min-width:77px}
+.spatial-tour #viewer .is-collapsed .station-count {display:none}
+@media (max-width:560px) {
+  .spatial-tour #viewer #station-toggle {top:8px; left:6px; width:56px}
+}

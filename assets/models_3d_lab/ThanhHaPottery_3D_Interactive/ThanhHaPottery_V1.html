@@ -71,7 +71,16 @@ footer{margin:10px auto 0;text-align:center;padding:12px 16px 12px;border-top:1p
   .camera-tools{right:6px;bottom:6px;padding:2px;gap:1px}.camera-tools button{min-width:40px;height:32px;padding:2px 3px}.camera-tools button span{font-size:14px}.camera-tools button small{font-size:8px}.stage-hint{bottom:auto;top:7px;left:9px;font-size:9px}.motion-strip{gap:7px;padding:5px 7px}.motion-strip label{font-size:10px}.motion-strip button{font-size:10px}.motion-strip output{min-width:27px}#anchor{font-size:10px}
   .lesson{margin-top:7px;padding:9px 10px;gap:6px;min-height:0}#english{font-size:16px}#vietnamese{font-size:12px}.lesson-actions button,.edit-controls button{font-size:11px;padding:3px 7px}
   .process{margin-top:11px;padding:10px 11px 7px}.section-top{margin-bottom:7px}.section-top h2{font-size:22px}.modes button{font-size:12px;min-height:30px}#steps{margin-top:4px}.row{grid-template-columns:39px minmax(0,1fr) 19px;min-height:52px;padding:5px 2px;gap:9px}.row img{width:39px;height:39px}.row-text strong{font-size:13px}.row-text small{font-size:11px}#reflection{display:block;padding:12px}#examples{grid-template-columns:1fr;margin-top:10px}footer{font-size:10px}
-}</style><style>
+}
+.stage {container-type:size}
+#poster-frame {position:absolute;pointer-events:none;left:50%;top:50%;width:min(100cqw,121.212cqh);aspect-ratio:640/528;transform:translate(-50%,-50%) var(--poster-view,scale(1))}
+#poster-fire {position:absolute;bottom:16%;left:10%;width:23%;height:23%;transform-origin:50% 100%;
+ background:radial-gradient(ellipse at 57% 93%,#fff7b1 2%,#ff9d26 12%,#ff481b 25%,transparent 53%),
+ radial-gradient(ellipse at 22% 100%,#ffbe49 3%,#f95d16 17%,transparent 43%);border-radius:65% 36% 28% 35%}
+#poster-fire::after {content:"";position:absolute;inset:12% 0 0;transform:translateX(210%) scale(.8);background:inherit}
+@media(prefers-reduced-motion:no-preference) {#poster-fire {animation:hearth-glow .62s ease-in-out infinite alternate}
+ @keyframes hearth-glow {from{transform:scale(.92,.8);opacity:.82}to{transform:scale(1.04,1.06);opacity:1}}}
+</style><style>
 /* Keep the credit in two semantic units, even on a narrow screen. */
 footer .credit-school, footer .credit-teacher {white-space:nowrap}
 @media (max-width: 680px) {
@@ -187,7 +196,7 @@ for(const [family,encoded,descriptors] of [["PBC Be Vietnam Pro","d09GMgABAAAAAC
 <div class="workspace">
 <section class="display" aria-label="Mô hình bình gốm Thanh Hà">
 <div class="gallery"><div class="stage-bar" role="group" aria-label="Điều khiển khung 3D"><div class="stage-heading"><small id="stage-index"></small><h2 id="stage-title"></h2></div><button id="tour" type="button" aria-pressed="false">Auto · Tự động</button></div><div class="stage" id="stage">
-<img id="poster" alt="Mô hình đất sét ở công đoạn đang chọn"><canvas id="model" width="600" height="440" tabindex="0" aria-label="Bình gốm 3D. Kéo hoặc dùng phím mũi tên để xoay. Dùng cộng, trừ để thu phóng và Home để đặt lại góc nhìn."></canvas><div id="anchor" hidden></div>
+<div id="poster-frame"><img id="poster" alt="Mô hình đất sét ở công đoạn đang chọn"><i id="poster-fire" aria-hidden="true" hidden></i></div><canvas id="model" width="600" height="440" tabindex="0" aria-label="Bình gốm 3D. Kéo hoặc dùng phím mũi tên để xoay. Dùng cộng, trừ để thu phóng và Home để đặt lại góc nhìn."></canvas><div id="anchor" hidden></div>
 <div class="camera-tools"><button type="button" id="spin" aria-label="Rotate · Xoay" title="Rotate · Xoay" aria-pressed="false">⟳</button><button type="button" id="home" aria-label="Home view · Góc gốc" title="Home view · Góc gốc">⌂</button><button type="button" id="photo" aria-label="Snapshot · Chụp ảnh" title="Snapshot · Chụp ảnh">▣</button><button type="button" id="full" aria-label="Full screen · Toàn màn hình" title="Full screen · Toàn màn hình">⛶</button></div>
 <span class="stage-hint" id="stage-hint">Drag to rotate · Kéo để xoay</span></div>
 <div class="motion-strip" id="motion-strip" hidden><button type="button" id="motion-play" aria-label="Phát lại động tác">↻ Xem lại</button><label for="motion-range">Tiến độ động tác</label><input id="motion-range" type="range" min="0" max="100" step="1" value="0"><output id="motion-percent" for="motion-range">0%</output></div></div>
@@ -692,7 +701,7 @@ function message(text){$('notice').textContent=text}
 function requestDraw(){dirty=true;if(!raf&&!document.hidden&&inView)raf=requestAnimationFrame(draw)}
 function invalidateShadow(){shadowDirty=true;requestDraw()}
 function fit(){
- if(!ready)return;
+ if(!ready){requestDraw();return}
  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
  const low=document.documentElement.dataset.tier==='economy';
  R.setPixelRatio(Math.min(devicePixelRatio||1,low?1:matchMedia('(pointer:coarse)').matches||innerWidth<980?1.5:2));
@@ -1070,6 +1079,8 @@ function createKilnFire() {
 }
 
 function showKilnFire(visible) {
+  $('poster-fire').hidden = ready || !visible;
+  if (!ready) return;
   if (visible && !kilnFire) kilnFire = createKilnFire();
   if (!kilnFire) return;
   kilnFire.group.visible = visible;
@@ -1083,11 +1094,11 @@ function choosePose(n,mark=false){
  if(n<0)poster.hidden=true;else{poster.src=pack.images[n];poster.hidden=ready}
  const interactive=ready&&clips.has(n);$('motion-strip').hidden=!interactive;
  $('motion-range').disabled=!!state.active||state.auto;$('motion-play').disabled=!!state.active||state.auto||reduce.matches;
+ showKilnFire(n === 6);
  if(ready){
    restoreParts();
    const ids=n<0?new Set([modelInfo.nodes.findIndex(o=>o.name==='work_surface')]):new Set(modelInfo.scenes[n].nodes);
    for(const i of rootIndices)nodes[i].visible=ids.has(i);
-   showKilnFire(n===6&&state.mode==='make'&&(state.active===6||state.done===6));
    if(interactive){
      setMotion(n,state.active?0:state.mode==='view'?.62:1);
      if(state.mode==='view'&&!reduce.matches)playPreview();
@@ -1125,6 +1136,11 @@ function draw(now){
  const fireVisible=ready&&kilnFire?.group.visible;
  const fireMoving=fireVisible&&!reduce.matches;
  if(fireVisible)kilnFire.sample(dt);
+ if(!ready && dirty){
+   const dx=Math.sin(yaw-.20)*12, dy=(.29-elev)*12;
+   $('poster-frame').style.setProperty('--poster-view','translate('+dx.toFixed(1)+'%,'+dy.toFixed(1)+'%) scale('+zoom.toFixed(3)+')');
+   dirty=false;
+ }
  if(ready&&(dirty||fireVisible)){
    if(dirty)positionCamera();
    R.shadowMap.needsUpdate=shadowDirty;R.render(S,C);frame++;
@@ -1133,9 +1149,53 @@ function draw(now){
  }
  if(flight||(state.spin&&!reduce.matches)||state.active||previewPlaying||fireMoving||dirty&&ready){if(!raf)raf=requestAnimationFrame(draw)}else last=0;
 }
+/* SHA-256 for bundled lesson assets. Plain HTTP on a school LAN has no SubtleCrypto. */
+async function lessonSha256(buffer) {
+  if (globalThis.crypto?.subtle) {
+    const result = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(result), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const constants = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const hash = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const input = new Uint8Array(buffer);
+  const data = new Uint8Array(Math.ceil((input.length + 9) / 64) * 64);
+  data.set(input);
+  data[input.length] = 0x80;
+  const words = new DataView(data.buffer);
+  words.setUint32(data.length - 8, Math.floor(input.length / 0x20000000));
+  words.setUint32(data.length - 4, input.length * 8);
+  const w = new Uint32Array(64);
+  const rotate = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let offset = 0; offset < data.length; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = words.getUint32(offset + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i-15], y = w[i-2];
+      w[i] = w[i-16] + (rotate(x,7) ^ rotate(x,18) ^ (x >>> 3)) + w[i-7] + (rotate(y,17) ^ rotate(y,19) ^ (y >>> 10));
+    }
+    let [a,b,c,d,e,f,g,h] = hash;
+    for (let i = 0; i < 64; i++) {
+      const t1 = h + (rotate(e,6) ^ rotate(e,11) ^ rotate(e,25)) + ((e & f) ^ (~e & g)) + constants[i] + w[i];
+      const t2 = (rotate(a,2) ^ rotate(a,13) ^ rotate(a,22)) + ((a & b) ^ (a & c) ^ (b & c));
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    const block = [a,b,c,d,e,f,g,h];
+    for (let i = 0; i < 8; i++) hash[i] += block[i];
+  }
+  return Array.from(hash, x => x.toString(16).padStart(8, '0')).join('');
+}
+
 async function startModel(){
  const [core,entry,raw]=await Promise.all([unzip(pack.core),unzip(pack.three),unzip(pack.glb)]);
- const d=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),v=>v.toString(16).padStart(2,'0')).join('');
+ const d=await lessonSha256(raw);
  if(d!==pack.sha)throw Error('GLB checksum');digestOK=true;
  const h=new DataView(raw);if(h.getUint32(0,true)!==0x46546c67||h.getUint32(8,true)!==raw.byteLength)throw Error('GLB header');
  const jl=h.getUint32(12,true);modelInfo=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,20,jl)));const bin=raw.slice(28+jl);
@@ -1143,7 +1203,8 @@ async function startModel(){
  const text=new TextDecoder().decode(entry).split('./three.core.min.js').join(coreURL);
  const entryURL=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
  try{T=await import(entryURL)}finally{URL.revokeObjectURL(entryURL);URL.revokeObjectURL(coreURL)}
- R=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+ const mobile = matchMedia('(pointer:coarse)').matches;
+ R=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:mobile?'default':'high-performance',preserveDrawingBuffer:false});
  R.setClearColor(0,0);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.AgXToneMapping;R.toneMappingExposure=1.02;
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
  S=new T.Scene();C=new T.PerspectiveCamera(24,1,.01,4);
@@ -1175,7 +1236,13 @@ async function startModel(){
  });
  buildParts(bin,materials);
  ready=true;choosePose(pose,hasLabel);poster.hidden=true;new ResizeObserver(()=>fit()).observe(stage);requestDraw();
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;poster.src=pack.images[Math.max(0,pose)];poster.hidden=pose<0;message('Đang hiển thị ảnh công đoạn.');});
+ canvas.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();ready=false;flight=null;choosePose(pose,hasLabel);requestDraw();
+   message('Đang hiển thị ảnh công đoạn.');
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+   ready=true;choosePose(pose,hasLabel);fit();invalidateShadow();message('');
+ });
 }
 const pointerMap=new Map();let pinch=0;
 function advanceOutside(){
@@ -1186,7 +1253,7 @@ new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;
  if(inView){clearTimeout(stepWake);last=0;requestDraw()}else{cancelAnimationFrame(raf);raf=0;advanceOutside()}
 }).observe(stage);
 function getDistance(){const [a,b]=[...pointerMap.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-canvas.addEventListener('pointerdown',e=>{flight=null;if(ready){C.fov=baseFov;C.updateProjectionMatrix()}canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointerMap.size===2)pinch=getDistance();
+canvas.addEventListener('pointerdown',e=>{flight=null;if(ready){C.fov=baseFov;C.updateProjectionMatrix()}canvas.focus({preventScroll:true});if(canvas.hasPointerCapture(e.pointerId)===false){try{canvas.setPointerCapture(e.pointerId)}catch{}}pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointerMap.size===2)pinch=getDistance();
  // A drag only hands over the camera. Keep the current step and voice promise alive.
  state.spin=false;$('spin').setAttribute('aria-pressed','false');});
 canvas.addEventListener('pointermove',e=>{const old=pointerMap.get(e.pointerId);if(!old)return;pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1341,13 +1408,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){previewPla
  if(state.active){state.active=0;choosePose(state.done||-1,!!state.done)}refresh()}else requestDraw()});
 reduce.addEventListener('change',()=>{if(reduce.matches){previewPlaying=false;state.spin=false;$('spin').setAttribute('aria-pressed','false');if(state.active)state.transition=0}$('motion-play').disabled=state.auto||!!state.active||reduce.matches;requestDraw()});
 window.addEventListener('pagehide',()=>{stopAuto();stopVoice();for(const url of override.values())URL.revokeObjectURL(url);override.clear()});
-Object.defineProperty(window,'potteryStudio',{value:Object.freeze({get status(){return {mode:state.mode,done:state.done,active:state.active,stage:pose,preview:state.preview,auto:state.auto,spinning:state.spin,rate:player.playbackRate,preservesPitch:player.preservesPitch,audioSource:lastAudio,audible:!player.paused,position:player.currentTime,ready,digestOK,frames:frame,triangles:R?.info.render.triangles??0,rotation:[yaw,elev],zoom,visible:visibleMeshes(),soundEnabled:state.soundEnabled,audioContext:null,narration:player.paused?'idle':'playing',motion:motionProgress,previewPlaying,handHeight:ready&&roots['Hand_0'+pose+'_R']?roots['Hand_0'+pose+'_R'].position.y:null,profile:pose===3&&ready?[roots.Ring_00.position.y,roots.Ring_05.scale.x,roots.Ring_11.position.y]:null,wheel:ready?roots.wooden_wheel.quaternion.toArray():null,sha:pack.sha,voice:pack.voice}}})});
+Object.defineProperty(window,'potteryStudio',{value:Object.freeze({get status(){return {mode:state.mode,done:state.done,active:state.active,stage:pose,preview:state.preview,auto:state.auto,spinning:state.spin,rate:player.playbackRate,preservesPitch:player.preservesPitch,audioSource:lastAudio,audible:!player.paused,position:player.currentTime,ready,digestOK,kilnLit:ready?!!kilnFire?.group.visible:!$('poster-fire').hidden,frames:frame,triangles:R?.info.render.triangles??0,rotation:[yaw,elev],zoom,visible:visibleMeshes(),soundEnabled:state.soundEnabled,audioContext:null,narration:player.paused?'idle':'playing',motion:motionProgress,previewPlaying,handHeight:ready&&roots['Hand_0'+pose+'_R']?roots['Hand_0'+pose+'_R'].position.y:null,profile:pose===3&&ready?[roots.Ring_00.position.y,roots.Ring_05.scale.x,roots.Ring_11.position.y]:null,wheel:ready?roots.wooden_wheel.quaternion.toArray():null,sha:pack.sha,voice:pack.voice}}})});
 for(const [id,en,vi] of [['spin','Rotate','Xoay'],['home','Home','Góc gốc'],['photo','Photo','Chụp ảnh'],['full','Full screen','Toàn màn hình']]){
  const el=$(id),symbol=document.createElement('span'),label=document.createElement('small');symbol.setAttribute('aria-hidden','true');symbol.textContent=el.textContent;label.textContent=en+' · '+vi;el.replaceChildren(symbol,label)
 }
 document.querySelector('#reflection>div>p:not(.eyebrow)').textContent='Dùng have/has + V3 để nói về trải nghiệm. Với yesterday, dùng quá khứ đơn.';
 applyRate();choosePose(0);refresh();
-startModel().catch(err=>{ready=false;poster.hidden=pose<0;$('stage-hint').textContent='Studio photograph · Ảnh công đoạn';message('Đang dùng ảnh của từng công đoạn.');console.warn('3D viewer:',err.message)});
+startModel().catch(err=>{ready=false;choosePose(pose,hasLabel);$('stage-hint').textContent='Studio photograph · Kéo để dịch ảnh';message('Đang dùng ảnh của từng công đoạn.');console.warn('3D viewer:',err.message)});
 </script>
 <script>
 /*!

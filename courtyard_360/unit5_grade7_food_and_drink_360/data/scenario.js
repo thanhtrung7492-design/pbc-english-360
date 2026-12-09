@@ -222,7 +222,7 @@ window.__SCENARIO__ = {
         "start": 22.78,
         "end": 28.02,
         "who": "Waiter",
-        "en": "It's 20,000 dong. Would you like it with a little sugar or lots of ice?",
+        "en": "It's twenty thousand dong. Would you like it with a little sugar or lots of ice?",
         "vi": "20.000 đồng một ly ạ. Bạn muốn cho một ít đường hay nhiều đá?"
       },
       {

@@ -63,43 +63,43 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-0.mp3"
+    "src": "mobile/prices/food-0.mp3"
   },
   "food-1": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-1.mp3"
+    "src": "mobile/prices/food-1.mp3"
   },
   "food-2": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-2.mp3"
+    "src": "mobile/prices/food-2.mp3"
   },
   "food-3": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-3.mp3"
+    "src": "mobile/prices/food-3.mp3"
   },
   "food-4": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-4.mp3"
+    "src": "mobile/prices/food-4.mp3"
   },
   "food-5": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-5.mp3"
+    "src": "mobile/prices/food-5.mp3"
   },
   "food-6": {
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "voice/bm_george/food-6.mp3"
+    "src": "mobile/prices/food-6.mp3"
   },
   "tour7-q1": {
     "character": "boy",
@@ -153,7 +153,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 0,
     "end": 4.68,
     "role": "Waiter"
@@ -162,7 +162,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 4.91,
     "end": 10.43,
     "role": "Customer"
@@ -171,7 +171,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 10.55,
     "end": 18.67,
     "role": "Waiter"
@@ -180,7 +180,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 18.81,
     "end": 22.65,
     "role": "Customer"
@@ -189,7 +189,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 22.78,
     "end": 28.02,
     "role": "Waiter"
@@ -198,7 +198,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/restaurant-en-GB.mp3",
+    "src": "mobile/media/restaurant-en-GB.mp3",
     "start": 28.19,
     "end": 31.76,
     "role": "Customer"
@@ -207,7 +207,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/presentation-en-GB.mp4",
+    "src": "mobile/media/presentation-en-GB.mp4",
     "start": 0,
     "end": 5,
     "role": "Partner"
@@ -216,7 +216,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/presentation-en-GB.mp4",
+    "src": "mobile/media/presentation-en-GB.mp4",
     "start": 5,
     "end": 10,
     "role": "You"
@@ -225,7 +225,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/presentation-en-GB.mp4",
+    "src": "mobile/media/presentation-en-GB.mp4",
     "start": 10,
     "end": 15,
     "role": "Partner"
@@ -234,7 +234,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/food-fair-en-GB.mp4",
+    "src": "mobile/media/food-fair-en-GB.mp4",
     "start": 0.65,
     "end": 2.43,
     "role": "Customer"
@@ -243,7 +243,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/food-fair-en-GB.mp4",
+    "src": "mobile/media/food-fair-en-GB.mp4",
     "start": 2.85,
     "end": 4.44,
     "role": "Seller"
@@ -252,7 +252,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "boy",
     "speaker_gender": "male",
     "voice_id": "bm_george",
-    "src": "media/food-fair-en-GB.mp4",
+    "src": "mobile/media/food-fair-en-GB.mp4",
     "start": 5.77,
     "end": 7.37,
     "role": "Seller"
@@ -261,7 +261,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/ecotour-en-GB.mp4",
+    "src": "mobile/media/ecotour-en-GB.mp4",
     "start": 1.95,
     "end": 4.25,
     "role": "Narrator"
@@ -270,7 +270,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/ecotour-en-GB.mp4",
+    "src": "mobile/media/ecotour-en-GB.mp4",
     "start": 4.45,
     "end": 6.35,
     "role": "Narrator"
@@ -279,7 +279,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/coral_reef-en-GB.mp4",
+    "src": "mobile/media/coral_reef-en-GB.mp4",
     "start": 0.72,
     "end": 4,
     "role": "Narrator"
@@ -288,7 +288,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/coral_reef-en-GB.mp4",
+    "src": "mobile/media/coral_reef-en-GB.mp4",
     "start": 4.95,
     "end": 7.56,
     "role": "Narrator"
@@ -297,7 +297,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/pottery-en-GB.mp4",
+    "src": "mobile/media/pottery-en-GB.mp4",
     "start": 0.6,
     "end": 3.3,
     "role": "Narrator"
@@ -306,7 +306,7 @@ window.PBCVoiceCast = Object.freeze({
     "character": "girl",
     "speaker_gender": "female",
     "voice_id": "bf_emma",
-    "src": "media/pottery-en-GB.mp4",
+    "src": "mobile/media/pottery-en-GB.mp4",
     "start": 3.4,
     "end": 7.08,
     "role": "Narrator"
