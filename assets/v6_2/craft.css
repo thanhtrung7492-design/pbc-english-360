@@ -115,5 +115,6 @@ html[data-craft] #activity .drawer-cap b {color:#765023}
 .spatial-tour #viewer .is-collapsed #station-toggle {position:static; min-width:77px}
 .spatial-tour #viewer .is-collapsed .station-count {display:none}
 @media (max-width:560px) {
-  .spatial-tour #viewer #station-toggle {top:8px; left:6px; width:56px}
+  .spatial-tour #viewer #station-toggle {top:8px; left:6px; width:72px}
+  .spatial-tour #viewer .sceneSwitch {margin-left:78px; width:calc(100% - 78px)}
 }
