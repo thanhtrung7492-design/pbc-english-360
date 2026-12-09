@@ -59,8 +59,8 @@ function food(parent,data,copy,state={}){
    if(s==='error'){pair(status,'No local voice is available. Choose a recording below.','Máy chưa phát được giọng đọc. Bạn có thể chọn bản thu bên dưới.');}
    else if(s==='speech'){status.textContent=detail;}else status.replaceChildren();
  });
- function say(){if(alive)controller.play(model,[fileMap.get(idx),PBCListening.clip('food-'+idx)],'food-'+idx);}
- playLocal.onclick=()=>{if(alive && fileMap.has(idx))controller.play(model,[fileMap.get(idx)]);};
+ function say(){if(alive && !window.__courtyardMuted)controller.play(model,[fileMap.get(idx),PBCListening.clip('food-'+idx)],'food-'+idx);}
+ playLocal.onclick=()=>{if(alive && !window.__courtyardMuted && fileMap.has(idx))controller.play(model,[fileMap.get(idx)]);};
  function change(i){
    if(idx===i)return;controller.stop();idx=i;state.food=i;const [en,vi,price,available,part,vpart]=dishes[i];
    section.dataset.dish=String(i);const order=available?"I'd like "+part+", please.":"Sorry, the roast chicken is sold out.";

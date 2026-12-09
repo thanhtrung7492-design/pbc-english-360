@@ -30,7 +30,6 @@
 
   let context, master, unlocked = false;
   const notes = new Set();
-  const gesture = new AbortController();
   function audioContext() {
     if (!unlocked || !soundEnabled || document.hidden) return null;
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -41,8 +40,7 @@
         master = context.createGain();
         master.connect(context.destination);
       }
-      if (context.state === 'running') gesture.abort();
-      else context.resume().then(() => gesture.abort(), () => {});
+      if (context.state !== 'running') context.resume().catch(() => {});
       return context;
     } catch { return null; }
   }
@@ -52,7 +50,7 @@
     audioContext();
   }
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
-    window.addEventListener(type, unlock, {capture: true, passive: true, signal: gesture.signal});
+    window.addEventListener(type, unlock, {capture: true, passive: true});
   }
   function setSound(enabled) {
     soundEnabled = Boolean(enabled);
@@ -169,7 +167,10 @@
   systemMotion.addEventListener('change', changedMotion);
   document.addEventListener('visibilitychange', () => {
     changedMotion();
-    if (!document.hidden) refreshTrail();
+    if (!document.hidden) {
+      refreshTrail();
+      if (context && context.state !== 'closed') audioContext();
+    }
   });
   window.SchoolRoom = Object.freeze({
     tone, cue, setSound, paintSound, audioContext, initialSound: () => soundEnabled,

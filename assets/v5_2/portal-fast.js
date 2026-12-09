@@ -53,6 +53,7 @@
         const saved = readJson(STORAGE_PREFS, {});
         if (saved.mode === 'projector' || saved.mode === 'selfstudy') state.mode = saved.mode;
         state.sound = SchoolRoom.initialSound();
+        window.__courtyardMuted = !state.sound;
 
         const params = new URLSearchParams(window.location.search);
         const qMode = params.get('mode');
@@ -78,6 +79,7 @@
       }
 
       function renderCatalog() {
+        const courtyard = document.querySelector('.hero-photo');
         const photos = {
           '7': ['assets/v5_2/preview-7-vi.webp', 'Dãy lớp học nhìn từ sân trường'],
           '9': ['assets/v5_2/preview-9-vi.webp', 'Không gian phòng học với bàn gỗ và bảng xanh']
@@ -91,7 +93,8 @@
           const sub = grade === '7' ? 'Order at the school food fair.' : 'Tell the story of a school memory.';
           const vi = grade === '7' ? 'Gọi món tại hội chợ ẩm thực của trường.' : 'Kể lại một trải nghiệm đáng nhớ ở trường.';
           card.className = 'lesson-spread grade-' + grade;
-          card.innerHTML = `<a class="cover-link" href="${tour.href}" aria-label="Enter the tour · ${name}"><img class="school-poster" src="${photos[grade][0]}" loading="eager" decoding="async" fetchpriority="high" alt="${photos[grade][1]}">
+          const responsive = grade === '7' ? `srcset="${courtyard.srcset}" sizes="${courtyard.sizes}" ` : '';
+          card.innerHTML = `<a class="cover-link" href="${tour.href}" aria-label="Enter the tour · ${name}"><img class="school-poster" ${responsive}src="${photos[grade][0]}" loading="eager" decoding="async" fetchpriority="high" alt="${photos[grade][1]}">
             <span class="cover-label"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-globe"/></svg> 360° TOUR</span><span class="cover-corner"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-diagonal"/></svg></span></a>
             <div class="lesson-meta"><span>GRADE ${grade}</span><i></i><span>UNIT 05</span><i></i><span>${tour.durationMin} MIN</span><span class="portal-progress-badge" data-grade-progress="${grade}">0/4</span></div>
             <h3>${name}</h3><p class="lesson-deck">${EnglishUI.html(sub, vi)}</p>
@@ -109,7 +112,6 @@
         const hero=$('hero-stage'), figure=hero.querySelector('.hero-figure');
         const light=hero.querySelector('.hero-light'),canopy=hero.querySelector('.hero-canopy');
         const copy=hero.querySelector('.hero-content'),caption=hero.querySelector('.photo-note');
-        SchoolPosters.show(figure,7);
         // Exact critically damped step. Keep velocity when the pointer reverses direction.
         const springs=[], move=(el,x,y)=>el.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
         let frame=0,prev=0,heroVisible=true;
@@ -291,6 +293,8 @@
         $('btn-sound').addEventListener('click', () => {
           state.sound = !state.sound;
           SchoolRoom.setSound(state.sound);
+          window.__courtyardMuted = !state.sound;
+          window.dispatchEvent(new Event('courtyard:mute'));
           syncModeUI();
           if (state.sound) playTone(523.25, 0.1);
         });

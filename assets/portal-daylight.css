@@ -102,3 +102,22 @@ html[data-effects="full"] .hero-content .hero-links{animation-delay:.15s}
 }
 html[data-effects=still] :is(.cover-link,.cover-link>img,.cover-link .school-poster,.hero-figure,.hero-light,.hero-canopy,.hero-content,.photo-note){transform:none!important;transition:none}
 @media(prefers-reduced-motion:reduce){.portal-hero *,.hero-canopy::after{animation:none!important}}
+
+@media (orientation:landscape) and (max-height:520px) {
+  #hero-stage.portal-hero {height:auto;min-height:calc(100svh - 74px);align-items:center}
+  html[data-craft] #hero-stage.portal-hero .hero-content {
+    display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+    gap:8px clamp(12px,3vw,26px);align-items:center;
+    width:100%;max-width:none;height:auto;min-height:0;padding:12px clamp(14px,3vw,28px);
+  }
+  #hero-stage .hero-editorial {grid-area:1 / 1 / span 3}
+  #hero-stage :is(.hero-links,.home-pho52,.portal-dishes3d) {grid-column:2}
+  #hero-stage .hero-links {flex-wrap:wrap;gap:6px 10px;margin:0}
+  html[data-craft] #hero-stage #hero-title, html[data-craft] #hero-stage #hero-title .hero-title-line {
+    font-size:clamp(28px,4.5vw,42px)!important
+  }
+  html[data-craft] #hero-stage.portal-hero .portal-dishes3d {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0
+  }
+  #hero-stage .photo-note {display:none}
+}

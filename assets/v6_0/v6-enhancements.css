@@ -879,7 +879,9 @@ body #activity :is(.film52-rates,.rate52,.video52-pace,.g9-exp-rates) .tour-acti
 }
 @media(orientation:landscape) and (max-height:520px){
   body.spatial-tour #viewer {--top-inset:max(5px,env(safe-area-inset-top));--hud-height:46px}
-  #viewer .scene-caption :is(.overline,#sceneHint){display:none!important}
+  #viewer .scene-caption .overline,
+  #viewer .scene-caption #sceneHint .vi-line {display:none!important}
+  #viewer:not([data-tour-phase]) .scene-caption #sceneHint {display:block!important;white-space:nowrap}
   body.spatial-tour #viewer .scene-caption {top:calc(var(--top-inset) + 52px)!important;padding:8px 13px !important;max-width:42vw!important;border-radius:12px}
   #viewer .scene-caption h2.sceneName {font-size:20px!important;line-height:1.16!important;margin:0!important}
   #viewer .camera-tools {top:calc(var(--top-inset) + 52px)!important}
