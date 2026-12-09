@@ -121,28 +121,23 @@
       const section=document.createElement('div');
       section.className='lessonGrid review-quiz';
       lesson.append(section);
-      const reader=document.createElement('audio');reader.preload='none';reader.hidden=true;
-      reader.className='tour-example-audio';lesson.append(reader);
       const releaseExhibit=release;
-      const model=PBCListening.controller(reader,phase=>{
+      const model=PBCListening.controller(null,phase=>{
         const b=section.querySelector('.tour-listen');
         if(b)b.classList.toggle('is-playing',phase==='media'||phase==='speech');
       });
       function stopExample(){
         model.stop();
-        if(reader.hasAttribute('src')){reader.removeAttribute('src');reader.load();}
+
       }
       const pauseHidden=()=>{if(document.hidden)stopExample();};
       const silence=()=>{if(window.__courtyardMuted)stopExample();};
-      const otherAudio=e=>{if(e.target!==reader)stopExample();};
       document.addEventListener('visibilitychange',pauseHidden);
       window.addEventListener('courtyard:mute',silence);
-      lesson.addEventListener('play',otherAudio,true);
       release=()=>{
         stopExample();releaseExhibit?.();
         document.removeEventListener('visibilitychange',pauseHidden);
         window.removeEventListener('courtyard:mute',silence);
-        lesson.removeEventListener('play',otherAudio,true);
       };
       function ask(index,focus) {
         if(index<0||index>=n)return;
@@ -153,8 +148,8 @@
         const find=sel=>section.querySelector(sel),choices=find('.choices'),advance=find('.advance'),numbers=find('.review-numbers'),example=find('.tour-model');
         example.querySelector('span').textContent=full;
         button(example,'Listen to the model','Nghe câu mẫu Anh–Anh',()=>{
-          lesson.querySelector('.food52 audio')?.pause();
-          model.play([full],tourRecordings[file]===full?['../../assets/audio/unit5-lab-en-GB-20261206/'+file+'.mp3']:[]);
+
+          if(tourRecordings[file]===full)model.play([full],[],file);
         },'tour-listen');
         wallQuiz.forEach((_,i)=>{
           const b=document.createElement('button');b.className='review-index';b.type='button';b.textContent=i+1;
@@ -315,6 +310,8 @@
           if(!SchoolRoom.reduced)gsap.fromTo(drawer,{y:28,opacity:.32},{y:0,opacity:1,duration:.42,ease:'back.out(1.05)',clearProps:'transform,opacity'});
         }
         drawer.scrollTop=0;$('activityTitle').focus({preventScroll:true});
+        const speaker=LessonVoice.cast[data.grade+'-'+i];
+        LessonVoice.portrait($('activityHead').querySelector('.activityIcon'),speaker.character);
         window.Pano25D?.greetStation(data.grade,i);
       }
     }

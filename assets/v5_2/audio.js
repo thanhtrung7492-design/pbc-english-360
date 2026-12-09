@@ -17,6 +17,9 @@
   function setRate(rate) {
     if (!rates.includes(rate)) return;
     pace = rate;
+    const selector=document.getElementById('guide-speed');
+    if(selector)selector.value=String(rate);
+    window.LessonVoice?.rate(rate);
     for (const group of document.querySelectorAll('.rate52')) {
       for (const b of group.children) b.setAttribute('aria-pressed',String(Number(b.dataset.rate) === pace));
       group.dispatchEvent(new Event('pace52'));
@@ -104,7 +107,9 @@
   ];
   let celebration = null, fanfare = null, praiseAudio = null, last = -1;
 
+  const praiseOwner = {};
   function stopPraise() {
+    window.LessonVoice?.stop(praiseOwner);
     if (celebration) {
       celebration.stop();
       celebration = null;
@@ -165,12 +170,13 @@
   function reward(enabled = true) {
     if (!enabled || document.hidden || window.__courtyardMuted === true) return;
     stopPraise();
-    celebrate();
+    if(!window.LessonVoice) celebrate();
     const pick = last < 0
       ? Math.floor(Math.random() * praise.length)
       : (last + 1 + Math.floor(Math.random() * (praise.length - 1))) % praise.length;
     last = pick;
     const phrase = praise[pick];
+    if(window.LessonVoice){const key='praise-'+pick;LessonVoice.play(praiseOwner,key,LessonVoice.url(key));return;}
     if (!praiseAudio) {
       praiseAudio = document.createElement('audio');
       praiseAudio.id = 'pbc-praise';
@@ -202,6 +208,7 @@
   window.addEventListener('courtyard:mute', () => { if (window.__courtyardMuted) stopPraise(); });
 
   function controller(media,state) {
+    if(window.LessonVoice)return LessonVoice.controller(state,words=>recordedLines.get(clean(words)));
     let generation=0,kind='idle';
     apply(media);
     media.addEventListener('loadedmetadata',()=>apply(media));
@@ -245,5 +252,5 @@
     }
     return {play,stop,rateChanged(){apply(media);},get kind(){return kind;}};
   }
-  window.PBCListening=Object.freeze({mount,apply,controller,segmentEnd,clip,speakerIcon,reward,stopPraise,get rate(){return pace;}});
+  window.PBCListening=Object.freeze({mount,apply,setRate,controller,segmentEnd,clip,speakerIcon,reward,stopPraise,get rate(){return pace;}});
 })();

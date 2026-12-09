@@ -88,6 +88,7 @@
     const stage = el('div', 'g9-exp-stage');
     const video = document.createElement('video');
     video.className = 'g9-exp-video';
+    video.width=640;video.height=360;
     video.playsInline = true;
     video.preload = 'auto';
     video.controls = true;
@@ -109,6 +110,7 @@
     statusLine.setAttribute('role', 'status');
 
     stage.append(video, subBox);
+    LessonVoice.portrait(head,'girl');
     controls.append(playBtn, rateGroup);
     wrap.append(head, tabs, stage, controls, quizBox, statusLine);
 
@@ -116,6 +118,8 @@
     const on = (target, ev, fn) => target.addEventListener(ev, fn, { signal: controller.signal });
 
     let activeIndex = 0;
+    const groups=['ecotour','coral_reef','pottery'];
+    const unlink=LessonVoice.link(video,()=>groups[activeIndex]);
     let rate = 0.85;
     let disposed = false;
     let lastCueIdx = -2;
@@ -126,7 +130,7 @@
       video.playbackRate = rate;
       video.preservesPitch = true;
       if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
-      video.muted = !!window.__courtyardMuted;
+      video.muted = true;
       for (const b of rateGroup.querySelectorAll('button')) {
         b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === rate));
       }
@@ -210,7 +214,9 @@
     }
 
     function selectClip(idx, autoplay = false) {
+      LessonVoice.stop(video);
       activeIndex = idx;
+      wrap.dataset.palette=['food','sea','clay'][idx];
       lastCueIdx = -2;
       for (const [i, tab] of [...tabs.children].entries()) {
         tab.setAttribute('aria-selected', String(i === idx));
@@ -219,7 +225,7 @@
       const clip = CLIPS[idx];
       video.pause();
       // The transcript and quiz use stable lesson IDs, independent of the delivery file.
-      video.src = new URL(clip.source, videosBase).href;
+      video.src = LessonVoice.url(groups[idx]+'-1');
       applyRateAndMute();
       paintSubtitles(true);
       renderQuiz();
@@ -255,7 +261,7 @@
     on(video, 'loadedmetadata', applyRateAndMute);
     on(video, 'timeupdate', () => paintSubtitles(false));
     on(video, 'seeked', () => paintSubtitles(true));
-    on(window, 'courtyard:mute', () => { video.muted = !!window.__courtyardMuted; });
+    on(window, 'courtyard:mute', () => { video.muted = true; });
     on(document, 'visibilitychange', () => { if (document.hidden) video.pause(); });
 
     selectClip(0, false);
@@ -263,7 +269,7 @@
 
     return () => {
       disposed = true;
-      controller.abort();
+      controller.abort();unlink();
       video.pause();
       if (video.networkState !== 2) {
         video.removeAttribute('src');

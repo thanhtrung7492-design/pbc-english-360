@@ -69,6 +69,7 @@
       utterance.className='model-line speech-line dialogue-turn';
       utterance.innerHTML=PBCListening.speakerIcon+html(en,vi);
       speech.querySelector('.language-key').before(utterance);
+      LessonVoice.portrait(speech.querySelector('.eyebrow'),right?'boy':'girl');
       utterance.onclick=()=>playLine(en,speaking=>utterance.classList.toggle('is-speaking',speaking));
       if(animate)utterance.click();
       [...line.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));

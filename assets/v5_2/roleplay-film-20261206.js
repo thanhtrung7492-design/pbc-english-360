@@ -3,8 +3,8 @@
   const asset = new URL('.', document.currentScript.src);
   // One timed transcript is shared by the main film and the offline player.
   const {media, cues} = JSON.parse(document.getElementById('role52-cues').textContent);
-  const film = new URL('../videos/' + media, asset).href;
-  const filmDigest = '9d2b4d670af62d10089381eb31258988d55b80715652741058f7b74290d77cf6';
+  const film = LessonVoice.url('food-fair-1');
+  const filmDigest = '20248d22a4ff07d71fb7aac0a418bd28707e7651dc8e6f85ceb0ce266bd09978';
   function el(tag, cls, value) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -48,8 +48,7 @@
     let rate = 0.85, current = -2, mode = '', disposed = false, matched = true, generation = 0;
     let temp = null, frame = null, wantTime = null, fault = false, speaking = null;
     const limit = PBCListening.segmentEnd(v);
-    v.muted = !!window.__courtyardMuted;
-    on(window,'courtyard:mute',()=>{v.muted=!!window.__courtyardMuted;});
+    const unlink=LessonVoice.link(v,'food-fair');
     function applyRate() {
       v.defaultPlaybackRate = rate; v.playbackRate = rate; v.preservesPitch = true;
       if ('webkitPreservesPitch' in v) v.webkitPreservesPitch = true;
@@ -169,7 +168,7 @@
     on(q('.film52-picture'),'drop',event=>{event.preventDefault();choose(event.dataTransfer?.files[0]);});
     on(q('.film52-restore'),'click',()=>{generation++;v.pause();revoke();setSource(film,true);start(0);});
     setSource(film,true);
-    return () => {disposed=true;generation++;controller.abort();limit.dispose();stopFrames();v.pause();v.removeAttribute('src');v.load();revoke();};
+    return () => {disposed=true;generation++;controller.abort();unlink();limit.dispose();stopFrames();v.pause();v.removeAttribute('src');v.load();revoke();};
   }
   window.PBCRoleFilm52 = Object.freeze({mount});
 })();

@@ -23,11 +23,13 @@
     const screen = host.querySelector('.screen');
     const caption = host.querySelector('.caption');
     const notice = host.querySelector('.status');
-    const media = document.createElement(audio ? 'audio' : 'video');
+    const media = document.createElement('video');
+    const group=audio?'restaurant':'presentation';
+    const unlink=LessonVoice.link(media,group);
     media.hidden = audio;
     media.tabIndex = -1;
     media.preload = 'auto';
-    media.muted = !!window.__courtyardMuted;
+    media.muted = true;
     media.setAttribute('aria-label', audio ? 'Restaurant dialogue in British English' : 'Presentation dialogue');
     const people = [];
     const bars = [];
@@ -64,6 +66,7 @@
         badge.className = 'speaker-face';
         badge.dataset.who = name;
         badge.innerHTML = '<b>' + name + '</b>';
+        LessonVoice.portrait(badge,name==='Waiter'?'boy':'girl');
         badges.append(badge);
         people.push(badge);
       }
@@ -89,6 +92,9 @@
     } else {
       media.playsInline = true;
       media.poster = data.poster;
+      const marker=document.createElement('span');marker.className='dialogue-avatar';screen.append(marker);
+      const update=()=>{const cue=data.cues.find(c=>media.currentTime>=c.start&&media.currentTime<c.end);const who=cue?.who;if(marker.dataset.who===who)return;marker.replaceChildren();marker.hidden=!who;marker.dataset.who=who||'';if(who){LessonVoice.portrait(marker,who==='You'?'boy':'girl');marker.append(who)}};
+      for(const ev of ['loadedmetadata','timeupdate','seeked'])media.addEventListener(ev,update);
     }
     screen.append(media);
 
@@ -128,7 +134,7 @@
     const on = (target, event, action) => target.addEventListener(event, action, {signal: events.signal});
     let active = -1, raf = 0, disposed = false, fault = false;
     let waveSample, waveStill, marked = null, spokenLine = false, reportLine = null;
-    const speech = controller(new Audio(), phase => {
+    const speech = controller(null, phase => {
       if (!spokenLine) return;
       reportLine?.(phase === 'speech');
       if (phase === 'error') text(notice, 'Read this line aloud.', 'Hãy đọc thành tiếng lượt lời này.');
@@ -174,7 +180,7 @@
         start();
       } else {
         media.pause();
-        if (media.muted) return;
+        if (window.__courtyardMuted) return;
         reportLine = report;
         spokenLine = true;
         notice.replaceChildren();
@@ -311,22 +317,22 @@
     on(media, 'error', onError);
     on(window, 'school:motion', restart);
     on(window, 'courtyard:mute', () => {
-      media.muted = !!window.__courtyardMuted;
-      if (media.muted && spokenLine) stopLineVoice();
+      media.muted = true;
+      if (window.__courtyardMuted && spokenLine) stopLineVoice();
     });
     on(document, 'visibilitychange', () => { if (document.hidden) pause(); else restart(); });
 
     const next = host.querySelector('.continue');
     text(next, audio ? 'Choose your order →' : 'Choose a reply →', data.continueLabel);
     next.onclick = () => { pause(); showBranch(); };
-    media.src = data.src;
+    media.src = LessonVoice.url(group+'-1');
     apply(media);
     sync();
     return {
       playLine,
       dispose() {
         disposed = true;
-        events.abort();
+        events.abort();unlink();
         limit.dispose();
         cancelAnimationFrame(raf);
         pause();

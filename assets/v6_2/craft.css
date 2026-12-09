@@ -1,0 +1,99 @@
+/* Display, light and depth are shared by the four V6.2 pages. */
+html[data-craft] {
+  --craft-display:"PBC Bricolage Grotesque","Bricolage Grotesque",system-ui,sans-serif;
+  --craft-body:"PBC Be Vietnam Pro","Be Vietnam Pro",system-ui,sans-serif;
+  --craft-ink:#142622; --craft-paper:#fff8e9; --craft-accent:#ffd694;
+  --craft-dark:15 29 28; --craft-edge:255 222 161; --craft-dx:0; --craft-dy:0;
+}
+html[data-craft][data-palette="food"] {--craft-accent:#bff6bc;--craft-edge:155 236 166;--craft-dark:11 37 27}
+html[data-craft][data-palette="sea"] {--craft-accent:#9be7ee;--craft-edge:132 222 231;--craft-dark:10 34 45}
+html[data-craft][data-palette="clay"] {--craft-accent:#ffc29d;--craft-edge:243 172 127;--craft-dark:48 31 26}
+html[data-craft] body,html[data-craft] :is(button,select,input,textarea) {font-family:var(--craft-body)}
+html[data-craft] :is(h1,h2,h3,.hero-title-line,.sceneName) {font-family:var(--craft-display)!important;font-optical-sizing:auto;letter-spacing:-.045em}
+html[data-craft] .craft-word {display:inline-block;vertical-align:baseline}
+html[data-craft] .kinetic-reveal {perspective:800px}
+html[data-craft] .speaking-portrait {width:32px;height:38px;object-fit:cover;object-position:50% 0;flex:none;border-radius:50% 50% 9px 9px;background:#e7eadc}
+html[data-craft] .food52-head>.speaking-portrait {order:-1;width:42px;height:48px}
+html[data-craft] .activityIcon:has(.speaking-portrait)>svg {display:none}
+html[data-craft] .station-role-chip,.speaker-face,.speech-panel .eyebrow {display:inline-flex;align-items:center;gap:6px}
+html[data-craft] .dialogue-avatar {position:absolute;bottom:8px;left:8px;display:flex;align-items:center;gap:6px;border-radius:12px;background:#173831;color:white;padding:4px 9px;font:600 12px var(--craft-body)}
+html[data-craft] .dialogue-avatar[hidden] {display:none}
+html[data-craft] .screen:has(.dialogue-avatar) {position:relative}
+html[data-craft] .portal {background:#faf7ed;color:#1e302c}
+html[data-craft] #hero-stage {isolation:isolate;perspective:1020px}
+html[data-craft] #hero-stage .hero-figure {inset:-3%;transform-origin:65% 50%}
+html[data-craft] #hero-stage .hero-shade {background:linear-gradient(90deg,rgba(11,26,32,.72) 0 28%,rgba(11,26,32,.4) 51%,transparent 82%),linear-gradient(0deg,rgba(33,35,27,.52),transparent 36%)!important}
+html[data-craft] #hero-title,html[data-craft] #hero-title .hero-title-line {font-size:clamp(28px,6vw,68px)!important;font-weight:790;line-height:1.02!important;color:#fffaf0;letter-spacing:-.058em}
+html[data-craft] #hero-title .hero-accent {color:#ffda91!important}
+html[data-craft] #hero-stage .hero-content {padding-block:clamp(24px,4vw,62px);max-width:min(840px,91vw)}
+html[data-craft] #hero-stage .hero-deck {color:white;line-height:1.55;max-width:44ch}
+html[data-craft] #hero-stage .hero-deck .vi-line {color:#ffefd3}
+html[data-craft] #hero-stage .v51-rule {width:clamp(58px,8vw,124px);height:2px;background:var(--craft-accent)}
+html[data-craft] #hero-stage .cta.light {background:#ffda91!important;color:#2d2b20!important;box-shadow:none}
+html[data-craft] #hero-stage .portal-dishes3d {display:flex;flex-wrap:wrap;gap:6px}
+html[data-craft] #hero-stage .dish3d-chip {color:#fff8e8!important;background:rgba(10,26,32,.72)!important;border:1px solid #f7ddb575!important;border-radius:8px}
+html[data-craft] #showcase-title {font-size:clamp(28px,6vw,68px);color:#22392d}
+html[data-craft] body.spatial-tour #viewer .scene-caption {
+  background:linear-gradient(105deg,rgb(var(--craft-dark)/.72) 0 72%,rgb(var(--craft-dark)/.59) 92%,transparent)!important;
+  border:0!important;border-left:3px solid var(--craft-accent)!important;border-radius:0 16px 16px 0!important;
+  padding:12px 22px 13px 15px!important;box-shadow:none!important;backdrop-filter:blur(8px);max-width:min(53vw,710px)!important;
+}
+html[data-craft] body.spatial-tour #viewer .scene-caption h2.sceneName,
+html[data-craft] #activity .activityHead #activityTitle {font-size:clamp(28px,6vw,68px)!important;line-height:1.035!important;font-weight:760}
+html[data-craft] #viewer .scene-caption .overline {color:var(--craft-accent)!important}
+html[data-craft] #viewer .scene-caption :is(.overline,#sceneHint,#autoTourStatus) {line-height:1.42!important}
+html[data-craft] #viewer .scene-caption #autoTourStatus {box-shadow:inset 2px 0 var(--craft-accent);border-radius:0;padding-inline-start:8px}
+html[data-craft] .npc25d-breath {translate:calc(var(--craft-dx)*2px) calc(var(--craft-dy)*1.5px);filter:drop-shadow(0 -1px 1.2px rgb(var(--craft-edge)/.64))}
+html[data-craft] .scene-caption h2 {translate:calc(var(--craft-dx)*-1.8px) calc(var(--craft-dy)*-1.4px)}
+html[data-craft] #viewer .spatial-dock {border-color:rgb(var(--craft-edge)/.65)!important;box-shadow:0 6px 24px #0c242936,inset 0 1px 0 #fffc}
+html[data-craft] #viewer .spatial-beacon.tour-target,html[data-craft] #viewer .spatial-dock [aria-current=step] {outline-color:var(--craft-accent)}
+html[data-craft] #activity .activityHead {border-bottom:2px solid rgb(var(--craft-edge));background:linear-gradient(115deg,#fffcf3,#f0f3e9)}
+html[data-craft] #activity .activityHead #activityTitle {color:#1b3833;overflow-wrap:anywhere}
+html[data-craft] #activityTitle .vi-line {font:600 clamp(13px,1.6vw,20px)/1.4 var(--craft-body);letter-spacing:0;color:#455a52}
+html[data-craft="pottery"] body {background:linear-gradient(145deg,#302824,#1a282b 58%,#15272b);color:#fff6eb}
+html[data-craft="pottery"] .mast h1,html[data-craft="pottery"] #stage-title {font-size:clamp(28px,6vw,68px);line-height:1.04}
+html[data-craft="pottery"] .mast h1 .title-clay,html[data-craft="pottery"] .place {color:#ffc29d}
+html[data-craft="pottery"] .gallery,html[data-craft="pottery"] .process,html[data-craft="pottery"] .lesson {border:1px solid #dab59e55;background:linear-gradient(135deg,#3d332f,#243136 85%);box-shadow:inset 0 1px #ffffff1c}
+html[data-craft="pottery"] .stage {background:radial-gradient(ellipse at 30% 20%,#fff3d7 0%,#e0c7af 40%,#a9b9af 100%)}
+html[data-craft="pottery"] #stage-title {font-size:clamp(28px,6vw,68px);max-width:15ch;color:#fff6ea}
+html[data-craft="pottery"] :is(.stage-heading small,.eyebrow) {color:#ffd2b6}
+html[data-craft="pottery"] #tour {flex:none}
+html[data-tier="economy"] .scene-caption {backdrop-filter:none!important}
+@media(max-width:720px) {
+  html[data-craft] #hero-stage .hero-content {max-width:100%;padding-inline:clamp(16px,5vw,30px)}
+  html[data-craft] #hero-stage .portal-dishes3d {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-width:350px;width:100%}
+  html[data-craft] #hero-stage .dish3d-chip {width:auto!important;min-height:44px;justify-content:center}
+  html[data-craft] body.spatial-tour #viewer .scene-caption {max-width:calc(100% - 38px)!important;padding:8px 16px 9px 10px!important}
+  html[data-craft] #activity .activityHead {grid-template-columns:auto minmax(0,1fr);align-items:center}
+  html[data-craft] #activity .activityHead .actType {grid-column:2}
+  html[data-craft="pottery"] .stage-bar {align-items:flex-start;gap:8px}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  html[data-craft] body.spatial-tour #viewer .scene-caption {max-width:41vw!important;padding:5px 12px!important}
+  html[data-craft] body.spatial-tour #viewer .scene-caption h2.sceneName {font-size:clamp(28px,3.8vw,38px)!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-craft] .craft-word,html[data-craft] :is(.npc25d-breath,.scene-caption h2) {translate:none;animation:none!important}
+}
+
+html[data-craft] #viewer #pins .board-beacon,
+html[data-craft] #viewer #pins :is(.chalk-panel,.goal-hit) {pointer-events:none!important}
+html[data-craft] #viewer #pins :is(button.board-caption,button.goal-caption):not([hidden]) {display:inline-flex!important;visibility:visible!important;pointer-events:auto!important;align-items:center;min-width:44px;min-height:34px;line-height:1.2;padding:3px 8px;background:#fff8e8;color:#20332f;border:1px solid #b8b29b;border-radius:7px}
+html[data-craft] #viewer #pins :is(button.board-caption,button.goal-caption)[hidden] {display:none!important}
+html[data-craft] .g9-exp-video {aspect-ratio:16/9;width:100%;height:auto;object-fit:contain}
+html[data-craft] .g9-exp-subbox {min-height:6.5em;align-content:start}
+html[data-craft] .g9-exp-lab {border-top:3px solid #379f9f}
+html[data-craft] .g9-exp-lab[data-palette=clay] {border-top-color:#b3643e}
+html[data-craft] .g9-exp-lab[data-palette=food] {border-top-color:#598155}
+html[data-craft] .guide-speed {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;min-height:44px}
+html[data-craft] .guide-speed select {min-height:36px}
+@media(max-width:720px){html[data-craft] body.portal .school-header{position:relative!important;inset:auto!important}}
+
+html[data-craft] #hero-stage .hero-editorial {position:relative;isolation:isolate;width:fit-content;max-width:100%;box-sizing:border-box;padding:12px 14px 14px;border-left:2px solid #ffda91}
+html[data-craft] #hero-stage .hero-editorial::before {content:"";position:absolute;inset:0 -16px 0 0;z-index:-1;background:linear-gradient(90deg,rgba(9,22,25,.72) 0 calc(100% - 20px),transparent);pointer-events:none}
+html[data-craft] #hero-stage :is(.compass-line,.compass-line b,.hero-deck,.hero-deck .vi-line) {color:#fff7e8!important;opacity:1!important}
+html[data-craft] #hero-stage .text-cta {color:#fffaf0!important;background:rgba(9,22,25,.72)!important;padding:9px 13px;border-radius:8px}
+html[data-craft] #hero-stage .dish3d-chip small {color:#fff4d9!important;opacity:1}
+html[data-craft] #viewer .tour-identity {background:linear-gradient(100deg,rgba(9,22,25,.72) 0 calc(100% - 8px),transparent);padding:4px 13px 5px 9px;border-radius:6px;min-width:0}
+html[data-craft] #viewer .tour-identity :is(h1,.overline,.overline b) {color:#fff8eb!important;opacity:1!important;text-shadow:none!important}
+html[data-craft] #activity .drawer-cap b {color:#765023}

@@ -16,7 +16,8 @@ function food(parent,data,copy,state={}){
  section.innerHTML='<header class="food52-head"><div><span class="eyebrow52">GRADE 7 <i></i> FOOD FAIR</span><h3>At the food counter</h3><p class="vi-line" lang="vi">Tại quầy ẩm thực</p></div><span class="counter52-issue" aria-hidden="true">01<span> / 03</span></span></header><div class="counter52-body"><div class="food52-picks" role="group" aria-label="Food and drink menu"></div><article class="food52-card"><div class="food52-photo"></div><div class="food52-copy"><div class="food52-price"></div><h4></h4><p class="food52-model"></p><p class="food52-question"></p><a class="food52-link"></a><div class="dishes3d-strip" role="group" aria-label="4 Interactive 3D Dishes"></div><div class="food52-audio"><button class="listen52" type="button"><span class="bars52" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="listen52-label"></span></button><div class="food52-pace"></div></div><p class="voice52" role="status"></p><details class="food52-recording"><summary></summary><input type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></details></div></article></div>';
  parent.append(section);
  const q=s=>section.querySelector(s),picks=q('.food52-picks'),picture=q('.food52-photo'),card=q('article'),listen=q('.listen52'),link=q('.food52-link'),strip=q('.dishes3d-strip'),status=q('.voice52');
- const audio=node('audio');audio.preload='none';card.append(audio);
+ const audio=window.LessonVoice?null:node('audio');
+ if(audio){audio.preload='none';card.append(audio)}else{LessonVoice.portrait(q('.food52-head'),'boy')}
  pair(q('.listen52-label'),'Listen to the model','Nghe câu mẫu Anh–Anh');
  link.classList.add('pho-action52');
  const tour=!!document.getElementById('viewer');
@@ -58,7 +59,7 @@ function food(parent,data,copy,state={}){
    if(s==='error'){pair(status,'No local voice is available. Choose a recording below.','Máy chưa phát được giọng đọc. Bạn có thể chọn bản thu bên dưới.');}
    else if(s==='speech'){status.textContent=detail;}else status.replaceChildren();
  });
- function say(){if(alive)controller.play(model,[fileMap.get(idx),PBCListening.clip('food-'+idx)]);}
+ function say(){if(alive)controller.play(model,[fileMap.get(idx),PBCListening.clip('food-'+idx)],'food-'+idx);}
  playLocal.onclick=()=>{if(alive && fileMap.has(idx))controller.play(model,[fileMap.get(idx)]);};
  function change(i){
    if(idx===i)return;controller.stop();idx=i;state.food=i;const [en,vi,price,available,part,vpart]=dishes[i];

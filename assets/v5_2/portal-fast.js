@@ -112,7 +112,7 @@
         SchoolPosters.show(figure,7);
         // Exact critically damped step. Keep velocity when the pointer reverses direction.
         const springs=[], move=(el,x,y)=>el.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
-        let frame=0,prev=0;
+        let frame=0,prev=0,heroVisible=true;
         function tick(now){
           frame=0;
           const dt=Math.min(.05,prev?(now-prev)/1000:1/60);prev=now;
@@ -130,13 +130,13 @@
             }
             s.paint(...s.p);running=running||s.awake;
           }
-          if(running&&SchoolRoom.moving)frame=requestAnimationFrame(tick);else prev=0;
+          if(running&&!document.hidden&&SchoolRoom.moving)frame=requestAnimationFrame(tick);else prev=0;
         }
         function spring(target,frequency,paint){
           const s={p:[0,0,0],v:[0,0,0],to:[0,0,0],awake:false,paint,frequency};
           springs.push(s);
           function aim(x,y,active){
-            if(!SchoolRoom.moving)return;
+            if(!SchoolRoom.moving||document.hidden||(target===hero&&!heroVisible))return;
             s.to=[x,y,active];s.awake=true;if(!frame)frame=requestAnimationFrame(tick);
           }
           target.addEventListener('pointermove',e=>{
@@ -152,13 +152,15 @@
             target.addEventListener('pointerdown',e=>{if(e.isPrimary)aim(0,0,-.75)},{passive:true});
             target.addEventListener('pointerup',e=>aim(0,0,e.pointerType==='mouse'?1:0),{passive:true});
           }
+          return aim;
         }
-        spring(hero,12,(x,y)=>{
-          move(figure,-8*x,-5*y);move(light,26*x,12*y);move(canopy,14*x,9*y);
+        const heroAim=spring(hero,22,(x,y)=>{
+          figure.style.transform="perspective(1020px) translate3d("+(-14*x)+"px,"+(-9*y)+"px,28px) rotateY("+(-1.6*x)+"deg)";move(light,26*x,12*y);move(canopy,14*x,9*y);
           move(copy,3.7*x,2*y);move(caption,7*x,3*y);
         });
+        window.addEventListener('scroll',()=>{if(heroVisible&&SchoolRoom.moving)heroAim(0,Math.min(1,window.scrollY/Math.max(1,hero.offsetHeight)),1)},{passive:true});
         const watch=new IntersectionObserver(entries=>entries.forEach(entry=>{
-          if(entry.target===hero){hero.classList.toggle('offscreen',!entry.isIntersecting);return}
+          if(entry.target===hero){heroVisible=entry.isIntersecting;hero.classList.toggle('offscreen',!heroVisible);if(!heroVisible)rest();return}
           if(!entry.isIntersecting)return;
           const el=entry.target;
           if(SchoolRoom.moving)el.animate([{transform:'translateY(14px)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.75,.25,1)'});

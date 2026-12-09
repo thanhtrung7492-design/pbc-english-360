@@ -7,6 +7,14 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const smooth = x => { x = clamp(x, 0, 1); return x*x*(3-2*x); };
   const moving = () => !SchoolRoom.reduced && !document.hidden;
+  let inView=true, slowFrames=0, fovLift=0;
+  const depth={x:0,y:0,toX:0,toY:0};
+  const root=document.documentElement;
+  const theme=()=>current==='campus'?'sun':lesson.grade===7?'food':'sea';
+  function arrive(title) {
+    if(title)stage.querySelector('.sceneName').textContent=title;
+    window.dispatchEvent(new CustomEvent('craft:arrive',{detail:{palette:theme()}}));
+  }
   let atlas;
   const scenes = {}, overlays = ['left','middle','right'];
   const stationLabels = lesson.grade === 7
@@ -109,10 +117,11 @@
   }
 
   function updateGuidedTour() {
-    if (!guided || trip || drift) return;
+    if (!guided || trip || drift || drag?.started) return;
     if (guided.phase === 'enter') { showStop('board'); return; }
     if (guided.phase !== 'travel') return;
     guided.phase = 'hold';
+    arrive(guided.key==='entry'?'School courtyard':guided.index>=0?stops[guided.index].name:'Chalkboard & goals');
     stage.dataset.tourPhase = 'hold';
     sync25D();
     const run = guided;
@@ -173,6 +182,8 @@
   });
   function takeOver(event) {
     if (!guided) return;
+    if(surface.contains(event.target) && !event.target.closest('button,a,input,summary') &&
+       (!['keydown'].includes(event.type) || ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)))return;
     const onToggle = autoButton.contains(event.target);
     if (onToggle && (event.type === 'pointerdown' || event.type === 'click' || event.type === 'focusin' ||
         (event.type === 'keydown' && (event.key === 'Enter' || event.key === ' ')))) return;
@@ -323,6 +334,9 @@
     void main(){
       vec3 color=viewPhoto(bMap,bFrame,bRoom);
       if(blend<1.)color=mix(viewPhoto(aMap,aFrame,aRoom),color,blend);
+      vec3 tint=mix(vec3(1.035,1.012,.97),vec3(.985,1.015,1.025),bRoom);
+      float edge=smoothstep(.25,1.35,length(screenUV*.88));
+      color=color*tint*(1.-.09*edge);
       gl_FragColor=vec4(color,1.);
     }`;
   function texture(image,transparent=false) {
@@ -393,19 +407,22 @@
     }
   }
   function optics(s){
-    s.tan=s.rise*.482*s.zoom;
+    const baseTan=s.rise*.482*s.zoom;
+    s.tan=Math.tan(Math.atan(baseTan)+fovLift*Math.PI/360);
+    s.lensX=s.cx+depth.x*.0025;s.lensY=s.cy+depth.y*.002;
+    stage.dataset.fovLift=fovLift.toFixed(2);
     const mx=Math.min(.5,Math.atan(s.tan*width/height)/s.arc),my=Math.min(.5,.482*s.zoom);
     s.cx=clamp(s.cx,mx,1-mx);s.cy=clamp(s.cy,my,1-my);
   }
   function project(s,u,v){
     if(!renderer)return [s.flat.x+u*s.flat.w,s.flat.y+v*s.flat.h,true];
-    const angle=(u-s.cx)*s.arc,cos=Math.cos(angle);
+    const angle=(u-s.lensX)*s.arc,cos=Math.cos(angle);
     return [width/2+height*.5*Math.tan(angle)/s.tan,
-      height/2+(v-s.cy)*s.rise*height*.5/(s.tan*cos),cos>.05];
+      height/2+(v-s.lensY)*s.rise*height*.5/(s.tan*cos),cos>.05];
   }
   // Transform a transparent 100x100 hit area onto all four corners of one real panel.
   function placePanel(el,s,points){
-    const pp=points.map(([x,y])=>project(s,x/s.w,y/s.h));
+    const pp=points.map(([x,y])=>project(s,x/s.w,y/s.h));el.hitQuad=pp;
     const visible=pp.every(p=>p[2]) && pp.some(p=>p[0]>=0) && pp.some(p=>p[0]<=width);
     if(el.hidden===visible)el.hidden=!visible;
     if(!visible)return false;
@@ -466,7 +483,7 @@
       const u=material.uniforms;
       u.seconds.value=worldTime;u.motion.value=moving()?1:0;
       u.aMap.value=a.tex;u.bMap.value=s.tex;
-      u.aFrame.value.set(a.cx,a.cy,a.arc,a.tan);u.bFrame.value.set(s.cx,s.cy,s.arc,s.tan);
+      u.aFrame.value.set(a.lensX,a.lensY,a.arc,a.tan);u.bFrame.value.set(s.lensX,s.lensY,s.arc,s.tan);
       u.aRoom.value=a===scenes.lesson?1:0;u.bRoom.value=s===scenes.lesson?1:0;
       u.ticks.value.set(+done[0],+done[1],+done[2]);u.page.value=slide;u.fade.value=fade;
       u.aspect.value=width/height;u.blend.value=sceneMix;
@@ -479,12 +496,12 @@
     if(pinDirty)layout(s);
   }
   function request(){
-    if(ready&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);
+    if(ready&&!frame&&!document.hidden&&inView)frame=requestAnimationFrame(tick);
   }
   function size(){
     width=Math.max(1,surface.clientWidth);height=Math.max(1,surface.clientHeight);
     if(renderer){
-      const dpr=Math.min(devicePixelRatio||1,width<980?1.5:2,Math.sqrt(3600000/(width*height)));
+      const dpr=Math.min(devicePixelRatio||1,root.dataset.tier==='economy'?1:((width<980||matchMedia('(pointer:coarse)').matches)?1.5:2),Math.sqrt(3600000/(width*height)));
       renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     }
     dirty=false;pinDirty=true;
@@ -523,13 +540,21 @@
     request();
   }).observe(document.documentElement,{attributes:true,attributeFilter:['data-vi']});
   function tick(now){
-    frame=0;if(document.hidden)return;
+    frame=0;if(document.hidden||!inView)return;
+    if(lastDraw && now-lastDraw>42 && !inBackground())slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
+    if(slowFrames>22 && root.dataset.tier!=='economy'){root.dataset.tier='economy';dirty=true}
     if(dirty)size();
     const dt=lastDraw?clamp(now-lastDraw,1,55):16.67;lastDraw=now;
     if(moving())worldTime+=dt*.001;
+    const follow=1-Math.exp(-dt/58);
+    const shift=Math.abs(depth.x-depth.toX)+Math.abs(depth.y-depth.toY);
+    if(shift>.001){depth.x+=(depth.toX-depth.x)*follow;depth.y+=(depth.toY-depth.y)*follow;
+      stage.style.setProperty('--craft-dx',depth.x.toFixed(3));stage.style.setProperty('--craft-dy',depth.y.toFixed(3));pinDirty=true}
+    fovLift=0;
     const s=scenes[current];
     if(trip){
       const k=clamp((now-trip.start)/trip.ms,0,1), a=trip.from;
+      fovLift=5*Math.sin(Math.PI*k)**2;
       if(trip.door){
         const ease=smooth(k/.83), point=a.info.points.entry;
         a.cx=trip.x+(point[0]-trip.x)*ease;a.cy=trip.y+(point[1]-trip.y)*ease;
@@ -540,9 +565,12 @@
       pinDirty=true;
       if(k===1)finishTrip();
     }else if(drift){
-      const k=clamp((now-drift.start)/drift.ms,0,1), f=smooth(k);
-      s.cx=drift.x+(drift.to-drift.x)*f;s.cy=drift.y+(drift.up-drift.y)*f;pinDirty=true;
-      if(k===1)stopIntro();
+      const k=clamp((now-drift.start)/drift.ms,0,1);
+      const f=k<.5?8*k**4:1-((-2*k+2)**4)/2;
+      const arc=Math.sin(Math.PI*f);
+      fovLift=5*Math.sin(Math.PI*k)**2;
+      s.cx=drift.x+(drift.to-drift.x)*f;s.cy=drift.y+(drift.up-drift.y)*f-Math.min(.035,Math.abs(drift.to-drift.x)*.13)*arc;pinDirty=true;
+      if(k===1){stopIntro();if(!guided)arrive()}
     }else if(aim){
       const f=1-Math.exp(-dt/(drag?32:78)), dx=aim.x-s.cx,dy=aim.y-s.cy;
       s.cx+=dx*f;s.cy+=dy*f;pinDirty=true;
@@ -551,7 +579,7 @@
     updateGuidedTour();
     const animateLED=led(now);
     draw();
-    if(trip||drift||aim||(!inBackground()&&(animateLED||(renderer&&moving()))))request();
+    if(trip||drift||aim||shift>.001||(!inBackground()&&(animateLED||(renderer&&moving()&&root.dataset.tier!=='economy'))))request();
   }
   function moveTo(x,y,ms,intro=false){
     const s=scenes[current];
@@ -576,13 +604,28 @@
       pin.setAttribute('aria-label',stops[i].name+' · '+copy.names[i]+(done[i]?' · Complete':''));
     }
     if(board){
-      goalRows.forEach((el,i)=>el.setAttribute('aria-label',goals[i]+(done[i]?' · Complete':' · Open station')));
+      goalRows.forEach((el,i)=>el.caption.setAttribute('aria-label',goals[i]+(done[i]?' · Complete':' · Open station')));
       const summary=goals.map((s,i)=>'0'+(i+1)+' '+s+(done[i]?' complete':' pending')).join('. ');
-      board.setAttribute('aria-description','Unit 5. '+lesson.title+'. '+subject.notes.map(v=>v[0]).join(' ')+' '+summary);
+      board.lastElementChild.setAttribute('aria-description','Unit 5. '+lesson.title+'. '+subject.notes.map(v=>v[0]).join(' ')+' '+summary);
     }
     if(changed)request();
   }
   let goalRows=[];
+  // Keep the actual board touchable in the panorama. Navigation, actors and
+  // projected HTML labels keep their own disjoint keyboard/touch targets.
+  function insidePanel(el,x,y) {
+    if(!el||el.hidden||!el.hitQuad)return false;
+    const pts=el.hitQuad;
+    const cross=pts.map((a,i)=>{const b=pts[(i+1)%4];return (b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])});
+    return cross.every(v=>v>=0)||cross.every(v=>v<=0);
+  }
+  surface.addEventListener('click',e=>{
+    if(!board||suppressClick||trip||e.target.closest('a,button,summary'))return;
+    const box=surface.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+    const goal=goalRows.find(row=>insidePanel(row,x,y));
+    if(goal){goal.caption.click();return}
+    if([...board.querySelectorAll('.chalk-panel')].some(p=>insidePanel(p,x,y)))board.lastElementChild.click();
+  });
   function makePins(){
     pins.replaceChildren();markers=[];goalRows=[];board=null;pinDirty=true;
     function beacon(point,en,vi,index){
@@ -603,31 +646,31 @@
     }
     if(current==='campus')beacon('entry','Enter classroom','Vào lớp học',null);
     else{
-      board=document.createElement('button');board.type='button';board.className='board-beacon';
-      board.setAttribute('aria-label','Open chalkboard · Mở bảng học · '+stops[wall].name);
-      board.setAttribute('aria-controls','activity');board.setAttribute('aria-haspopup','dialog');
+      board=document.createElement('div');board.className='board-beacon';
+
       for(const part of overlays){
         const pane=document.createElement('span');pane.className='chalk-panel';
         pane.dataset.panel=part;pane.setAttribute('aria-hidden','true');board.append(pane);
       }
-      const boardLabel=makeCaption('Board','Bảng học');
+      const boardLabel=document.createElement('button');boardLabel.type='button';boardLabel.append(makeCaption('Board','Bảng học'));
+      boardLabel.setAttribute('aria-label','Open chalkboard · Mở bảng học · '+stops[wall].name);
+      boardLabel.setAttribute('aria-controls','activity');boardLabel.setAttribute('aria-haspopup','dialog');
       boardLabel.classList.add('board-caption');
       board.append(boardLabel);
-      board.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(wall,true)}};
+      boardLabel.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(wall,true)}};
       pins.append(board);
       // Use the same trapezoid for visible rows and hit regions, including during a drag.
       const [[x,y],[r,t],[u,v],[l,b]]=art.corners.white;
       const rowAt=k=>[[x+(l-x)*k,y+(b-y)*k],[r+(u-r)*k,t+(v-t)*k]];
       goals.forEach((name,i)=>{
-        const row=document.createElement('button'),q=(74+49*i)/240;
-        row.type='button';row.className='goal-hit';row.dataset.row=i;
+        const row=document.createElement('span'),q=(74+49*i)/240;
+        const label=document.createElement('button');label.type='button';
+        row.setAttribute('aria-hidden','true');row.className='goal-hit';row.dataset.row=i;
         row.corners=[...rowAt(q),...rowAt(q+48/240).reverse()];
-        row.setAttribute('aria-label',name);row.setAttribute('aria-controls','activity');
-        row.setAttribute('aria-haspopup','dialog');
-        row.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(i,true)}};
-        row.id='tour-goal-'+i;
-        const label=document.createElement('label');
-        label.htmlFor=row.id; label.className='goal-caption';
+        label.setAttribute('aria-label',name);label.setAttribute('aria-controls','activity');
+        label.setAttribute('aria-haspopup','dialog');
+        label.onclick=e=>{if(!e.detail||!suppressClick){window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'board'}}));CourtyardLesson.open(i,true)}};
+        label.id='tour-goal-'+i; label.className='goal-caption';
         label.append(makeCaption('Goal '+(i+1),'Mục tiêu '+(i+1)));
         row.caption=label;
         goalRows.push(row);pins.append(row,label);
@@ -638,6 +681,7 @@
   }
   function sceneUI(){
     const campus=current==='campus',s=scenes[current];
+    root.dataset.palette=theme();
     stage.dataset.scene=current;stage.dataset.textureSize=s.w+'x'+s.h;
     stage.setAttribute('aria-label',campus?'School courtyard':'Classroom');
     surface.setAttribute('aria-description',campus?labels.join('. '):'Drag to look around. Select the green chalkboard to open the lesson.');
@@ -645,11 +689,17 @@
     stage.querySelector('.sceneName').textContent=campus?'School courtyard':'The classroom';
     EnglishUI.text($('sceneHint'),campus?'Select the doorway to enter.':'Choose a station or tap the chalkboard.',
       campus?'Chọn cửa để vào lớp.':'Chọn một trạm hoặc bấm vào bảng xanh.');
+    arrive();
     tour.hidden=!campus||SchoolRoom.reduced; goalsBtn.hidden=campus;
+  }
+  function flyStation(index){
+    const s=scenes.lesson,point=s.info.points[stops[index]?.id];if(!point)return;
+    moveTo(point[0],point[1],1750);
   }
   function finishTrip(){
     if(!trip)return;
-    scenes[current].zoom=trip.zoom;trip=null;sceneMix=1;pinDirty=true;
+    const station=trip.station;scenes[current].zoom=trip.zoom;trip=null;sceneMix=1;pinDirty=true;fovLift=0;
+    if(Number.isInteger(station)&&current==="lesson")flyStation(station);
     stage.classList.remove('in-passage');pins.inert=false;
   }
   function activate(key,station=null){
@@ -657,15 +707,16 @@
     finishTrip();stopIntro();aim=null;
     const to=scenes[key], from=scenes[current];
     if(from===to){
-      if(station===null)moveTo(...home(to),540);
+      if(station===null)moveTo(...home(to),1600);else flyStation(station);
       return;
     }
     clearTimeout(wake);wake=0;resetView(to);
     const door=key==='lesson' && station===null;
     if(moving()){
-      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1190:440};
+      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1800:1500};
       sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
     }
+    if(trip)trip.station=station;
     current=key;if(current==='campus')epoch=performance.now();
     sceneUI();makePins();request();
   }
@@ -678,6 +729,17 @@
     if(moving())aim={x,y};else{aim=null;s.cx=x;s.cy=y;pinDirty=true}
     request();
   }
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    if(!inView){cancelAnimationFrame(frame);frame=0;clearTimeout(wake);wake=0;lastDraw=0}
+    else request();
+  }).observe(surface);
+  surface.addEventListener('pointermove',event=>{
+    if(!moving())return;
+    const r=surface.getBoundingClientRect();depth.toX=clamp((event.clientX-r.left)/r.width*2-1,-1,1);
+    depth.toY=clamp((event.clientY-r.top)/r.height*2-1,-1,1);request();
+  },{passive:true});
+  surface.addEventListener('pointerleave',()=>{depth.toX=depth.toY=0;request()},{passive:true});
   let suppressClick=false;
   surface.addEventListener('pointerdown',e=>{
     if(!ready||e.button!==0||!e.isPrimary||e.target.closest('.spatial-beacon'))return;
@@ -702,7 +764,9 @@
     if(e.type==='lostpointercapture' && e.target!==surface)return;
     if(!drag||e.pointerId!==drag.id)return;
     if(drag.started && e.type==='pointerup' && moving() && e.timeStamp-drag.time<90)pan(clamp(drag.v*95,-.065,.065),0);
-    drag=null;surface.classList.remove('dragging');pinDirty=true;request();
+    const wasDragged=drag.started;drag=null;surface.classList.remove('dragging');pinDirty=true;
+    if(wasDragged&&guided?.phase==='travel')showStop(guided.index>=0?guided.index:guided.key);
+    request();
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,release);
   surface.addEventListener('pointerleave',e=>{if(drag&&!drag.started)release(e)});
