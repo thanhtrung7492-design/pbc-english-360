@@ -105,7 +105,7 @@ html[data-craft] #activity .drawer-cap b {color:#765023}
   background:#fff5df; color:#26384a; font:650 12px/1.15 var(--sans,sans-serif);
   letter-spacing:normal; text-align:center; cursor:pointer;
 }
-#station-toggle .station-count {font-size:8px; letter-spacing:.03em}
+#station-toggle .station-count {font-size:max(8px, var(--lesson-type-floor, 0px)); letter-spacing:.03em}
 .spatial-tour #viewer #station-toggle strong {display:inline; font:inherit}
 .spatial-tour #viewer .spatial-dock [hidden] {display:none!important}
 .spatial-tour #viewer .spatial-dock.is-collapsed {

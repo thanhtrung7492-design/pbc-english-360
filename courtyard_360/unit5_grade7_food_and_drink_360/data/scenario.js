@@ -88,7 +88,7 @@ window.__SCENARIO__ = {
     "time": "2 phút + 30 giây",
     "heading": "Một lượt mua, một lượt bán",
     "instruction": "Đóng vai trong 1 phút, sau đó đổi vai thêm 1 phút. Dùng bảng giá của quầy và chọn một trong hai thẻ tình huống giả định bên dưới. Sau 2 phút, dùng 30 giây để sửa cách gọi đơn vị hoặc cách hỏi giá và nói lại.",
-    "model": "How much is a bowl of beef noodle soup? — It’s 35,000 dong. How many bottles of water would you like? — One, please.",
+    "model": "How much is a bowl of beef noodle soup? — It’s thirty-five thousand dong. How many bottles of water would you like? — One, please.",
     "roles": [
       {
         "name": "A · Customer",

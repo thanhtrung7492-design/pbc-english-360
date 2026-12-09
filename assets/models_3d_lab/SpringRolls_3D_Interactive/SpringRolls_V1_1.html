@@ -36,7 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(355px,.84fr);max
 .panel{background:var(--paper);padding:clamp(22px,3.5vh,38px) clamp(22px,2.8vw,50px) 22px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #d4d5c7;min-width:0}.kicker{margin:0 0 6px;font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}h1{font-family:"Bricolage Grotesque","Segoe UI",Arial,sans-serif;font-size:clamp(40px,4.2vw,75px);letter-spacing:-.065em;line-height:1;margin:0;color:var(--ink);font-weight:775}.sub{margin:9px 0 16px;color:#596051;font-size:14px}.sub b{color:var(--ink)}.sectionbar{display:flex;align-items:center;justify-content:space-between;min-height:38px}.sectionbar h2{margin:0;font-size:15px;font-weight:750}.step-tools{gap:2px}.step-tools .icon{min-width:31px;width:31px;height:32px}.count{font:600 12px "Segoe UI",sans-serif;color:#55634f;margin-left:6px}.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.step{margin:0;border-bottom:1px solid var(--line)}.step button{width:100%;display:grid;grid-template-columns:60px minmax(0,1fr) 24px;gap:11px;text-align:left;align-items:center;padding:4px 7px 4px 1px;border-radius:6px;min-height:49px}.step button:hover:not(:disabled),.step button.selected{background:color-mix(in srgb,var(--wash),var(--paper) 48%)}.step button:disabled{color:#6e7466}.step button:disabled img{opacity:.67}.step img{width:59px;height:42px;display:block;object-fit:contain}.step strong,.step small{display:block}.step strong{font-size:14px;line-height:1.28}.step small{font-size:12px;color:#5f6256;margin-top:1px}.mark{width:23px;height:23px;border:1px solid #cdcfbf;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:12px;color:var(--accent)}.step .next .mark,.step .selected .mark{background:var(--accent);color:white;border-color:var(--accent)}.lesson{margin-top:15px;border-left:3px solid var(--accent);padding:1px 0 2px 13px}.lesson-id{color:var(--accent);font-size:11px;letter-spacing:.095em;text-transform:uppercase;font-weight:750}.english{margin:4px 0;font-size:clamp(16px,1.24vw,22px);font-weight:710;line-height:1.29;letter-spacing:-.012em;color:var(--ink)}.vietnamese{font-size:13px;line-height:1.42;margin:0;color:#555e50}.audio-controls{margin-top:9px;flex-wrap:wrap;gap:5px}.small-button,.rate{border:1px solid var(--line);border-radius:18px;background:#fffef9;font-size:12px;font-weight:630;min-height:33px;padding:4px 10px}.small-button svg{width:15px;height:15px}.rate{padding:3px 6px}.action{margin-top:14px;min-height:41px;border-radius:9px;background:var(--ink);color:white;width:100%;font-weight:680}.action:hover{filter:brightness(1.13)}.msg{font-size:12px;margin:4px 0 0;color:#53634f}.msg:empty{display:none}footer{padding:12px 16px;text-align:center;border-top:1px solid var(--line);font-size:12px;color:#5c6255;background:#fcfbf7}
 @media(min-width:1550px){.step button{min-height:58px}.step img{height:48px;width:68px}.step button{grid-template-columns:70px 1fr 24px}}
 @media(max-width:1050px){main{grid-template-columns:minmax(0,1.26fr) minmax(325px,.85fr)}.hint{max-width:120px}.panel{padding:22px}.viewtools{gap:0}}
-@media(max-width:760px){.top{height:55px;padding:0 14px}.brand{font-size:19px}.stamp{height:31px;width:31px}.course{display:none}.sound{padding:6px 10px}.toptools .icon{width:34px;min-width:34px}.studio{min-height:0;height:clamp(350px,56svh,510px)}main{display:flex;flex-direction:column;min-height:0}.view-top{top:11px;left:12px}.modes button{padding:6px 10px;font-size:12px}.view-bottom{bottom:11px;left:13px;right:12px}.hint{max-width:125px;font-size:10px;line-height:1.28;margin-bottom:3px}.viewtools .icon{width:32px;min-width:32px;height:33px}.panel{border-left:0;border-top:1px solid var(--line);padding:22px max(18px,5vw) 24px}.sub{margin:7px 0 10px}h1{font-size:43px}.step button{grid-template-columns:55px minmax(0,1fr) 27px;min-height:52px}.step img{width:55px}.lesson{margin-top:14px}.small-button,.rate{min-height:37px}.action{min-height:44px}footer{font-size:11px}}
+@media(max-width:760px){.top{height:55px;padding:0 14px}.brand{font-size:19px}.stamp{height:31px;width:31px}.course{display:none}.sound{padding:6px 10px}.toptools .icon{width:34px;min-width:34px}.studio{min-height:0;height:clamp(350px,56svh,510px)}main{display:flex;flex-direction:column;min-height:0}.view-top{top:11px;left:12px}.modes button{padding:6px 10px;font-size:12px}.view-bottom{bottom:11px;left:13px;right:12px}.hint{max-width:125px;font-size:max(10px, var(--lesson-type-floor, 0px));line-height:1.28;margin-bottom:3px}.viewtools .icon{width:32px;min-width:32px;height:33px}.panel{border-left:0;border-top:1px solid var(--line);padding:22px max(18px,5vw) 24px}.sub{margin:7px 0 10px}h1{font-size:43px}.step button{grid-template-columns:55px minmax(0,1fr) 27px;min-height:52px}.step img{width:55px}.lesson{margin-top:14px}.small-button,.rate{min-height:37px}.action{min-height:44px}footer{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .top-start{display:flex;align-items:center;gap:clamp(12px,1.8vw,28px);min-width:0}#leave{height:42px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:10px;background:#284b39;color:#fffdf5;text-decoration:none;font-size:14px;font-weight:720;white-space:nowrap}#leave:hover{background:#173b29}#leave:focus-visible{outline:3px solid #ba762e;outline-offset:3px}#leave svg{width:17px;height:17px}.sub{margin-top:.12em}@media(max-width:580px){.top-start{gap:10px}.top-start .course{display:none}#leave{height:40px;padding:0 10px;font-size:13px}.top{gap:6px}.top-start .stamp{display:none}}@media(max-width:345px){.top{padding:0 8px}.top-start{gap:6px}.brand{font-size:16px}}</style><style id="v55-controls">
 /* V5.5 — bilingual controls for the recipe viewer */
@@ -93,7 +93,7 @@ body .steps .step img, body #entries button.row img { display:block; width:64px;
 body .steps .step button>span:not(.mark), body #entries button.row .names { display:block; flex:none; text-align:center; line-height:1.22; }
 body .steps .step button strong, body #entries button.row .names [lang=en] { display:block; padding:0; font:650 13px/1.18 system-ui,sans-serif; color:inherit; }
 body .steps .step button small, body #entries button.row .names [lang=vi] { display:block; margin:2px 0 0; font:450 12px/1.16 system-ui,sans-serif; color:inherit; }
-body #entries button.row .mark, body .steps .step button .mark { display:grid; position:absolute; inset:4px 4px auto auto; place-items:center; width:17px; height:17px; font:600 10px/1 system-ui,sans-serif; }
+body #entries button.row .mark, body .steps .step button .mark { display:grid; position:absolute; inset:4px 4px auto auto; place-items:center; width:17px; height:17px; font:600 max(10px, var(--lesson-type-floor, 0px))/1 system-ui,sans-serif; }
 body #entries button.row .mark svg { width:12px; height:12px; }
 body :is(#loadVoice,#replayVoice,#voiceLoad,#replay.small-button) { border-radius:10px; }
 body .audio-controls { justify-content:flex-start; gap:8px; align-items:center; }
@@ -163,6 +163,19 @@ footer .credit-school, footer .credit-teacher {white-space:nowrap}
     display:block; text-align:center; letter-spacing:normal;
     font-size:min(1em,3.26vw); line-height:1.35;
   }
+}
+</style>
+<style>
+@media (max-width: 860px), (pointer: coarse) {
+  :root { --lesson-type-floor: 11px; }
+  button, summary, select, input:is([type="range"], [type="checkbox"]), label[for], a[href] {
+    box-sizing: border-box;
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+
+  a#leave, label[for="motion-range"] { display: inline-flex; align-items: center; }
+  .camera-tools { flex-wrap: wrap; }
 }
 </style>
 </head><body>
@@ -657,6 +670,49 @@ function captureDetail(target,eye,width=1440,height=960,fov=27){
     renderer.render(world,cam);return canvas.toDataURL('image/png');
   }finally{world.background=bg;renderer.setClearColor(clear,alpha);renderer.setPixelRatio(oldRatio);renderer.setSize(stageW,stageH,false);renderFrame()}
 }
+/* SHA-256 for bundled lesson assets. Plain HTTP on a school LAN has no SubtleCrypto. */
+async function lessonSha256(buffer) {
+  if (globalThis.crypto?.subtle) {
+    const result = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(result), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const constants = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const hash = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const input = new Uint8Array(buffer);
+  const data = new Uint8Array(Math.ceil((input.length + 9) / 64) * 64);
+  data.set(input);
+  data[input.length] = 0x80;
+  const words = new DataView(data.buffer);
+  words.setUint32(data.length - 8, Math.floor(input.length / 0x20000000));
+  words.setUint32(data.length - 4, input.length * 8);
+  const w = new Uint32Array(64);
+  const rotate = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let offset = 0; offset < data.length; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = words.getUint32(offset + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i-15], y = w[i-2];
+      w[i] = w[i-16] + (rotate(x,7) ^ rotate(x,18) ^ (x >>> 3)) + w[i-7] + (rotate(y,17) ^ rotate(y,19) ^ (y >>> 10));
+    }
+    let [a,b,c,d,e,f,g,h] = hash;
+    for (let i = 0; i < 64; i++) {
+      const t1 = h + (rotate(e,6) ^ rotate(e,11) ^ rotate(e,25)) + ((e & f) ^ (~e & g)) + constants[i] + w[i];
+      const t2 = (rotate(a,2) ^ rotate(a,13) ^ rotate(a,22)) + ((a & b) ^ (a & c) ^ (b & c));
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    const block = [a,b,c,d,e,f,g,h];
+    for (let i = 0; i < 8; i++) hash[i] += block[i];
+  }
+  return Array.from(hash, x => x.toString(16).padStart(8, '0')).join('');
+}
 async function launch(){
   const got=await Promise.all(D.libs.map(gunzip)),decode=x=>new TextDecoder().decode(x);
   const core=modURL(decode(got[0])),main=modURL(decode(got[1]).replaceAll('./three.core.min.js',core));
@@ -667,7 +723,7 @@ async function launch(){
   [paperColor,paperHeight]=await Promise.all([loadMap(D.paper.color,'jpeg'),loadMap(D.paper.relief,'png')]);
   for(const map of [paperColor,paperHeight]){map.wrapS=map.wrapT=T.RepeatWrapping;map.flipY=false;map.anisotropy=4}paperColor.colorSpace=T.SRGBColorSpace;
   const raw=restoreModel(bytes);
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),n=>n.toString(16).padStart(2,'0')).join('');
+  const digest=await lessonSha256(raw);
   if(digest!==D.hash)throw Error('Geometry checksum mismatch');
   const asset=await new Promise((ok,fail)=>new addons.GLTFLoader().parse(raw,'',ok,fail));
   for(const u of allUrls)URL.revokeObjectURL(u);

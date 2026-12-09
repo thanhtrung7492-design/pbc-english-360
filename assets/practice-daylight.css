@@ -1,7 +1,7 @@
 .practice,.practice[data-mode="projector"] {--bg:#f6f7f2;--ink:#172e26;--muted:#496054;--border:#cbd5c7;--surface:#fffef8;--surface-solid:#fffef8;--surface-alt:#eff3e9;--accent:#0e4d3a;--accent-soft:#e3ecdf;--ok:#155936;--err:#933329;background:var(--bg);color:var(--ink)}
 .practice .lab-home{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;text-decoration:none;color:var(--forest)}
 .practice-layout{max-width:1480px;margin:auto;padding:clamp(38px,6vw,88px) clamp(20px,5.5vw,80px);display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.35fr);gap:clamp(30px,5vw,82px);align-items:start}
-.practice-intro,.practice-work{min-width:0}.practice-intro .overline{font-size:10px;color:var(--forest)}
+.practice-intro,.practice-work{min-width:0}.practice-intro .overline{font-size:max(10px, var(--lesson-type-floor, 0px));color:var(--forest)}
 .practice-intro h1{font:500 clamp(46px,5vw,77px)/1.02 var(--display);letter-spacing:-.055em;color:var(--forest);margin:15px 0}
 .practice-intro h1 .bi>.en-line{font:inherit;letter-spacing:inherit}.practice-intro h1 .vi-line{font:500 16px/1.5 var(--sans);letter-spacing:0;color:#45624e;margin-top:9px}
 .practice-intro .sub{font-size:16px;line-height:1.5;color:var(--ink);max-width:330px;margin:0 0 18px}.practice-intro .sub .vi-line{display:block;font-size:13px;color:var(--muted)}
@@ -26,6 +26,6 @@
 .practice .feedback{color:var(--ink);background:#eff3e8}.practice .teacher-credit{padding-top:18px;margin:0}
 .practice .stage-flip {animation:practice-question .3s var(--ease)}@keyframes practice-question{from{opacity:.8;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:880px){.practice-layout{grid-template-columns:minmax(225px,.65fr) minmax(0,1fr);gap:22px;padding-inline:22px}.practice .opts{grid-template-columns:1fr}}
-@media(max-width:680px){.practice .lab-home{display:none}.practice-layout{grid-template-columns:1fr;padding:27px 15px 34px;gap:14px}.practice-intro h1{font-size:40px;margin:6px 0}.practice-intro h1 .vi-line{font-size:13px;margin:0}.practice-intro .sub{margin:0;font-size:14px}.practice-intro .sub .vi-line{font-size:12px}.practice .grade-switch{margin:12px 0 0}.lab-figure{display:none}.practice .hud{margin-bottom:10px}.practice .stat-k{font-size:10px}.practice .stat-v{font-size:18px}.practice .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.practice #stage-card{padding:16px}.practice .q-prompt{font-size:21px}.practice .opt-btn{padding:9px}}
+@media(max-width:680px){.practice .lab-home{display:none}.practice-layout{grid-template-columns:1fr;padding:27px 15px 34px;gap:14px}.practice-intro h1{font-size:40px;margin:6px 0}.practice-intro h1 .vi-line{font-size:13px;margin:0}.practice-intro .sub{margin:0;font-size:14px}.practice-intro .sub .vi-line{font-size:12px}.practice .grade-switch{margin:12px 0 0}.lab-figure{display:none}.practice .hud{margin-bottom:10px}.practice .stat-k{font-size:max(10px, var(--lesson-type-floor, 0px))}.practice .stat-v{font-size:18px}.practice .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.practice #stage-card{padding:16px}.practice .q-prompt{font-size:21px}.practice .opt-btn{padding:9px}}
 .practice[data-mode="projector"] :is(.opt-btn,.q-prompt,.context-box,.feedback,.btn){font-size:24px}
 .practice[data-mode="projector"] .stat-v {font-size:28px}

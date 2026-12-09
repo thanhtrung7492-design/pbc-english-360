@@ -1,0 +1,15 @@
+@media (max-width: 860px), (pointer: coarse) {
+  :root { --lesson-type-floor: 11px; }
+  button, summary, select, input:is([type="range"], [type="checkbox"]), label[for], a[href] {
+    box-sizing: border-box;
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+
+  .portal-nav a, a.lab-home, a.school-brand, a.g9-tour-pottery-chip, .film52-local label[for] {
+    align-items: center;
+  }
+  .portal-nav a, a.lab-home { display: inline-flex; }
+  .film52-controls, .media-transport { flex-wrap: wrap; }
+  .rate52 button, .review-index { flex-shrink: 0; }
+}

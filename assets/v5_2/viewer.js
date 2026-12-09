@@ -958,7 +958,11 @@
       size();resetView(scenes.lesson);sceneUI();makePins();epoch=performance.now();
       autoButton.disabled=false;
       sync25D();request();
-      if(stIdx>=0&&stIdx<stops.length)window.CourtyardLesson?.open(stIdx,true);
+      if(stIdx>=0&&stIdx<stops.length){
+        const enterStation=()=>window.CourtyardLesson.open(stIdx,true);
+        if(window.CourtyardLesson)enterStation();
+        else window.addEventListener('courtyard:lesson-ready',enterStation,{once:true});
+      }
     }else{
       size();resetView(scenes.campus);sceneUI();makePins();epoch=performance.now();
       autoButton.disabled=false;

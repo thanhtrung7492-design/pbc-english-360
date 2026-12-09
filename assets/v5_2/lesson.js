@@ -315,7 +315,9 @@
         window.Pano25D?.greetStation(data.grade,i);
       }
     }
-    window.CourtyardLesson={open};progress();
+    window.CourtyardLesson={open};
+  window.dispatchEvent(new Event('courtyard:lesson-ready'));
+  progress();
     const dialog=$('helpDialog'),proj=$('projectorBtn'),mute=$('muteBtn');
     $('help').onclick=()=>dialog.showModal();$('closeHelp').onclick=()=>dialog.close();
     proj.onclick=()=>{const v=document.body.classList.toggle('projector');proj.setAttribute('aria-pressed',String(v));};

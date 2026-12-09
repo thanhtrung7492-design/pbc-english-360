@@ -118,7 +118,7 @@ html[data-release="5.2"] :is(#activity,#home-counter) .food52 .listen52 .bi>.vi-
 :is(#stage-card,#activity) .review-index:is([data-status="correct"],[data-status="review"])::after{
  position:absolute;display:grid;place-items:center;right:-3px;top:-4px;box-sizing:border-box;
  width:15px;height:15px;background:#14705d;color:white;border-radius:50%;border:1px solid white;
- content:"✓";font:800 10px/1 "Segoe UI",sans-serif
+ content:"✓";font:800 max(10px, var(--lesson-type-floor, 0px))/1 "Segoe UI",sans-serif
 }
 :is(#stage-card,#activity) .review-index[data-status="review"]::after{content:"!";background:#9c511e}
 :is(#stage-card,#activity) .review-actions{display:flex;align-items:stretch;justify-content:flex-end;gap:12px;flex-wrap:nowrap;margin-top:16px}

@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .brand-seal {display:grid;place-items:center;width:42px;height:42px;background:var(--forest);color:#fff9df;border-radius:50%}
 .brand-seal .ui-icon {width:24px;height:24px}
 .school-brand strong {display:block;color:var(--forest);font:650 21px/1.12 var(--sans);letter-spacing:-.04em}
-.school-brand small {display:block;font:600 9px/1.25 var(--sans);text-transform:uppercase;letter-spacing:.15em;color:#556859;margin-top:5px}
+.school-brand small {display:block;font:600 max(9px, var(--lesson-type-floor, 0px))/1.25 var(--sans);text-transform:uppercase;letter-spacing:.15em;color:#556859;margin-top:5px}
 .header-actions {display:flex;align-items:center;gap:12px}
 .ui-button,.options summary {min-height:44px;min-width:44px;background:transparent;color:var(--forest);border:1px solid #cdd5c9;border-radius:50%;display:inline-grid;place-items:center;text-decoration:none;font-size:12px;font-weight:650}
 #vi-toggle.ui-button {padding:0 9px;border-radius:32px}
@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 body:is(.projector,[data-mode="projector"]) {--primary-text:var(--ink);--support-text:#3d5546;--deep-teal:var(--forest)}
 html[data-effects="still"] *,html[data-effects="still"] *::before,html[data-effects="still"] *::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){html {scroll-behavior:auto} *,*::before,*::after {animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:0s!important}}
-@media(max-width:660px){.school-header{min-height:66px;padding:7px 14px;gap:9px}.school-brand{gap:8px}.brand-seal{width:34px;height:34px}.brand-seal .ui-icon{width:20px;height:20px}.school-brand strong{font-size:16px}.school-brand small{font-size:7.5px}.header-actions{gap:5px}.ui-button,.options summary{min-width:40px;min-height:42px}.options-sheet{width:min(295px,calc(100vw - 28px))}}
+@media(max-width:660px){.school-header{min-height:66px;padding:7px 14px;gap:9px}.school-brand{gap:8px}.brand-seal{width:34px;height:34px}.brand-seal .ui-icon{width:20px;height:20px}.school-brand strong{font-size:16px}.school-brand small{font-size:max(7.5px, var(--lesson-type-floor, 0px))}.header-actions{gap:5px}.ui-button,.options summary{min-width:40px;min-height:42px}.options-sheet{width:min(295px,calc(100vw - 28px))}}
 
 .portal .school-header,.practice .school-header {position:sticky;top:0;z-index:12}
 html:has(.portal),html:has(.practice) {scroll-padding-top:84px}

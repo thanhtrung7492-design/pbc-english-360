@@ -29,7 +29,7 @@ header{min-height:61px;border-bottom:1px solid #355261;background:#0a2330cf;padd
 .seal{position:relative;width:27px;height:27px;border-radius:8px;background:#e7a075;display:inline-block;margin-right:3px;font-size:0}
 .seal::before{content:"";position:absolute;left:6px;bottom:5px;width:15px;height:12px;border-radius:35% 35% 50% 50%;background:#562e26}
 .seal::after{content:"";position:absolute;top:5px;left:9px;width:9px;height:5px;background:#562e26;border-top:2px solid #784437}
-.course,.place,.eyebrow,.stage-heading small{font-size:10px;font-weight:730;letter-spacing:.13em;line-height:1.6}
+.course,.place,.eyebrow,.stage-heading small{font-size:max(10px, var(--lesson-type-floor, 0px));font-weight:730;letter-spacing:.13em;line-height:1.6}
 .course{color:#c1d5d9;white-space:nowrap}.course b{margin:0 .45em;color:var(--clay)}
 main{width:min(100%,1472px);margin:auto;padding:0 clamp(20px,4vw,64px)}
 .mast{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 0 21px}
@@ -43,7 +43,7 @@ h1 .title-clay{color:var(--clay);font-weight:630}
 .display,.process{min-width:0}.gallery,.process,.lesson,#reflection{border:1px solid #365563;box-shadow:0 14px 30px -18px #001216d9,0 2px 7px #04131c4d}
 .gallery,.process,#reflection{background:linear-gradient(140deg,#173a4a,#102d3e 66%);border-radius:16px}.gallery{overflow:hidden}
 .stage-bar{min-height:69px;padding:11px 17px;justify-content:space-between;gap:12px;background:linear-gradient(95deg,#1c4052,#123242);border-bottom:1px solid #294652}
-.stage-heading{min-width:0}.stage-heading small{display:block;color:var(--aqua);font-size:9px}.stage-heading h2{font-size:clamp(18px,1.6vw,24px);line-height:1.28;font-weight:680;letter-spacing:-.018em}
+.stage-heading{min-width:0}.stage-heading small{display:block;color:var(--aqua);font-size:max(9px, var(--lesson-type-floor, 0px))}.stage-heading h2{font-size:clamp(18px,1.6vw,24px);line-height:1.28;font-weight:680;letter-spacing:-.018em}
 #tour{flex:0 0 auto;min-height:42px;padding:6px 15px;border:1px solid #ffda94;color:#312610;background:#ffcc7d;font-size:14px;font-weight:740;box-shadow:0 3px 12px #09171840}
 #tour::before{content:"▶";display:inline-block;font-family:"Segoe UI Symbol","Segoe UI",sans-serif;margin-right:8px;font-size:13px}
 #tour:hover{background:#ffdb9e}#tour[aria-pressed=true]{background:#a8e2cf;color:#0a332e;border-color:#ceffeb}#tour[aria-pressed=true]::before{content:"■"}
@@ -51,10 +51,10 @@ h1 .title-clay{color:var(--clay);font-weight:630}
 .stage:fullscreen{height:100%;width:100%;border-radius:0}.stage canvas,.stage #poster{position:absolute;inset:0;width:100%;height:100%}.stage #poster{object-fit:contain;pointer-events:none}.stage canvas{touch-action:none;cursor:grab;outline-offset:-4px}.stage canvas:active{cursor:grabbing}
 .camera-tools{position:absolute;right:10px;bottom:10px;gap:3px;padding:3px;background:#143442eb;border:1px solid #54737a;border-radius:10px;box-shadow:0 3px 10px #09282f22}
 .camera-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:49px;height:36px;padding:2px 5px;border:1px solid transparent;border-radius:6px;background:transparent;color:#f1f7f4}
-.camera-tools button span{font-size:16px;line-height:1}.camera-tools button small{white-space:nowrap;font-size:9px;font-weight:600;line-height:1.4}.camera-tools button[aria-pressed=true]{color:#15332c;background:#a7d9c9}.stage-hint{position:absolute;bottom:21px;left:14px;font-size:11px;font-weight:650;color:#264852;pointer-events:none}
+.camera-tools button span{font-size:16px;line-height:1}.camera-tools button small{white-space:nowrap;font-size:max(9px, var(--lesson-type-floor, 0px));font-weight:600;line-height:1.4}.camera-tools button[aria-pressed=true]{color:#15332c;background:#a7d9c9}.stage-hint{position:absolute;bottom:21px;left:14px;font-size:11px;font-weight:650;color:#264852;pointer-events:none}
 #anchor{position:absolute;z-index:2;max-width:48%;pointer-events:none;background:#173948f2;border-left:3px solid #f1ae80;border-radius:5px;color:#fff5e8;font-weight:600;font-size:11px;padding:4px 8px;box-shadow:0 3px 8px #19363d30}
 .motion-strip{gap:12px;min-height:45px;padding:6px 13px;border-top:1px solid var(--line);background:#163646}.motion-strip button{font-size:12px;padding:4px 8px;color:var(--aqua);white-space:nowrap}.motion-strip label{font-size:11px;color:var(--muted);white-space:nowrap}.motion-strip input{accent-color:var(--gold);min-width:50px;flex:1}.motion-strip output{font-size:11px;font-variant-numeric:tabular-nums;min-width:31px;text-align:right;color:var(--ink)}
-.lesson{display:grid;gap:9px;min-height:114px;margin-top:12px;padding:14px 18px 15px;border-radius:13px;background:linear-gradient(115deg,#1c3c4b,#153240)}.lesson .eyebrow{font-size:9px}.lesson-copy{padding-left:11px;border-left:3px solid #df9674}#english{font-weight:660;font-size:clamp(17px,1.44vw,22px);line-height:1.42;letter-spacing:-.016em}#vietnamese{font-size:13px;color:#c4d5d6}
+.lesson{display:grid;gap:9px;min-height:114px;margin-top:12px;padding:14px 18px 15px;border-radius:13px;background:linear-gradient(115deg,#1c3c4b,#153240)}.lesson .eyebrow{font-size:max(9px, var(--lesson-type-floor, 0px))}.lesson-copy{padding-left:11px;border-left:3px solid #df9674}#english{font-weight:660;font-size:clamp(17px,1.44vw,22px);line-height:1.42;letter-spacing:-.016em}#vietnamese{font-size:13px;color:#c4d5d6}
 .lesson-actions,.edit-controls{flex-wrap:wrap;gap:7px}.lesson-actions button,.edit-controls button,#read-reflect{font-size:12px;padding:5px 9px;line-height:1.5;color:#d0e0e2}.lesson-actions button:disabled,.edit-controls button:disabled{color:#92abb1}
 .process{padding:18px 18px 13px}.section-top{justify-content:space-between;gap:7px;margin-bottom:12px}.section-top h2,#reflect-title{font-size:clamp(22px,1.9vw,30px);font-weight:700;line-height:1.35;letter-spacing:-.032em}#progress{white-space:nowrap;font-size:11px;color:#afd0d0;font-weight:650}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;border-radius:10px;background:#0a2534;border:1px solid #365665}.modes button{background:transparent;border:1px solid transparent;color:#b8cdd0;font-size:13px;min-height:36px}.modes button[aria-pressed=true]{color:#eef8f5;border-color:#476974;background:#2a4c59}
@@ -65,12 +65,12 @@ footer{margin:10px auto 0;text-align:center;padding:12px 16px 12px;border-top:1p
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:910px){.workspace{grid-template-columns:minmax(0,1.23fr) minmax(290px,1fr)}.process{padding:13px 12px}.row{grid-template-columns:40px minmax(0,1fr) 18px;gap:7px}.row img{width:40px;height:41px}.stage-hint{bottom:60px}}
 @media(max-width:700px){
-  header{min-height:47px;padding:7px 12px}.course{font-size:8px;letter-spacing:.06em}.wordmark{padding-left:8px;margin-left:8px;font-size:12px;gap:3px}.seal{width:23px;height:24px;margin-right:1px}.seal::before{left:4px}.seal::after{left:7px}.wordmark .locale{display:none}#leave{font-size:11px;padding:4px 8px}main{padding:0 12px}
-  .mast{display:block;padding:13px 0 12px}.place{font-size:9px}h1{font-size:clamp(35px,9.2vw,47px);line-height:1.3}.mast-actions{padding:0;margin-top:7px;gap:6px}.mast-actions button,.rate{font-size:11px;min-height:32px;padding:4px 8px}.rate{gap:3px}select{font-size:11px}
-  .workspace{display:block}.gallery,.process{border-radius:12px}.stage-bar{padding:8px 10px;min-height:55px;gap:6px}.stage-heading small{font-size:8px}.stage-heading h2{font-size:17px}#tour{min-height:36px;padding:5px 9px;font-size:12px}#tour::before{font-size:11px;margin-right:5px}.stage{height:clamp(238px,32.8svh,350px)}
-  .camera-tools{right:6px;bottom:6px;padding:2px;gap:1px}.camera-tools button{min-width:40px;height:32px;padding:2px 3px}.camera-tools button span{font-size:14px}.camera-tools button small{font-size:8px}.stage-hint{bottom:auto;top:7px;left:9px;font-size:9px}.motion-strip{gap:7px;padding:5px 7px}.motion-strip label{font-size:10px}.motion-strip button{font-size:10px}.motion-strip output{min-width:27px}#anchor{font-size:10px}
+  header{min-height:47px;padding:7px 12px}.course{font-size:max(8px, var(--lesson-type-floor, 0px));letter-spacing:.06em;white-space:normal;min-width:0;text-align:right;text-wrap:balance}.wordmark{padding-left:8px;margin-left:8px;font-size:12px;gap:3px}.seal{width:23px;height:24px;margin-right:1px}.seal::before{left:4px}.seal::after{left:7px}.wordmark .locale{display:none}#leave{font-size:11px;padding:4px 8px}main{padding:0 12px}
+  .mast{display:block;padding:13px 0 12px}.place{font-size:max(9px, var(--lesson-type-floor, 0px))}h1{font-size:clamp(35px,9.2vw,47px);line-height:1.3}.mast-actions{padding:0;margin-top:7px;gap:6px}.mast-actions button,.rate{font-size:11px;min-height:32px;padding:4px 8px}.rate{gap:3px}select{font-size:11px}
+  .workspace{display:block}.gallery,.process{border-radius:12px}.stage-bar{padding:8px 10px;min-height:55px;gap:6px}.stage-heading small{font-size:max(8px, var(--lesson-type-floor, 0px))}.stage-heading h2{font-size:17px}#tour{min-height:36px;padding:5px 9px;font-size:12px}#tour::before{font-size:11px;margin-right:5px}.stage{height:clamp(238px,32.8svh,350px)}
+  .camera-tools{right:6px;bottom:6px;padding:2px;gap:1px}.camera-tools button{min-width:40px;height:32px;padding:2px 3px}.camera-tools button span{font-size:14px}.camera-tools button small{font-size:max(8px, var(--lesson-type-floor, 0px))}.stage-hint{bottom:auto;top:7px;left:9px;font-size:max(9px, var(--lesson-type-floor, 0px))}.motion-strip{gap:7px;padding:5px 7px}.motion-strip label{font-size:max(10px, var(--lesson-type-floor, 0px))}.motion-strip button{font-size:max(10px, var(--lesson-type-floor, 0px))}.motion-strip output{min-width:27px}#anchor{font-size:max(10px, var(--lesson-type-floor, 0px))}
   .lesson{margin-top:7px;padding:9px 10px;gap:6px;min-height:0}#english{font-size:16px}#vietnamese{font-size:12px}.lesson-actions button,.edit-controls button{font-size:11px;padding:3px 7px}
-  .process{margin-top:11px;padding:10px 11px 7px}.section-top{margin-bottom:7px}.section-top h2{font-size:22px}.modes button{font-size:12px;min-height:30px}#steps{margin-top:4px}.row{grid-template-columns:39px minmax(0,1fr) 19px;min-height:52px;padding:5px 2px;gap:9px}.row img{width:39px;height:39px}.row-text strong{font-size:13px}.row-text small{font-size:11px}#reflection{display:block;padding:12px}#examples{grid-template-columns:1fr;margin-top:10px}footer{font-size:10px}
+  .process{margin-top:11px;padding:10px 11px 7px}.section-top{margin-bottom:7px}.section-top h2{font-size:22px}.modes button{font-size:12px;min-height:30px}#steps{margin-top:4px}.row{grid-template-columns:39px minmax(0,1fr) 19px;min-height:52px;padding:5px 2px;gap:9px}.row img{width:39px;height:39px}.row-text strong{font-size:13px}.row-text small{font-size:11px}#reflection{display:block;padding:12px}#examples{grid-template-columns:1fr;margin-top:10px}footer{font-size:max(10px, var(--lesson-type-floor, 0px))}
 }
 .stage {container-type:size}
 #poster-frame {position:absolute;pointer-events:none;left:50%;top:50%;width:min(100cqw,121.212cqh);aspect-ratio:640/528;transform:translate(-50%,-50%) var(--poster-view,scale(1))}
@@ -188,7 +188,20 @@ for(const [family,encoded,descriptors] of [["PBC Be Vietnam Pro","d09GMgABAAAAAC
  const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
  document.fonts.add(new FontFace(family,bytes,descriptors));
 }
-</script><meta name="application-version" content="6.2"></head>
+</script><meta name="application-version" content="6.2"><style>
+@media (max-width: 860px), (pointer: coarse) {
+  :root { --lesson-type-floor: 11px; }
+  button, summary, select, input:is([type="range"], [type="checkbox"]), label[for], a[href] {
+    box-sizing: border-box;
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+
+  a#leave, label[for="motion-range"] { display: inline-flex; align-items: center; }
+  .camera-tools { flex-wrap: wrap; }
+}
+</style>
+</head>
 <body>
 <header><div class="topline"><a id="leave" href="#workshop" title="Back · Quay lại">← <span lang="en">Back</span> · Quay lại</a><div class="wordmark"><span class="seal" aria-hidden="true">▥</span> <strong>Xưởng gốm</strong><span class="locale"> / Thanh Hà</span></div></div><span class="course">GLOBAL SUCCESS 9 <b>·</b> UNIT 5</span></header>
 <main id="workshop"><div class="mast"><div><p class="place"><i></i> HỘI AN <span> / </span> ĐÀ NẴNG</p><h1>Thanh Hà <span class="title-clay" lang="en">Pottery</span></h1></div>

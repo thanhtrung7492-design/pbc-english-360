@@ -4,7 +4,7 @@ body.projector, body[data-mode="projector"] { --primary-text: #f8fafc; --support
 .bi > .en-line, .bi > .vi-line { display: block; line-height: 1.32; text-transform: none; }
 .bi > .en-line { font-size: 1em; font-weight: 650; color: inherit; }
 .bi > .vi-line, [lang="vi"] { font-family: "PBC Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; font-variant-ligatures: normal; }
-.bi > .vi-line { font-size: .82em; font-weight: 400; color: var(--support-text); line-height: 1.38; margin-top: .14em; }
+.bi > .vi-line { font-size: max(.82em, var(--lesson-type-floor, 0px)); font-weight: 400; color: var(--support-text); line-height: 1.38; margin-top: .14em; }
 /* Discrete display keeps the outgoing line in place until its fade completes. */
 .bi > .vi-line { opacity:1; transition:opacity .14s ease, display .14s allow-discrete; }
 html[data-vi="off"] .vi-line { display:none !important; opacity:0; }
