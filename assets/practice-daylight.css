@@ -29,3 +29,8 @@
 @media(max-width:680px){.practice .lab-home{display:none}.practice-layout{grid-template-columns:1fr;padding:27px 15px 34px;gap:14px}.practice-intro h1{font-size:40px;margin:6px 0}.practice-intro h1 .vi-line{font-size:13px;margin:0}.practice-intro .sub{margin:0;font-size:14px}.practice-intro .sub .vi-line{font-size:12px}.practice .grade-switch{margin:12px 0 0}.lab-figure{display:none}.practice .hud{margin-bottom:10px}.practice .stat-k{font-size:max(10px, var(--lesson-type-floor, 0px))}.practice .stat-v{font-size:18px}.practice .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.practice #stage-card{padding:16px}.practice .q-prompt{font-size:21px}.practice .opt-btn{padding:9px}}
 .practice[data-mode="projector"] :is(.opt-btn,.q-prompt,.context-box,.feedback,.btn){font-size:24px}
 .practice[data-mode="projector"] .stat-v {font-size:28px}
+
+@media (max-width: 860px), (pointer: coarse) {
+  /* Keep the answer target at its authored size during answer feedback. */
+  .practice #q-opts .opt-btn { min-block-size: 50px !important; }
+}
