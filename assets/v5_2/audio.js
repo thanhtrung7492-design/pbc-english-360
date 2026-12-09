@@ -83,24 +83,18 @@
     document.querySelector('#film52-player [data-rate="0.85"]')?.click();
   });
 
-  function preferred() {
-    try {
-      const voices=window.speechSynthesis.getVoices().filter(v=>v.localService===true);
-      return voices.find(v=>/^en[-_]GB\b/i.test(v.lang)) || voices.find(v=>/^en[-_]US\b/i.test(v.lang)) || voices.find(v=>/^en\b/i.test(v.lang));
-    } catch {return undefined;}
-  }
-  try { window.speechSynthesis?.getVoices(); } catch {}
   const clean = text => String(text).normalize('NFC').replace(/[‘’ʼ]/g,"'").replace(/\s+/g,' ').trim();
-  function localSpeech(text, rate, pitch) {
-    const voice = preferred();
-    if (!voice || !window.SpeechSynthesisUtterance) return null;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.rate = rate;
-    utterance.pitch = pitch;
-    return utterance;
-  }
+  // Keep the station API's 'speech' state for its active-line indicator.
+  // These lines are not time slices of the original classroom recording.
+  const recordedLines = new Map([
+    ["I'm really sorry I forgot the photos.", 'apologise'],
+    ["I'll put the digital copies on the slides now.", 'offer-a-solution'],
+    ["That's okay. Thanks for adding the photos.", 'respond'],
+  ]);
+  const lineSource = words => {
+    const name = recordedLines.get(clean(words));
+    return name && new URL('unit5-v611-en-GB/' + name + '.mp3', audioRoot).href;
+  };
 
   const praise = [
     {text: 'Good job!', pitch: 1.22},
@@ -108,7 +102,7 @@
     {text: 'Well done!', pitch: 1.19},
     {text: 'Excellent!', pitch: 1.26}
   ];
-  let celebration = null, fanfare = null, praiseAudio = null, spoken = null, last = -1;
+  let celebration = null, fanfare = null, praiseAudio = null, last = -1;
 
   function stopPraise() {
     if (celebration) {
@@ -118,10 +112,6 @@
     if (praiseAudio) {
       praiseAudio.onerror = null;
       praiseAudio.pause();
-    }
-    if (spoken) {
-      spoken = null;
-      window.speechSynthesis.cancel();
     }
   }
 
@@ -204,17 +194,7 @@
       apply(media);
       media.play().catch(error => { if (error.name !== 'AbortError') fallback(); });
     }
-    function speakPraise() {
-      const utterance = localSpeech(phrase.text, pace, phrase.pitch);
-      if (!utterance) return;
-      spoken = utterance;
-      utterance.onend = utterance.onerror = () => {
-        if (spoken === utterance) spoken = null;
-      };
-      try { window.speechSynthesis.speak(utterance); }
-      catch { spoken = null; }
-    }
-    useSource(new URL('praise/' + name + '.mp3', audioRoot).href, () => useSource(clip(name), speakPraise));
+    useSource(new URL('praise/' + name + '.mp3', audioRoot).href, () => useSource(clip(name), () => {}));
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPraise(); });
@@ -222,51 +202,43 @@
   window.addEventListener('courtyard:mute', () => { if (window.__courtyardMuted) stopPraise(); });
 
   function controller(media,state) {
-    let generation=0,utterance=null,kind='idle',gap=0;
+    let generation=0,kind='idle';
     apply(media);
     media.addEventListener('loadedmetadata',()=>apply(media));
     function signal(name,detail=''){kind=name;state(name,detail);}
     function stop(){
-      generation++;clearTimeout(gap);
+      generation++;
       media.onplaying=media.onended=media.onerror=null;media.pause();
-      if(utterance){utterance=null;try{window.speechSynthesis?.cancel();}catch{}}
+      if(media.classList.contains('station-line-audio') && !document.querySelector('#activity[open]'))media.remove();
       signal('idle');
     }
     function play(words,urls=[]) {
       stopPraise();stop();
       const ticket=generation;
       const turns=(Array.isArray(words)?words:[words]).map(clean).filter(Boolean);
-      const parts=turns.flatMap(turn=>turn.split(/(?<=[.!?])\s+(?=[A-Z])/u));
-      const choices=urls.filter(Boolean),live=()=>ticket===generation;
-      // One utterance per turn. Start the next only after the local voice finishes the previous turn.
-      function say(i) {
-        if(!live())return;
-        if(i===parts.length){signal('ended');return;}
-        const sentence=parts[i];
-        const pitch=/\?$/.test(sentence)?1.12:/!$/.test(sentence)?1.18:1.02;
-        const u=localSpeech(sentence,pace,pitch);
-        if(!u){signal('error','No local English voice.');return;}
-        utterance=u;
-        u.onstart=()=>{if(live() && utterance===u)signal('speech',u.lang);};
-        u.onend=()=>{
-          if(!live() || utterance!==u)return;
-          utterance=null;
-          if(i+1<parts.length)gap=setTimeout(()=>say(i+1),/[?!]$/.test(sentence)?355:245);
-          else signal('ended');
-        };
-        u.onerror=e=>{if(live() && utterance===u){utterance=null;signal('error',e.error);}};
-        signal('starting');
-        try{window.speechSynthesis.speak(u);}catch(e){if(live())signal('error',e.message);}
+      const recording = turns.length === 1 ? lineSource(turns[0]) : null;
+      const choices = urls.filter(Boolean);
+      if (recording) {
+        choices.push(recording);
+        // station-player supplies a detached Audio. Attach it so a real 'play'
+        // event cancels any guide still speaking, and reuse it on every tap.
+        const dialog = document.getElementById('activity');
+        if (!media.isConnected && dialog) {
+          media.hidden = true;
+          media.className = 'station-line-audio';
+          dialog.append(media);
+        }
       }
+      const live = () => ticket === generation;
       function attempt(i){
         if(!live())return;
-        if(i===choices.length){say(0);return;}
+        if(i===choices.length){signal('error','Recording unavailable.');return;}
         let tried=false;
         const retry=()=>{if(tried||!live())return;tried=true;attempt(i+1);};
         signal('starting');media.muted=false;
-        media.onplaying=()=>{if(live()&&!tried)signal('media');};
-        media.onended=()=>{if(live()&&!tried)signal('ended');};
-        media.onerror=retry;
+        media.onplaying=()=>{if(live()&&!tried)signal(recording?'speech':'media',recording?'en-GB':'');};
+        media.onended=()=>{if(live()&&!tried&&media.ended)signal('ended');};
+        media.onerror=()=>{if(media.error)retry();};
         try{media.src=choices[i];apply(media);media.play().catch(retry);}catch{retry();}
       }
       attempt(0);

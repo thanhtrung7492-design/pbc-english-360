@@ -1,18 +1,10 @@
 (() => {
   'use strict';
   const asset = new URL('.', document.currentScript.src);
-  const film = new URL('../videos/unit5_roleplay_live_v6_clean_v61a.mp4', asset).href;
-  const poster = new URL('../videos/unit5_roleplay_3d.poster.webp', asset).href;
-  const filmDigest = '1a8fc38ff69f5ca4bd9e4f1c7cb0485b08e4e2f9b88656a74c3592d7893a5f77';
-  // Offline mirror of the UTF-8 JSON sidecar. file:// does not need fetch or a local server.
-  const json = document.createElement('script');
-  json.type = 'application/json';
-  const old = document.getElementById('role52-cues');
-  if (old) old.id = 'role52-rehearsal-template';
-  json.id = 'role52-cues';
-  json.textContent = "{\n  \"version\": 1,\n  \"media\": \"unit5_roleplay_live_v6_clean_v61a.mp4\",\n  \"timebase\": \"media-seconds\",\n  \"languages\": [\n    \"en\",\n    \"vi\"\n  ],\n  \"cues\": [\n    {\n      \"id\": \"order\",\n      \"start\": 0.08,\n      \"end\": 2.24,\n      \"en\": \"How much is a bowl of beef noodle soup?\",\n      \"vi\": \"Một bát phở bò giá bao nhiêu?\",\n      \"focus\": {\n        \"en\": [\n          \"How much\",\n          \"a bowl of beef noodle soup\"\n        ],\n        \"vi\": [\n          \"Một bát phở bò\",\n          \"giá bao nhiêu\"\n        ]\n      }\n    },\n    {\n      \"id\": \"price\",\n      \"start\": 2.46,\n      \"end\": 4.23,\n      \"en\": \"It's 35,000 dong.\",\n      \"vi\": \"Giá là 35.000 đồng.\",\n      \"focus\": {\n        \"en\": [\n          \"35,000 dong\"\n        ],\n        \"vi\": [\n          \"35.000 đồng\"\n        ]\n      }\n    },\n    {\n      \"id\": \"offer\",\n      \"start\": 5.46,\n      \"end\": 7.22,\n      \"en\": \"Would you like some orange juice too?\",\n      \"vi\": \"Bạn có muốn uống thêm chút nước cam không?\",\n      \"focus\": {\n        \"en\": [\n          \"some orange juice\"\n        ],\n        \"vi\": [\n          \"chút nước cam\"\n        ]\n      }\n    }\n  ]\n}\n";
-  document.head.append(json);
-  const {cues} = JSON.parse(json.textContent);
+  // One timed transcript is shared by the main film and the offline player.
+  const {media, cues} = JSON.parse(document.getElementById('role52-cues').textContent);
+  const film = new URL('../videos/' + media, asset).href;
+  const filmDigest = '9d2b4d670af62d10089381eb31258988d55b80715652741058f7b74290d77cf6';
   function el(tag, cls, value) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -21,11 +13,14 @@
   }
   function line(c, lang) {
     const n = el('span', 'film52-line'); n.lang = lang; let from = 0;
-    for (const term of c.focus[lang]) {
+    for (const [index, term] of c.focus[lang].entries()) {
       const at = c[lang].indexOf(term, from);
       if (at < 0) continue;
       n.append(document.createTextNode(c[lang].slice(from, at)));
-      const m = el('mark', 'film52-focus'); m.append(el('strong', '', term)); n.append(m);
+      const m = el('mark', 'film52-focus'); m.append(el('strong', '', term));
+      // Vietnamese follows the meaning even when its word order differs.
+      m.dataset.beat = String(lang === 'vi' && c.id === 'order' ? 1-index : index);
+      n.append(m);
       from = at + term.length;
     }
     n.append(document.createTextNode(c[lang].slice(from)));
@@ -55,7 +50,6 @@
     const limit = PBCListening.segmentEnd(v);
     v.muted = !!window.__courtyardMuted;
     on(window,'courtyard:mute',()=>{v.muted=!!window.__courtyardMuted;});
-    v.poster = poster;
     function applyRate() {
       v.defaultPlaybackRate = rate; v.playbackRate = rate; v.preservesPitch = true;
       if ('webkitPreservesPitch' in v) v.webkitPreservesPitch = true;
@@ -84,6 +78,12 @@
         } else if (v.ended) gap.textContent = 'Hết phim · Chọn Xem lại để luyện nói.';
         else if (v.paused && t < cues[0].start) gap.textContent = 'Nhấn Phát để nghe hội thoại.';
         for (const [j, b] of [...cueList.children].entries()) b.setAttribute('aria-current', i === j ? 'true' : 'false');
+      }
+      if (i >= 0 && cc.value !== 'off') {
+        const beat = cues[i].beats.findIndex(([a,b]) => t >= a && t < b);
+        for (const mark of lines.querySelectorAll('mark[data-beat]')) {
+          mark.classList.toggle('is-current', Number(mark.dataset.beat) === beat);
+        }
       }
       const activeTurn = !v.paused && !v.ended ? cueList.children[i] || null : null;
       if (activeTurn !== speaking) {
@@ -140,7 +140,7 @@
     }
     on(track,'cuechange',refresh);
     on(v,'loadedmetadata',()=>{
-      applyRate();seek.max=String(v.duration);seek.disabled=false;q('.film52-total').textContent=stamp(Math.ceil(v.duration));
+      applyRate();seek.max=String(v.duration);seek.disabled=false;q('.film52-total').textContent=stamp(Math.round(v.duration));
       if(wantTime!==null){const t=wantTime;wantTime=null;jump(t);} transport();
     });
     for(const event of ['timeupdate','seeking','seeked'])on(v,event,refresh);
@@ -150,7 +150,7 @@
     on(document,'visibilitychange',()=>{if(document.hidden)v.pause();});
     function setSource(url,isLesson) {
       limit.clear();v.pause();stopFrames();fault=false;matched=isLesson;wantTime=null;current=-2;
-      v.poster=isLesson?poster:'';track.mode=isLesson?'hidden':'disabled';
+      track.mode=isLesson?'hidden':'disabled';
       for(const b of cueList.children)b.disabled=!isLesson; v.src=url;applyRate();transport();
       tell(isLesson?'':'Đang phát video tự chọn. Phụ đề của bài học chỉ dùng với đúng bản phim.');
     }
@@ -159,7 +159,7 @@
       if(!file)return;
       if(!/\.mp4$/i.test(file.name) && file.type!=='video/mp4'){tell('Vui lòng chọn tệp MP4.');return;}
       const request=++generation; let same=false;
-      if (file.size === 16692744 && globalThis.crypto?.subtle) {
+      if (file.size === 2435821 && globalThis.crypto?.subtle) {
         try {const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());same=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===filmDigest;} catch {}
       }
       if(disposed || request!==generation)return;v.pause();revoke();temp=URL.createObjectURL(file);setSource(temp,same);start(0);

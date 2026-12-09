@@ -248,6 +248,19 @@
     stage.append(guideStage, guideChip);
   }
 
+  // In the supplied point poses the boy extends screen-right, the girl screen-left.
+  // Flip the figure only. Labels, shadows and projected hit boxes stay in place.
+  function faceTarget(node, char, signedDistance) {
+    const natural = char === 'boy' ? 1 : -1;
+    const direction = Math.abs(signedDistance) < 2
+      ? Number(node.dataset.direction || natural) : Math.sign(signedDistance);
+    if (node.dataset.direction === String(direction) && node.dataset.cast === char) return;
+    node.dataset.cast = char;
+    node.dataset.direction = String(direction);
+    node.style.setProperty('--guide-facing', String(direction * natural));
+    node.style.setProperty('--guide-lean', (natural * .8) + 'deg');
+  }
+
   function buildActorsForScene(grade, sceneKey) {
     const spec = CAST[grade]?.[sceneKey] || [];
     const wantedIds = new Set(spec.map(item => sceneKey + ':' + item.id));
@@ -284,7 +297,11 @@
       img.alt = '';
       img.draggable = false;
       img.src = poseSrc(item.char, 'wave');
-      breath.append(img);
+      const turn = document.createElement('span');
+      turn.className = 'npc25d-turn';
+      turn.append(img);
+      breath.append(turn);
+      breath.style.animationDelay = (-.68 * (item.station ?? 1)) + 's';
 
       const bubble = makeBubble(item.en, item.vi);
       btn.append(bubble, shadow, breath);
@@ -294,6 +311,7 @@
       const ratio = charWidth / meta.height;
 
       const setPose = (pointing) => {
+        pointing = Boolean(pointing || btn.dataset.speaking || btn.dataset.tourActive);
         const nextSrc = poseSrc(item.char, pointing ? 'point' : 'wave');
         if (img.dataset.pose !== (pointing ? 'point' : 'wave')) {
           img.dataset.pose = pointing ? 'point' : 'wave';
@@ -393,7 +411,6 @@
   let focused = '', pending = 0, source = null, speechEpoch = 0, startedKey = '';
   const clock = () => performance.now();
   const mediaBusy = () => document.hidden || window.__courtyardMuted ||
-    window.speechSynthesis?.speaking ||
     [...document.querySelectorAll('audio,video')].some(m => m !== player && !m.paused && !m.ended && !m.muted && m.volume > 0);
   function pace(){
     player.defaultPlaybackRate = 0.85;
@@ -421,7 +438,11 @@
     source=null;
     startedKey='';
     delete player.dataset.guideKey;
-    document.querySelectorAll('[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));
+    for (const rec of actorNodes.values()) {
+      if (!rec.el.dataset.speaking) continue;
+      delete rec.el.dataset.speaking;
+      rec.setPose(rec.isHovered() || document.activeElement === rec.el);
+    }
     document.getElementById('viewer')?.removeAttribute('data-guide-speech');
   }
   function say(key,inStation=false){
@@ -448,8 +469,11 @@
         primed=true;
         lastSpoken.set(key,clock());
         document.getElementById('viewer').dataset.guideSpeech=key;
-        for(const {item,el} of actorNodes.values()){
-          if(String(item.station??'yard')===key.split('-')[1])el.dataset.speaking='true';
+        for (const {item,el,setPose} of actorNodes.values()) {
+          if (String(item.station ?? 'yard') === key.split('-')[1]) {
+            el.dataset.speaking = 'true';
+            setPose(true);
+          }
         }
       };
       player.src='data:audio/mpeg;base64,'+speechFiles[key];
@@ -554,10 +578,11 @@
       taken.push(box(px,py,pinWidth,pinHeight));
       el.hidden=actorH<64;
       if(!el.hidden){
-        const ax=stack?clamp(x-actorW/2,left,right-actorW):
+        const ax=stack?clamp(px+pinWidth/2-actorW/2+(onLeft?-1:1)*Math.min(22,actorW*.37),left,right-actorW):
           (onLeft?clamp(footX-actorW/2,left,px-gap-actorW):clamp(footX-actorW/2,px+pinWidth+gap,right-actorW));
         const ay=clamp(footY-actorH,stack?py+pinHeight+gap:above,below-actorH);
         el.style.width=actorW.toFixed(1)+'px';el.style.height=actorH.toFixed(1)+'px';
+        faceTarget(el, item.char, px + pinWidth/2 - (ax + actorW/2));
         place(el,ax,ay);taken.push(box(ax,ay,actorW,actorH));
         const proximity=Math.min(Math.abs(x-w/2),Math.abs(ax+actorW/2-w/2));
         const key=ctx.grade+'-'+(item.station??'yard');
@@ -583,7 +608,25 @@
     // projected character already acts as guide and the Auto button stops it.
     const boardGuide=ctx.guided?.stepKey==='board';
     updateGuideOverlay(boardGuide?ctx:{...ctx,guided:null});
-    if(!boardGuide)guideChip.hidden=true;
+    if (!boardGuide) guideChip.hidden = true;
+    else {
+      const node = guideChip.hidden ? guideStage.querySelector('.guide25d-figure') : guideChip;
+      // In short landscape views the pottery shortcut changes the toolbar width.
+      // Centre the guide in the remaining interval, not at the viewport midpoint.
+      if (node === guideChip && h <= 520 && w > h) {
+        const a = (rect('.scene-caption')?.right ?? base.left) - base.left;
+        const b = (rect('.camera-tools')?.left ?? base.right) - base.left;
+        const width = guideChip.offsetWidth || 44;
+        const room = b - a >= width + 8;
+        const x = room ? (a + b - width) / 2 : w - width - 16;
+        guideChip.style.setProperty('--guide-offset', (w - x - width).toFixed(1) + 'px');
+        guideChip.style.setProperty('--guide-row', room ? '53px' : '112px');
+      }
+      const board = stage.querySelector('.board-caption:not([hidden])')?.getBoundingClientRect();
+      const targetX = board?.width ? board.left + board.width/2 : base.left + w/2;
+      const figure = node.getBoundingClientRect();
+      faceTarget(node, guideCharacter(ctx.grade), targetX - (figure.left + figure.width/2));
+    }
   }
 
   window.Pano25D = Object.freeze({ sync, greetStation, stop:clearVoice });

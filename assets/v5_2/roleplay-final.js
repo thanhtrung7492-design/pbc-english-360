@@ -1,11 +1,12 @@
 (() => {
 'use strict';
-const here=new URL('.',document.currentScript.src),clip=new URL('../videos/unit5_roleplay_live_v6_clean_v61a.mp4',here).href;
-const cues=JSON.parse(document.getElementById('role52-cues').textContent);
+const here=new URL('.',document.currentScript.src);
+const {media,cues}=JSON.parse(document.getElementById('role52-cues').textContent);
+const clip=new URL('../videos/'+media,here).href;
 function mount(parent){
  const box=document.createElement('section');box.className='role52';box.setAttribute('aria-label','Role-play film and rehearsal');
  box.innerHTML='<header><span class="eyebrow52">SPEAKING STUDIO <i></i> 03</span><h3>At the school food fair</h3><p class="vi-line" lang="vi">Gọi món theo cặp tại hội chợ ẩm thực.</p></header><div class="stage52"><video playsinline preload="none" aria-label="Role-play video"></video><span class="stage52-label">ROLE-PLAY CORNER</span><div class="subtitle52" aria-live="off"></div></div><div class="transport52"><button type="button" class="video52-play"></button><div class="video52-pace"></div><label class="lang52">CC <select aria-label="Subtitle language"><option value="both">EN + VI</option><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="off">Off / Tắt</option></select></label></div><input class="seek52" type="range" min="0" max="1" step=".05" value="0" aria-label="Video position" disabled><p class="video52-status" role="status"></p><div class="file52"><button type="button" class="replay52 load52">Load lesson film · Nạp phim bài học</button></div><details class="file52"><summary>Chọn video trên máy</summary><label>Tệp MP4 <input type="file" accept="video/mp4,.mp4" aria-label="Choose a local MP4"></label></details><div class="cue52-head"><h4>Rehearse the dialogue</h4><span lang="vi" class="vi-line">Chọn một lượt lời để luyện theo vai.</span></div><div class="cues52" role="group" aria-label="Dialogue turns"></div>';
- parent.append(box);const q=s=>box.querySelector(s),video=q('video'),stage=q('.stage52'),status=q('.video52-status'),btn=q('.video52-play'),seek=q('.seek52'),cc=q('select'),capt=q('.subtitle52'),rows=q('.cues52');video.poster=new URL('roleplay-poster.svg',here).href;
+ parent.append(box);const q=s=>box.querySelector(s),video=q('video'),stage=q('.stage52'),status=q('.video52-status'),btn=q('.video52-play'),seek=q('.seek52'),cc=q('select'),capt=q('.subtitle52'),rows=q('.cues52');
  let index=-1,objectUrl=null,disposed=false,have=false,requested='',pending=0;
  const pair=(el,en,vi)=>EnglishUI.text(el,en,vi);
  const track=video.addTextTrack('captions','English / Tiếng Việt','en');track.mode='hidden';

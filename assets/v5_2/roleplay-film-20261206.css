@@ -41,3 +41,10 @@
 @media(max-width:580px){#film52-player .film52-caption{min-height:108px}#film52-player .film52-mast{padding-block:9px}#film52-player .film52-controls{gap:6px}#film52-player .film52-cc{margin-left:0}#film52-player .film52-rates>span{display:none}#film52-player .film52-rates button{padding-inline:6px}#film52-player .film52-reel>span,#film52-player .film52-reel i{display:none}}
 @media(pointer:coarse){#film52-player .film52-controls :is(button,select){min-height:42px}#film52-player .film52-seek{min-height:32px}}
 @media(prefers-contrast:more){#film52-player .film52-focus{text-decoration:underline}}
+/* Timed key phrases. Preserve line breaks while media time changes. */
+#film52-player .film52-caption .film52-focus:not(.is-current){
+  color:inherit;background:transparent;box-shadow:none
+}
+#film52-player .film52-caption .film52-focus.is-current{
+  text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.08em
+}
