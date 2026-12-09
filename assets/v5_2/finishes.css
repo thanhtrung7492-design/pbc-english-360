@@ -16,12 +16,12 @@ html[data-release="5.2"] .food52-pick {transition:transform .16s cubic-bezier(.2
 .portal-hero .text-cta,.portal-hero .text-cta:visited{color:#fff}
 @media(max-width:530px){
  html[data-release="5.2"] .school-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:8px 9px;align-items:center}
- html[data-release="5.2"] .school-brand{gap:5px}.school-brand .brand-seal{display:none}
+ html[data-release="5.2"] .school-brand{gap:5px;min-height:44px}.school-brand .brand-seal{display:none}
  html[data-release="5.2"] .school-brand strong{font-size:clamp(13px,3.5vw,17px);line-height:1.1;max-width:20ch}
- html[data-release="5.2"] .school-brand small{margin-top:3px;font-size:7px;line-height:1.25;white-space:normal}
+ html[data-release="5.2"] .school-brand small{margin-top:3px;font-size:11px;line-height:1.25;letter-spacing:normal;text-transform:none;white-space:normal}
  html[data-release="5.2"] .header-actions{gap:3px}
- html[data-release="5.2"] .header-actions :is(.ui-button,.options summary){min-height:37px;min-width:34px}
- html[data-release="5.2"] .header-actions #class-toggle{min-height:37px;min-width:34px;padding:4px}
+ html[data-release="5.2"] .school-header .header-actions :is(.ui-button,#class-toggle,.options>summary){min-height:44px;min-width:44px!important}
+ html[data-release="5.2"] .header-actions #class-toggle{padding:4px}
  html[data-release="5.2"] .header-actions .real-qr img{width:37px;height:37px}
  html[data-release="5.2"] .header-actions .options-sheet{width:min(300px,calc(100vw - 24px))}
 }

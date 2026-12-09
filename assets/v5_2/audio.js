@@ -154,6 +154,7 @@
     const context = SchoolRoom.audioContext();
     if (!context) return;
     try {
+      context?.resume?.()?.catch?.(() => {});
       if (!fanfare || fanfare.sampleRate !== context.sampleRate) fanfare = renderFanfare(context);
       const source = context.createBufferSource();
       source.buffer = fanfare;
