@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { auditFrames } from "./portal_contrast_v63.mjs";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -264,7 +265,11 @@ async function checkViewport(cdp, w, h) {
       await t.scroll(selector);
       assert(await t.js(noOverflow),"Horizontal overflow at "+selector);
     }
-    await until(()=>t.js("[...document.querySelectorAll('.steps img')].every(i=>i.complete && i.naturalWidth>0)"),"Teaching photographs");
+    for (let slot=1;slot<=3;slot++) {
+      const sel=".steps li:nth-child("+slot+") img";
+      await t.scroll(sel);
+      await until(()=>t.js("document.querySelector("+JSON.stringify(sel)+").naturalWidth>0"),"Teaching photograph "+slot);
+    }
     if (!mobile) assert(await t.js("parseFloat(getComputedStyle(document.querySelector('main')).fontSize)>=24"));
   } finally {
     row.consoleErrors=t.errors.length; row.externalRequests=t.external.size;
@@ -292,16 +297,29 @@ async function checkVisibility(cdp) {
   } finally { if (cover) await cover.close(); await t.close(); }
 }
 
-async function checkLinks(cdp) {
+const destinations = [
+  "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
+  "courtyard_360/unit5_grade9_our_experiences_360/index.html",
+  "en_unit5_practice_lab.html?grade=7", "en_unit5_practice_lab.html?grade=9", "teacher_review.html",
+  "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero",
+  "assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal",
+  "assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal",
+  "assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal",
+  "assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"
+].sort();
+
+async function checkLinks(cdp, reduced=false) {
   const t=await newTab(cdp);
   try {
-    await t.viewport(1366,768,false); await t.go(portal);
+    if (reduced) await t.viewport(390,844,true);
+    else await t.viewport(1366,768,false);
+    await t.media(reduced); await t.go(portal);
     const edges=await t.js("[...document.querySelectorAll('a[href]')].map(a=>[a.getAttribute('href'),a.href])");
     const targets=new Map(edges.filter(e=>!e[0].startsWith("#")));
     report.anchorCount=edges.length;
     for (const [relative] of edges.filter(e=>e[0].startsWith("#")))
       assert(await t.js("!!document.getElementById("+JSON.stringify(relative.slice(1))+")"),"Missing in-page anchor");
-    assert.equal(targets.size,10);
+    assert.deepEqual([...targets.keys()].sort(),destinations);
     for (const [relative,absolute] of targets) {
       await t.go(portal); t.reset();
       await t.js("document.querySelector('a[href='+CSS.escape("+JSON.stringify(relative)+")+']').click()");
@@ -313,15 +331,17 @@ async function checkLinks(cdp) {
         assert(await t.js("document.querySelector('#model-audio').paused"),"No unsolicited practice audio");
       }
       if(relative.includes("3d_lab")) assert(await t.js("!!document.querySelector('canvas')"),"Model surface");
-      report.links.push({path:relative,title,loaded:true,consoleErrors:t.errors.length,externalRequests:t.external.size,
+      await delay(240);
+      (reduced ? report.reducedLinks : report.links).push({path:relative,title,loaded:true,consoleErrors:t.errors.length,externalRequests:t.external.size,
         failedLocalLoads:t.failed.map(([url,reason])=>[url?.split("/").slice(-2).join("/"),reason])});
-      if(t.external.size) report.failures.push({target:relative,external:[...t.external]});
+      if(t.errors.length || t.failed.length || t.external.size)
+        report.failures.push({target:relative,reduced,errors:t.errors,failed:t.failed,external:[...t.external]});
     }
-    await t.go(portal+"?teacher=1").catch(async err=>{
-      const target=new URL("teacher_review.html",portal).href;
-      if(await t.js("location.href")!==target) throw err;
-    });
-    assert.equal(await t.js("location.pathname.split('/').pop()"),"teacher_review.html");
+    await t.go(portal);
+    await t.js("document.querySelector('.teach-actions .text-link').click()");
+    await until(()=>t.js("location.hash==='#showcase'"),"Back to lessons");
+    await t.call("Page.navigate",{url:portal+"?teacher=1"});
+    await t.loaded(new URL("teacher_review.html",portal).href);
     report.teacherShortcut=true;
   } finally { await t.close(); }
 }
@@ -336,14 +356,36 @@ try {
   cdp=new Protocol(socket);
   const version=await cdp.call("Browser.getVersion");
   report.browser=version.product;
-  for(const [w,h] of [[360,800],[390,844],[412,915],[844,390],[1366,768]]) {
-    try { await checkViewport(cdp,w,h); }
-    catch(e){report.failures.push({ viewport:w+"×"+h,reason:e.message });}
-    const row=report.viewports.at(-1);
-    console.log(row?.viewport, row?.firstScreen?.bytes, "bytes", JSON.stringify(report.failures.filter(f=>f.viewport===row?.viewport)));
+  const framesOnly=process.argv.includes("--frames-only");
+  const sizes=[[360,800],[390,844],[412,915]];
+  report.scope=framesOnly ? "selected contrast frames" : "all five gates";
+  report.contrastMethod={
+    positions:["max(0, start - 0.001)","start","25%","50%","95%"],
+    interval:"The incoming chapter edge travels from the viewport bottom to the bottom of the sticky header. Progress is normalized to total scroll travel.",
+    checks:"6 chapter anchors, 25 transition positions and additional detail views per size and motion mode",
+    pixels:"Paired Chromium screenshots compare rendered ink with its actual backdrop. The audit also measures text in the question previews.",
+    thresholds:{ordinary:4.5,large:3,reviewBgStdAbove:.20},
+    media:"Fonts are ready. Normal mode uses decoded frames after seeking. Reduced mode uses decoded still posters."
+  };
+  if(!framesOnly) {
+    for(const [w,h] of [...sizes,[844,390],[1366,768]]) {
+      try { await checkViewport(cdp,w,h); }
+      catch(e){report.failures.push({ viewport:w+"×"+h,reason:e.message });}
+      const row=report.viewports.at(-1);
+      console.log(row?.viewport,row?.firstScreen?.bytes,"bytes",JSON.stringify(report.failures.filter(f=>f.viewport===row?.viewport)));
+    }
+    try { await checkVisibility(cdp); } catch(e){report.failures.push({check:"visibilitychange",reason:e.message});}
+    report.reducedLinks=[];
+    for(const reduced of [false,true]) {
+      try { await checkLinks(cdp,reduced); }
+      catch(e){report.failures.push({check:"links",reduced,reason:e.message});}
+    }
   }
-  try { await checkVisibility(cdp); } catch(e){report.failures.push({check:"visibilitychange",reason:e.message});}
-  try { await checkLinks(cdp); } catch(e){report.failures.push({check:"links",reason:e.message});}
+  const widthArg=process.argv.find(a=>a.startsWith("--width="));
+  const selected=framesOnly && widthArg ? sizes.filter(([w])=>w===Number(widthArg.slice(8))) : sizes;
+  assert(selected.length,"Unknown mobile width");
+  report.contrast=await auditFrames({cdp,newTab,portal,run,sizes:selected});
+  for(const row of report.contrast) if(row.status==="FAIL") report.failures.push({wcag:row.viewport,mode:row.mode,states:row.failedAt});
 } catch(e) {
   report.failures.push({check:"browser",reason:e.message});
 } finally {
