@@ -1,135 +1,508 @@
 <!doctype html>
-<html data-craft="portal" data-palette="sun" lang="en" data-release="5.2"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173967">
-<title>English Discovery Studio · Phan Boi Chau Secondary School</title><link rel="icon" href="assets/school-mark.svg">
-<link rel="stylesheet" href="assets/v5_2/language.css"><link rel="stylesheet" href="assets/classroom-tools.css"><link rel="stylesheet" href="assets/qr-dialog.css"><link rel="stylesheet" href="assets/daylight.css"><link rel="stylesheet" href="assets/portal-daylight.css">
-<script src="assets/lesson-language.js"></script><script src="assets/classroom-tools-v5_1.js"></script><script defer src="assets/qr-dialog.js"></script><link rel="stylesheet" href="assets/v5_2/theme.css"><style>.hero-title-line{display:block;max-width:100%}</style><link rel="stylesheet" href="assets/v5_2/finishes.css"><link rel="stylesheet" href="./assets/submission-v5_3.css"><link rel="stylesheet" href="assets/v6_0/v6-enhancements.css">
-<style>
-  .options-sheet .teacher-review-link { display: flex; align-items: center; min-height: 44px; padding: 8px; color: inherit; text-underline-offset: 3px; }
-  .submission-entry { margin: 14px 0; }
-  .submission-entry > summary { padding: 8px 0; cursor: pointer; font-weight: 700; }
-</style>
-<script>if(new URLSearchParams(location.search).get('teacher')==='1')location.replace('./teacher_review.html');</script>
-<link rel="stylesheet" href="assets/v6_2/craft.css"><script src="assets/v6_2/voices.js"></script><script src="assets/v6_2/channel.js"></script><script defer src="assets/v6_0/student-guide-25d.js"></script><meta name="application-version" content="6.2"><link rel="stylesheet" href="assets/v6_2/mobile/touch.css">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#173d37">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>English Discovery Studio · THCS Phan Bội Châu</title>
+  <link rel="icon" href="data:,">
+  <script>
+    if (new URLSearchParams(location.search).get("teacher") === "1") location.replace("./teacher_review.html");
+  </script>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #193833;
+  --muted: #495a51;
+  --paper: #faf7ef;
+  --line: #c9c8b7;
+  --forest: #173d37;
+  --clay: #873f2d;
+  --gold: #efc981;
+  --bar: 66px;
+  --side: clamp(20px, 5vw, 88px);
+  --serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box }
+html { scroll-padding-top: calc(var(--bar) + 12px) }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.45 var(--sans) }
+h1, h2, h3, p, figure, blockquote { margin: 0 }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; text-wrap: balance }
+button, a { font: inherit; touch-action: manipulation }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .16em }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid #ac5523; outline-offset: 4px }
+.on-dark :focus-visible, .frame :focus-visible { outline-color: #ffe2a4 }
+.wrap { width: min(100% - var(--side) * 2, 1360px); margin-inline: auto }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: fixed; z-index: 20; top: 8px; left: 10px; padding: 12px; color: white; background: var(--forest); transform: translateY(-160%) }
+.skip:focus { transform: none }
+.bar { position: sticky; z-index: 8; top: 0; background: #faf7ef; border-bottom: 1px solid var(--line) }
+.bar-inner { min-height: var(--bar); display: flex; align-items: center; gap: clamp(12px, 2.5vw, 40px) }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; line-height: 1.1; margin-right: auto }
+.brand b { font: 700 1.02rem/1.2 var(--sans); display: block }
+.brand small { font-size: .78rem; letter-spacing: .04em }
+.book { position: relative; width: 34px; height: 27px; flex: none }
+.book::before, .book::after { content: ""; position: absolute; top: 3px; width: 16px; height: 23px; background: var(--forest); border-bottom: 3px solid #bb914b }
+.book::before { left: 0; transform: skewY(12deg); border-radius: 3px 1px 0 1px }
+.book::after { right: 0; transform: skewY(-12deg); border-radius: 1px 3px 1px 0 }
+.bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px) }
+.bar nav a { display: inline-flex; min-height: 44px; align-items: center; font-size: 1rem; font-weight: 600; text-decoration: none }
+.bar nav a:hover, .teacher-link:hover { text-decoration: underline }
+.motion { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; flex: none; border: 1px solid #728179; border-radius: 30px; background: #fcfaf3; color: var(--ink); padding: 7px 15px; font-size: .94rem; font-weight: 650 }
+.motion i { width: 9px; height: 11px; border-inline: 3px solid currentColor }
+.motion[aria-pressed="true"] { background: var(--forest); color: #fff }
+.motion[aria-pressed="true"] i { border: 0; border-left: 9px solid currentColor; border-block: 6px solid transparent; height: 0 }
+.hero { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)) }
+.cover { display: grid; isolation: isolate; align-items: end; color: #fffaf0; background: #213b32; position: relative; min-height: clamp(350px, 34vw, 550px); flex-grow: 1 }
+.cover picture { position: absolute; inset: 0; z-index: -2 }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 49%; display: block }
+.cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(7,24,21,.90), rgba(8,27,22,.72) 32%, rgba(11,28,22,.10) 72%), linear-gradient(0deg, rgba(11,26,20,.36), transparent 65%) }
+.cover-copy { padding-block: clamp(38px, 5vw, 88px) }
+.kicker { display: flex; align-items: center; gap: 11px; font: 720 .88rem/1.3 var(--sans); text-transform: uppercase; letter-spacing: .14em }
+.kicker::before { content: ""; width: 28px; height: 2px; background: currentColor }
+.cover .kicker { color: #ffe2a5 }
+h1 { margin-top: .18em; font-size: clamp(64px, 6.75vw, 110px); line-height: .97; letter-spacing: -.045em }
+h1 em { display: block; font-weight: 400; color: #f4d397 }
+.paths { display: grid; grid-template-columns: 1fr 1fr; padding-block: clamp(20px, 2.25vw, 37px); background: var(--paper) }
+.path { display: flex; gap: clamp(12px, 1.5vw, 26px); align-items: center; min-width: 0; flex-wrap: wrap }
+.path + .path { border-left: 1px solid var(--line); margin-left: 4%; padding-left: 6% }
+.path h2 { font-size: clamp(26px, 2.25vw, 37px); white-space: nowrap }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.pill { min-width: 44px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: .48em; padding: 7px .85em; border: 1px solid var(--forest); border-radius: .3rem; background: var(--forest); color: #fffdf5; text-decoration: none; font-weight: 650; line-height: 1.22 }
+.pill.alt { background: #fffdf6; color: var(--ink) }
+.pill:hover { box-shadow: inset 0 0 0 2px currentColor }
+.down-mark { display: grid; place-items: center; height: 27px; margin-top: auto }
+.down-mark::before { content: ""; width: 35px; height: 2px; background: #818879 }
+.chapter { padding-block: clamp(56px, 7vw, 112px) }
+.lesson { display: grid; grid-template-columns: 1.13fr .87fr; gap: clamp(30px, 5vw, 90px); align-items: center }
+.clay-section { background: #efe3d4 }
+.clay-section .lesson { grid-template-columns: .87fr 1.13fr }
+.chapter h2 { font-size: clamp(46px, 5vw, 82px); line-height: 1.03; letter-spacing: -.045em; margin-block: .17em .34em }
+.lesson-copy .kicker, .practice .kicker, .teaching .kicker { color: #77512e }
+.clay-section .kicker { color: var(--clay) }
+blockquote { max-width: 25em; font: italic clamp(25px, 2.25vw, 37px)/1.26 var(--serif); color: var(--muted); border-left: 2px solid #b79b65; padding-left: .55em; text-wrap: pretty }
+.text-link { display: inline-flex; align-items: center; gap: .65em; min-height: 44px; font-weight: 650; line-height: 1.25; text-decoration: none; border-bottom: 1px solid currentColor }
+.text-link:hover .arrow, .object-link:hover .arrow, .practice-card:hover .arrow { text-decoration: underline }
+.lesson-copy .text-link { margin-top: clamp(18px, 2.1vw, 32px) }
+.frame { position: relative; aspect-ratio: 8/5; align-self: center; overflow: hidden; background: #584c38; border-radius: 4px }
+.frame video, .frame noscript img { display: block; width: 100%; height: 100%; object-fit: cover }
+.play { position: absolute; bottom: 13px; left: 13px; display: inline-flex; gap: .5em; align-items: center; min-height: 44px; padding: .45em .8em; border: 1px solid #f7ebd2; border-radius: 40px; color: #fffdf5; background: #20332e; font-weight: 650; font-size: 1rem }
+.play:disabled { background: #333f39; cursor: default }
+.models { background: #173b35; color: #fbf4e3 }
+.models .kicker { color: #ebc88b }
+.models h2 { margin-bottom: .42em }
+.rail { overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; scrollbar-width: thin; scrollbar-color: #84958b #24473f; border-radius: 3px; padding-bottom: 8px }
+.track, .strip { display: flex; width: max-content }
+.strip { gap: 12px; padding-right: 12px }
+.strip img { flex: none; width: clamp(180px, 22vw, 310px); aspect-ratio: 452/300; display: block; background: #ece6d7; border-radius: 3px; object-fit: cover }
+.objects { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-top: 22px }
+.object-link { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; border-top: 1px solid #708a79; padding-block: .55em; min-height: 44px; gap: 2px }
+.object-link strong { font: 400 clamp(22px, 2.1vw, 31px)/1.15 var(--serif) }
+.object-link .open-label { font-weight: 600; color: #efd39c; font-size: .85em }
+.practice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 46px) }
+.practice-card { display: block; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: .55em; min-width: 0 }
+.practice-card img { width: 100%; height: auto; aspect-ratio: 768/424; display: block; background: #eee8d9; border-radius: 3px }
+.practice-caption { display: flex; align-items: center; justify-content: space-between; margin-top: .5em; font: 400 clamp(26px, 2.7vw, 43px)/1.2 var(--serif) }
+.practice-caption .arrow { font: 400 .85em/1 var(--sans) }
+.teaching { background: #eeeadd }
+.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(18px, 2.8vw, 45px); list-style: none; padding: 0; margin: 1.2em 0 }
+.steps img { display: block; width: 100%; height: auto; aspect-ratio: 640/440; background: #ddd3bf; border-radius: 3px }
+.steps h3 { font-size: clamp(25px, 2.3vw, 36px); margin: .4em 0 .18em; line-height: 1.1 }
+.steps p { color: var(--muted); max-width: 28em; line-height: 1.36 }
+.teach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding-top: .45em }
+.demo { opacity: 1; color: #51584c; background: #e2e0d4; border-color: #9c9f90; cursor: default }
+.demo-note { font-size: .76em; font-weight: 400 }
+.teacher-link { margin-left: auto; display: inline-flex; min-height: 44px; align-items: center; font-size: 1rem }
+footer { font-size: 1rem; line-height: 1.55; text-align: center; padding: 21px var(--side); background: var(--forest); color: #f6f1e6 }
+@media (min-width: 1000px) { main { font-size: 24px } .object-link .open-label { font-size: 24px } }
+@media (max-width: 999px) { .path { gap: 8px 14px } .objects { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+@media (max-width: 760px) {
+  :root { --bar: 60px; --side: clamp(16px, 5vw, 32px) }
+  .bar nav { display: none }
+  .bar-inner { gap: 8px }
+  .brand b { font-size: .9rem }
+  .brand small { font-size: .72rem }
+  .book { width: 26px; height: 24px } .book::before, .book::after { width: 12px; height: 20px }
+  .motion { padding-inline: 11px; font-size: .86rem }
+  .hero { justify-content: flex-start }
+  .cover { display: flex; flex-direction: column; align-items: stretch; min-height: 0; color: var(--ink); background: var(--paper); flex-grow: 0 }
+  .cover::after { display: none }
+  .cover-copy { order: -1; padding-block: clamp(24px, 4vh, 42px) }
+  .cover .kicker { color: #765326 }
+  h1 { font-size: clamp(48px, 11.5vw, 76px); line-height: .99; margin-top: .22em }
+  h1 em { display: inline; color: #745426 }
+  .cover picture { position: static; z-index: auto; aspect-ratio: 960/440; width: 100%; max-height: 34svh }
+  .paths { grid-template-columns: 1fr; padding-block: 3px; width: 100%; padding-inline: var(--side) }
+  .path, .path + .path { display: grid; grid-template-columns: minmax(0,1fr) auto; margin: 0; padding: 16px 0; border: 0; gap: 10px }
+  .path + .path { border-top: 1px solid var(--line) }
+  .path h2 { font-size: 25px }
+  .pill { padding: 8px .75em; min-height: 46px; font-size: 1rem }
+  .actions { gap: 6px }
+  .down-mark { margin-block: auto 0; height: 36px }
+  .lesson, .clay-section .lesson { grid-template-columns: 1fr; gap: 22px }
+  .chapter { padding-block: 48px }
+  .chapter h2 { font-size: clamp(43px, 8.2vw, 64px) }
+  blockquote { font-size: 25px }
+  .frame { width: 100% }
+  .objects { grid-template-columns: 1fr 1fr }
+  .practice-grid { grid-template-columns: 1fr }
+  .steps { grid-template-columns: 1fr; gap: 28px }
+  .steps img { max-height: 320px; object-fit: cover }
+  .teacher-link { margin-left: 0 }
+}
+@media (max-width: 360px) { .brand { gap: 6px } .actions .pill { padding-inline: .6em } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-motion="paused"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important
+}
+  </style>
+  <noscript><style>.motion, .play, .frame video { display: none } .frame noscript img { position: absolute; inset: 0 }</style></noscript>
 </head>
-<body class="portal" data-mode="selfstudy" id="top"><svg xmlns="http://www.w3.org/2000/svg" class="craft-symbols" aria-hidden="true"><symbol id="craft-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6 0 9 2 3-2 6-3 9-2v13c-3-1-6 0-9 2-3-2-6-3-9-2z M12 7v13"/></symbol><symbol id="craft-compass" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0 M16 8l-2.5 5.5L8 16l2.5-5.5z"/></symbol><symbol id="craft-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="craft-diagonal" viewBox="0 0 24 24"><path d="M6 17 18 5M7 5h11v11"/></symbol><symbol id="craft-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol><symbol id="craft-sliders" viewBox="0 0 24 24"><path d="M4 8h9m4 0h3M4 16h3m4 0h9 M13 5v6M8 13v6"/></symbol><symbol id="craft-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z M14 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0"/></symbol><symbol id="craft-classroom" viewBox="0 0 24 24"><path d="M3 4h18v13H3z M8 21l4-4 4 4 M8 9h8"/></symbol><symbol id="craft-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 .01 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></symbol><symbol id="craft-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol><symbol id="craft-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="craft-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol><symbol id="craft-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol><symbol id="craft-leaf" viewBox="0 0 24 24"><path d="M19 4C9 3 4 8 5 14s13 4 14-10zM4 20l10-11"/></symbol><symbol id="craft-sound" viewBox="0 0 24 24"><path d="M4 10h4l5-5v14l-5-5H4zM16 8c3 2 3 6 0 8"/></symbol><symbol id="craft-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0 M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18"/></symbol><symbol id="craft-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol></svg><a class="skip-link" href="#showcase">Skip to lessons</a>
-<header class="school-header"><a class="school-brand" href="#top"><span class="brand-seal"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-book"/></svg></span><span><strong lang="en">Phan Boi Chau Secondary School</strong><small>English Discovery Studio</small></span></a><nav class="portal-nav" aria-label="Learning portal"><a href="#showcase"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-compass"/></svg> Explore</a><a href="en_unit5_practice_lab.html">Practice Lab</a><button id="btn-drawer-nav" aria-expanded="false" aria-controls="progress-drawer-body">Class results <span id="drawer-badge-count">0</span></button></nav>
-<div class="header-actions"><div data-class-tools-host></div><button id="vi-toggle" class="ui-button" title="Vietnamese support (V)" aria-pressed="true">VI</button><button type="button" class="real-qr " data-open-qr="0" aria-label="Quét hoặc bấm phóng to mã QR" aria-haspopup="dialog" aria-controls="qr-dialog" title="Quét hoặc bấm phóng to"><img alt="" src="./qr_share/QR_01_Cong_Hoc_Lieu_360.svg"></button><details class="options"><summary aria-label="Portal settings" title="Portal settings"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-sliders"/></svg></summary><div class="options-sheet"><a class="teacher-review-link" lang="vi" href="./teacher_review.html">Góc giáo viên / Duyệt bài</a><button id="btn-mode" aria-pressed="false"><span id="mode-label"></span></button><button id="btn-sound" aria-pressed="true"><span data-audio-icon aria-hidden="true">🔊</span> <span id="sound-label" data-audio-label>Audio: On</span></button><button id="btn-fullscreen">Full screen · F</button><div data-school-strip></div></div></details></div></header>
-<main>
-<section id="hero-stage" class="portal-hero" aria-labelledby="hero-title" data-look><div class="hero-figure"><img class="hero-photo school-poster" src="assets/v5_2/preview-7-vi.webp" srcset="assets/v5_2/preview-7-vi-800.webp 800w, assets/v5_2/preview-7-vi-1600.webp 1600w" sizes="100vw" alt="Sân trường THCS Phan Bội Châu và dãy phòng học sau hàng cây" fetchpriority="high"></div><div class="hero-light" aria-hidden="true"><i></i></div>
-<div class="hero-shade"></div><div class="hero-canopy" aria-hidden="true"></div>
-<div class="hero-content"><div class="hero-editorial"><p class="overline compass-line"><span></span> GLOBAL SUCCESS <b> / </b> UNIT 05</p>
-<h1 id="hero-title" aria-label="English Discovery Studio"><span class="hero-title-line">English</span>
-<span class="hero-title-line hero-accent">Discovery Studio</span></h1><span class="v51-rule" aria-hidden="true"></span>
-<p class="hero-deck">Explore our school in English.<span class="vi-line" lang="vi">Học tiếng Anh ngay trong sân trường và lớp học của bạn.</span></p>
-</div><div class="hero-links"><a class="cta light" href="#showcase">Explore the lessons <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-down"/></svg></a><a class="text-cta" href="#home-counter">Food counter <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-diagonal"/></svg></a></div><a class="pho-action52 home-pho52" href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero" aria-label="Tự tay chế biến Phở bò 3D (Interactive 3D Beef Pho)"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M3 17h30c-1 7-6 12-15 12S4 24 3 17ZM12 31h12M9 13c4-3-3-5 1-8m7 8c4-4-3-6 1-10m6 10 8-8m-5 9 7-5"/></svg><span class="pho-title52"><strong lang="vi">Tự tay chế biến Phở bò 3D</strong> <small lang="en">(Interactive 3D Beef Pho)</small></span><svg aria-hidden="true" class="pho-arrow52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><div class="portal-dishes3d" role="group" aria-label="Interactive 3D Models · Mô hình 3D"><a class="dish3d-chip" href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal"><span lang="vi">Nem rán 3D</span><small lang="en">Spring Rolls</small></a><a class="dish3d-chip" href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal"><span lang="vi">Nước cam 3D</span><small lang="en">Orange Juice</small></a><a class="dish3d-chip" href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal"><span lang="vi">Nước chanh 3D</span><small lang="en">Lemonade</small></a><a class="dish3d-chip dish3d-pottery" href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"><span lang="vi">Bình gốm 3D</span><small lang="en">Thanh Ha Pottery</small></a></div></div>
-<div class="photo-note"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#craft-pin"/></svg><span>School courtyard<small lang="en">Phan Boi Chau Secondary School</small></span></div></section>
-<section id="showcase" class="showcase" aria-labelledby="showcase-title"><div class="show-title"><div><p class="overline ink-line"><span></span> UNIT 05 <b> / </b> SCHOOL TOURS</p><h2 id="showcase-title">Choose your lesson</h2></div><p>Two grades, two ways to learn.<span class="vi-line" lang="vi">Vào không gian 360° hoặc luyện tập theo khối.</span></p></div><div id="catalog-grid" class="lesson-spreads"></div></section>
-<section id="home-counter" aria-label="Grade 7 food counter"></section>
-<div class="teaching"><details class="timer-fold"><summary>Group timer <span lang="vi">Đồng hồ thảo luận</span></summary><aside class="bento-box timer-bento" aria-label="Group activity timer">
-        <div class="timer-ring-wrap">
-          <svg class="timer-ring-svg" viewBox="0 0 120 120" aria-labelledby="timer-svg-title">
-            <title id="timer-svg-title">Vòng tiến độ đồng hồ nhóm</title>
-            <circle class="ring-track" cx="60" cy="60" r="50"/>
-            <circle class="ring-progress" id="timer-ring" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="0"/>
-          </svg>
-          <div class="timer-center">
-            <div class="timer-digits" id="timer-display">15:00</div>
-            <div class="timer-sub" id="timer-status-text">Sẵn sàng</div>
-          </div>
-        </div>
+<body>
+  <a class="skip" href="#showcase">Skip to lessons</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="#top"><span class="book" aria-hidden="true"></span><span><b lang="vi">THCS Phan Bội Châu</b><small>English Department</small></span></a>
+      <nav aria-label="Main navigation"><a href="#showcase">Lessons</a><a href="#home-counter">3D collection</a><a href="#practice">Practice Lab</a></nav>
+      <button id="motion" class="motion" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Pause motion</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="top" class="hero" aria-labelledby="studio-title">
+      <div class="cover">
+        <picture>
+          <source media="(max-width: 900px)" srcset="assets/v6_3/courtyard-mobile.webp" width="960" height="440">
+          <img src="assets/v6_3/courtyard-wide.webp" width="1920" height="437" alt="Daylight across the courtyard and classroom buildings at Phan Bội Châu Secondary School." fetchpriority="high">
+        </picture>
+        <div class="wrap cover-copy"><p class="kicker">Unit 5 · English</p><h1 id="studio-title">English Discovery <em>Studio</em></h1></div>
+      </div>
+      <div class="wrap paths" id="showcase" tabindex="-1">
+        <div class="path" role="group" aria-labelledby="path-7"><h2 id="path-7">Grade 7</h2><div class="actions">
+          <a class="pill" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html" aria-label="Grade 7 Tour">Tour <span aria-hidden="true">↗</span></a>
+          <a class="pill alt" href="en_unit5_practice_lab.html?grade=7" aria-label="Grade 7 Practice">Practice</a>
+        </div></div>
+        <div class="path" role="group" aria-labelledby="path-9"><h2 id="path-9">Grade 9</h2><div class="actions">
+          <a class="pill" href="courtyard_360/unit5_grade9_our_experiences_360/index.html" aria-label="Grade 9 Tour">Tour <span aria-hidden="true">↗</span></a>
+          <a class="pill alt" href="en_unit5_practice_lab.html?grade=9" aria-label="Grade 9 Practice">Practice</a>
+        </div></div>
+      </div>
+      <div class="down-mark" aria-hidden="true"></div>
+    </section>
 
-        <div class="timer-panel-right">
-          <h2 class="timer-title"><span class="bi"><span class="en-line" lang="en">Group timer</span><span class="vi-line" lang="vi">Đồng hồ thảo luận nhóm</span></span></h2>
-          <div class="timer-presets" aria-label="Timer presets">
-            <button type="button" class="mini-chip" data-timer-sec="300"><span class="bi"><span class="en-line" lang="en">5 min</span><span class="vi-line" lang="vi">5 phút</span></span></button>
-            <button type="button" class="mini-chip" data-timer-sec="600"><span class="bi"><span class="en-line" lang="en">10 min</span><span class="vi-line" lang="vi">10 phút</span></span></button>
-            <button type="button" class="mini-chip is-active" data-timer-sec="900"><span class="bi"><span class="en-line" lang="en">15 min</span><span class="vi-line" lang="vi">15 phút</span></span></button>
-          </div>
-          <div class="timer-btns">
-            <button type="button" class="pill-btn is-active" id="btn-timer-toggle">Bắt đầu</button>
-            <button type="button" class="pill-btn" id="btn-timer-reset"><span class="bi"><span class="en-line" lang="en">Reset</span><span class="vi-line" lang="vi">Đặt lại</span></span></button>
-          </div>
-        </div>
-      </aside></details><section class="drawer-shell" aria-label="Class progress">
-      <button type="button" class="drawer-toggle-bar" id="btn-drawer-toggle" aria-expanded="false" aria-controls="progress-drawer-body">
-        <div class="drawer-title-group">
-          <h2><span class="bi"><span class="en-line" lang="en">Class results and exports</span><span class="vi-line" lang="vi">Tiến trình và bảng điểm lớp</span></span></h2>
-          <span class="studio-pill pill-focus">Saved · <span id="results-count-pill">0</span></span>
-          <span class="studio-pill pill-g7">Pending · <span id="pending-count">0</span></span>
-        </div>
-        <span class="pill-btn" style="pointer-events:none;"><span class="bi"><span class="en-line" lang="en">Show / hide results</span><span class="vi-line" lang="vi">Mở / Thu gọn ngăn kéo</span></span></span>
-      </button>
-
-      <div class="drawer-body" id="progress-drawer-body" hidden>
-        <details class="submission-entry" lang="vi">
-          <summary>Nộp sản phẩm</summary>
-          <div id="portal-submission"></div>
-        </details>
-        <div class="drawer-actions">
-          <button type="button" class="pill-btn" id="btn-export-csv"><span class="bi"><span class="en-line" lang="en">Export CSV</span><span class="vi-line" lang="vi">Xuất CSV (Excel)</span></span></button>
-          <button type="button" class="pill-btn" id="btn-export-json"><span class="bi"><span class="en-line" lang="en">Export JSON</span><span class="vi-line" lang="vi">Xuất JSON</span></span></button>
-          <button type="button" class="pill-btn is-active" id="btn-sync-queue"><span class="bi"><span class="en-line" lang="en">Sync on this device</span><span class="vi-line" lang="vi">Đồng bộ trên máy này</span></span></button>
-        </div>
-
-        <p id="result-message" role="status" aria-live="polite"></p>
-        <form id="result-form" class="log-form">
-          <div class="field">
-            <label for="r-code"><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></label>
-            <input id="r-code" type="text" required placeholder="NHOM-A" maxlength="32">
-          </div>
-          <div class="field">
-            <label for="r-item"><span class="bi"><span class="en-line" lang="en">Lesson</span><span class="vi-line" lang="vi">Học liệu</span></span></label>
-            <select id="r-item" required></select>
-          </div>
-          <div class="field">
-            <label for="r-score"><span class="bi"><span class="en-line" lang="en">Score (0–10)</span><span class="vi-line" lang="vi">Điểm / Mức đạt (0–10)</span></span></label>
-            <input id="r-score" type="number" min="0" max="10" step="0.25" value="9" required>
-          </div>
-          <div class="field">
-            <button type="submit" class="pill-btn is-active"><span class="bi"><span class="en-line" lang="en">Save result</span><span class="vi-line" lang="vi">Lưu kết quả</span></span></button>
-          </div>
-        </form>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th><span class="bi"><span class="en-line" lang="en">Time</span><span class="vi-line" lang="vi">Thời điểm</span></span></th>
-                <th><span class="bi"><span class="en-line" lang="en">Anonymous group code</span><span class="vi-line" lang="vi">Mã nhóm ẩn danh</span></span></th>
-                <th><span class="bi"><span class="en-line" lang="en">Lesson</span><span class="vi-line" lang="vi">Học liệu</span></span></th>
-                <th><span class="bi"><span class="en-line" lang="en">Score</span><span class="vi-line" lang="vi">Điểm</span></span></th>
-                <th><span class="bi"><span class="en-line" lang="en">Status</span><span class="vi-line" lang="vi">Trạng thái</span></span></th>
-              </tr>
-            </thead>
-            <tbody id="results-body"></tbody>
-          </table>
+    <section class="chapter" aria-labelledby="title-7">
+      <div class="wrap lesson">
+        <figure class="frame">
+          <video id="pho-video" muted playsinline loop preload="none" width="800" height="500"
+            data-poster="assets/v6_3/pho-still.webp" data-clip="assets/v6_3/pho-preview.mp4" data-subject="Steam rising from a bowl of beef pho" aria-label="Steam rising from a bowl of beef pho"></video>
+          <noscript><img src="assets/v6_3/pho-still.webp" alt="Steam rising from a bowl of beef pho"></noscript>
+          <button type="button" class="play" aria-controls="pho-video"><span data-symbol aria-hidden="true">▷</span> <span data-label>Play preview</span></button>
+        </figure>
+        <div class="lesson-copy">
+          <p class="kicker">Grade 7</p>
+          <h2 id="title-7" data-reveal>Food and Drink</h2>
+          <blockquote>What are the main ingredients of pho?</blockquote>
+          <a class="text-link" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html" aria-label="Enter the Grade 7 tour">Enter the tour <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
       </div>
-    </section></div></main>
-<footer class="studio-footer" lang="vi"><span class="credit-teacher">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ</span><span class="credit-break"> – </span><span class="credit-school">Trường THCS Phan Bội Châu</span></footer>
-<script src="catalog.js"></script><script>
-const routes = {
-  "en7-unit5-food-lab": "./en_unit5_practice_lab.html?grade=7",
-  "en9-unit5-experiences-lab": "./en_unit5_practice_lab.html?grade=9",
-  "en7-unit5-courtyard360": "./courtyard_360/unit5_grade7_food_and_drink_360/index.html",
-  "en9-unit5-experiences360": "./courtyard_360/unit5_grade9_our_experiences_360/index.html"
-};
-window.CATALOG = window.CATALOG.map(item => ({ ...item, href: routes[item.id] || item.href }));
+    </section>
+    <section class="chapter clay-section" aria-labelledby="title-9">
+      <div class="wrap lesson">
+        <div class="lesson-copy">
+          <p class="kicker">Grade 9</p>
+          <h2 id="title-9" data-reveal>Our Experiences</h2>
+          <blockquote>What did you make?</blockquote>
+          <a class="text-link" href="courtyard_360/unit5_grade9_our_experiences_360/index.html" aria-label="Enter the Grade 9 tour">Enter the tour <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="frame">
+          <video id="pottery-video" muted playsinline loop preload="none" width="800" height="500"
+            data-poster="assets/v6_3/pottery-still.webp" data-clip="assets/v6_3/pottery-preview.mp4" data-subject="The wooden wheel at the Thanh Hà pottery workshop" aria-label="The wooden wheel at the Thanh Hà pottery workshop"></video>
+          <noscript><img src="assets/v6_3/pottery-still.webp" alt="The wooden wheel at the Thanh Hà pottery workshop"></noscript>
+          <button type="button" class="play" aria-controls="pottery-video"><span data-symbol aria-hidden="true">▷</span> <span data-label>Play preview</span></button>
+        </figure>
+      </div>
+    </section>
 
-</script><script src="./assets/config/submission_config.js"></script><script src="./assets/submission-v5_3.js"></script>
-<script>
-  const submissionLessons = new Set([
-    'Unit 5: Food & Drink — Interactive Practice (Lớp 7)',
-    'Unit 5: Our Experiences — Interactive Practice (Lớp 9)',
-  ]);
-  window.CATALOG.forEach(lesson => {
-    if (typeof lesson.title === 'string' && lesson.title.trim()) submissionLessons.add(lesson.title);
+    <section id="home-counter" class="chapter models on-dark" aria-labelledby="models-title">
+      <div class="wrap">
+        <p class="kicker">Object collection</p>
+        <h2 id="models-title" data-reveal>Explore in 3D</h2>
+        <div class="rail" tabindex="0" role="region" aria-label="Object previews. Swipe or use the arrow keys to explore.">
+          <div class="track"><div class="strip">
+            <img data-src="assets/v6_3/object-pho.webp" width="452" height="300" alt="Beef pho" decoding="async">
+            <img data-src="assets/v6_3/object-rolls.webp" width="452" height="300" alt="Spring rolls" decoding="async">
+            <img data-src="assets/v6_3/object-orange.webp" width="452" height="300" alt="Orange juice" decoding="async">
+            <img data-src="assets/v6_3/object-lemon.webp" width="452" height="300" alt="Lemonade" decoding="async">
+            <img data-src="assets/v6_3/object-clay.webp" width="452" height="300" alt="Thanh Hà pottery" decoding="async">
+          </div></div>
+        </div>
+        <nav class="objects" aria-label="Open an object in 3D">
+          <a class="object-link" href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero"><strong>Beef pho</strong><span class="open-label">Open in 3D <span class="arrow" aria-hidden="true">↗</span></span></a>
+          <a class="object-link" href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal"><strong>Spring rolls</strong><span class="open-label">Open in 3D <span class="arrow" aria-hidden="true">↗</span></span></a>
+          <a class="object-link" href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal"><strong>Orange juice</strong><span class="open-label">Open in 3D <span class="arrow" aria-hidden="true">↗</span></span></a>
+          <a class="object-link" href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal"><strong>Lemonade</strong><span class="open-label">Open in 3D <span class="arrow" aria-hidden="true">↗</span></span></a>
+          <a class="object-link" href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"><strong>Thanh Hà pottery</strong><span class="open-label">Open in 3D <span class="arrow" aria-hidden="true">↗</span></span></a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="practice" class="chapter practice" aria-labelledby="lab-title">
+      <div class="wrap">
+        <h2 id="lab-title" data-reveal>Practice Lab</h2>
+        <div class="practice-grid">
+          <a class="practice-card" href="en_unit5_practice_lab.html?grade=7">
+            <img data-src="assets/v6_3/practice-7.webp" width="768" height="424" alt="Preview of the pancake ingredients question and its four choices." decoding="async" data-reveal data-once>
+            <span class="practice-caption">Grade 7 Practice <span class="arrow" aria-hidden="true">↗</span></span>
+          </a>
+          <a class="practice-card" href="en_unit5_practice_lab.html?grade=9">
+            <img data-src="assets/v6_3/practice-9.webp" width="768" height="424" alt="Preview of the coral reef question and its four choices." decoding="async" data-reveal data-once>
+            <span class="practice-caption">Grade 9 Practice <span class="arrow" aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="teaching" class="chapter teaching" aria-labelledby="teaching-title">
+      <div class="wrap">
+        <p class="kicker">Classroom sequence</p>
+        <h2 id="teaching-title" data-reveal>Teaching in Action</h2>
+        <ol class="steps">
+          <li data-photo-slot="observe"><img data-src="assets/v6_3/teaching-observe.webp" width="640" height="440" alt="A classroom at Phan Bội Châu Secondary School." decoding="async">
+            <h3>1. Observe</h3><p>Find one detail in the tour and name it in English.</p></li>
+          <li data-photo-slot="pairs"><img data-src="assets/v6_3/teaching-pairs.webp" width="640" height="440" alt="Grade 9 students in their classroom at Phan Bội Châu Secondary School." decoding="async">
+            <h3>2. Speak in pairs</h3><p>Ask your partner the lesson question, then swap roles.</p></li>
+          <li data-photo-slot="share"><img data-src="assets/v6_3/teaching-share.webp" width="640" height="440" alt="A second view of the school courtyard." decoding="async">
+            <h3>3. Share</h3><p>Tell the class one thing your partner said.</p></li>
+        </ol>
+        <div class="teach-actions">
+          <button class="pill demo" type="button" disabled>Watch demo <small class="demo-note">(coming soon)</small></button>
+          <a class="text-link" href="#showcase">Back to lessons <span aria-hidden="true">↑</span></a>
+          <a class="teacher-link" href="teacher_review.html" lang="vi">Góc giáo viên</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+  <script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktop = matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)");
+  const motionButton = document.querySelector("#motion");
+  const motionLabel = motionButton.querySelector("span");
+  const key = "pbc.portal.v63.pause";
+  let userPaused = false;
+  try { userPaused = localStorage.getItem(key) === "1"; } catch {}
+  const locked = () => userPaused || reduce.matches;
+  function cancelEffects() {
+    for (const effect of document.getAnimations()) effect.cancel();
+  }
+  function animateIn(el, delta, duration) {
+    if (locked() || document.hidden || !el.animate) return;
+    el.animate([{ opacity: .76, transform: "translateY(" + delta + "px)" },
+                { opacity: 1, transform: "translateY(0)" }],
+               { duration, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
+
+  // Loading an image and starting a preview are separate decisions.
+  function loadImage(el) {
+    if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; }
+  }
+  function loadPoster(video) {
+    if (video.dataset.poster) { video.poster = video.dataset.poster; delete video.dataset.poster; }
+  }
+  const images = document.querySelectorAll("img[data-src]");
+  const stills = document.querySelectorAll("video[data-poster]");
+  const frames = [...document.querySelectorAll(".frame")].map(frame => ({
+    video: frame.querySelector("video"), button: frame.querySelector("button"),
+    visible: false, intent: null, pending: false, failed: false
+  }));
+  function buttonState(item) {
+    const { video, button, failed } = item;
+    const name = locked() ? "Motion paused" : failed ? "Preview unavailable" : video.paused ? "Play preview" : "Pause preview";
+    button.querySelector("[data-label]").textContent = name;
+    button.querySelector("[data-symbol]").textContent = video.paused ? "▷" : "Ⅱ";
+    button.setAttribute("aria-label", name + " · " + video.dataset.subject);
+    button.disabled = locked() || failed;
+  }
+  function shouldPlay(item) {
+    return !locked() && !document.hidden && item.visible && !item.failed &&
+      (item.intent === true || (item.intent === null && desktop.matches));
+  }
+  function syncVideo(item) {
+    const v = item.video;
+    if (!shouldPlay(item)) { v.pause(); buttonState(item); return; }
+    if (!v.paused || item.pending) return;
+    loadPoster(v);
+    if (!v.hasAttribute("src")) v.src = v.dataset.clip;
+    v.muted = true;
+    item.pending = true;
+    v.play().catch(error => {
+      if (error.name === "NotSupportedError") item.failed = true;
+      if (error.name === "NotAllowedError") item.intent = false;
+    }).finally(() => {
+      item.pending = false;
+      if (!shouldPlay(item)) v.pause();
+      buttonState(item);
+    });
+  }
+  for (const item of frames) {
+    item.button.addEventListener("click", () => {
+      if (locked()) return;
+      item.intent = item.video.paused;
+      if (!item.intent) item.video.pause();
+      syncVideo(item);
+    });
+    item.video.addEventListener("play", () => {
+      if (!shouldPlay(item)) item.video.pause();
+      buttonState(item);
+    });
+    item.video.addEventListener("pause", () => buttonState(item));
+    item.video.addEventListener("error", () => { item.failed = true; buttonState(item); });
+  }
+
+  const rail = document.querySelector(".rail");
+  const strip = rail.querySelector(".strip");
+  const repeat = strip.cloneNode(true);
+  repeat.setAttribute("aria-hidden", "true");
+  for (const img of repeat.querySelectorAll("img")) img.alt = "";
+  rail.querySelector(".track").append(repeat);
+  const repeatedImages = repeat.querySelectorAll("img[data-src]");
+  let railVisible = false, hovering = false, pressing = false, focused = false;
+  let waitUntil = 0, frameId = 0, lastTime = 0, position = 0, span = 0;
+  const speed = 12;
+  function mayRun() {
+    return railVisible && !locked() && !document.hidden && !hovering && !pressing && !focused && span > 0;
+  }
+  function stopRail() { cancelAnimationFrame(frameId); frameId = 0; lastTime = 0; }
+  function tick(now) {
+    frameId = 0;
+    if (!mayRun()) return;
+    if (now < waitUntil) { lastTime = 0; position = rail.scrollLeft; }
+    else {
+      if (!lastTime) position = rail.scrollLeft;
+      else position = (position + Math.min(now - lastTime, 100) * speed / 1000) % span;
+      rail.scrollLeft = position;
+      lastTime = now;
+    }
+    frameId = requestAnimationFrame(tick);
+  }
+  function syncRail() {
+    if (!mayRun()) { stopRail(); return; }
+    if (!frameId) frameId = requestAnimationFrame(tick);
+  }
+  function measureRail() { span = strip.getBoundingClientRect().width; syncRail(); }
+  rail.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; syncRail(); } });
+  rail.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hovering = false; syncRail(); } });
+  rail.addEventListener("pointerdown", () => { pressing = true; syncRail(); }, { passive: true });
+  function releaseRail() {
+    if (!pressing) return;
+    pressing = false; waitUntil = performance.now() + 1100; syncRail();
+  }
+  window.addEventListener("pointerup", releaseRail, { passive: true });
+  window.addEventListener("pointercancel", releaseRail, { passive: true });
+  rail.addEventListener("scroll", () => {
+    if (pressing || performance.now() < waitUntil) waitUntil = performance.now() + 400;
+  }, { passive: true });
+  rail.addEventListener("focusin", e => { focused = e.target.matches(":focus-visible"); syncRail(); });
+  rail.addEventListener("focusout", () => { focused = false; syncRail(); });
+  if ("ResizeObserver" in window) new ResizeObserver(measureRail).observe(strip);
+  else window.addEventListener("resize", measureRail);
+  measureRail();
+
+  function motionChange() {
+    const paused = locked();
+    root.dataset.motion = paused ? "paused" : "running";
+    motionLabel.textContent = reduce.matches ? "Motion paused" : userPaused ? "Resume motion" : "Pause motion";
+    motionButton.setAttribute("aria-pressed", String(paused));
+    motionButton.setAttribute("aria-disabled", String(reduce.matches));
+    motionButton.title = reduce.matches ? "Reduced motion is enabled on this device" : "";
+    if (paused) cancelEffects();
+    for (const item of frames) syncVideo(item);
+    syncRail();
+  }
+  motionButton.addEventListener("click", () => {
+    if (reduce.matches) return;
+    userPaused = !userPaused;
+    try { localStorage.setItem(key, userPaused ? "1" : "0"); } catch {}
+    motionChange();
   });
-  const submissionEntry = document.querySelector('.submission-entry');
-  submissionEntry.addEventListener('toggle', function openSubmission() {
-    if (!submissionEntry.open) return;
-    StudentSubmissions.mount(document.getElementById('portal-submission'), { lessons: [...submissionLessons] });
-    submissionEntry.removeEventListener('toggle', openSubmission);
+  reduce.addEventListener("change", motionChange);
+  desktop.addEventListener("change", motionChange);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelEffects();
+      for (const item of frames) if (item.intent === true) item.intent = null;
+    }
+    for (const item of frames) syncVideo(item);
+    syncRail();
   });
-</script><script src="assets/results-store.js"></script><script src="assets/v5_2/posters-fast.js"></script><script src="assets/v5_2/portal-fast.js"></script><script src="assets/v5_2/audio.js"></script><script src="assets/listening-models-v5_1.js"></script><script src="assets/v5_2/food-photos.js"></script><script src="assets/v5_2/food-counter-final.js"></script><script>FoodCounter52(document.getElementById("home-counter"));</script><script src="assets/v5_2/gsap-splittext.js"></script><script src="assets/v6_2/editorial.js"></script></body></html>
+  motionChange();
+  if ("IntersectionObserver" in window) {
+    const assetObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        if (el.tagName === "VIDEO") loadPoster(el);
+        else loadImage(el);
+        assetObserver.unobserve(el);
+      }
+    }, { rootMargin: "45px 0px" });
+    for (const el of [...images, ...stills, ...repeatedImages]) assetObserver.observe(el);
+    const videoObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const item = frames.find(it => it.video === entry.target);
+        item.visible = entry.isIntersecting && entry.intersectionRatio >= .35;
+        if (!item.visible && item.intent === true) item.intent = null;
+        syncVideo(item);
+      }
+    }, { threshold: [0, .35, .6] });
+    for (const item of frames) videoObserver.observe(item.video);
+    new IntersectionObserver(([entry]) => {
+      railVisible = entry.isIntersecting;
+      if (railVisible) for (const img of rail.querySelectorAll("img[data-src]")) loadImage(img);
+      syncRail();
+    }).observe(rail);
+    let previousY = window.scrollY;
+    const seen = new WeakSet();
+    const titles = new IntersectionObserver(entries => {
+      const y = window.scrollY;
+      const direction = y < previousY ? -1 : 1;
+      previousY = y;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        if (el.hasAttribute("data-once")) {
+          if (seen.has(el)) continue;
+          seen.add(el); titles.unobserve(el);
+        }
+        animateIn(el, direction * 10, 280);
+      }
+    }, { threshold: .16 });
+    for (const el of document.querySelectorAll("[data-reveal]")) titles.observe(el);
+  } else {
+    for (const el of [...images, ...repeatedImages]) loadImage(el);
+    for (const video of stills) loadPoster(video);
+    // Old browsers retain manual previews, including pause-on-scroll.
+    function checkFrames() {
+      for (const item of frames) {
+        const r = item.video.getBoundingClientRect();
+        item.visible = r.bottom > 0 && r.top < innerHeight;
+        if (item.intent === null) item.intent = false;
+        syncVideo(item);
+      }
+    }
+    addEventListener("scroll", checkFrames, { passive: true });
+    checkFrames();
+  }
+  animateIn(document.querySelector("h1"), 10, 600);
+})();
+  </script>
+</body>
+</html>
