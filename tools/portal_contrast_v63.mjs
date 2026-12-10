@@ -44,7 +44,7 @@ function planShots() {
     for (const fraction of [0,.25,.50,.95]) add(prefix+Math.round(100*fraction), start+(end-start)*fraction, fraction);
   }
   // Longer mobile chapters contain copy that cannot fit in a single viewport.
-  for (const [i, el] of [...document.querySelectorAll(".lesson-copy,.objects,.practice-card img,.steps figure,.teach-actions,footer")].entries()) {
+  for (const [i, el] of [...document.querySelectorAll(".lesson-copy,.objects,.practice-card img,.classroom-gallery figure,.classroom-gallery h3,.steps li,.teach-actions,footer")].entries()) {
     const centre = top(el)+el.getBoundingClientRect().height/2;
     add("detail-"+i,(centre-(height+head)/2)/limit);
   }
@@ -180,35 +180,68 @@ async function primeVideo(tab,id,reduced) {
   return state;
 }
 
-async function primePhotos(tab, run, w, save) {
-  const photos=[];
-  for(const [i,name] of ["class-9-6-a-detail.webp","class-9-6-rear.webp","class-9-4-board.webp"].entries()) {
-    const selector=".steps li:nth-child("+(i+1)+") img";
+const classroomPhotos = [
+  ["class-9-6-board.webp", 960, 720, "Lớp 9/6 · Bảng và tivi", "Class 9/6 · Board and TV"],
+  ["class-9-6-rear.webp", 960, 720, "Lớp 9/6 · Góc nhìn từ cuối lớp", "Class 9/6 · View from the back"],
+  ["class-9-4-board.webp", 960, 720, "Lớp 9/4 · Bảng và tivi", "Class 9/4 · Board and TV"],
+  ["class-9-4-rear.webp", 960, 720, "Lớp 9/4 · Góc nhìn từ cuối lớp", "Class 9/4 · View from the back"],
+  ["panorama-9-4.webp", 1024, 241, "Lớp 9/4 · Toàn cảnh phòng học", "Class 9/4 · Classroom panorama"],
+  ["panorama-9-6-v2.webp", 1024, 226, "Lớp 9/6 · Toàn cảnh phòng học", "Class 9/6 · Classroom panorama"]
+];
+
+async function inspectPhoto(selector) {
+  const img = document.querySelector(selector);
+  await img.decode();
+  const bitmap = await createImageBitmap(img);
+  const raw = [bitmap.width, bitmap.height];
+  bitmap.close();
+  const r = img.getBoundingClientRect();
+  const fig = img.closest("figure"), frame = fig.getBoundingClientRect();
+  const caption = fig.querySelector("figcaption");
+  const screenPixels = [Math.round(r.width * devicePixelRatio), Math.round(r.height * devicePixelRatio)];
+  return {
+    file: img.currentSrc.split("/").pop(), raw, css: [r.width, r.height], screenPixels, dpr: devicePixelRatio,
+    density: Math.min(raw[0] / screenPixels[0], raw[1] / screenPixels[1]),
+    caption: [...caption.querySelectorAll("[lang]")].map(el => [el.lang, el.textContent]),
+    contained: r.width > 0 && r.height > 0 && getComputedStyle(img).objectFit === "contain" &&
+      Math.abs(r.height - r.width * raw[1] / raw[0]) < .1 && r.left >= frame.left && r.right <= frame.right &&
+      r.top >= frame.top && r.bottom <= caption.getBoundingClientRect().top + .1 &&
+      frame.left >= 0 && frame.right <= innerWidth && fig.scrollWidth <= fig.clientWidth &&
+      document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth
+  };
+}
+
+function galleryGeometry() {
+  const gallery = document.querySelector(".classroom-gallery");
+  const figures = [...gallery.querySelectorAll("figure")].map(el => el.getBoundingClientRect());
+  const [a, b, c, d, p, q] = figures;
+  const title = gallery.querySelector("h3").getBoundingClientRect();
+  const near = (x, y) => Math.abs(x - y) < .1;
+  return figures.length === 6 && near(a.top, b.top) && near(c.top, d.top) &&
+    near(a.left, c.left) && near(b.left, d.left) && near(a.width, b.width) && near(c.width, d.width) &&
+    a.right < b.left && a.bottom < c.top && c.bottom < title.top && title.bottom < p.top &&
+    p.bottom < q.top && near(p.left, q.left) && near(p.width, q.width);
+}
+
+export async function checkClassroomPhotos(tab, run, w, save = false) {
+  const photos = [];
+  for (const [i, [file, width, height, vi, en]] of classroomPhotos.entries()) {
+    const selector = ".classroom-gallery > figure:nth-of-type(" + (i + 1) + ") img";
     await tab.scroll(selector);
-    const detail=await tab.js("("+ (async function(selector) {
-      const img=document.querySelector(selector);
-      await img.decode();
-      const bmp=await createImageBitmap(img);
-      const raw=[bmp.width,bmp.height]; bmp.close();
-      const r=img.getBoundingClientRect(), frame=img.parentElement.getBoundingClientRect(), fig=img.closest("figure");
-      const density=1/(Math.min(r.width/raw[0],r.height/raw[1])*devicePixelRatio);
-      return {file:img.currentSrc.split("/").pop(),raw,css:[r.width,r.height],dpr:devicePixelRatio,density,
-        contained:getComputedStyle(img).objectFit==="contain" && r.left>=frame.left-.6 &&
-                  r.right<=frame.right+.6 && r.top>=frame.top-.6 && r.bottom<=frame.bottom+.6 &&
-                  r.left>=0 && r.right<=innerWidth+.6 && fig.scrollWidth<=fig.clientWidth+1,
-        caption:[...fig.querySelectorAll("figcaption [lang]")].map(c=>c.lang)};
-    }).toString()+")("+JSON.stringify(selector)+")");
-    assert.equal(detail.file,name);
-    assert.deepEqual(detail.caption,["vi","en"]);
-    assert(detail.contained && detail.density>=1,"Photo fit or source pixel density: "+JSON.stringify(detail));
-    if(save) fs.writeFileSync(path.join(run,"classroom-"+w+"-"+(i+1)+".png"),Buffer.from(await raster(tab),"base64"),{flag:"wx"});
+    const detail = await tab.js("(" + inspectPhoto.toString() + ")(" + JSON.stringify(selector) + ")");
+    assert.equal(detail.file, file);
+    assert.deepEqual(detail.raw, [width, height]);
+    assert.deepEqual(detail.caption, [["vi", vi], ["en", en]]);
+    assert(detail.contained && detail.density >= 1, "Photo fit or source pixel density: " + JSON.stringify(detail));
+    if (save) fs.writeFileSync(path.join(run, "classroom-" + w + "-" + (i+1) + ".png"), Buffer.from(await raster(tab), "base64"), {flag:"wx"});
     photos.push(detail);
   }
+  assert(await tab.js("(" + galleryGeometry.toString() + ")()"), "Expected a 2×2 grid followed by two stacked panoramas");
   return photos;
 }
 
 async function touchScenes(tab) {
-  const selector=".cover picture,.cover img,.frame video,.strip img,.room-photo img";
+  const selector=".cover picture,.cover img,.frame video,.strip img,.classroom-gallery img";
   const signature="JSON.stringify([...document.querySelectorAll("+JSON.stringify(selector)+")].map(e=>{const s=getComputedStyle(e);return [s.transform,s.translate,e.style.transform]}))";
   assert(await tab.js("matchMedia('(pointer: coarse)').matches"));
   const before=await tab.js(signature);
@@ -242,7 +275,7 @@ async function sampleMode(context,w,h,reduced,worker) {
     summary.videoFrames={};
     for(const id of ["pho","pottery"]) summary.videoFrames[id]=await primeVideo(tab,id,reduced);
     for(const sel of [".rail",".practice-card:nth-child(1) img",".practice-card:nth-child(2) img"]) await tab.scroll(sel);
-    summary.photos=await primePhotos(tab,run,w,!reduced&&w===412);
+    summary.photos=await checkClassroomPhotos(tab,run,w,!reduced&&w===412);
     await tab.js("Promise.all([...document.images].filter(e=>e.currentSrc).map(e=>e.decode())).then(()=>true)");
     await tab.js("("+ (function(){
       // Hold the native strip during paired readbacks. Global motion stays in the mode under test.
@@ -297,8 +330,10 @@ async function sampleMode(context,w,h,reduced,worker) {
     }
     assert.equal(summary.chapters,6);assert.equal(summary.transitions,25);
     assert([...keys].some(k=>k.startsWith("practice-0 option-")) && [...keys].some(k=>k.startsWith("practice-1 option-")));
-    for(const room of ["Lớp 9/6 · Trường","Lớp 9/6 · Góc","Lớp 9/4 · Bảng"])
-      assert([...keys].some(k=>k.includes(room)),"Unsampled caption "+room);
+    const requiredCopy = classroomPhotos.flatMap(([, , , vi, en]) => [vi, en]);
+    requiredCopy.push("Toàn cảnh 180° phòng học thực tế", "1. Observe", "2. Speak in pairs", "3. Share");
+    for(const label of requiredCopy)
+      assert([...keys].some(k=>k.includes(label)),"Unsampled classroom text: "+label);
     if(reduced) {
       assert.equal(await tab.js("frameAudit.count"),0);
       assert(await tab.js("document.querySelector('#motion').getAttribute('aria-pressed')==='true' && [...document.querySelectorAll('video')].every(v=>v.paused&&!v.hasAttribute('src'))"));

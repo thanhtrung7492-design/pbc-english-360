@@ -109,13 +109,16 @@ blockquote { max-width: 25em; font: italic clamp(25px, 2.25vw, 37px)/1.26 var(--
 .practice-caption { display: flex; align-items: center; justify-content: space-between; margin-top: .5em; font: 400 clamp(26px, 2.7vw, 43px)/1.2 var(--serif) }
 .practice-caption .arrow { font: 400 .85em/1 var(--sans) }
 .teaching { background: #eeeadd }
-.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(18px, 2.8vw, 45px); list-style: none; padding: 0; margin: 1.2em 0 }
-.steps figure { padding: 6px; border: 1px solid var(--line); border-radius: 3px; background: #faf7ef }
-.room-photo { position: relative; aspect-ratio: 4/3; background: #e8e2d6 }
-.room-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain }
-.steps figcaption { padding: 10px 8px 6px; color: var(--ink); font-size: 1rem; line-height: 1.38 }
-.steps figcaption strong, .steps figcaption span { display: block }
-.steps figcaption span { color: #40534b }
+.teaching .wrap { max-width: 1038px }
+.classroom-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2vw, 28px); margin-top: 1.2em }
+.classroom-gallery figure { --source-width: 960px; width: 100%; min-width: 0; max-width: calc(var(--source-width) / var(--photo-dpr, 1) + 14px); justify-self: center; padding: 6px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper) }
+.classroom-gallery img { display: block; width: 100%; height: auto; object-fit: contain; background: #e8e2d6 }
+.classroom-gallery figcaption { padding: .55em .25em .2em; color: var(--ink); font-size: 1rem; line-height: 1.35; overflow-wrap: break-word }
+.classroom-gallery figcaption strong, .classroom-gallery figcaption span { display: block }
+.classroom-gallery figcaption span { color: #40534b }
+.classroom-gallery h3 { grid-column: 1 / -1; margin-top: .55em; font-size: clamp(25px, 3vw, 42px); line-height: 1.15 }
+.classroom-gallery .panorama { --source-width: 1024px; grid-column: 1 / -1 }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.8vw, 45px); list-style: none; padding: 0; margin: 1.5em 0 1.2em }
 .steps h3 { font-size: clamp(25px, 2.3vw, 36px); margin: .4em 0 .18em; line-height: 1.1 }
 .steps p { color: var(--muted); max-width: 28em; line-height: 1.36 }
 .teach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding-top: .45em }
@@ -161,9 +164,9 @@ footer { font-size: 1rem; line-height: 1.55; text-align: center; padding: 21px v
 @media (max-width: 360px) { .brand { gap: 6px } .actions .pill { padding-inline: .6em } }
 /* Keep scene surfaces stationary under touch input. The object strip still scrolls natively. */
 @media (pointer: coarse) {
-  .cover picture, .cover img, .frame video, .strip img, .room-photo img { transform: none; translate: none }
+  .cover picture, .cover img, .frame video, .strip img, .classroom-gallery img { transform: none; translate: none }
 }
-@media (min-width: 1000px) { .steps figcaption { font-size: 24px } }
+@media (min-width: 1000px) { .classroom-gallery figcaption { font-size: 24px } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }
@@ -280,25 +283,37 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="wrap">
         <p class="kicker">Classroom sequence</p>
         <h2 id="teaching-title" data-reveal>Teaching in Action</h2>
+        <div class="classroom-gallery">
+          <figure>
+            <img data-src="assets/v6_3/class-9-6-board.webp" width="960" height="720" alt="">
+            <figcaption><strong lang="vi">Lớp 9/6 · Bảng và tivi</strong><span lang="en">Class 9/6 · Board and TV</span></figcaption>
+          </figure>
+          <figure>
+            <img data-src="assets/v6_3/class-9-6-rear.webp" width="960" height="720" alt="">
+            <figcaption><strong lang="vi">Lớp 9/6 · Góc nhìn từ cuối lớp</strong><span lang="en">Class 9/6 · View from the back</span></figcaption>
+          </figure>
+          <figure>
+            <img data-src="assets/v6_3/class-9-4-board.webp" width="960" height="720" alt="">
+            <figcaption><strong lang="vi">Lớp 9/4 · Bảng và tivi</strong><span lang="en">Class 9/4 · Board and TV</span></figcaption>
+          </figure>
+          <figure>
+            <img data-src="assets/v6_3/class-9-4-rear.webp" width="960" height="720" alt="">
+            <figcaption><strong lang="vi">Lớp 9/4 · Góc nhìn từ cuối lớp</strong><span lang="en">Class 9/4 · View from the back</span></figcaption>
+          </figure>
+          <h3 lang="vi">Toàn cảnh 180° phòng học thực tế</h3>
+          <figure class="panorama">
+            <img data-src="assets/v6_3/panorama-9-4.webp" width="1024" height="241" alt="">
+            <figcaption><strong lang="vi">Lớp 9/4 · Toàn cảnh phòng học</strong><span lang="en">Class 9/4 · Classroom panorama</span></figcaption>
+          </figure>
+          <figure class="panorama">
+            <img data-src="assets/v6_3/panorama-9-6-v2.webp" width="1024" height="226" alt="">
+            <figcaption><strong lang="vi">Lớp 9/6 · Toàn cảnh phòng học</strong><span lang="en">Class 9/6 · Classroom panorama</span></figcaption>
+          </figure>
+        </div>
         <ol class="steps">
-          <li data-photo-slot="observe">
-            <figure>
-              <div class="room-photo"><img data-src="assets/v6_3/teaching-pairs.webp" data-srcset="assets/v6_3/teaching-pairs.webp 1x, assets/v6_3/class-9-6-a-detail.webp 1.6x" width="640" height="440" alt="Class 9/6 at Phan Bội Châu Secondary School."></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Trường THCS Phan Bội Châu</strong><span lang="en">Class 9/6 at Phan Bội Châu Secondary School</span></figcaption>
-            </figure>
-            <h3>1. Observe</h3><p>Find one detail in the tour and name it in English.</p></li>
-          <li data-photo-slot="pairs">
-            <figure>
-              <div class="room-photo"><img data-src="assets/v6_3/class-9-6-rear.webp" width="960" height="720" alt="Class 9/6 seen from the rear of the classroom."></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Góc nhìn từ cuối lớp</strong><span lang="en">Class 9/6, viewed from the back of the room</span></figcaption>
-            </figure>
-            <h3>2. Speak in pairs</h3><p>Ask your partner the lesson question, then swap roles.</p></li>
-          <li data-photo-slot="share">
-            <figure>
-              <div class="room-photo"><img data-src="assets/v6_3/class-9-4-board.webp" width="960" height="720" alt="The classroom board and television in Class 9/4."></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Bảng và tivi</strong><span lang="en">The board and television in Class 9/4</span></figcaption>
-            </figure>
-            <h3>3. Share</h3><p>Tell the class one thing your partner said.</p></li>
+          <li><h3>1. Observe</h3><p>Find one detail in the tour and name it in English.</p></li>
+          <li><h3>2. Speak in pairs</h3><p>Ask your partner the lesson question, then swap roles.</p></li>
+          <li><h3>3. Share</h3><p>Tell the class one thing your partner said.</p></li>
         </ol>
         <div class="teach-actions">
           <button class="pill demo" type="button" disabled>Watch demo <small class="demo-note">(coming soon)</small></button>
@@ -331,9 +346,17 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
                { duration, easing: "cubic-bezier(.2,.7,.2,1)" });
   }
 
+  // Keep even a full-width panorama within its native pixel dimensions.
+  const gallery = document.querySelector(".classroom-gallery");
+  function fitClassroomPhotos() {
+    const density = window.devicePixelRatio || 1;
+    gallery.style.setProperty("--photo-dpr", Math.max(1, density));
+    matchMedia("(resolution: " + density + "dppx)").addEventListener("change", fitClassroomPhotos, { once: true });
+  }
+  fitClassroomPhotos();
+
   // Loading an image and starting a preview are separate decisions.
   function loadImage(el) {
-    if (el.dataset.srcset) { el.srcset = el.dataset.srcset; delete el.dataset.srcset; }
     if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; }
   }
   function loadPoster(video) {

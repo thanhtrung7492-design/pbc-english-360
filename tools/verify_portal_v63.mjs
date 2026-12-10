@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { auditFrames } from "./portal_contrast_v63.mjs";
+import { auditFrames, checkClassroomPhotos } from "./portal_contrast_v63.mjs";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +27,7 @@ const child = spawn(browser, [
   "--user-data-dir=" + userData, "--disk-cache-dir=" + path.join(run, "cache"),
   "--crash-dumps-dir=" + path.join(run, "crash"), "--disable-breakpad", "--disable-crash-reporter",
   "--disable-background-networking", "--disable-component-update", "--disable-sync", "--disable-extensions",
-  "--disable-gpu-shader-disk-cache", "--no-first-run", "--no-default-browser-check", "--no-pings",
+  "--disable-gpu-shader-disk-cache", "--no-first-run", "--no-default-browser-check", "--no-pings", "--mute-audio",
   "--metrics-recording-only", "--password-store=basic", "--window-size=1366,768", "about:blank",
 ], { windowsHide: true, stdio: "ignore", env: { ...process.env, TEMP: run, TMP: run } });
 
@@ -175,7 +175,15 @@ async function checkViewport(cdp, w, h) {
     await delay(250);
     assert.deepEqual(await t.js("[innerWidth,innerHeight]"), [w, h]);
     row.firstScreen = localPayload(t.requests);
-    assert(!row.firstScreen.files.some(f => f.file.endsWith(".mp4")));
+    const coldFiles = new Map(row.firstScreen.files.map(({file, bytes}) => [file.split(path.sep).join("/"), bytes]));
+    const heroFile = "assets/v6_3/courtyard-" + (w <= 900 ? "mobile" : "wide") + ".webp";
+    assert(coldFiles.has(heroFile) && coldFiles.has("portal_index.html"), "The chosen hero and entry page must be included in the budget");
+    assert(!row.firstScreen.files.some(f => f.file.endsWith(".mp4")), "Preview media fetched on first paint");
+    const deferred = await t.js("[...document.querySelectorAll('.classroom-gallery img')].map(i=>({src:i.currentSrc, pending:i.dataset.src}))");
+    assert.equal(deferred.length, 6);
+    assert(deferred.every(i => !i.src && i.pending?.startsWith("assets/v6_3/")), "Gallery must wait for scrolling");
+    row.firstScreen.classroomBytes = deferred.reduce((sum, img) => sum + (coldFiles.get(img.pending) || 0), 0);
+    assert.equal(row.firstScreen.classroomBytes, 0);
     assert(!mobile || row.firstScreen.bytes <= 350000, "Mobile budget");
     row.hero = await t.js("document.querySelector('.cover img').currentSrc.split('/').pop()");
     row.overflowX = !(await t.js(noOverflow));
@@ -265,11 +273,7 @@ async function checkViewport(cdp, w, h) {
       await t.scroll(selector);
       assert(await t.js(noOverflow),"Horizontal overflow at "+selector);
     }
-    for (let slot=1;slot<=3;slot++) {
-      const sel=".steps li:nth-child("+slot+") img";
-      await t.scroll(sel);
-      await until(()=>t.js("document.querySelector("+JSON.stringify(sel)+").naturalWidth>0"),"Teaching photograph "+slot);
-    }
+    row.photos = await checkClassroomPhotos(t, run, w);
     if (!mobile) assert(await t.js("parseFloat(getComputedStyle(document.querySelector('main')).fontSize)>=24"));
   } finally {
     row.consoleErrors=t.errors.length; row.externalRequests=t.external.size;
@@ -328,7 +332,18 @@ async function checkLinks(cdp, reduced=false) {
       if(relative.includes("practice_lab")) {
         const prefix=relative.endsWith("=9") ? "coral reef" : "milk";
         await until(()=>t.js("document.querySelector('#q-prompt')?.innerText.toLowerCase().includes("+JSON.stringify(prefix)+")"),"Grade-specific question");
-        assert(await t.js("document.querySelector('#model-audio').paused"),"No unsolicited practice audio");
+        assert(await t.js("[...document.querySelectorAll('audio')].every(a=>a.paused)"),"No unsolicited practice audio");
+        const recording = "g" + relative.slice(-1) + "-q1.mp3";
+        const expected = new URL("assets/audio/unit5-lab-en-GB-20261206/" + recording, portal).href;
+        const voice = "document.querySelector('#lesson-voice')";
+        await t.call("Runtime.evaluate", {expression:"document.querySelector('#q-opts button').click()", userGesture:true});
+        assert(await t.js("!document.querySelector('#btn-speak').hidden && " + voice + ".currentSrc !== " + JSON.stringify(expected)));
+        await t.call("Runtime.evaluate", {expression:"document.querySelector('#btn-speak').click()", userGesture:true});
+        await until(() => t.js("((a,src)=>a.currentSrc === src && !a.paused && a.currentTime > 0)(" +
+          voice + "," + JSON.stringify(expected) + ")"), "Requested local recording " + recording);
+        await t.js("document.querySelector('#btn-next').click()");
+        assert(await t.js(voice + ".paused"), "Practice audio stops on the next question");
+        (report.practiceAudio ??= []).push({mode:reduced ? "reduced" : "normal", recording});
       }
       if(relative.includes("3d_lab")) assert(await t.js("!!document.querySelector('canvas')"),"Model surface");
       await delay(240);
@@ -379,13 +394,16 @@ try {
     for(const reduced of [false,true]) {
       try { await checkLinks(cdp,reduced); }
       catch(e){report.failures.push({check:"links",reduced,reason:e.message});}
+      console.log("V6.2", reduced ? "reduced" : "normal", (reduced ? report.reducedLinks : report.links).length, "destinations",
+        JSON.stringify(report.failures.filter(f=>f.check==="links" && f.reduced===reduced)));
     }
   }
   const widthArg=process.argv.find(a=>a.startsWith("--width="));
   const selected=framesOnly && widthArg ? sizes.filter(([w])=>w===Number(widthArg.slice(8))) : sizes;
   assert(selected.length,"Unknown mobile width");
   report.contrast=await auditFrames({cdp,newTab,portal,run,sizes:selected});
-  for(const row of report.contrast) if(row.status==="FAIL") report.failures.push({wcag:row.viewport,mode:row.mode,states:row.failedAt});
+  for(const row of report.contrast) if(row.status!=="PASS")
+    report.failures.push({wcag:row.viewport,mode:row.mode,review:row.reviewAt,fail:row.failedAt});
 } catch(e) {
   report.failures.push({check:"browser",reason:e.message});
 } finally {

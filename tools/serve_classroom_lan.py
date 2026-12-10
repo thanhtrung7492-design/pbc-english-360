@@ -33,7 +33,8 @@ def public_files():
     for name in ("courtyard-wide", "courtyard-mobile", "pho-still", "pottery-still",
                  "object-pho", "object-rolls", "object-orange", "object-lemon", "object-clay",
                  "practice-7", "practice-9", "teaching-observe", "teaching-pairs", "teaching-share",
-                 "class-9-6-a-detail", "class-9-6-rear", "class-9-4-board"):
+                 "class-9-6-a-detail", "class-9-6-board", "class-9-6-rear", "class-9-4-board",
+                 "class-9-4-rear", "panorama-9-4", "panorama-9-6-v2"):
         files.add("assets/v6_3/" + name + ".webp")
     files.update({"assets/v6_3/pho-preview.mp4", "assets/v6_3/pottery-preview.mp4"})
     return frozenset(files)
