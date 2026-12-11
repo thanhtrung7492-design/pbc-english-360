@@ -37,6 +37,8 @@ def public_files():
                  "class-9-4-rear", "panorama-9-4", "panorama-9-6-v2"):
         files.add("assets/v6_3/" + name + ".webp")
     files.update({"assets/v6_3/pho-preview.mp4", "assets/v6_3/pottery-preview.mp4"})
+    files.update({"assets/v6_3/flight-stage.js", "vendor/cinematic/gsap-3.12.7.min.js",
+                  "vendor/cinematic/ScrollTrigger-3.12.7.min.js", "vendor/cinematic/lenis-1.3.17.min.js"})
     return frozenset(files)
 
 

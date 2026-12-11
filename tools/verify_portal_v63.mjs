@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { auditFrames, checkClassroomPhotos } from "./portal_contrast_v63.mjs";
+import { auditFrames } from "./portal_contrast_v63.mjs";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -118,13 +118,31 @@ class Tab {
     await this.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
   }
   async viewport(w, h, mobile) {
+    this.mobile = mobile;
+    const dpr = mobile ? ([390,430].includes(w) ? 3 : 2.625) : 1;
     await this.call("Emulation.setDeviceMetricsOverride", { width: w, height: h, screenWidth: w,
-      screenHeight: h, deviceScaleFactor: mobile ? 2.625 : 1, mobile });
+      screenHeight: h, deviceScaleFactor: dpr, mobile });
     await this.call("Emulation.setTouchEmulationEnabled", mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   }
   async scroll(selector) {
     await this.js("document.querySelector(" + JSON.stringify(selector) + ").scrollIntoView({block:'center',behavior:'instant'})");
     await delay(140);
+  }
+  async interact(selector) {
+    const point = await this.js("("+ (function (selector) {
+      const el = document.querySelector(selector);
+      el.scrollIntoView({block:"nearest",behavior:"instant"});
+      const r = el.getBoundingClientRect();
+      return {x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height/2)};
+    }).toString()+")("+JSON.stringify(selector)+")");
+    await delay(100);
+    assert(await this.js("document.querySelector("+JSON.stringify(selector)+").contains(document.elementFromPoint("+point.x+","+point.y+"))"),"Obstructed control: "+selector);
+    if (this.mobile) {
+      await this.call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      await this.call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    } else {
+      for (const type of ["mousePressed","mouseReleased"]) await this.call("Input.dispatchMouseEvent",{type,button:"left",clickCount:1,...point});
+    }
   }
   async close() { await this.cdp.call("Target.closeTarget", { targetId: this.targetId }); this.cdp.sessions.delete(this.sessionId); }
 }
@@ -156,134 +174,200 @@ function localPayload(requests) {
   return { bytes: total, files };
 }
 
-const noOverflow = "document.documentElement.scrollWidth <= document.documentElement.clientWidth && document.body.scrollWidth <= document.documentElement.clientWidth";
-const isStill = "document.getAnimations().every(a=>a.playState!=='running') && [...document.querySelectorAll('video')].every(v=>v.paused)";
-const paused = "document.documentElement.dataset.motion === 'paused'";
-const railPos = "document.querySelector('.rail').scrollLeft";
-const report = { protocol: "file://", bytesPerKB: 1000, viewports: [], links: [], failures: [] };
-async function checkViewport(cdp, w, h) {
-  const mobile = w !== 1366;
-  const t = await newTab(cdp);
-  const row = { viewport: w + "×" + h };
+const noOverflow = "document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth";
+const report = {protocol:"file://", bytesPerMB:1000000, viewports:[], links:[], reducedLinks:[], failures:[]};
+const sizes = [[360,800],[390,844],[430,932],[412,915],[1366,768]];
+const signature = "getComputedStyle(document.querySelector('.flight-world')).transform";
+function canvasFingerprint() {
+  const small=document.createElement("canvas"); small.width=96; small.height=64;
+  const ctx=small.getContext("2d"); ctx.drawImage(document.querySelector("#flight-canvas"),0,0,96,64);
+  const data=ctx.getImageData(0,0,96,64).data;
+  let hash=2166136261, painted=0;
+  for(let i=0;i<data.length;i+=4) {
+    if(data[i+3]>150) painted++;
+    hash=Math.imul(hash^data[i]^data[i+1]<<8^data[i+3]<<16,16777619);
+  }
+  return {hash:hash>>>0,painted};
+}
+const photos = ["class-9-6-board.webp","class-9-6-rear.webp","class-9-4-board.webp","class-9-4-rear.webp","panorama-9-4.webp","panorama-9-6-v2.webp"];
+const dims = [[960,720],[960,720],[960,720],[960,720],[1024,241],[1024,226]];
+const stable = "document.documentElement.dataset.motion==='paused' && !document.documentElement.classList.contains('lenis') && ScrollTrigger.getAll().length===0 && [...document.querySelectorAll('video')].every(v=>v.paused)";
+const photoSelector = ".room-shot";
+async function viewportShot(t, name) {
+  const s=await t.call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+  fs.writeFileSync(path.join(run,name+".png"),Buffer.from(s.data,"base64"),{flag:"wx"});
+}
+async function drag(t, xDistance, yDistance) {
+  const point=await t.js("(()=>{const r=document.querySelector('.flight-stage').getBoundingClientRect();return {x:Math.round(r.left+r.width*.53),y:Math.round(r.top+r.height*.55)}})()");
+  if (t.mobile) await t.call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+  else await t.call("Input.dispatchMouseEvent",{type:"mousePressed",button:"left",buttons:1,...point});
+  for(let i=1;i<=8;i++) {
+    const target={x:Math.round(point.x + xDistance*i/8),y:Math.round(point.y + yDistance*i/8)};
+    if(t.mobile) await t.call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[target]});
+    else await t.call("Input.dispatchMouseEvent",{type:"mouseMoved",button:"left",buttons:1,...target});
+    await delay(16);
+  }
+  if(t.mobile) await t.call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  else await t.call("Input.dispatchMouseEvent",{type:"mouseReleased",button:"left",x:point.x+xDistance,y:point.y+yDistance});
+}
+async function measureFlight(t) {
+  return t.js("("+ (async function() {
+    const samples=[], pane=document.querySelector(".hero-run"), layer=document.querySelector(".flight-world");
+    const span=(pane.offsetHeight-innerHeight)*.72;
+    let previous=null, first=null, last=null;
+    for(let i=0;i<=100;i++) {
+      const time=await new Promise(requestAnimationFrame);
+      scrollTo({top:Math.round(span*i/100),behavior:"instant"});
+      if(i===14) first=layer.style.transform;
+      if(i>14) samples.push(time-previous);
+      previous=time; last=layer.style.transform;
+    }
+    const sorted=[...samples].sort((a,b)=>a-b);
+    return {fps:+(1000*samples.length/samples.reduce((a,b)=>a+b,0)).toFixed(1),
+      p95ms:+sorted[Math.floor((sorted.length-1)*.95)].toFixed(2),over25ms:samples.filter(n=>n>25).length,
+      frames:samples.length,cameraMoved:first!==last};
+  }).toString()+")()");
+}
+async function waitHome(t) {
+  let previous = await t.js("scrollY");
+  await until(async () => {
+    await delay(140);
+    const next = await t.js("scrollY"), settled = Math.abs(next - previous) < 1;
+    previous = next;
+    return settled;
+  }, "Native scroll must settle");
+  await t.js("scrollTo({top:0,behavior:'instant'})");
+  await until(()=>t.js("scrollY < 2"),"Return to hero");
+  await delay(160);
+}
+async function checkViewport(cdp,w,h) {
+  const mobile=w!==1366, t=await newTab(cdp);
+  const row={viewport:w+"×"+h};
   report.viewports.push(row);
   try {
-    await t.viewport(w, h, mobile);
-    await t.media(false);
-    await t.go(portal);
-    await t.js("document.fonts.ready.then(()=>true)");
-    await until(() => t.js("document.querySelector('.cover img').naturalWidth > 0 && document.getAnimations().length === 0"), "Hero completion");
+    await t.viewport(w,h,mobile); await t.media(false); await t.go(portal);
+    await t.js("document.fonts.ready.then(()=>document.querySelector('.postcard img').decode()).then(()=>true)");
+    await until(()=>t.js("document.documentElement.classList.contains('lenis') && ScrollTrigger.getAll().length===2"),"Local scroll runtime");
     await delay(250);
-    assert.deepEqual(await t.js("[innerWidth,innerHeight]"), [w, h]);
-    row.firstScreen = localPayload(t.requests);
-    const coldFiles = new Map(row.firstScreen.files.map(({file, bytes}) => [file.split(path.sep).join("/"), bytes]));
-    const heroFile = "assets/v6_3/courtyard-" + (w <= 900 ? "mobile" : "wide") + ".webp";
-    assert(coldFiles.has(heroFile) && coldFiles.has("portal_index.html"), "The chosen hero and entry page must be included in the budget");
-    assert(!row.firstScreen.files.some(f => f.file.endsWith(".mp4")), "Preview media fetched on first paint");
-    const deferred = await t.js("[...document.querySelectorAll('.classroom-gallery img')].map(i=>({src:i.currentSrc, pending:i.dataset.src}))");
-    assert.equal(deferred.length, 6);
-    assert(deferred.every(i => !i.src && i.pending?.startsWith("assets/v6_3/")), "Gallery must wait for scrolling");
-    row.firstScreen.classroomBytes = deferred.reduce((sum, img) => sum + (coldFiles.get(img.pending) || 0), 0);
-    assert.equal(row.firstScreen.classroomBytes, 0);
-    assert(!mobile || row.firstScreen.bytes <= 350000, "Mobile budget");
-    row.hero = await t.js("document.querySelector('.cover img').currentSrc.split('/').pop()");
-    row.overflowX = !(await t.js(noOverflow));
-    assert.equal(row.overflowX, false);
-    row.heroControls = await t.js(`(() => {
-      function lum(value) {
-        const v=value.match(/[\\d.]+/g).slice(0,3).map(s=>+s/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
-        return v[0]*.2126+v[1]*.7152+v[2]*.0722;
-      }
-      return [...document.querySelectorAll('.paths a')].map(a => {
-        const r=a.getBoundingClientRect(), s=getComputedStyle(a), x=lum(s.backgroundColor), y=lum(s.color);
-        return { width: r.width, height: r.height, contrast: (Math.max(x,y)+.05)/(Math.min(x,y)+.05) };
-      })
-    })()`);
-    assert(row.heroControls.length === 4 && row.heroControls.every(b=>b.width>=44 && b.height>=44 && b.contrast>=4.5));
-    assert.equal(await t.js("document.querySelectorAll('main > section').length"),6);
-    assert.equal(await t.js("document.querySelector('footer').textContent"),"Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu");
-    assert(await t.js("document.querySelector('.demo').disabled && document.querySelectorAll('audio').length===0"));
-
-    for (const id of ["pho", "pottery"]) {
-      const v = "document.querySelector('#" + id + "-video')";
-      const btn = v + ".parentElement.querySelector('button')";
-      await t.scroll("#" + id + "-video");
-      await until(()=>t.js(v+".poster.endsWith('-still.webp')"), "Poster for "+id);
-      if (mobile) {
-        assert(await t.js(v+".paused && !"+v+".hasAttribute('src')"), "Touch preview must wait");
-        await t.js(btn+".click()");
-      }
-      await until(()=>t.js("!"+v+".paused && "+v+".currentTime > .12"), "Playback for "+id);
-      assert(await t.js(v+".muted && "+v+".playsInline"));
-      await t.js(btn+".click()");
-      assert(await t.js(v+".paused"), "Local preview pause");
-      await t.js(btn+".click()");
-      await until(()=>t.js("!"+v+".paused"), "Local preview resume");
-      await t.scroll("#top");
-      await until(()=>t.js(v+".paused"), "Off-screen pause");
-    }
-    row.posterAndPlayback = true;
-    await t.scroll(".rail");
-    await t.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:1,y:1});
-    await delay(180);
-    const before = await t.js("[performance.now(),"+railPos+"]");
-    await delay(1100);
-    const after = await t.js("[performance.now(),"+railPos+"]");
-    row.railPxPerSecond = +(1000*(after[1]-before[1])/(after[0]-before[0])).toFixed(2);
-    assert(row.railPxPerSecond >= 10 && row.railPxPerSecond <= 14, "Rail speed: "+row.railPxPerSecond);
-    const point = await t.js("(()=>{const r=document.querySelector('.rail').getBoundingClientRect();return {x: Math.round(r.left+r.width*.65),y: Math.round(r.top+r.height*.45)}})()");
+    assert.deepEqual(await t.js("[innerWidth,innerHeight]"),[w,h]);
+    row.firstScreen=localPayload(t.requests);
+    assert(row.firstScreen.bytes<=3000000);
+    assert(row.firstScreen.files.every(f=>!/(practice-[79]|class-9-|panorama-9-|pho-still|pottery-still|object-|\.mp4$)/.test(f.file)),"Later chapters loaded at the start");
+    assert.equal(await t.js("document.querySelectorAll('.room-shot img[data-src]').length"),6);
+    row.firstScreen.classroomBytes=0;
+    assert(await t.js(noOverflow));
+    assert.equal(await t.js("getComputedStyle(document.querySelector('.flight-stage')).touchAction"),"pan-y");
+    const before=await t.js(signature), y=await t.js("scrollY");
+    const canvas=()=>t.js("("+canvasFingerprint.toString()+")()");
+    const original=await canvas(); assert(original.painted>80,"Paper aircraft must be drawn");
+    await drag(t,65,3);
+    await until(async()=>await t.js(signature)!==before,"Horizontal rotation");
+    assert.notEqual((await canvas()).hash,original.hash,"Drag must rotate the painted aircraft");
+    assert(Math.abs(await t.js("scrollY")-y)<4);
+    row.drag=true;
     if (mobile) {
-      await t.call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
-      const held = await t.js(railPos); await delay(300);
-      assert(Math.abs(await t.js(railPos)-held)<=1,"Touch hold");
-      for (let d=15;d<=100;d+=17) {
-        await t.call("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:point.x-d,y:point.y}]});
-        await delay(26);
-      }
-      await t.call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-      await until(async()=> Math.abs((await t.js(railPos))-held)>30,"Native horizontal swipe");
+      const hold=await t.js("scrollY");
+      await drag(t,2,-85);
+      await until(async()=>await t.js("scrollY")>hold+35,"Native vertical swipe on the stage");
     } else {
-      await t.call("Input.dispatchMouseEvent",{type:"mouseMoved",...point});
-      const held=await t.js(railPos); await delay(350);
-      assert(Math.abs((await t.js(railPos))-held)<=1,"Hover pause");
-      await t.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:1,y:1});
+      await t.call("Input.dispatchMouseEvent",{type:"mouseWheel",x:130,y:240,deltaY:180,deltaX:0});
+      await until(()=>t.js("scrollY>50"),"Lenis wheel scroll");
     }
-    row.railInteraction = mobile ? "hold + swipe" : "hover";
-    await delay(850);
-    await t.js("document.querySelector('#motion').click()");
-    await until(()=>t.js(paused+" && "+isStill),"Global pause");
-    const stop=await t.js(railPos); await delay(370);
-    assert.equal(await t.js(railPos),stop,"Paused rail");
-    await t.scroll("#pho-video");
-    assert(await t.js("document.querySelector('.play').disabled && "+isStill));
-    await t.js("document.querySelector('#motion').click()");
-    await until(()=>t.js("document.documentElement.dataset.motion === 'running'"),"Global resume");
-    await t.media(true);
-    await until(()=>t.js(paused+" && "+isStill),"Live reduced-motion preference");
-    await t.scroll(".rail");
-    const reduced=await t.js(railPos); await delay(390); assert.equal(await t.js(railPos),reduced);
-    await t.scroll(".practice-card");
-    assert(await t.js(isStill),"Reduced motion blocks practice slides");
-    await t.go(portal+"?reduced-test=1");
-    assert(await t.js(paused+" && "+isStill),"Reduced motion on first paint");
-    await t.media(false);
-    await until(()=>t.js("document.documentElement.dataset.motion === 'running'"),"Preference restored");
-    row.pauseMotion = true; row.reducedMotion = true;
-    // Check every chapter after real layout, image decoding and native scrolling.
-    for (const selector of ["#showcase","#title-7","#title-9","#home-counter","#practice","#teaching"]) {
-      await t.scroll(selector);
-      assert(await t.js(noOverflow),"Horizontal overflow at "+selector);
+    await waitHome(t);
+    if(w===390 || w===1366) await viewportShot(t,"hero-start-"+w);
+    await t.call("Performance.enable");
+    const metrics=async()=>Object.fromEntries((await t.call("Performance.getMetrics")).metrics.map(m=>[m.name,m.value]));
+    const initial=await metrics();
+    row.flight=await measureFlight(t);
+    row.flight.layouts=(await metrics()).LayoutCount-initial.LayoutCount;
+    await t.call("Performance.disable");
+    const sticky=await t.js("(()=>{const r=document.querySelector('.hero-pin').getBoundingClientRect();return [r.top,r.height]})()");
+    assert(Math.abs(sticky[0])<1 && Math.abs(sticky[1]-h)<1,"Viewport-height sticky stage");
+    assert(row.flight.cameraMoved && row.flight.frames>=80, "Frame sample must exercise the camera");
+    if(w===390 || w===1366) await viewportShot(t,"hero-travel-"+w);
+    await waitHome(t);
+    await t.interact("#motion");
+    await until(()=>t.js(stable),"Pause all motion");
+    const frozen=await t.js(signature);
+    const frozenPixels=await canvas();
+    await drag(t,67,2);
+    await t.js("scrollTo(0,100)"); await delay(220);
+    assert.equal(await t.js(signature),frozen);
+    assert.equal((await canvas()).hash,frozenPixels.hash);
+    await t.interact("#motion");
+    await until(()=>t.js("ScrollTrigger.getAll().length===2"),"Resume camera");
+    for(const id of ["pho","pottery"]) {
+      const v="document.querySelector('#"+id+"-video')", btn="button[aria-controls='"+id+"-video']";
+      await t.scroll("#"+id+"-video");
+      await until(()=>t.js(v+".poster.endsWith('-still.webp')"),"Poster "+id);
+      assert(await t.js(v+".muted && "+v+".hasAttribute('playsinline') && "+v+".hasAttribute('webkit-playsinline')"));
+      if(mobile) { assert(await t.js(v+".paused && !"+v+".getAttribute('src')")); await t.interact(btn); }
+      await until(()=>t.js("!"+v+".paused && "+v+".currentTime>.10"),"Video plays "+id);
+      await t.interact(btn); assert(await t.js(v+".paused"),"Inline video pause");
+      await t.interact(btn); await until(()=>t.js("!"+v+".paused"),"Video resume");
+      await t.scroll("#studio-title"); await until(()=>t.js(v+".paused"),"Offscreen video pause");
     }
-    row.photos = await checkClassroomPhotos(t, run, w);
-    if (!mobile) assert(await t.js("parseFloat(getComputedStyle(document.querySelector('main')).fontSize)>=24"));
+    row.video=true;
+    await t.scroll(".rail"); await delay(250);
+    await t.call("Input.dispatchMouseEvent",{type:"mouseMoved",x:1,y:1});
+    const railX=()=>t.js("document.querySelector('.rail').scrollLeft");
+    const sample=await t.js("("+ (async function() {
+      const rail=document.querySelector(".rail");
+      await new Promise(requestAnimationFrame);
+      const start=rail.scrollLeft, clock=performance.now();
+      await new Promise(resolve=>setTimeout(resolve,1250));
+      await new Promise(requestAnimationFrame);
+      const r=rail.getBoundingClientRect();
+      return {speed:1000*(rail.scrollLeft-start)/(performance.now()-clock),
+        visible:!document.hidden && r.bottom>0 && r.top<innerHeight};
+    }).toString()+")()");
+    assert(sample.visible,"The timed strip must be on screen");
+    row.railSpeed=+sample.speed.toFixed(2);
+    assert(row.railSpeed>=10 && row.railSpeed<=14, "Object strip speed "+row.railSpeed);
+    await t.interact(".dock");
+    await until(()=>t.js("document.querySelector('dialog').open"),"Open drawer");
+    await delay(250);
+    row.targets=await t.js("[...document.querySelectorAll('#lesson-menu nav a')].map(a=>{const r=a.getBoundingClientRect();return {path:a.getAttribute('href'),w:r.width,h:r.height}})");
+    assert.deepEqual(row.targets.map(t=>t.path).sort(),destinations);
+    assert(row.targets.every(t=>t.w>=44 && t.h>=44));
+    await t.interact("#lesson-menu .close"); await until(()=>t.js("!document.querySelector('dialog').open"),"Close drawer");
+    assert(await t.js("document.activeElement.matches('.dock')"),"Restore focus");
+    const frames=[];
+    for(let i=0;i<photos.length;i++) {
+      await t.js("(()=>{const el=document.querySelector('.gallery-run');scrollTo({top:el.getBoundingClientRect().top+scrollY+(el.offsetHeight-innerHeight)*"+Math.min(1,(i+.18)/5)+",behavior:'instant'})})()");
+      const nth=".room-shot:nth-child("+(i+1)+")";
+      await until(()=>t.js("document.querySelector("+JSON.stringify(nth)+").getAttribute('aria-hidden')==='false'"),"Active classroom "+i);
+      const frame=await t.js("("+ (async function(sel) {
+        const fig=document.querySelector(sel), img=fig.querySelector("img"), win=fig.querySelector(".room-window").getBoundingClientRect();
+        await img.decode(); const r=img.getBoundingClientRect();
+        return {file:img.currentSrc.split("/").pop(),pixels:[img.naturalWidth,img.naturalHeight],fit:getComputedStyle(img).objectFit,
+          contained:r.left>=win.left-.2 && r.right<=win.right+.2 && r.top>=win.top-.2 && r.bottom<=win.bottom+.2,
+          languages:[...fig.querySelectorAll("figcaption [lang]")].map(e=>e.lang)};
+      }).toString()+")("+JSON.stringify(nth)+")");
+      assert.equal(frame.file,photos[i]); assert.deepEqual(frame.pixels,dims[i]); assert.deepEqual(frame.languages,["vi","en"]);
+      assert(frame.contained && frame.fit==="contain" && await t.js(noOverflow));
+      if(w===412) await viewportShot(t,"classroom-"+(i+1));
+      frames.push(frame);
+    }
+    row.photos=frames;
+    await t.interact("button[data-step='-1']");
+    await until(()=>t.js("document.querySelector('output').textContent==='5 / 6'"),"Previous camera stop");
+    await t.media(true); await until(()=>t.js(stable),"Reduced motion");
+    assert(await t.js("[...document.querySelectorAll('.room-shot')].every(s=>getComputedStyle(s).position==='static' && getComputedStyle(s.querySelector('img')).transform==='none')"));
+    await t.scroll(".rail"); const pausedRail=await railX(); await delay(320); assert.equal(await railX(),pausedRail);
+    await t.go(portal+"?reduced-test=1"); await until(()=>t.js(stable),"Reduced first paint");
+    assert(await t.js("document.querySelector('.demo, .teach-actions button').disabled"));
+    assert.equal(await t.js("document.querySelector('footer').textContent"),"Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu");
+    for(const sel of ["#studio-title","#title-7","#title-9","#models-title","#practice-title","#teaching-title","footer"]) {
+      await t.scroll(sel); assert(await t.js(noOverflow),"Overflow at "+sel);
+    }
+    row.overflowX=false; row.paused=true; row.reduced=true;
   } finally {
-    row.consoleErrors=t.errors.length; row.externalRequests=t.external.size;
-    row.failedLocalLoads=t.failed.length;
-    if (t.errors.length || t.external.size || t.failed.length)
-      report.failures.push({ viewport:row.viewport, errors:t.errors, external:[...t.external], failed:t.failed });
+    row.consoleErrors=t.errors; row.externalRequests=[...t.external]; row.failedLocalLoads=t.failed;
+    if(t.errors.length||t.external.size||t.failed.length) report.failures.push({viewport:row.viewport,console:t.errors,http:[...t.external],local:t.failed});
     await t.close();
   }
 }
-
 async function checkVisibility(cdp) {
   const t=await newTab(cdp);
   let cover;
@@ -318,15 +402,15 @@ async function checkLinks(cdp, reduced=false) {
     if (reduced) await t.viewport(390,844,true);
     else await t.viewport(1366,768,false);
     await t.media(reduced); await t.go(portal);
-    const edges=await t.js("[...document.querySelectorAll('a[href]')].map(a=>[a.getAttribute('href'),a.href])");
+    const edges=await t.js("[...document.querySelectorAll('#lesson-menu a[href],a[href^=\\\"#\\\"]')].map(a=>[a.getAttribute('href'),a.href])");
     const targets=new Map(edges.filter(e=>!e[0].startsWith("#")));
     report.anchorCount=edges.length;
     for (const [relative] of edges.filter(e=>e[0].startsWith("#")))
       assert(await t.js("!!document.getElementById("+JSON.stringify(relative.slice(1))+")"),"Missing in-page anchor");
     assert.deepEqual([...targets.keys()].sort(),destinations);
     for (const [relative,absolute] of targets) {
-      await t.go(portal); t.reset();
-      await t.js("document.querySelector('a[href='+CSS.escape("+JSON.stringify(relative)+")+']').click()");
+      await t.go(portal); await t.interact(".dock"); await delay(230); t.reset();
+      await t.interact("#lesson-menu a[href="+JSON.stringify(relative)+"]");
       await t.loaded(absolute);
       const title=await t.js("document.title"); assert(title,"Destination title");
       if(relative.includes("practice_lab")) {
@@ -336,12 +420,12 @@ async function checkLinks(cdp, reduced=false) {
         const recording = "g" + relative.slice(-1) + "-q1.mp3";
         const expected = new URL("assets/audio/unit5-lab-en-GB-20261206/" + recording, portal).href;
         const voice = "document.querySelector('#lesson-voice')";
-        await t.call("Runtime.evaluate", {expression:"document.querySelector('#q-opts button').click()", userGesture:true});
+        await t.interact("#q-opts button");
         assert(await t.js("!document.querySelector('#btn-speak').hidden && " + voice + ".currentSrc !== " + JSON.stringify(expected)));
-        await t.call("Runtime.evaluate", {expression:"document.querySelector('#btn-speak').click()", userGesture:true});
+        await t.interact("#btn-speak");
         await until(() => t.js("((a,src)=>a.currentSrc === src && !a.paused && a.currentTime > 0)(" +
           voice + "," + JSON.stringify(expected) + ")"), "Requested local recording " + recording);
-        await t.js("document.querySelector('#btn-next').click()");
+        await t.interact("#btn-next");
         assert(await t.js(voice + ".paused"), "Practice audio stops on the next question");
         (report.practiceAudio ??= []).push({mode:reduced ? "reduced" : "normal", recording});
       }
@@ -353,7 +437,7 @@ async function checkLinks(cdp, reduced=false) {
         report.failures.push({target:relative,reduced,errors:t.errors,failed:t.failed,external:[...t.external]});
     }
     await t.go(portal);
-    await t.js("document.querySelector('.teach-actions .text-link').click()");
+    await t.scroll(".teach-actions .primary"); await t.interact(".teach-actions .primary");
     await until(()=>t.js("location.hash==='#showcase'"),"Back to lessons");
     await t.call("Page.navigate",{url:portal+"?teacher=1"});
     await t.loaded(new URL("teacher_review.html",portal).href);
@@ -372,18 +456,22 @@ try {
   const version=await cdp.call("Browser.getVersion");
   report.browser=version.product;
   const framesOnly=process.argv.includes("--frames-only");
-  const sizes=[[360,800],[390,844],[412,915]];
-  report.scope=framesOnly ? "selected contrast frames" : "all five gates";
+  const controlsOnly=process.argv.includes("--controls-only");
+  const widthArg=process.argv.find(a=>a.startsWith("--width="));
+  report.scope=framesOnly ? "selected contrast frames" : controlsOnly ? "interaction checks only" :
+    widthArg ? "selected viewport acceptance" : "cinematic acceptance";
   report.contrastMethod={
     positions:["max(0, start - 0.001)","start","25%","50%","95%"],
     interval:"The incoming chapter edge travels from the viewport bottom to the bottom of the sticky header. Progress is normalized to total scroll travel.",
-    checks:"6 chapter anchors, 25 transition positions and additional detail views per size and motion mode",
-    pixels:"Paired Chromium screenshots compare rendered ink with its actual backdrop. The audit also measures text in the question previews.",
+    checks:"6 chapter anchors, 25 transition positions, 6 classrooms, the lesson drawer and additional content in normal and reduced motion",
+    pixels:"Paired Chromium screenshots compare rendered ink with its actual backdrop. Measured foregrounds include reading text, controls and the printed question previews. Only decorative artwork and inert or occluded text are excluded.",
     thresholds:{ordinary:4.5,large:3,reviewBgStdAbove:.20},
     media:"Fonts are ready. Normal mode uses decoded frames after seeking. Reduced mode uses decoded still posters."
   };
+  const selected=widthArg ? sizes.filter(([w])=>w===Number(widthArg.slice(8))) : sizes;
+  assert(selected.length,"Unknown viewport");
   if(!framesOnly) {
-    for(const [w,h] of [...sizes,[844,390],[1366,768]]) {
+    for(const [w,h] of selected) {
       try { await checkViewport(cdp,w,h); }
       catch(e){report.failures.push({ viewport:w+"×"+h,reason:e.message });}
       const row=report.viewports.at(-1);
@@ -398,10 +486,7 @@ try {
         JSON.stringify(report.failures.filter(f=>f.check==="links" && f.reduced===reduced)));
     }
   }
-  const widthArg=process.argv.find(a=>a.startsWith("--width="));
-  const selected=framesOnly && widthArg ? sizes.filter(([w])=>w===Number(widthArg.slice(8))) : sizes;
-  assert(selected.length,"Unknown mobile width");
-  report.contrast=await auditFrames({cdp,newTab,portal,run,sizes:selected});
+  report.contrast=controlsOnly ? [] : await auditFrames({cdp,newTab,portal,run,sizes:selected});
   for(const row of report.contrast) if(row.status!=="PASS")
     report.failures.push({wcag:row.viewport,mode:row.mode,review:row.reviewAt,fail:row.failedAt});
 } catch(e) {

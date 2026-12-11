@@ -8,97 +8,117 @@ import { fileURLToPath } from "node:url";
 const helper = fileURLToPath(new URL("./portal_contrast_v63.py", import.meta.url));
 const ticks = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-function sessionProbe() {
-  const state = window.frameAudit = { phase: 1, effects: [], count: 0, moves: [] };
-  const register = EventTarget.prototype.addEventListener;
-  EventTarget.prototype.addEventListener = function (type, ...args) {
-    if (["pointermove", "mousemove", "deviceorientation"].includes(type)) state.moves.push(type);
-    return register.call(this, type, ...args);
-  };
-  const original = Element.prototype.animate;
-  Element.prototype.animate = function (...args) {
-    const effect = original.apply(this, args);
-    // Pin only real page entry animations, at a specified time in their own timeline.
-    effect.pause();
-    effect.currentTime = Number(effect.effect.getTiming().duration) * state.phase;
-    state.effects.push(effect);
-    state.count++;
-    return effect;
-  };
-}
-
 function planShots() {
-  const sections = [...document.querySelectorAll("main > section")];
-  const height = innerHeight, head = document.querySelector(".bar").offsetHeight;
-  const limit = document.documentElement.scrollHeight - height;
-  const clamp = v => Math.max(0, Math.min(1, v));
-  const top = el => el.getBoundingClientRect().top + scrollY;
-  const shots = [];
-  const add = (name, pos, phase = 1) => shots.push({ name, progress: clamp(pos), y: Math.round(clamp(pos) * limit), phase });
-  sections.forEach((s, i) => add("chapter-" + (i+1), (top(s)-head)/limit));
-  for (let i=1; i<sections.length; i++) {
-    const start = clamp((top(sections[i])-height)/limit);
-    const end = clamp((top(sections[i])-head)/limit);
-    const prefix = "transition-" + i + "-";
-    add(prefix+"before", Math.max(0,start-.001), 0);
-    for (const fraction of [0,.25,.50,.95]) add(prefix+Math.round(100*fraction), start+(end-start)*fraction, fraction);
-  }
-  // Longer mobile chapters contain copy that cannot fit in a single viewport.
-  for (const [i, el] of [...document.querySelectorAll(".lesson-copy,.objects,.practice-card img,.classroom-gallery figure,.classroom-gallery h3,.steps li,.teach-actions,footer")].entries()) {
-    const centre = top(el)+el.getBoundingClientRect().height/2;
-    add("detail-"+i,(centre-(height+head)/2)/limit);
-  }
+  const sections=[...document.querySelectorAll("main > section")], head=document.querySelector(".mast").offsetHeight;
+  const max=document.documentElement.scrollHeight-innerHeight, shots=[];
+  const top=el=>el.getBoundingClientRect().top+scrollY, bound=y=>Math.max(0,Math.min(max,y));
+  const add=(name,y)=>shots.push({name,y:Math.round(bound(y))});
+  sections.forEach((el,i)=>add("chapter-"+(i+1),top(el)-head));
+  sections.slice(1).forEach((el,i)=>{
+    const start=bound(top(el)-innerHeight), end=bound(top(el)-head);
+    add("transition-"+i+"-before",start-.001*max);
+    for(const f of [0,.25,.50,.95]) add("transition-"+i+"-"+Math.round(f*100),start+(end-start)*f);
+  });
+  const run=document.querySelector(".gallery-run"), galleryTop=top(run);
+  [...run.querySelectorAll(".room-shot")].forEach((s,i)=>{
+    const reduced=document.documentElement.dataset.motion==="paused";
+    add("classroom-"+(i+1),reduced?top(s)+s.offsetHeight/2-(innerHeight+head)/2:galleryTop+(run.offsetHeight-innerHeight)*Math.min(1,(i+.18)/5));
+  });
+  for(const [i,el] of [...document.querySelectorAll(".preview,.rail,.practice-prints img,.teach-actions,footer")].entries())
+    add("detail-"+i,top(el)+el.offsetHeight/2-(innerHeight+head)/2);
   return shots.sort((a,b)=>a.y-b.y);
 }
-
 function getRuns() {
-  const bar = document.querySelector(".bar").getBoundingClientRect().bottom;
-  const runs = [];
-  const clip = (r, header) => {
-    const l=Math.max(r.left,0), t=Math.max(r.top,header?0:bar);
-    const w=Math.min(r.right,innerWidth)-l, h=Math.min(r.bottom,innerHeight)-t;
-    if(w<2 || h<2) return null;
-    return { rect:[l,t,w,h], visible:w*h/(r.width*r.height) };
-  };
-  const tree=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let node, index=0;
-  while((node=tree.nextNode())) {
-    const value=node.nodeValue, el=node.parentElement, n=index++;
-    if(!value.trim() || !el || el.closest('script,style,noscript,[hidden],[aria-hidden="true"],.sr')) continue;
-    const s=getComputedStyle(el);
-    if(s.visibility!=="visible") continue;
-    const range=new Range();
-    range.setStart(node,value.length-value.trimStart().length);
-    range.setEnd(node,value.trimEnd().length);
-    const rgba=s.color.match(/[\d.]+/g).map(Number);
-    if(rgba.length===3) rgba.push(1);
-    let opacity=1;
-    for(let p=el;p;p=p.parentElement) opacity*=Number(getComputedStyle(p).opacity);
-    if(opacity===0) continue;
-    const px=parseFloat(s.fontSize), bold=parseInt(s.fontWeight,10)>=700;
-    const threshold=px>=24 || (bold && px>=56/3) ? 3 : 4.5;
-    for(const [index,r] of [...range.getClientRects()].entries()) {
-      const pos=clip(r,!!el.closest(".bar,.skip"));
-      if(pos) runs.push({key:n+"."+index+" "+value.trim().slice(0,60),...pos,rgba,opacity,threshold});
+  const modal=document.querySelector("dialog[open]"), header=document.querySelector(".mast").getBoundingClientRect();
+  const dockRect=document.querySelector(".dock").getBoundingClientRect(), runs=[];
+  // Chromium rounds the output width to a device pixel. The Python sampler rounds
+  // its regions outwards. Keep every sampled pixel on the content side of fixed UI.
+  const rasterScale=Math.round(innerWidth*devicePixelRatio)/innerWidth;
+  const lower=v=>(Math.floor(v*Math.min(devicePixelRatio,rasterScale))-.01)/rasterScale;
+  const upper=v=>(Math.ceil(v*Math.max(devicePixelRatio,rasterScale))+.01)/rasterScale;
+  const dock={left:lower(dockRect.left),right:upper(dockRect.right),top:lower(dockRect.top),bottom:upper(dockRect.bottom)};
+  const screen={left:0,top:0,right:innerWidth,bottom:innerHeight};
+  function intersect(a,b) {
+    const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);
+    return right>left && bottom>top ? {left,top,right,bottom}:null;
+  }
+  function parts(rect,el) {
+    let r=intersect(rect,screen); if(!r) return [];
+    if(modal) {
+      if(!modal.contains(el)) return [];
+      r=intersect(r,modal.getBoundingClientRect());
+    } else if(!el.closest(".mast,.skip")) r=intersect(r,{...screen,top:upper(header.bottom)});
+    const rail=el.closest(".rail");
+    if(r && rail) r=intersect(r,rail.getBoundingClientRect());
+    if(!r) return [];
+    let blocks=[r];
+    // Clip the exact rectangle occupied by the foreground dock before testing text behind it.
+    if(!modal && !el.closest(".dock") && intersect(r,dock)) {
+      blocks=[{...r,bottom:Math.min(r.bottom,dock.top)},{...r,top:Math.max(r.top,dock.bottom)},
+        {left:r.left,right:Math.min(r.right,dock.left),top:Math.max(r.top,dock.top),bottom:Math.min(r.bottom,dock.bottom)},
+        {left:Math.max(r.left,dock.right),right:r.right,top:Math.max(r.top,dock.top),bottom:Math.min(r.bottom,dock.bottom)}];
     }
+    return blocks.filter(b=>b.right-b.left>2 && b.bottom-b.top>2).map(b=>({
+      rect:[b.left,b.top,b.right-b.left,b.bottom-b.top],
+      visible:(b.right-b.left)*(b.bottom-b.top)/(rect.width*rect.height)}));
   }
-
-  // These two V6.2 question previews contain text in the raster. Coordinates are in
-  // their original 768 × 424 card, and are projected into the real displayed frame.
-  const boxes=[["topic",48,40,530,40,22,true],["counter",636,39,83,40,22,false],
-    ["question",48,96,670,137,34,true]];
-  for(let i=0;i<4;i++) {
-    const x=49+(i%2)*342,y=246+Math.floor(i/2)*65;
-    boxes.push(["letter-"+i,x+10,y+5,30,41,22,true],["option-"+i,x+46,y+4,275,42,23,false]);
+  const tree=document.createTreeWalker(modal||document.body,NodeFilter.SHOW_TEXT);
+  let node, id=0;
+  while((node=tree.nextNode())) {
+    const el=node.parentElement, text=node.nodeValue.trim(), n=id++;
+    if(!text || el.closest('style,script,noscript,[hidden],[aria-hidden="true"]')) continue;
+    const s=getComputedStyle(el); if(s.visibility!=="visible") continue;
+    const range=new Range(); range.setStart(node,node.nodeValue.length-node.nodeValue.trimStart().length);
+    range.setEnd(node,node.nodeValue.trimEnd().length);
+    const rgba=s.color.match(/[\d.]+/g).map(Number); if(rgba.length===3) rgba.push(1);
+    let opacity=1; for(let p=el;p;p=p.parentElement) opacity*=Number(getComputedStyle(p).opacity);
+    if(opacity===0) continue;
+    const px=parseFloat(s.fontSize), threshold=px>=24 || (parseInt(s.fontWeight,10)>=700 && px>=56/3)?3:4.5;
+    for(const [line,rect] of [...range.getClientRects()].entries()) for(const [part,pos] of parts(rect,el).entries())
+      runs.push({key:n+"."+line+"."+part+" "+text.slice(0,66),...pos,rgba,opacity,threshold});
   }
-  for(const [i,img] of [...document.querySelectorAll(".practice-card img")].entries()) {
+  if(modal) return runs;
+  // Source-pixel bounds of the printed ink plus its antialiasing margin on the two
+  // actual 768 × 424 lesson previews. Keep surrounding option borders out of text runs.
+  const printed = [
+    [
+      ["topic",48,47,381,23,22,true],
+      ["counter",640,49,45,23,22,false],
+      ["question",49,109,550,81,34,true],
+      ["letter-0",60,261,19,20,22,true],
+      ["option-0",98,261,110,25,23,false],
+      ["letter-1",404,261,15,20,22,true],
+      ["option-1",440,260,109,21,23,false],
+      ["letter-2",61,326,16,20,22,true],
+      ["option-2",98,325,98,26,23,false],
+      ["letter-3",404,326,17,20,22,true],
+      ["option-3",438,325,106,21,23,false]
+    ],
+    [
+      ["topic",48,47,281,21,22,true],
+      ["counter",640,49,45,23,22,false],
+      ["question",48,109,603,81,34,true],
+      ["letter-0",60,261,19,20,22,true],
+      ["option-0",98,260,92,24,23,false],
+      ["letter-1",404,261,15,20,22,true],
+      ["option-1",440,261,107,23,23,false],
+      ["letter-2",61,326,16,20,22,true],
+      ["option-2",96,325,133,26,23,false],
+      ["letter-3",404,326,17,20,22,true],
+      ["option-3",440,326,107,23,23,false]
+    ]
+  ];
+  for(const [i,img] of [...document.querySelectorAll(".practice-prints img")].entries()) {
     if(!img.complete || !img.naturalWidth) continue;
-    const r=img.getBoundingClientRect(), k=r.width/768;
-    for(const [label,x,y,w,h,size,bold] of boxes) {
-      const pos=clip(new DOMRect(r.left+x*k,r.top+y*k,w*k,h*k),false);
-      if(!pos) continue;
-      const px=size*k, threshold=px>=24 || (bold && px>=56/3) ? 3 : 4.5;
-      runs.push({key:"practice-"+i+" "+label,...pos,threshold,imageText:true});
+    const r=img.getBoundingClientRect(), style=getComputedStyle(img);
+    const left=parseFloat(style.borderLeftWidth), top=parseFloat(style.borderTopWidth);
+    const kx=(r.width-left-parseFloat(style.borderRightWidth))/img.naturalWidth;
+    const ky=(r.height-top-parseFloat(style.borderBottomWidth))/img.naturalHeight;
+    for(const [label,x,y,w,h,size,bold] of printed[i]) {
+      const rect=new DOMRect(r.left+left+x*kx,r.top+top+y*ky,w*kx,h*ky);
+      const px=size*ky, threshold=px>=24 || (bold && px>=56/3) ? 3 : 4.5;
+      for(const [j,pos] of parts(rect,img).entries())
+        runs.push({key:"practice-"+i+" "+label+"."+j,...pos,threshold,imageText:true});
     }
   }
   return runs;
@@ -149,8 +169,39 @@ async function picturePair(tab, worker, width) {
 async function primeVideo(tab,id,reduced) {
   const selector="#"+id+"-video";
   await tab.scroll(selector);
+  const needsSeekEvidence=!reduced && await tab.js("typeof HTMLVideoElement.prototype.requestVideoFrameCallback !== 'function'");
+  if(needsSeekEvidence) {
+    const button="button[aria-controls='"+id+"-video']";
+    if(await tab.js("document.querySelector("+JSON.stringify(selector)+").paused")) await tab.interact(button);
+    await tab.js("("+ (async function(selector) {
+      const v=document.querySelector(selector), deadline=performance.now()+6000;
+      while(v.paused || v.readyState<2 || v.currentTime<=.07) {
+        if(performance.now()>deadline) throw Error("No advancing video frame: "+selector);
+        await new Promise(resolve=>setTimeout(resolve,35));
+      }
+    }).toString()+")("+JSON.stringify(selector)+")");
+    await tab.interact(button);
+    const pixels=await tab.verifySeekedFrames(selector);
+    assert(pixels.stationaryChanges===0 && pixels.seekChanges>100,JSON.stringify(pixels));
+    const locked=await tab.js("("+ (async function(selector) {
+      const v=document.querySelector(selector), poster=new Image();
+      poster.src=v.poster; await poster.decode();
+      return {mode:"decoded",method:"trusted controls, timed seeks and surface pixels",width:v.videoWidth,
+        height:v.videoHeight,posterWidth:poster.naturalWidth,posterHeight:poster.naturalHeight,
+        ready:v.readyState,time:v.currentTime,paused:v.paused,seeking:v.seeking};
+    }).toString()+")("+JSON.stringify(selector)+")");
+    assert(locked.posterWidth===800 && locked.posterHeight===500 && locked.width>0 && locked.height>0 &&
+      locked.paused && !locked.seeking && locked.ready>=2 && Math.abs(locked.time-1)<.052,JSON.stringify(locked));
+    return {...locked,pixels};
+  }
   const state=await tab.js("("+ (async function(id,reduced) {
     const v=document.getElementById(id+"-video");
+    const deadline=performance.now()+3000;
+    while(!v.getAttribute("poster")) {
+      if(performance.now()>=deadline) throw Error("Visible preview did not acquire its poster: "+id);
+      v.scrollIntoView({block:"center",behavior:"instant"});
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
     const p=new Image(); p.src=v.poster; await p.decode();
     if(reduced) return {mode:"poster",width:p.naturalWidth,height:p.naturalHeight,paused:v.paused,src:v.hasAttribute("src")};
     const button=v.parentElement.querySelector("button");
@@ -165,7 +216,7 @@ async function primeVideo(tab,id,reduced) {
         token=v.requestVideoFrameCallback(frame); action();
       });
     }
-    await frameAt(f=>f.presentedFrames>0,()=>button.click());
+    await frameAt(f=>f.presentedFrames>0,()=>{if(v.paused)button.click()});
     button.click();
     const seeked=new Promise((ok,fail)=>{
       const timeout=setTimeout(()=>fail(Error("Seek did not settle: "+id)),4500);
@@ -174,186 +225,90 @@ async function primeVideo(tab,id,reduced) {
     const [time]=await Promise.all([frameAt(f=>Math.abs(f.mediaTime-1)<.052,()=>{v.currentTime=1}),seeked]);
     return {mode:"decoded",width:v.videoWidth,height:v.videoHeight,ready:v.readyState,time,paused:v.paused,seeking:v.seeking};
   }).toString()+")("+JSON.stringify(id)+","+reduced+")");
-  assert(state.width===800 && state.height===500 && state.paused);
+  assert(state.paused && state.width===800 && state.height===500,JSON.stringify(state));
   if(reduced) assert.equal(state.src,false);
   else assert(!state.seeking && state.ready>=2 && Math.abs(state.time-1)<.052,JSON.stringify(state));
   return state;
 }
 
-const classroomPhotos = [
-  ["class-9-6-board.webp", 960, 720, "Lớp 9/6 · Bảng và tivi", "Class 9/6 · Board and TV"],
-  ["class-9-6-rear.webp", 960, 720, "Lớp 9/6 · Góc nhìn từ cuối lớp", "Class 9/6 · View from the back"],
-  ["class-9-4-board.webp", 960, 720, "Lớp 9/4 · Bảng và tivi", "Class 9/4 · Board and TV"],
-  ["class-9-4-rear.webp", 960, 720, "Lớp 9/4 · Góc nhìn từ cuối lớp", "Class 9/4 · View from the back"],
-  ["panorama-9-4.webp", 1024, 241, "Lớp 9/4 · Toàn cảnh phòng học", "Class 9/4 · Classroom panorama"],
-  ["panorama-9-6-v2.webp", 1024, 226, "Lớp 9/6 · Toàn cảnh phòng học", "Class 9/6 · Classroom panorama"]
-];
-
-async function inspectPhoto(selector) {
-  const img = document.querySelector(selector);
-  await img.decode();
-  const bitmap = await createImageBitmap(img);
-  const raw = [bitmap.width, bitmap.height];
-  bitmap.close();
-  const r = img.getBoundingClientRect();
-  const fig = img.closest("figure"), frame = fig.getBoundingClientRect();
-  const caption = fig.querySelector("figcaption");
-  const screenPixels = [Math.round(r.width * devicePixelRatio), Math.round(r.height * devicePixelRatio)];
-  return {
-    file: img.currentSrc.split("/").pop(), raw, css: [r.width, r.height], screenPixels, dpr: devicePixelRatio,
-    density: Math.min(raw[0] / screenPixels[0], raw[1] / screenPixels[1]),
-    caption: [...caption.querySelectorAll("[lang]")].map(el => [el.lang, el.textContent]),
-    contained: r.width > 0 && r.height > 0 && getComputedStyle(img).objectFit === "contain" &&
-      Math.abs(r.height - r.width * raw[1] / raw[0]) < .1 && r.left >= frame.left && r.right <= frame.right &&
-      r.top >= frame.top && r.bottom <= caption.getBoundingClientRect().top + .1 &&
-      frame.left >= 0 && frame.right <= innerWidth && fig.scrollWidth <= fig.clientWidth &&
-      document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth
-  };
-}
-
-function galleryGeometry() {
-  const gallery = document.querySelector(".classroom-gallery");
-  const figures = [...gallery.querySelectorAll("figure")].map(el => el.getBoundingClientRect());
-  const [a, b, c, d, p, q] = figures;
-  const title = gallery.querySelector("h3").getBoundingClientRect();
-  const near = (x, y) => Math.abs(x - y) < .1;
-  return figures.length === 6 && near(a.top, b.top) && near(c.top, d.top) &&
-    near(a.left, c.left) && near(b.left, d.left) && near(a.width, b.width) && near(c.width, d.width) &&
-    a.right < b.left && a.bottom < c.top && c.bottom < title.top && title.bottom < p.top &&
-    p.bottom < q.top && near(p.left, q.left) && near(p.width, q.width);
-}
-
-export async function checkClassroomPhotos(tab, run, w, save = false) {
-  const photos = [];
-  for (const [i, [file, width, height, vi, en]] of classroomPhotos.entries()) {
-    const selector = ".classroom-gallery > figure:nth-of-type(" + (i + 1) + ") img";
-    await tab.scroll(selector);
-    const detail = await tab.js("(" + inspectPhoto.toString() + ")(" + JSON.stringify(selector) + ")");
-    assert.equal(detail.file, file);
-    assert.deepEqual(detail.raw, [width, height]);
-    assert.deepEqual(detail.caption, [["vi", vi], ["en", en]]);
-    assert(detail.contained && detail.density >= 1, "Photo fit or source pixel density: " + JSON.stringify(detail));
-    if (save) fs.writeFileSync(path.join(run, "classroom-" + w + "-" + (i+1) + ".png"), Buffer.from(await raster(tab), "base64"), {flag:"wx"});
-    photos.push(detail);
-  }
-  assert(await tab.js("(" + galleryGeometry.toString() + ")()"), "Expected a 2×2 grid followed by two stacked panoramas");
-  return photos;
-}
-
-async function touchScenes(tab) {
-  const selector=".cover picture,.cover img,.frame video,.strip img,.classroom-gallery img";
-  const signature="JSON.stringify([...document.querySelectorAll("+JSON.stringify(selector)+")].map(e=>{const s=getComputedStyle(e);return [s.transform,s.translate,e.style.transform]}))";
-  assert(await tab.js("matchMedia('(pointer: coarse)').matches"));
-  const before=await tab.js(signature);
-  const values=JSON.parse(before);
-  assert(values.every(([matrix,shift])=>matrix==="none" && shift==="none"));
-  await tab.js("for(const e of document.querySelectorAll("+JSON.stringify(selector)+")) for(const x of [14,210]) e.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'touch',clientX:x,clientY:155}));");
-  await tab.js("("+ticks.toString()+")()");
-  assert.equal(await tab.js(signature),before);
-  assert.deepEqual(await tab.js("frameAudit.moves"),[]);
-  assert.equal(await tab.js("document.querySelectorAll('img[decoding=async]').length"),0);
-}
-
-async function sampleMode(context,w,h,reduced,worker) {
-  const {cdp,newTab,portal,run}=context;
-  const mode=reduced?"reduced":"normal", tab=await newTab(cdp);
-  const summary={viewport:w+"×"+h,mode,states:0,chapters:0,transitions:0,details:0,comparisons:0,
+async function sampleMode(context, w, h, reduced, worker) {
+  const {cdp,newTab,run,portal}=context, tab=await newTab(cdp), mode=reduced?"reduced":"normal";
+  const result={viewport:w+"×"+h,mode,states:0,chapters:0,transitions:0,rooms:0,drawer:0,comparisons:0,
     minNormal:null,minLarge:null,maxBgStd:0,review:0,fail:0,gaps:0,failedAt:[],reviewAt:[]};
-  const keep=(name,body)=>fs.writeFileSync(path.join(run,name),Buffer.from(body,"base64"),{flag:"wx"});
-  const detailFile=path.join(run,"contrast-"+w+"-"+mode+".jsonl");
-  const log=fs.openSync(detailFile,"wx");
+  const log=fs.openSync(path.join(run,"contrast-"+w+"-"+mode+".jsonl"),"wx");
   try {
-    await tab.viewport(w,h,true);
-    await tab.media(reduced);
-    await tab.call("Page.addScriptToEvaluateOnNewDocument",{source:"("+sessionProbe.toString()+")()"});
-    await tab.go(portal);
+    await tab.viewport(w,h,w!==1366); await tab.media(reduced); await tab.go(portal);
     await tab.js("document.fonts.ready.then(()=>true)");
-    assert.deepEqual(await tab.js("[innerWidth,innerHeight,document.documentElement.clientWidth,visualViewport.scale]"),[w,h,w,1]);
-    assert.equal(await tab.js("document.fonts.status"),"loaded");
-    await touchScenes(tab);
-    summary.coarse=true;
-    summary.videoFrames={};
-    for(const id of ["pho","pottery"]) summary.videoFrames[id]=await primeVideo(tab,id,reduced);
-    for(const sel of [".rail",".practice-card:nth-child(1) img",".practice-card:nth-child(2) img"]) await tab.scroll(sel);
-    summary.photos=await checkClassroomPhotos(tab,run,w,!reduced&&w===412);
-    await tab.js("Promise.all([...document.images].filter(e=>e.currentSrc).map(e=>e.decode())).then(()=>true)");
-    await tab.js("("+ (function(){
-      // Hold the native strip during paired readbacks. Global motion stays in the mode under test.
-      document.querySelector(".rail").dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",bubbles:true}));
-      const style=document.createElement("style");style.id="audit-clear";
-      style.textContent="* { -webkit-text-fill-color: transparent !important; text-shadow: none !important }";
-      document.head.append(style);style.disabled=true;
-    }).toString()+")()");
-    const shots=await tab.js("("+planShots.toString()+")()");
+    assert(await tab.js("document.querySelector('.art-type').getAttribute('aria-hidden')==='true' && !document.querySelector('h1').closest('[aria-hidden=true]')"));
+    result.videoFrames={};
+    for(const id of ["pho","pottery"]) result.videoFrames[id]=await primeVideo(tab,id,reduced);
+    for(const selector of [".practice-prints img:first-child",".practice-prints img:last-child",".rail"]) await tab.scroll(selector);
+    // Holding the strip freezes its picture while the reading ink and backdrop are captured.
+    await tab.js("document.querySelector('.rail').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}))");
+    await tab.js("(()=>{const s=document.createElement('style');s.id='audit-clear';s.textContent='body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important } .art-type { -webkit-text-fill-color:currentColor !important }';document.head.append(s);s.disabled=true})()");
+    const plan=await tab.js("("+planShots.toString()+")()");
     const keys=new Set();
-    for(const shot of shots) {
-      await tab.js("for(const a of frameAudit.effects.splice(0)){try{a.finish()}catch{a.cancel()}} frameAudit.phase="+shot.phase+"; scrollTo({top:"+shot.y+",behavior:'instant'});");
-      await tab.js("("+ticks.toString()+")()");
-      await tab.js("("+ticks.toString()+")()");
-      const layout=await tab.js("({y:scrollY,fonts:document.fonts.status,overflow:document.documentElement.scrollWidth>innerWidth, badImg:[...document.images].some(i=>i.currentSrc && (!i.complete||!i.naturalWidth)), motion:document.getAnimations().some(a=>a.playState==='running')})");
-      assert(layout.fonts==="loaded" && !layout.overflow && !layout.badImg && !layout.motion,JSON.stringify(layout));
+    async function measure(shot) {
+      await tab.js("("+ticks.toString()+")()"); await tab.js("("+ticks.toString()+")()");
+      await tab.js("Promise.all([...document.images].filter(i=>i.currentSrc).map(i=>i.decode())).then(()=>true)");
+      const observation=await tab.js("({y:scrollY,fonts:document.fonts.status,overflow:document.documentElement.scrollWidth>innerWidth})");
+      assert(!observation.overflow && observation.fonts==="loaded",JSON.stringify(observation));
       const pair=await picturePair(tab,worker,w);
-      assert(pair.rows.length>0,"Empty sample "+shot.name);
-      const flagged=pair.rows.filter(row=>row.low||row.gap);
-      let confirmed=new Map();
-      if(flagged.length) {
-        const rerun=await picturePair(tab,worker,w);
-        confirmed=new Map(rerun.rows.map(row=>[row.key,row]));
-      }
-      let sampleFail=false,sampleReview=false;
+      assert(pair.rows.length>0,"No rendered text in "+shot.name);
+      const suspect=pair.rows.filter(r=>r.low || r.gap);
+      let repeated=new Map();
+      if(suspect.length) repeated=new Map((await picturePair(tab,worker,w)).rows.map(r=>[r.key,r]));
+      let fail=false,review=false;
       for(const row of pair.rows) {
-        keys.add(row.key); summary.comparisons++;
-        if(row.gap) summary.gaps++;
+        keys.add(row.key); result.comparisons++;
+        if(row.gap) result.gaps++;
         if(row.ratio!==undefined) {
           const key=row.threshold===3?"minLarge":"minNormal";
-          summary[key]=summary[key]===null?row.ratio:Math.min(summary[key],row.ratio);
-          summary.maxBgStd=Math.max(summary.maxBgStd,row.bgStd);
+          result[key]=result[key]===null?row.ratio:Math.min(result[key],row.ratio);
+          result.maxBgStd=Math.max(result.maxBgStd,row.bgStd);
         }
-        const repro=confirmed.get(row.key);
-        if(row.low && repro?.low) {
-          summary.fail++;sampleFail=true;row.status="FAIL";row.repeatRatio=repro.ratio;
-        } else if(row.variable || row.low || row.gap) {
-          summary.review++;sampleReview=true;row.status="REVIEW";
-        } else row.status="PASS";
+        if(row.low && repeated.get(row.key)?.low) { result.fail++; fail=true; row.status="FAIL"; }
+        else if(row.variable || row.low || row.gap) { result.review++; review=true; row.status="REVIEW"; }
+        else row.status="PASS";
       }
-      if(sampleFail || sampleReview) {
-        const name=w+"-"+mode+"-"+shot.name;
-        if(sampleFail) summary.failedAt.push(shot.name);
-        if(sampleReview) summary.reviewAt.push(shot.name);
-        keep(name+"-ink.png",pair.ink);keep(name+"-backdrop.png",pair.clear);
-      }
-      fs.writeSync(log,JSON.stringify({shot,scrollY:layout.y,rows:pair.rows})+"\n");
-      summary.states++;
-      if(shot.name.startsWith("chapter")) summary.chapters++;
-      else if(shot.name.startsWith("transition")) summary.transitions++;
-      else summary.details++;
+      if(fail) result.failedAt.push(shot.name); if(review) result.reviewAt.push(shot.name);
+      if(fail || review) for(const kind of ["ink","clear"]) fs.writeFileSync(path.join(run,w+"-"+mode+"-"+shot.name+"-"+kind+".png"),Buffer.from(pair[kind],"base64"),{flag:"wx"});
+      fs.writeSync(log,JSON.stringify({shot,observation,rows:pair.rows})+"\n");
+      result.states++;
     }
-    assert.equal(summary.chapters,6);assert.equal(summary.transitions,25);
-    assert([...keys].some(k=>k.startsWith("practice-0 option-")) && [...keys].some(k=>k.startsWith("practice-1 option-")));
-    const requiredCopy = classroomPhotos.flatMap(([, , , vi, en]) => [vi, en]);
-    requiredCopy.push("Toàn cảnh 180° phòng học thực tế", "1. Observe", "2. Speak in pairs", "3. Share");
-    for(const label of requiredCopy)
-      assert([...keys].some(k=>k.includes(label)),"Unsampled classroom text: "+label);
-    if(reduced) {
-      assert.equal(await tab.js("frameAudit.count"),0);
-      assert(await tab.js("document.querySelector('#motion').getAttribute('aria-pressed')==='true' && [...document.querySelectorAll('video')].every(v=>v.paused&&!v.hasAttribute('src'))"));
+    for(const shot of plan) {
+      await tab.js("scrollTo({top:"+shot.y+",behavior:'instant'})");
+      await measure(shot);
+      if(shot.name.startsWith("chapter-")) result.chapters++;
+      if(shot.name.startsWith("transition-")) result.transitions++;
+      if(shot.name.startsWith("classroom-")) result.rooms++;
     }
-    summary.console=tab.errors.length;summary.http=tab.external.size;summary.localErrors=tab.failed.length;
-    assert(!summary.console && !summary.http && !summary.localErrors,"Offline frame audit reported errors");
-    summary.status=summary.fail?"FAIL":summary.review?"REVIEW":"PASS";
-    return summary;
-  } finally { fs.closeSync(log);await tab.close(); }
+    await tab.interact(".dock");
+    await tab.js("Promise.all(document.querySelector('dialog').getAnimations().map(a=>a.finished)).then(()=>true)");
+    for(const position of [0,1]) {
+      await tab.js("document.querySelector('dialog').scrollTop="+position+"*document.querySelector('dialog').scrollHeight");
+      await measure({name:"drawer-"+position}); result.drawer++;
+    }
+    assert.equal(result.chapters,6); assert.equal(result.transitions,25); assert.equal(result.rooms,6);
+    const required=await tab.js("[...document.querySelectorAll('#lesson-menu nav a,.room-shot figcaption [lang],main .primary,h1 em')].map(e=>e.textContent.replace(/[↗↓↑]/g,'').trim())");
+    for(const label of required) assert([...keys].some(k=>k.includes(label)),"Unsampled text: "+label);
+    for(const i of [0,1]) for(const label of ["topic","counter","question",...Array.from({length:4},(_,j)=>["letter-"+j,"option-"+j]).flat()])
+      assert([...keys].some(k=>k.startsWith("practice-"+i+" "+label+".")),"Unsampled printed question or option: "+i+" "+label);
+    result.console=tab.errors.length; result.http=tab.external.size; result.local=tab.failed.length;
+    assert(!result.console && !result.http && !result.local,JSON.stringify({errors:tab.errors,http:[...tab.external],local:tab.failed}));
+    result.status=result.fail?"FAIL":result.review?"REVIEW":"PASS";
+    return result;
+  } finally {fs.closeSync(log); await tab.close();}
 }
 
 export async function auditFrames(context) {
-  const worker=pixelWorker(), summaries=[];
+  const worker=pixelWorker(), results=[];
   try {
-    const sizes=context.sizes||[[360,800],[390,844],[412,915]];
-    for(const [w,h] of sizes) for(const reduced of [false,true]) {
+    for(const [w,h] of context.sizes) for(const reduced of [false,true]) {
       const row=await sampleMode(context,w,h,reduced,worker);
-      summaries.push(row);
+      results.push(row);
       console.log("WCAG",row.viewport,row.mode,row.states,row.status,row.minNormal,row.minLarge,"review",row.review,"fail",row.fail);
     }
-  } finally { await worker.close(); }
-  return summaries;
+  } finally {await worker.close();}
+  return results;
 }
