@@ -1,5 +1,8 @@
 /* Shared print colours and turn spacing for the two bilingual tours and Practice. */
 :root { --teaching-red:#a61d25; --reading-paper:#fff8ef }
+body :is(h1,h2,h3,h4,.station-title,.panelTitle,.cardTitle,.reading-turn,.learning-question,.g9-quiz-prompt,.station-subtitles,.film52-line),
+body :is(h1,h2,h3,h4,.question-prompt,#q-prompt,.learning-grammar,.clue,.roleBlock,.tour-model) :is(.en-line,.vi-line) { text-wrap:balance }
+body .reading-tail { white-space:nowrap }
 body :is(h1,h2,h3,.station-title,#page-title,.panelTitle,.cardTitle) { font-family:"Barlow Condensed","Bahnschrift SemiCondensed","Aptos Display",system-ui,sans-serif; font-weight:800; font-style:normal; letter-spacing:-.033em }
 body .reading-turn { display:block; white-space:normal; overflow-wrap:break-word; line-height:1.45 }
 body .reading-turn + .reading-turn { margin-top:.3em }

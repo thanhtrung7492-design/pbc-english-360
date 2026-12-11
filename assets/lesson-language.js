@@ -7,9 +7,15 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
-  function lineMarkup(value, dialogue=false) {
+  function keepEnding(value) {
+    const words = Array.from(value.matchAll(/\S+/gu)).filter(word=>/[\p{L}\p{N}_]/u.test(word[0]));
+    if (words.length < 2) return escape(value);
+    const start = words[words.length-2].index;
+    return escape(value.slice(0,start))+'<span class="reading-tail">'+escape(value.slice(start))+'</span>';
+  }
+  function lineMarkup(value, dialogue=false, keep=false) {
     const source=String(value??"");
-    if(!source.includes("?") && !(dialogue || /:\s*["“]/u.test(source)) )return escape(source);
+    if(!source.includes("?") && !(dialogue || /:\s*["“]/u.test(source)) )return keep?keepEnding(source):escape(source);
     const exchange=(dialogue || source.includes("?") || /:\s*["“]/u.test(source)) && /\s—\s/u.test(source);
     const speakers=exchange?source.split(/\s+—\s+/u):[source];
     const lines=[];
@@ -25,15 +31,15 @@
       }
     });
     return lines.map(line=>{
-      const ink=line.question?'<span class="learning-question">'+escape(line.text)+'</span>':escape(line.text);
+      const ink=line.question?'<span class="learning-question">'+keepEnding(line.text)+'</span>':escape(line.text);
       return lines.length>1?'<span class="reading-turn">'+ink+'</span>':ink;
     }).join("");
   }
-  function html(en, vi, dialogue=false) {
-    return '<span class="bi'+(dialogue?' dialogue-exchange':'')+'"><span class="en-line" lang="en">'+lineMarkup(en,dialogue)+'</span>'+
-      (vi?'<span class="vi-line" lang="vi">'+lineMarkup(vi,dialogue)+'</span>':'')+'</span>';
+  function html(en, vi, dialogue=false, keep=false) {
+    return '<span class="bi'+(dialogue?' dialogue-exchange':'')+'"><span class="en-line" lang="en">'+lineMarkup(en,dialogue,keep)+'</span>'+
+      (vi?'<span class="vi-line" lang="vi">'+lineMarkup(vi,dialogue,keep)+'</span>':'')+'</span>';
   }
-  function text(element,en,vi,dialogue=false){element.innerHTML=html(en,vi,dialogue);}
+  function text(element,en,vi,dialogue=false){element.innerHTML=html(en,vi,dialogue,element.matches("h1,h2,h3,#q-prompt,.question-prompt"));}
   function paint() {
     document.documentElement.dataset.vi = on ? 'on' : 'off';
     const button = document.getElementById('vi-toggle');
@@ -77,6 +83,8 @@
     translateNode(qr.querySelector('.qr-status'), {'Đã sao chép link.':'Link copied.',
       'Link đã được chọn. Dùng lệnh Sao chép của thiết bị.':'Link selected. Use Copy on your device.'});
   }
-  window.EnglishUI = Object.freeze({html, text, escape});
+  // Keep cue offsets intact when highlighted phrases straddle the final word break.
+  const joinEnding = value => value.replace(/[ \t]+(?=\S+\s*$)/u, space=>"\u00a0".repeat(space.length));
+  window.EnglishUI = Object.freeze({html, text, escape, joinEnding});
   document.addEventListener('DOMContentLoaded', init, {once:true});
 })();

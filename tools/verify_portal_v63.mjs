@@ -175,7 +175,20 @@ function localPayload(requests) {
   return { bytes: total, files };
 }
 
-const identityFits = "(()=>{const mast=document.querySelector('.mast').getBoundingClientRect(),right=document.querySelector('.ward').getBoundingClientRect();return [...document.querySelectorAll('.brand b,.brand small')].every(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.top>=mast.top && b.bottom<=mast.bottom && b.right<right.left;});})()";
+const identityFits = "(" + (function () {
+  const rect = selector => document.querySelector(selector).getBoundingClientRect();
+  const mast = rect(".mast"), qr = rect(".qr-open");
+  if (rect(".brand").right >= qr.left || rect(".ward").left <= qr.right) return false;
+  const labels = [...document.querySelectorAll(".wordmark b,.wordmark small")];
+  return labels.length === 4 && labels.every(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const ink = [...range.getClientRects()].filter(r => r.width && r.height);
+    const badge = el.closest(".identity").getBoundingClientRect();
+    return ink.length > 0 && ink.every(r => Math.abs(r.top - ink[0].top) < 1 &&
+      r.left >= badge.left - 1 && r.right <= badge.right + 1 && r.top >= mast.top && r.bottom <= mast.bottom);
+  });
+}).toString() + ")()";
 const noOverflow = "document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth";
 const report = {protocol:"file://", bytesPerMB:1000000, viewports:[], links:[], reducedLinks:[], failures:[]};
 const sizes = [[360,800],[390,844],[430,932],[412,915],[1366,768]];
@@ -503,20 +516,28 @@ function modelStepOnScreen() {
   const read=document.querySelector(".model-reading").getBoundingClientRect();
   const stage=get("stage").getBoundingClientRect();
   const english=get("english"), vietnamese=get("vietnamese");
+  const marker=get("tag")||get("pin")||get("anchor"), box=marker.getBoundingClientRect();
+  const visible=box.width>0 && box.height>0 && getComputedStyle(marker).visibility==="visible";
+  const markerFits=visible && box.left>=stage.left-1 && box.right<=stage.right+1 &&
+    box.top>=stage.top-1 && box.bottom<=stage.bottom+1 && parseFloat(getComputedStyle(marker,"::before").width)>3;
   return {label:(get("step")||get("lessonId")||get("lesson-label")).textContent,
+    markerFits, viewerFits:innerWidth>768 || (stage.top>=-1 && stage.bottom<=innerHeight+1 &&
+      get("stage").contains(document.elementFromPoint(stage.left+stage.width/2,stage.top+stage.height/2))),
     gap:read.top-stage.bottom, english:english.innerText.trim(), vietnamese:vietnamese.innerText.trim(),
     textInside:english.getBoundingClientRect().top>=read.top-1 && vietnamese.getBoundingClientRect().bottom<=read.bottom+1};
 }
 async function checkModelStep(t, relative) {
   const pottery=relative.includes("ThanhHaPottery"), pho=relative.includes("PhoBo");
-  const item=pho ? "#entries button:last-child" : "#steps li:last-child button";
-  const first=pho ? "#entries button:first-child" : "#steps li:first-child button";
-  for (const [button,n] of [[item,6],[first,1]]) {
-    if(n===1) await t.interact(pottery?"#make":"#build");
+  const item=n=>pho ? "#entries button:nth-child("+n+")" : "#steps li:nth-child("+n+") button";
+  for (const n of [1,2,3,4,5,6,0]) {
+    const index=n || 1, button=item(index);
+    if(!n) await t.interact(pottery?"#make":"#build");
     await t.interact(button);
     const getStep=()=>t.js("("+modelStepOnScreen.toString()+")()");
-    await until(async()=>(await getStep()).label.startsWith(n+" / 6"),"Selected bilingual step "+n);
+    await until(async()=>{const s=await getStep();return s.label.startsWith(index+" / 6") && s.markerFits;},
+      "Selected bilingual step and projected label "+index+" in "+relative);
     const step=await getStep();
+    assert(step.viewerFits,"Selected model must remain visible: "+relative);
     assert(step.gap>=-1 && step.gap<=12 && step.english && step.vietnamese && step.textInside,"Model instructions next to canvas: "+relative);
   }
 }

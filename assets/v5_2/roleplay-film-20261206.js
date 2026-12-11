@@ -22,18 +22,20 @@
   }
   function line(c, lang) {
     const n = el('span', 'film52-line'); n.lang = lang; let from = 0;
-    if (c[lang].includes('?')) n.classList.add('learning-question');
+    const question = c[lang].includes('?');
+    const display = question ? EnglishUI.joinEnding(c[lang]) : c[lang];
+    if (question) n.classList.add('learning-question');
     for (const [index, term] of c.focus[lang].entries()) {
       const at = c[lang].indexOf(term, from);
       if (at < 0) continue;
-      n.append(document.createTextNode(c[lang].slice(from, at)));
-      const m = el('mark', 'film52-focus'); m.append(el('strong', '', term));
+      n.append(document.createTextNode(display.slice(from, at)));
+      const m = el('mark', 'film52-focus'); m.append(el('strong', '', display.slice(at, at+term.length)));
       // Vietnamese follows the meaning even when its word order differs.
       m.dataset.beat = String(lang === 'vi' && c.id === 'order' ? 1-index : index);
       n.append(m);
       from = at + term.length;
     }
-    n.append(document.createTextNode(c[lang].slice(from)));
+    n.append(document.createTextNode(display.slice(from)));
     return n;
   }
   const stamp = n => '0:' + String(Math.floor(Math.max(0, n) + 0.000001)).padStart(2, '0');

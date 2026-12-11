@@ -38,8 +38,15 @@ html[data-craft] body.spatial-tour #viewer .scene-caption {
   border:0!important;border-left:3px solid var(--craft-accent)!important;border-radius:0 16px 16px 0!important;
   padding:12px 22px 13px 15px!important;box-shadow:none!important;backdrop-filter:blur(8px);max-width:min(53vw,710px)!important;
 }
-html[data-craft] body.spatial-tour #viewer .scene-caption h2.sceneName,
-html[data-craft] #activity .activityHead #activityTitle {font-size:clamp(28px,6vw,68px)!important;line-height:1.035!important;font-weight:760}
+html[data-craft] body.spatial-tour #viewer .scene-caption h2.sceneName {font-size:clamp(28px,6vw,68px)!important;line-height:1.035!important;font-weight:760}
+html[data-craft] .activityHead > div:has(#activityTitle) {flex:1 1 0;min-width:0;container-type:inline-size}
+html[data-craft] #activity .activityHead #activityTitle {font-size:clamp(18px,9cqi,46px)!important;line-height:1.1!important;font-weight:760}
+@media (max-width:768px) {
+  html[data-craft] #activity .activityHead {display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+  html[data-craft] .activityHead .activityIcon {grid-column:1;grid-row:1}
+  html[data-craft] .activityHead > div:has(#activityTitle) {grid-column:2;grid-row:1}
+  html[data-craft] .activityHead .actType {grid-column:2;grid-row:2;justify-self:start}
+}
 html[data-craft] #viewer .scene-caption .overline {color:var(--craft-accent)!important}
 html[data-craft] #viewer .scene-caption .overline b {opacity:1}
 html[data-craft] #viewer .scene-caption :is(.overline,#sceneHint,#autoTourStatus) {line-height:1.42!important}

@@ -274,8 +274,30 @@ body main .show { display:flex; flex-direction:column; justify-content:flex-star
 body main .show .intro { position:static; flex:none; }
 body main .show #stage { position:relative; inset:auto; width:100%; height:clamp(232px,44svh,465px); min-height:0; flex:none; }
 body main .show .tools { position:static; flex:none; align-self:center; transform:none; margin:6px auto 9px }
-body .show .tag { display:none }
+body .show .tag:not([hidden]) { display:block; position:absolute; z-index:3; transform:none; pointer-events:none; border:0; max-width:calc(100% - 10px); line-height:1.18 }
+body .show .tag::before { content:""; position:absolute; left:var(--line-x); top:var(--line-y); width:var(--line-size); height:2px; margin-top:-1px; border:0; border-radius:1px; background:#173d4b; box-shadow:0 0 0 1px #fff; transform-origin:0 50%; transform:rotate(var(--line-angle)) }
+body .show .tag::after { content:""; position:absolute; left:var(--tip-x); top:var(--tip-y); width:9px; height:9px; box-sizing:border-box; border:2px solid white; border-radius:50%; background:#ae4925; box-shadow:0 0 0 1px #173d4b; transform:translate(-50%,-50%) }
 @media (max-width:760px){ body main .show #stage { height:clamp(207px,32svh,342px) } }
+</style>
+<style>
+h1,h2,h3,.model-reading [data-question],#examples p {text-wrap:balance}
+@media (min-width:769px) {body main .show {position:sticky;top:0}}
+@media (max-width:768px) {
+ body .page main {display:flex; flex-direction:column; align-items:stretch; gap:0}
+ body .page main .show {display:contents}
+ body .show .intro {text-align:center}
+ body main aside {order:3}
+ body .show .model-reading {background:#f2f4ec}
+}
+@media (min-width:769px) and (max-height:520px) {body main .show #stage {height:38dvh}}
+body .lessonTools button {min-width:0; align-self:stretch; height:auto; white-space:normal}
+
+@media (max-width:768px) {
+ :root { --lab-view:35vh; --lab-view:35dvh; --lab-top:env(safe-area-inset-top,0px) }
+ html {scroll-padding-top:calc(var(--lab-top) + var(--lab-view) + 6.5rem)}
+ body main .show #stage {position:sticky; inset:auto; top:var(--lab-top); z-index:5; height:var(--lab-view); width:100%; min-height:0; flex:none; overflow:clip; isolation:isolate; background:#faf6ea}
+ body main .show .model-reading {position:sticky; top:calc(var(--lab-top) + var(--lab-view)); z-index:4; margin:0; align-self:stretch; box-sizing:border-box; width:100%}
+}
 </style>
 </head>
 <body>
@@ -465,14 +487,25 @@ const mesh={},steps=[[],[],[],[],[],[],[]];let tris=0;
 bowl.traverse(o=>{if(!o.isMesh)return;const {ingredient,step}=o.userData;mesh[ingredient]=o;steps[step].push(o);tris+=o.geometry.index.count/3});
 if(Object.keys(mesh).length!==10||tris!==78484||steps.some(g=>!g.length))throw Error('Invalid model groups');
 const point=new T.Vector3(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,x)=>a+(b-a)*x,smooth=x=>(x=clamp(x),x*x*(3-2*x));
-function anchor(which,target){
- let best=Infinity,at;
- const o=mesh[which],pos=o.geometry.attributes.position,p=new T.Vector3(...target);
- for(let i=0;i<pos.count;i++){point.fromBufferAttribute(pos,i).multiply(o.scale);
- const cost=point.distanceToSquared(p)-.0008*point.y;if(cost<best){best=cost;at=point.toArray()}}
- return at
+// Snap each illustrated location to the actual ingredient surface in the GLB.
+bowl.updateMatrixWorld(true);
+function surfaceAnchor(key, seed) {
+ const object=mesh[key], geometry=object.geometry, positions=geometry.attributes.position;
+ const target=object.worldToLocal(bowl.localToWorld(new T.Vector3(...seed)));
+ const triangle=new T.Triangle(), near=new T.Vector3(), closest=new T.Vector3();
+ let best=Infinity;
+ for(let j=0;j<geometry.index.count;j+=3){
+  triangle.a.fromBufferAttribute(positions,geometry.index.getX(j));
+  triangle.b.fromBufferAttribute(positions,geometry.index.getX(j+1));
+  triangle.c.fromBufferAttribute(positions,geometry.index.getX(j+2));
+  triangle.closestPointToPoint(target,near);
+  const distance=near.distanceToSquared(target);
+  if(distance<best){best=distance;closest.copy(near);}
+ }
+ return {object,point:closest};
 }
-items[3][4]=anchor('la',items[3][4]);const red=anchor('ot',[-.064,.081,-.031]);
+const tips=['pho','bo','nuoc','la','ngo','chanh'].map((key,i)=>surfaceAnchor(key,items[i][4]));
+const chilliTip=surfaceAnchor('ot',[-.064,.081,-.031]);
 // Studio lighting and reflection cards are generated entirely offline.
 world.add(new T.HemisphereLight(0xfffbf1,0xffeddc,1.19));
 function light(color,intensity,x,y,z){const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);world.add(l)}
@@ -752,7 +785,7 @@ function rotate(on){turn=on;$('spin').setAttribute('aria-pressed',on);button('sp
 function describeStep(){
  const n=mode==='build'?(active||done):(selected>=0?selected+1:0);
  const item=n?items[n-1]:null;
- $('step').textContent=item?n+' / 6 · '+item[1]+' · '+item[0]:(mode==='build'?'0 / 6 · Chuẩn bị':'Beef pho · Phở bò');
+ $('step').textContent=item?n+' / 6 · '+item[1]+' · '+item[0]:(mode==='build'?'0 / 6 · Chuẩn bị':'Beef Pho · Phở bò');
  $('english').textContent=item?item[2]:(mode==='build'?'Start with the rice noodles.':'Select an ingredient to explore the bowl.');
  $('vietnamese').textContent=item?item[3]:(mode==='build'?'Chọn bánh phở để bắt đầu.':'Chọn một nguyên liệu để tìm hiểu tô phở.');
 }
@@ -763,10 +796,10 @@ function mark(i){
 }
 function grab(){
  if(intro){goal.yaw=pose.yaw;goal.pitch=pose.pitch;goal.zoom=pose.zoom;intro=false}
- rotate(false);mark(-1)
+ rotate(false)
 }
-function home(){grab();goal.yaw=pose.yaw+Math.atan2(-Math.sin(pose.yaw),Math.cos(pose.yaw));goal.pitch=init.pitch;goal.zoom=1;draw()}
-function focus(i){const prev=selected;home();if(prev===i)return;mark(i);goal.pitch=.89;goal.zoom=1.01;draw()}
+function home(){grab();mark(-1);goal.yaw=pose.yaw+Math.atan2(-Math.sin(pose.yaw),Math.cos(pose.yaw));goal.pitch=init.pitch;goal.zoom=1;draw()}
+function focus(i){home();mark(i);goal.pitch=.89;goal.zoom=1.01;draw()}
 function zoom(f){grab();goal.zoom=clamp(goal.zoom*f,.7,2.45);draw()}
 $('spin').onclick=()=>{const next=!turn;grab();rotate(next)};
 $('minus').onclick=()=>zoom(1/1.18);$('plus').onclick=()=>zoom(1.18);$('home').onclick=home;
@@ -840,12 +873,12 @@ function compose(){
 function change(next,n=next==='full'?6:0,keep=false){
  stopEffect();stopVoice();
  if(!keep)home();mark(-1);mode=next;done=n;active=0;elapsed=0;ringAge=12;wave.value=0;autoNext=false;
- compose();refresh();draw()
+ compose();if(next==='build' && n>0)mark(n-1);refresh();draw()
 }
 function add(i){
  if(mode!=='build'||active||i!==done||done>=6)return;
  if(pose.zoom>1.16||pose.pitch<.35)home();
- active=i+1;duration=active===3?1.33:.91;elapsed=0;ringAge=12;autoNext=document.activeElement===rows[i]&&rows[i].matches(':focus-visible');
+ active=i+1;mark(i);duration=active===3?1.33:.91;elapsed=0;ringAge=12;autoNext=document.activeElement===rows[i]&&rows[i].matches(':focus-visible');
  stopEffect();refresh();narrate(active);if(!soundEnabled)notice('Bật Âm thanh để nghe hướng dẫn.');
  if(active===3)noise(3);compose();if(reduced.matches)finish();draw()
 }
@@ -858,11 +891,28 @@ $('full').onclick=()=>{if(mode!=='full')change('full')};$('build').onclick=()=>{
 $('start').onclick=()=>{change('build');if($('start').matches(':focus-visible'))rows[0].focus({preventScroll:true})};
 $('undo').onclick=()=>{if(done&&!active)change('build',done-1,true)};$('again').onclick=()=>change('build');
 function project(vec){point.set(...vec).applyMatrix4(bowl.matrixWorld).project(cam);return [(point.x+1)*w/2,(1-point.y)*h/2]}
-function label(el,vec){
- const [x,y]=project(vec),half=el.offsetWidth/2,left=clamp(x,half+4,w-half-4);
- el.style.left=left+'px';el.style.top=y+'px';el.style.setProperty('--stem',x-left+half+'px');
- el.classList.toggle('lower',y<el.offsetHeight+Math.max(36,h*.059+24));
- el.style.visibility=x<0||x>w||y<0||y>h-2?'hidden':'visible'
+function placeCallout(el, x, y, width, height, below = false, side = 0) {
+ const pad = 5, gap = Math.min(38, height * .12);
+ const ew = el.offsetWidth, eh = el.offsetHeight;
+ let ideal = x - ew / 2;
+ if(side < 0) ideal = Math.min(ideal,width / 2 - ew - pad);
+ if(side > 0) ideal = Math.max(ideal,width / 2 + pad);
+ const left = Math.max(pad, Math.min(width - ew - pad, ideal));
+ const above = y - gap - eh, under = y + gap;
+ const preferUnder = below ? under + eh + pad <= height : above < pad;
+ const top = Math.max(pad, Math.min(height - eh - pad, preferUnder ? under : above));
+ const sx = Math.max(6, Math.min(ew - 6, x - left)), sy = y > top + eh / 2 ? eh : 0;
+ const dx = x - left - sx, dy = y - top - sy;
+ el.style.left = left + 'px'; el.style.top = top + 'px';
+ el.style.setProperty('--line-x',sx+'px'); el.style.setProperty('--line-y',sy+'px');
+ el.style.setProperty('--line-size',Math.hypot(dx,dy)+'px');
+ el.style.setProperty('--line-angle',Math.atan2(dy,dx)+'rad');
+ el.style.setProperty('--tip-x',(x-left)+'px'); el.style.setProperty('--tip-y',(y-top)+'px');
+ el.style.visibility = x >= 0 && x <= width && y >= 0 && y <= height ? 'visible' : 'hidden';
+}
+function projectTip(tip) {
+ point.copy(tip.point).applyMatrix4(tip.object.matrixWorld).project(cam);
+ return [(point.x+1)*w/2,(1-point.y)*h/2];
 }
 function steam(){
  fog.clearRect(0,0,w,h);
@@ -898,7 +948,14 @@ function renderScene(){
  bowl.rotation.y=pose.yaw;const dist=base*(1+.57*Math.max(0,Math.sin(pose.pitch)-.598))/pose.zoom;
  cam.position.set(0,.054+dist*Math.sin(pose.pitch),dist*Math.cos(pose.pitch));cam.lookAt(0,.054,0);
  render.render(world,cam);steam();
- if(selected>=0){label(tag,items[selected][4]);if(selected===5)label($('chilli'),red)}
+ if(selected>=0){
+  const [x,y]=projectTip(tips[selected]);
+  if(selected===5){
+   const [cx,cy]=projectTip(chilliTip),side=cx<x?-1:1;
+   placeCallout(tag,x,y,w,h,false,-side);
+   placeCallout($('chilli'),cx,cy,w,h,true,side);
+  } else placeCallout(tag,x,y,w,h);
+ }
 }
 function tick(now){
  raf=0;const dt=last?clamp((now-last)/1000,0,.064):0;last=now;

@@ -37,7 +37,7 @@ button:disabled { cursor: default }
 .brand { justify-self: start }
 .ward { justify-self: end; text-align: right }
 .wordmark { min-width: 0; text-wrap: balance }
-.wordmark b, .wordmark small { display: block }
+.wordmark b, .wordmark small { display: block; white-space: nowrap }
 .wordmark b { font: 800 clamp(14px,1.35vw,20px)/1.12 var(--display); letter-spacing: .045em }
 .wordmark small { margin-top: 3px; font: 700 clamp(10px,.88vw,13px)/1.16 var(--sans); letter-spacing: .09em; color: #754128 }
 .qr-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 2px 12px 2px 3px; border: 1px solid #bcab90; border-radius: 10px; color: var(--sea); background: #fffdf8; box-shadow: inset 0 1px #fff, 0 2px 5px #0b39540d; font: 700 13px/1.05 var(--sans) }
@@ -222,7 +222,8 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .identity { gap: 5px }
   .identity .badge-face { width: clamp(34px,9vw,40px); height: clamp(34px,9vw,40px) }
   .wordmark b { font-size: clamp(11px,2.9vw,13px); letter-spacing: .005em }
-  .wordmark small { margin-top: 2px; font-size: clamp(10px,2.4vw,11px); letter-spacing: .015em }
+  .wordmark small { margin-top: 2px; font: 700 clamp(10px,2.65vw,11.5px)/1.18 var(--display); letter-spacing: .005em }
+  .ward-divider { display: none }
   .qr-open { flex-direction: column; gap: 0; padding: 0 2px 2px; font-size: 10px }
 }
 @media (pointer:coarse) { .flight-stage { cursor: auto } }
@@ -241,6 +242,10 @@ h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; lette
 .campus-strip figcaption span { font-weight:500 }
 .chapter-copy > p.learning-question,.station-card-body .learning-question { color:#a51c21; font-weight:730 }
 .station-card-body .learning-question { display:block; margin-top:.35em }
+h1,h2,h3,.learning-question { text-wrap: balance }
+.keep-words { white-space: nowrap }
+.chapter-copy { container-type: inline-size }
+#title-9 { font-size: min(clamp(36px,6.8vw,109px),13cqi) }
 footer { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:.3em; line-height:1.55; text-align:center }
 footer .credit-part { white-space:nowrap }
 @media (max-width:760px) {
@@ -252,6 +257,10 @@ footer .credit-part { white-space:nowrap }
   footer .credit-dash { display:none }
 }
 @media (max-height:520px) and (orientation:landscape) { .campus-window { height:60px } .hero-actions { margin-top:3px; gap:2px } .campus-strip figcaption { padding:1px 0 } }
+.hero-copy,.station-card-body {container-type:inline-size}
+.hero-copy h1 {font-size:min(clamp(39px,7.8vw,124px),12.5cqi)}
+.station-card-body h2 {font-size:clamp(25px,9cqi,40px)}
+@media (max-width:480px) { .menu-title h2 {font-size:clamp(27px,8vw,35px)} }
   </style>
   <script defer src="vendor/cinematic/gsap-3.12.7.min.js"></script>
   <script defer src="vendor/cinematic/ScrollTrigger-3.12.7.min.js"></script>
@@ -271,7 +280,7 @@ footer .credit-part { white-space:nowrap }
       <img src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="49" height="49" alt=""><span>Scan QR</span>
     </button>
     <a class="identity ward" href="#teaching" aria-label="AN HAI WARD - DA NANG CITY · Visit our classrooms">
-      <span class="wordmark"><b>AN HAI WARD</b> <small>- DA NANG CITY</small></span>
+      <span class="wordmark"><b>AN HAI WARD</b> <small><span class="ward-divider">- </span>DA NANG CITY</small></span>
       <span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt=""></span>
     </a>
   </header>
@@ -280,7 +289,7 @@ footer .credit-part { white-space:nowrap }
       <div class="hero-pin sticky-pane">
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
-          <h1 id="studio-title">English<br>Discovery Studio</h1>
+          <h1 id="studio-title">English<br><span class="keep-words">Discovery Studio</span></h1>
 
           <div class="hero-actions">
             <a class="primary" href="#showcase">Start exploring <span aria-hidden="true">↓</span></a>
@@ -288,7 +297,7 @@ footer .credit-part { white-space:nowrap }
           </div>
         </div>
         <figure class="riverfront">
-          <figcaption><span class="stage-caption" lang="vi">Đà Nẵng · Hội An</span><span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span></figcaption>
+          <figcaption><span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span></figcaption>
           <div class="flight-stage" tabindex="0" role="group" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
             <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
             <canvas id="daylight-canvas" aria-hidden="true"></canvas>
@@ -305,13 +314,13 @@ footer .credit-part { white-space:nowrap }
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 7 · Unit 5</p>
-          <h2 id="title-7">Food and Drink</h2>
-          <p class="learning-question">What are the main ingredients of pho?</p>
+          <h2 id="title-7">Food <span class="keep-words">and Drink</span></h2>
+          <p class="learning-question">What are the main ingredients <span class="keep-words">of Pho?</span></p>
           <a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
-          <video id="pho-video" aria-label="Steam rising from beef pho" width="800" height="500" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="assets/v6_3/pho-still.webp" data-clip="assets/v6_3/pho-steam-loop.mp4"></video>
-          <button class="film-surface" type="button" aria-controls="pho-video" aria-label="Animate the beef pho preview" aria-pressed="false"></button>
+          <video id="pho-video" aria-label="Steam rising from beef Pho" width="800" height="500" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="assets/v6_3/pho-still.webp" data-clip="assets/v6_3/pho-steam-loop.mp4"></video>
+          <button class="film-surface" type="button" aria-controls="pho-video" aria-label="Animate the beef Pho preview" aria-pressed="false"></button>
         </figure>
       </div>
     </section>
@@ -319,8 +328,8 @@ footer .credit-part { white-space:nowrap }
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 9 · Unit 5</p>
-          <h2 id="title-9">Our Experiences</h2>
-          <p class="learning-question">What did you make?</p>
+          <h2 id="title-9"><span class="keep-words">Our Experiences</span></h2>
+          <p class="learning-question">What did <span class="keep-words">you make?</span></p>
           <a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
@@ -332,13 +341,13 @@ footer .credit-part { white-space:nowrap }
     <section id="home-counter" class="collection" aria-labelledby="models-title">
       <div class="section-head">
         <p class="eyebrow"><i aria-hidden="true"></i>Object collection</p>
-        <h2 id="models-title">Explore in 3D</h2>
+        <h2 id="models-title">Explore <span class="keep-words">in 3D</span></h2>
         <p>Turn an object in your hands. Describe what you see.</p>
         <button class="primary" type="button" data-menu="objects">Choose an object <span aria-hidden="true">↗</span></button>
       </div>
       <div class="rail" tabindex="0" role="region" aria-label="Swipe through the five objects">
         <div class="reel"><div class="strip">
-          <figure><img data-src="assets/v6_3/object-pho.webp" width="452" height="300" alt=""><figcaption>Beef pho</figcaption></figure>
+          <figure><img data-src="assets/v6_3/object-pho.webp" width="452" height="300" alt=""><figcaption>Beef Pho</figcaption></figure>
           <figure><img data-src="assets/v6_3/object-rolls.webp" width="452" height="300" alt=""><figcaption>Spring rolls</figcaption></figure>
           <figure><img data-src="assets/v6_3/object-orange.webp" width="452" height="300" alt=""><figcaption>Orange juice</figcaption></figure>
           <figure><img data-src="assets/v6_3/object-lemon.webp" width="452" height="300" alt=""><figcaption>Lemonade</figcaption></figure>
@@ -350,7 +359,7 @@ footer .credit-part { white-space:nowrap }
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grades 7 &amp; 9</p>
-          <h2 id="practice-title">Practice Lab</h2>
+          <h2 id="practice-title"><span class="keep-words">Practice Lab</span></h2>
           <p>Choose an answer, listen to the model and try saying it yourself.</p>
           <button class="primary" type="button" data-menu="practice">Choose your grade <span aria-hidden="true">↗</span></button>
         </div>
@@ -364,7 +373,7 @@ footer .credit-part { white-space:nowrap }
       <div class="gallery-run">
         <div class="gallery-pin sticky-pane">
           <div class="gallery-head">
-            <div><p class="eyebrow"><i aria-hidden="true"></i>Classroom sequence</p><h2 id="teaching-title">Teaching in Action</h2></div>
+            <div><p class="eyebrow"><i aria-hidden="true"></i>Classroom sequence</p><h2 id="teaching-title">Teaching <span class="keep-words">in Action</span></h2></div>
             <p>Observe. Speak in pairs. Share with the class.</p>
           </div>
           <div class="gallery-screen">
@@ -406,23 +415,23 @@ footer .credit-part { white-space:nowrap }
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
   <button class="dock glass-button" type="button" data-menu="all" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> Lesson menu</button>
   <dialog id="portal-qr" aria-labelledby="qr-title" data-lenis-prevent>
-    <div class="qr-heading"><h2 id="qr-title">Scan to open the studio</h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
+    <div class="qr-heading"><h2 id="qr-title">Scan to open <span class="keep-words">the studio</span></h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
     <img class="qr-large" src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="960" height="960" alt="QR code for the English Discovery Studio portal">
   </dialog>
   <dialog id="station-card" aria-label="Learning station" data-lenis-prevent><div class="station-card-body">
     <button type="button" class="close" aria-label="Close learning station">×</button>
-    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food">Beef pho</h2><p>Broth is the savoury liquid in phở. <strong class="learning-question">Which ingredients give the broth its flavour?</strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
-    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh Hà pottery</h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question">What did you make?</strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
-    <article data-card="classrooms" hidden><p class="eyebrow">Teaching in Action</p><h2 id="station-classrooms">Our classrooms</h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="#teaching">Visit the classrooms</a></article>
-    <article data-card="practice" hidden><p class="eyebrow">Practice Lab</p><h2 id="station-practice">Rehearse a sentence</h2><p>To rehearse is to practise before you speak. Choose your grade and try a model sentence.</p><a class="primary" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a><a class="primary" href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></article>
+    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food"><span class="keep-words">Beef Pho</span></h2><p>Broth is the savoury liquid in Pho. <strong class="learning-question">Which ingredients give the broth <span class="keep-words">its flavour?</span></strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
+    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh <span class="keep-words">Hà pottery</span></h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question">What did <span class="keep-words">you make?</span></strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
+    <article data-card="classrooms" hidden><p class="eyebrow">Teaching in Action</p><h2 id="station-classrooms"><span class="keep-words">Our classrooms</span></h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="#teaching">Visit the classrooms</a></article>
+    <article data-card="practice" hidden><p class="eyebrow">Practice Lab</p><h2 id="station-practice">Rehearse <span class="keep-words">a sentence</span></h2><p>To rehearse is to practise before you speak. Choose your grade and try a model sentence.</p><a class="primary" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a><a class="primary" href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></article>
   </div></dialog>
   <dialog id="lesson-menu" aria-labelledby="menu-title" data-lenis-prevent>
     <div class="menu-card">
-      <div class="menu-title"><h2 id="menu-title">Lesson menu</h2><button type="button" class="close" aria-label="Close lesson menu">×</button></div>
+      <div class="menu-title"><h2 id="menu-title"><span class="keep-words">Lesson menu</span></h2><button type="button" class="close" aria-label="Close lesson menu">×</button></div>
       <nav aria-label="All ten lesson destinations">
         <section><h3>Grade 7</h3><div><a href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Food and Drink Tour</a><a id="practice-seven" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a></div></section>
         <section><h3>Grade 9</h3><div><a href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Our Experiences Tour</a><a href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></div></section>
-        <section id="object-menu"><h3>Open in 3D</h3><div><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero">Beef pho</a><a href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal">Spring rolls</a><a href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal">Orange juice</a><a href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal">Lemonade</a><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero">Thanh Hà pottery</a></div></section>
+        <section id="object-menu"><h3>Open in 3D</h3><div><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero">Beef Pho</a><a href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal">Spring rolls</a><a href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal">Orange juice</a><a href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal">Lemonade</a><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero">Thanh Hà pottery</a></div></section>
         <section><h3>Teaching</h3><div><a href="teacher_review.html" lang="vi">Góc giáo viên</a></div></section>
       </nav>
     </div>

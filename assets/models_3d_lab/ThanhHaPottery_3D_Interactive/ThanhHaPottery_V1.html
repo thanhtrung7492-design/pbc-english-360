@@ -216,15 +216,43 @@ body .gallery .model-reading { position:static; display:block; margin:0; min-hei
 body .gallery .model-reading .lesson-actions { margin-top:7px }
 body .gallery .model-reading #english[data-question] { color:#a51c21 }
 body .gallery .camera-tools { position:static; inset:auto; width:fit-content; margin:5px auto; display:flex }
-body .gallery #stage-hint,body .gallery #anchor { display:none }
+body .gallery #stage-hint { display:none }
+body .gallery #anchor:not([hidden]) { display:block; position:absolute; z-index:3; transform:none; pointer-events:none; border:0; max-width:calc(100% - 10px); line-height:1.18 }
+body .gallery #anchor::before { content:""; position:absolute; left:var(--line-x); top:var(--line-y); width:var(--line-size); height:2px; margin-top:-1px; border:0; border-radius:1px; background:#173d4b; box-shadow:0 0 0 1px #fff; transform-origin:0 50%; transform:rotate(var(--line-angle)) }
+body .gallery #anchor::after { content:""; position:absolute; left:var(--tip-x); top:var(--tip-y); width:9px; height:9px; box-sizing:border-box; border:2px solid white; border-radius:50%; background:#ae4925; box-shadow:0 0 0 1px #173d4b; transform:translate(-50%,-50%) }
 body .gallery:fullscreen { display:flex; flex-direction:column; overflow:auto; background:#163848 }
 body .gallery:fullscreen .stage { flex:1 1 auto; height:auto; min-height:40vh }
 body #reflection .reflection-question { color:#a51c21; background:#fff7ee; border-radius:3px }
 </style>
+<style>
+html[data-craft="pottery"] .stage-heading {flex:1;container-type:inline-size}
+html[data-craft="pottery"] #stage-title {max-width:none;font-size:clamp(15px,11cqi,40px);white-space:nowrap}
+html[data-craft="pottery"] .mast h1 {white-space:nowrap}
+@media(max-width:910px) {html[data-craft="pottery"] .mast {flex-wrap:wrap} html[data-craft="pottery"] .mast h1 {font-size:clamp(32px,6vw,52px)}}
+h1,h2,h3,.model-reading [data-question],#examples p {text-wrap:balance}
+@media (min-width:769px) {body .workspace>.display {position:sticky;top:0}}
+@media (max-width:768px) {
+ body #workshop .workspace {display:flex;flex-direction:column;align-items:stretch;gap:0}
+ body .workspace .display,body .display .gallery:not(:fullscreen) {display:contents}
+ body .workspace .stage-bar {background:#163a48}
+ body .workspace .model-reading {background:#f4eee1}
+ body .workspace .process {margin-top:8px}
+}
+@media (min-width:769px) and (max-height:520px) {body .gallery #stage {height:38dvh;min-height:0}}
+body .gallery .lesson-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+body .gallery .lesson-actions button {white-space:normal;height:auto;min-height:44px}
+
+@media (max-width:768px) {
+ :root { --lab-view:35vh; --lab-view:35dvh; --lab-top:env(safe-area-inset-top,0px) }
+ html {scroll-padding-top:calc(var(--lab-top) + var(--lab-view) + 6.5rem)}
+ body .gallery:not(:fullscreen) #stage {position:sticky; inset:auto; top:var(--lab-top); z-index:5; height:var(--lab-view); width:100%; min-height:0; flex:none; overflow:clip; isolation:isolate; background:#163848}
+ body .gallery:not(:fullscreen) .model-reading {position:sticky; top:calc(var(--lab-top) + var(--lab-view)); z-index:4; margin:0; align-self:stretch; box-sizing:border-box; width:100%}
+}
+</style>
 </head>
 <body>
 <header><div class="topline"><a id="leave" href="#workshop" title="Back · Quay lại">← <span lang="en">Back</span> · Quay lại</a><div class="wordmark"><span class="seal" aria-hidden="true">▥</span> <strong>Xưởng gốm</strong><span class="locale"> / Thanh Hà</span></div></div><span class="course">GLOBAL SUCCESS 9 <b>·</b> UNIT 5</span></header>
-<main id="workshop"><div class="mast"><div><p class="place"><i></i> HỘI AN <span> / </span> ĐÀ NẴNG</p><h1>Thanh Hà <span class="title-clay" lang="en">Pottery</span></h1></div>
+<main id="workshop"><div class="mast"><div><h1>Thanh Hà <span class="title-clay" lang="en">Pottery</span></h1></div>
 <div class="mast-actions"><button id="sound" type="button" aria-pressed="true">Sound on · Âm thanh bật</button><label class="rate">Speed · Tốc độ <select id="speed" aria-label="Speed · Tốc độ đọc"><option value=".75">0,75×</option><option value=".85" selected>0,85×</option><option value="1">1,0×</option></select></label></div></div>
 <div class="workspace">
 <section class="display" aria-label="Mô hình bình gốm Thanh Hà">
@@ -752,11 +780,26 @@ function setCamera(reset=false){
  C.lookAt(0,targetY,0);C.updateMatrixWorld();requestDraw();
 }
 function positionCamera(){if(!ready)return;const r=1.2*Math.cos(elev);C.position.set(Math.sin(yaw)*r,targetY+1.2*Math.sin(elev),Math.cos(yaw)*r);C.lookAt(0,targetY,0);C.updateMatrixWorld()}
+function placeCallout(el, x, y, width, height, below = false) {
+ const pad = 5, gap = Math.min(38, height * .12);
+ const ew = el.offsetWidth, eh = el.offsetHeight;
+ const left = Math.max(pad, Math.min(width - ew - pad, x - ew / 2));
+ const above = y - gap - eh, under = y + gap;
+ const preferUnder = below ? under + eh + pad <= height : above < pad;
+ const top = Math.max(pad, Math.min(height - eh - pad, preferUnder ? under : above));
+ const sx = Math.max(6, Math.min(ew - 6, x - left)), sy = y > top + eh / 2 ? eh : 0;
+ const dx = x - left - sx, dy = y - top - sy;
+ el.style.left = left + 'px'; el.style.top = top + 'px';
+ el.style.setProperty('--line-x',sx+'px'); el.style.setProperty('--line-y',sy+'px');
+ el.style.setProperty('--line-size',Math.hypot(dx,dy)+'px');
+ el.style.setProperty('--line-angle',Math.atan2(dy,dx)+'rad');
+ el.style.setProperty('--tip-x',(x-left)+'px'); el.style.setProperty('--tip-y',(y-top)+'px');
+ el.style.visibility = x >= 0 && x <= width && y >= 0 && y <= height ? 'visible' : 'hidden';
+}
 function labelPlace(){
  const el=$('anchor');el.hidden=!(ready&&hasLabel&&anchorId>0);if(el.hidden)return;
  const v=new T.Vector3(...anchors[anchorId]).project(C),r=stage.getBoundingClientRect();
- el.style.left=Math.min(r.width-el.offsetWidth-8,Math.max(8,(v.x+1)*r.width/2+30))+'px';
- el.style.top=Math.min(r.height-el.offsetHeight-46,Math.max(43,(1-v.y)*r.height/2-42))+'px';
+ placeCallout(el,(v.x+1)*r.width/2,(1-v.y)*r.height/2,r.width,r.height);
 }
 let decodedViews=[], rootIndices=new Set(), bindTransforms=[], clips=new Map(), mixer, previewPlaying=false, previewStart=0, motionProgress=0, lastPercent=-1;
 function decodeViews(gl,bin){
@@ -1376,7 +1419,7 @@ for(const [i,item] of lessons.entries()){
  const thumb=new Image();thumb.src=pack.images[i+1];thumb.alt='';const label=document.createElement('span');label.className='row-text';
  const en=document.createElement('strong');en.lang='en';en.textContent=item.en;const vi=document.createElement('small');vi.textContent=item.vi;label.append(en,vi);
  const mark=document.createElement('span');mark.className='mark';mark.ariaHidden='true';b.append(thumb,label,mark);li.append(b);$('steps').append(li);stepButtons.push(b);
- b.onclick=()=>{const n=i+1;if(state.auto)return;if(state.mode==='view'){stopVoice();state.preview=state.preview===n?0:n;choosePose(state.preview,state.preview>0);refresh();if(state.soundEnabled)sayCurrent()}else startStep(n)}
+ b.onclick=()=>{const n=i+1;if(state.auto)return;if(state.mode==='view'){stopVoice();state.preview=n;choosePose(state.preview,state.preview>0);refresh();if(state.soundEnabled)sayCurrent()}else startStep(n)}
 }
 for(const [i,example] of reflections.entries()){
  const cell=document.createElement('div');cell.className='example';

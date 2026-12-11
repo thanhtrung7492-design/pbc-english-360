@@ -179,7 +179,7 @@
       const q = subsMap[clip.file]?.question;
       if (!q) return;
 
-      const qTitle = el('h4', 'g9-quiz-prompt', q.prompt);
+      const qTitle = el('h4', 'g9-quiz-prompt', EnglishUI.joinEnding(q.prompt));
       const optWrap = el('div', 'g9-quiz-options');
       const fb = el('p', 'g9-quiz-fb');
       fb.setAttribute('role', 'status');

@@ -194,8 +194,34 @@ body main .studio .view-top { order:0; pointer-events:auto }
 body main .studio #stage { position:relative; inset:auto; order:1; width:100%; height:clamp(245px,47svh,490px); flex:none }
 body main .studio .model-reading { order:2; border-radius:0; min-height:0 }
 body main .studio .view-bottom { order:3; display:flex; flex-wrap:wrap; justify-content:center; gap:5px }
-body main .studio #pin { display:none }
+body main .studio #pin:not([hidden]) { display:block; position:absolute; z-index:3; transform:none; pointer-events:none; border:0; max-width:calc(100% - 10px); line-height:1.18 }
+body main .studio #pin::before { content:""; position:absolute; left:var(--line-x); top:var(--line-y); width:var(--line-size); height:2px; margin-top:-1px; border:0; border-radius:1px; background:#173d4b; box-shadow:0 0 0 1px #fff; transform-origin:0 50%; transform:rotate(var(--line-angle)) }
+body main .studio #pin::after { content:""; position:absolute; left:var(--tip-x); top:var(--tip-y); width:9px; height:9px; box-sizing:border-box; border:2px solid white; border-radius:50%; background:#ae4925; box-shadow:0 0 0 1px #173d4b; transform:translate(-50%,-50%) }
 @media(max-width:760px){body main .studio #stage{height:clamp(224px,34svh,350px)}}
+</style>
+<style>
+h1,h2,h3,.model-reading [data-question],#examples p {text-wrap:balance}
+@media (min-width:769px) {body main .studio {position:sticky;top:0}}
+@media (max-width:768px) {
+ body main {display:flex;flex-direction:column;align-items:stretch}
+ body main .studio {display:contents}
+ body main .studio .view-top {order:0} body main .studio #stage {order:1}
+ body main .studio .model-reading {order:2;background:#f2f4ec}
+ body main .studio .view-bottom {order:3} body main .panel {order:4}
+}
+@media (min-width:769px) and (max-height:520px) {body main .studio #stage {height:38dvh}}
+body .audio-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px}
+body .audio-controls :is(.v55-control,.v55-speed) {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:64px;height:auto;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+body .audio-controls .v55-label [lang] {display:block;white-space:normal}
+body .audio-controls .v55-dot {display:none}
+body .audio-controls #rate {width:auto;max-width:100%}
+
+@media (max-width:768px) {
+ :root { --lab-view:35vh; --lab-view:35dvh; --lab-top:env(safe-area-inset-top,0px) }
+ html {scroll-padding-top:calc(var(--lab-top) + var(--lab-view) + 6.5rem)}
+ body main .studio #stage {position:sticky; inset:auto; top:var(--lab-top); z-index:5; height:var(--lab-view); width:100%; min-height:0; flex:none; overflow:clip; isolation:isolate; background:var(--wash,#f0ead5)}
+ body main .studio .model-reading {position:sticky; top:calc(var(--lab-top) + var(--lab-view)); z-index:4; margin:0; align-self:stretch; box-sizing:border-box; width:100%}
+}
 </style>
 </head><body>
 <header class="top"><div class="top-start"><a id="leave" href="../../../courtyard_360/unit5_grade7_food_and_drink_360/index.html" class="v55-control" title="Back · Quay lại"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v55-label"><span lang="en">Back</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Quay lại</span></span></a><div class="brand"><span class="stamp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 13.2h19c-.6 4-4 6.6-9.5 6.6s-8.9-2.6-9.5-6.6ZM6.5 21h11M8 10.2c-2.3-3.3 2.7-3.3.5-6.3m4.2 6.3c-2.3-3.5 2.9-4 .7-7.4m3.4 7.4c-1.7-2.5 1.7-3.5.7-5.1"/></svg></span>Bếp Việt<span class="course">Tiếng Anh 7</span></div></div><div class="toptools"><button class="v55-control sound" id="sound" aria-pressed="true" title="Sound · Âm thanh"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/></svg><span class="v55-label"><span lang="en">Sound</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Âm thanh</span></span></button><button class="v55-control icon" id="fs" title="Fullscreen · Toàn màn hình"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span class="v55-label"><span lang="en">Fullscreen</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Toàn màn hình</span></span></button></div></header>
@@ -405,7 +431,7 @@ for(const [i,s] of steps.entries()){
   en.lang='en-GB';en.textContent=s[0];vi.textContent=s[1];names.append(en,vi);
   const mark=document.createElement('span');mark.className='mark';mark.setAttribute('aria-hidden','true');b.append(img,names,mark);
   b.ariaLabel='Bước '+(i+1)+'. '+s[0]+' · '+s[1];li.append(b);$('steps').append(li);rows.push(b);
-  b.onclick=()=>{if(mode==='full'){stopVoice();selected=selected===i+1?0:i+1;refresh();if(selected)narrate(selected);draw()}else add(i+1)};
+  b.onclick=()=>{if(mode==='full'){stopVoice();selected=i+1;compose();refresh();narrate(selected);draw()}else add(i+1)};
 }
 function refresh(){
   const n=current(), s=steps[n-1];
@@ -431,8 +457,8 @@ function refresh(){
   $('start').title=action.join(' · ');$('start').disabled=Boolean(active);$('tour').disabled=!ready||lost;
   for(const id of ['home','minus','plus','spin','save'])$(id).disabled=!ready||lost;
   $('steps').dataset.done=String(done);$('steps').dataset.active=String(active);document.body.dataset.mode=mode;
-  $('pin').hidden=!(mode==='full'&&selected&&ready&&!lost);
-  if(mode==='full'&&selected)$('pin').firstElementChild.textContent=steps[selected-1][0];
+  $('pin').hidden=!(n && ready && !lost);
+  if(n)$('pin').firstElementChild.textContent=steps[n-1][0];
 }
 function stopSfx(){if(sfxNode){try{sfxNode.stop()}catch{}sfxNode=null}}
 function stopVoice(){
@@ -630,9 +656,28 @@ function positionCamera(){
   camera.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,cy+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);
   camera.lookAt(0,cy,0);camera.updateMatrixWorld();
 }
-function updatePin(){if($('pin').hidden||!selected)return;const a=new T.Vector3(...anchors[selected-1]).project(camera),pin=$('pin');
-  const x=(a.x*.5+.5)*stageW,y=(.5-.5*a.y)*stageH;
-  pin.style.left=clamp(x,7,stageW-pin.offsetWidth-9)+'px';pin.style.top=clamp(y-11,49,stageH-65)+'px'}
+function placeCallout(el, x, y, width, height, below = false) {
+ const pad = 5, gap = Math.min(38, height * .12);
+ const ew = el.offsetWidth, eh = el.offsetHeight;
+ const left = Math.max(pad, Math.min(width - ew - pad, x - ew / 2));
+ const above = y - gap - eh, under = y + gap;
+ const preferUnder = below ? under + eh + pad <= height : above < pad;
+ const top = Math.max(pad, Math.min(height - eh - pad, preferUnder ? under : above));
+ const sx = Math.max(6, Math.min(ew - 6, x - left)), sy = y > top + eh / 2 ? eh : 0;
+ const dx = x - left - sx, dy = y - top - sy;
+ el.style.left = left + 'px'; el.style.top = top + 'px';
+ el.style.setProperty('--line-x',sx+'px'); el.style.setProperty('--line-y',sy+'px');
+ el.style.setProperty('--line-size',Math.hypot(dx,dy)+'px');
+ el.style.setProperty('--line-angle',Math.atan2(dy,dx)+'rad');
+ el.style.setProperty('--tip-x',(x-left)+'px'); el.style.setProperty('--tip-y',(y-top)+'px');
+ el.style.visibility = x >= 0 && x <= width && y >= 0 && y <= height ? 'visible' : 'hidden';
+}
+function updatePin(){
+ const pin=$('pin'),step=current();
+ if(pin.hidden || !step)return;
+ const pos=new T.Vector3(...anchors[step-1]).project(camera);
+ placeCallout(pin,(pos.x+1)*stageW/2,(1-pos.y)*stageH/2,stageW,stageH);
+}
 function resize(){if(!ready||lost)return;const box=stage.getBoundingClientRect();stageW=Math.max(1,Math.round(box.width));stageH=Math.max(1,Math.round(box.height));const dpr=Math.min(devicePixelRatio||1,pixelCap,Math.sqrt(1550000/(stageW*stageH)));
   renderer.setPixelRatio(dpr);renderer.setSize(stageW,stageH,false);camera.aspect=stageW/stageH;camera.updateProjectionMatrix();positionCamera();draw()}
 function renderFrame(){positionCamera();renderer.render(world,camera);frameCount++;updatePin()}
