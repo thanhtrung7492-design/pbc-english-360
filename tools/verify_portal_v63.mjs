@@ -310,6 +310,8 @@ async function checkViewport(cdp,w,h) {
     assert(row.firstScreen.files.some(f=>f.file.endsWith("three.min.js")) && row.firstScreen.files.every(f=>!f.file.endsWith("daylight-still.webp")));
     assert(row.firstScreen.files.every(f=>!/(practice-[79]|class-9-|panorama-9-|pho-still|pottery-still|object-|\.mp4$)/.test(f.file)),"Later chapters loaded at the start");
     assert.equal(await t.js("document.querySelectorAll('.room-shot img[data-src]').length"),6);
+    const previewFiles=await t.js("[...document.querySelectorAll('.preview video')].flatMap(v=>[v.dataset.clip,v.dataset.poster])");
+    assert(row.firstScreen.files.every(f=>!previewFiles.includes(f.file.split(path.sep).join("/"))),"Preview media must remain lazy");
     row.firstScreen.classroomBytes=0;
     assert(await t.js(noOverflow));
     assert.equal(await t.js("getComputedStyle(document.querySelector('.flight-stage')).touchAction"),"pan-y");
@@ -382,9 +384,17 @@ async function checkViewport(cdp,w,h) {
     for(const id of ["pho","pottery"]) {
       const v="document.querySelector('#"+id+"-video')", btn="button[aria-controls='"+id+"-video']";
       await t.scroll("#"+id+"-video");
-      await until(()=>t.js(v+".poster.endsWith('-still.webp')"),"Poster "+id);
+      await until(()=>t.js(v+".poster===new URL("+v+".dataset.poster,document.baseURI).href"),"Poster "+id);
       assert(await t.js(v+".muted && "+v+".hasAttribute('playsinline') && "+v+".hasAttribute('webkit-playsinline')"));
       await until(()=>t.js("!"+v+".paused && "+v+".currentTime>.10"),"Video plays "+id);
+      if(id==="pottery") {
+        const frame=await t.js("("+ (function(){
+          const video=document.getElementById("pottery-video"), box=video.getBoundingClientRect();
+          return {width:video.videoWidth,height:video.videoHeight,displayError:Math.abs(box.width-box.height*16/9),
+            fit:getComputedStyle(video).objectFit};
+        }).toString()+")()");
+        assert(frame.width===960 && frame.height===540 && frame.displayError<1 && frame.fit==="contain","Full 16:9 pottery preview");
+      }
       await t.interact(btn); assert(await t.js(v+".paused"),"Inline video pause");
       await t.interact(btn); await until(()=>t.js("!"+v+".paused"),"Video resume");
       await t.scroll("#studio-title"); await until(()=>t.js(v+".paused"),"Offscreen video pause");

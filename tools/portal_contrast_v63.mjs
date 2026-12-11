@@ -172,6 +172,7 @@ async function picturePair(tab, worker, width) {
 
 async function primeVideo(tab,id,reduced) {
   const selector="#"+id+"-video";
+  const [expectedWidth,expectedHeight]=id==="pottery" ? [960,540] : [800,500];
   await tab.scroll(selector);
   const needsSeekEvidence=!reduced && await tab.js("typeof HTMLVideoElement.prototype.requestVideoFrameCallback !== 'function'");
   if(needsSeekEvidence) {
@@ -194,7 +195,7 @@ async function primeVideo(tab,id,reduced) {
         height:v.videoHeight,posterWidth:poster.naturalWidth,posterHeight:poster.naturalHeight,
         ready:v.readyState,time:v.currentTime,paused:v.paused,seeking:v.seeking};
     }).toString()+")("+JSON.stringify(selector)+")");
-    assert(locked.posterWidth===800 && locked.posterHeight===500 && locked.width>0 && locked.height>0 &&
+    assert(locked.posterWidth===expectedWidth && locked.posterHeight===expectedHeight && locked.width>0 && locked.height>0 &&
       locked.paused && !locked.seeking && locked.ready>=2 && Math.abs(locked.time-1)<.052,JSON.stringify(locked));
     return {...locked,pixels};
   }
@@ -229,7 +230,7 @@ async function primeVideo(tab,id,reduced) {
     const [time]=await Promise.all([frameAt(f=>Math.abs(f.mediaTime-1)<.052,()=>{v.currentTime=1}),seeked]);
     return {mode:"decoded",width:v.videoWidth,height:v.videoHeight,ready:v.readyState,time,paused:v.paused,seeking:v.seeking};
   }).toString()+")("+JSON.stringify(id)+","+reduced+")");
-  assert(state.paused && state.width===800 && state.height===500,JSON.stringify(state));
+  assert(state.paused && state.width===expectedWidth && state.height===expectedHeight,JSON.stringify(state));
   if(reduced) assert.equal(state.src,false);
   else assert(!state.seeking && state.ready>=2 && Math.abs(state.time-1)<.052,JSON.stringify(state));
   return state;

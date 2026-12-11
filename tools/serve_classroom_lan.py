@@ -43,6 +43,7 @@ def public_files():
                   "vendor/three.min.js", "assets/v6_3/daylight-model.js", "assets/v6_3/daylight-stage.js",
                   "assets/v6_3/daylight-still.webp", "assets/v6_3/school-badge.jpg", "assets/v6_3/an-hai-badge.jpg"})
     files.update({"assets/v6_3/pottery-workshop-loop.mp4", "assets/v6_3/pottery-workshop-still.webp",
+                  "assets/v6_3/thanh-ha-wheel-16x9.mp4", "assets/v6_3/thanh-ha-wheel-16x9-poster.webp",
                   "assets/v6_3/classroom-reading.css", "assets/v6_3/practice-7-reading.webp",
                   "assets/v6_3/practice-9-reading.webp"})
     return frozenset(files)
