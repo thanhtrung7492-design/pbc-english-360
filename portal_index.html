@@ -18,7 +18,7 @@
   --line: #c2b5a3; --display: "Barlow Condensed", "Bahnschrift SemiCondensed", "Aptos Display", system-ui, sans-serif;
   --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif; --gut: clamp(18px, 5.8vw, 96px);
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --head: calc(68px + var(--safe-top));
+  --head: calc(74px + var(--safe-top));
 }
 *, *::before, *::after { box-sizing: border-box }
 html { overflow-x: clip; scroll-padding-top: var(--head) }
@@ -32,13 +32,17 @@ button:disabled { cursor: default }
 :focus-visible { outline: 3px solid #934225; outline-offset: 3px }
 .skip { position: fixed; z-index: 20; padding: 12px; left: 12px; top: 8px; transform: translateY(-180%); color: white; background: var(--sea) }
 .skip:focus { transform: none }
-.mast { position: fixed; z-index: 8; inset: 0 0 auto; height: var(--head); padding: var(--safe-top) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px)); display: flex; align-items: center; gap: clamp(9px,1.5vw,24px); background: rgba(247,244,238,.97); border-bottom: 1px solid #b9b0a3; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px) }
-.brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; line-height: 1.13 }
-.brand b, .brand small { display: block }
-.brand b { font: 700 19px/1.1 var(--display); letter-spacing: -.04em }
-.brand small { margin-top: 2px; font-size: 12px; color: var(--secondary) }
-.brand { min-width: 0; margin-right: auto }
-.ward { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50% }
+.mast { position: fixed; z-index: 8; inset: 0 0 auto; height: var(--head); padding: var(--safe-top) max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px)); display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; background: linear-gradient(105deg,#fffaf2f5,#f7f4eef5 52%,#fff8eaf5); border-bottom: 1px solid #bfac8c; box-shadow: inset 0 1px #fff, 0 2px 12px #0b395412; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+.identity { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; min-height: 44px; color: var(--sea); text-decoration: none }
+.brand { justify-self: start }
+.ward { justify-self: end; text-align: right }
+.wordmark { min-width: 0; text-wrap: balance }
+.wordmark b, .wordmark small { display: block }
+.wordmark b { font: 800 clamp(14px,1.35vw,20px)/1.12 var(--display); letter-spacing: .045em }
+.wordmark small { margin-top: 3px; font: 700 clamp(10px,.88vw,13px)/1.16 var(--sans); letter-spacing: .09em; color: #754128 }
+.qr-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 2px 12px 2px 3px; border: 1px solid #bcab90; border-radius: 10px; color: var(--sea); background: #fffdf8; box-shadow: inset 0 1px #fff, 0 2px 5px #0b39540d; font: 700 13px/1.05 var(--sans) }
+.qr-open img { display: block; width: 49px; height: 49px }
+.qr-open:hover, .qr-open:focus-visible { border-color: var(--clay) }
 .badge-face { width: 49px; height: 49px; flex: none; display: grid; place-items: center; position: relative; overflow: clip; border-radius: 50%; border: 1px solid #b48b47; background: #ffffffd9; box-shadow: inset 0 0 0 2px #fffdf4, 0 2px 4px #0b39542b; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); transform: perspective(220px) rotateY(-5deg); transition: transform .22s ease }
 .ward .badge-face { transform: perspective(220px) rotateY(5deg) }
 .badge-face img { display: block; width: 91%; height: 91%; object-fit: contain; border-radius: 50% }
@@ -49,7 +53,7 @@ button:disabled { cursor: default }
 html[data-motion="paused"] .mast .badge-face { transform: none }
 html[data-motion="paused"] .badge-face::after { opacity: 0 }
 @media (prefers-reduced-motion:reduce) { .mast .badge-face { transform: none !important } .badge-face::after { opacity: 0 !important } }
-.glass-button, .play, .close, .film-controls button { min-height: 46px; min-width: 46px; border: 1px solid #71858a; background: rgba(252,249,242,.97); color: var(--ink); border-radius: 28px; font-weight: 650 }
+.glass-button, .close, .film-controls button { min-height: 46px; min-width: 46px; border: 1px solid #71858a; background: rgba(252,249,242,.97); color: var(--ink); border-radius: 28px; font-weight: 650 }
 .glass-button { display: inline-flex; gap: 9px; align-items: center; padding: 6px 16px; font-size: 15px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
 
 
@@ -114,10 +118,14 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .food { background: #f5ead1 }
 .clay { background: #f1e1d1 }
 .clay .preview { grid-column: 1; grid-row: 1; aspect-ratio: auto } .clay .chapter-copy { grid-column: 2 }
-.preview { position: relative; aspect-ratio: 8/5; border: 7px solid #fffaf0; box-shadow: 0 5px 0 #d5bc98; background: #ddcab3 }
-.preview video { width: 100%; height: 100%; object-fit: cover; display: block }
+.preview { position: relative; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); isolation: isolate; aspect-ratio: 8/5; border: 7px solid #fffaf0; box-shadow: 0 5px 0 #d5bc98; background: #ddcab3 }
+.preview video, .film-surface { grid-area: 1 / 1 }
+.preview video { z-index: 1; pointer-events: none; width: 100%; height: 100%; object-fit: cover; display: block }
 .clay .preview video { height: auto; aspect-ratio: 16 / 9; object-fit: contain }
-.play { position: absolute; right: 10px; bottom: 10px; padding: 6px 16px; font-size: 16px; background: #fcf8ee }
+.film-surface { padding: 0; border: 0; background: transparent }
+.preview:has(.film-surface:focus-visible) { outline: 3px solid var(--sea); outline-offset: 3px }
+.preview[data-tap-to-play]::after { content: "▶"; position: absolute; z-index: 2; pointer-events: none; display: grid; place-items: center; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; color: white; background: var(--sea); font: 18px/1 var(--sans) }
+@media (prefers-reduced-motion:reduce) { .preview { animation: none } }
 .collection { background: #e6edf0; display: block; overflow: clip }
 .section-head { max-width: 1050px }
 .rail { margin-top: clamp(20px,4vw,46px); overflow-x: auto; overflow-y: clip; scrollbar-width: thin; scrollbar-color: #547580 #d1dbdd; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding-bottom: 8px }
@@ -152,6 +160,11 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 footer { background: var(--sea); color: #fffaf1; text-align: center; padding: 25px var(--gut) calc(80px + var(--safe-bottom)); font-size: 17px }
 dialog { position: fixed; inset: auto max(10px,calc(var(--gut) - 6px)) max(10px,calc(var(--safe-bottom) + 8px)) auto; margin: 0; padding: 0; border-radius: 22px; border: 1px solid #9aa8a7; color: var(--ink); width: min(510px,calc(100% - 20px)); max-height: calc(100vh - 24px - var(--safe-top) - var(--safe-bottom)); max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; overscroll-behavior: contain; background: rgba(250,247,238,.98); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 50px #0b39542b }
 dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
+#portal-qr { inset: 0; margin: auto; width: max-content; max-width: calc(100% - 24px); height: fit-content; padding: clamp(10px,2vh,22px); background: var(--paper); border-top: 3px solid var(--sun) }
+#portal-qr::backdrop { background: #082b43b3; touch-action: none }
+.qr-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px }
+.qr-heading h2 { font-size: clamp(23px,3vw,35px); letter-spacing: -.035em }
+.qr-large { display: block; width: min(82vw,640px,calc(100vh - 110px)); width: min(82vw,640px,calc(100dvh - 110px - var(--safe-top) - var(--safe-bottom))); height: auto; background: white }
 .menu-card { padding: clamp(16px,3vw,27px) }
 .menu-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 6px }
 .menu-title h2 { font-size: 39px }
@@ -174,7 +187,7 @@ html[data-motion="paused"] .film-controls { display: none }
 html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-motion="paused"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 @media (min-width:1000px) { .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .intro { font-size: max(24px,1.8vw) } }
 @media (max-width:760px) {
-  :root { --gut: clamp(16px,5.3vw,32px); --head: calc(64px + var(--safe-top)) }
+  :root { --gut: clamp(16px,5.3vw,32px); --head: calc(74px + var(--safe-top)) }
   .hero-pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); align-items: stretch; padding-top: calc(var(--head) + clamp(13px,3vh,28px)); padding-bottom: calc(60px + var(--safe-bottom)) }
   .hero-copy { padding: 0 }
   h1 { font-size: clamp(48px,12.9vw,75px); line-height: .94; margin: .16em 0 .21em }
@@ -187,7 +200,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .flight-stage { margin-top: 6px }
   .stage-caption { left: 10px; top: 7px }
   .drag-hint { left: 10px; bottom: 7px }
-  .mast { padding-inline: max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px)); gap: 8px }
+  .mast { padding-inline: max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px)); gap: 6px }
   .glass-button { font-size: 14px; padding-inline: 12px }
   .lesson-body { grid-template-columns: minmax(0,1fr); gap: 26px }
   .clay .preview,.clay .chapter-copy { grid-column: auto; grid-row: auto }
@@ -197,29 +210,21 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .gallery-head > p { max-width: none; margin-top: 5px }
   .room-shot figcaption { font-size: 17px }
   .gallery-pin { padding-top: calc(var(--head) + 14px) }
-  .brand { gap: 8px }
+  .identity { gap: 6px }
 }
 @media (max-height:520px) and (orientation:landscape) {
-  :root { --head: calc(48px + var(--safe-top)) }
+  :root { --head: calc(54px + var(--safe-top)) }
   .hero-pin { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr); align-items: center; padding-bottom: 18px }
   h1 { font-size: clamp(34px,8vh,53px) } .hero-copy .intro { font-size: 16px }
   .riverfront { height:100% } .gallery-head .eyebrow { display: none }
 }
 @media (max-width:480px) {
-  .brand { gap: 6px }
-  .brand b { font-size: 15px; white-space: nowrap }
-  .brand small { line-height: 1.2; white-space: nowrap }
-  .brand > span:last-child { background-color: var(--paper) }
-  .brand .badge-face,.ward .badge-face { width: 46px; height: 46px }
-
+  .identity { gap: 5px }
+  .identity .badge-face { width: clamp(34px,9vw,40px); height: clamp(34px,9vw,40px) }
+  .wordmark b { font-size: clamp(11px,2.9vw,13px); letter-spacing: .005em }
+  .wordmark small { margin-top: 2px; font-size: clamp(10px,2.4vw,11px); letter-spacing: .015em }
+  .qr-open { flex-direction: column; gap: 0; padding: 0 2px 2px; font-size: 10px }
 }
-@media (min-width:340px) and (max-width:379px) {
-  .mast { gap: 5px }
-  .brand,.ward { flex-shrink: 0 }
-
-
-}
-@media (max-width:339px) { .brand small { display: none } .brand b { white-space: normal } }
 @media (pointer:coarse) { .flight-stage { cursor: auto } }
 @media (max-height:520px) and (orientation:landscape) { .brand .badge-face,.ward .badge-face { width: 38px; height: 38px } .hero-actions { flex-direction: row; gap: 12px } .campus-strip { width: 105px } .stage-caption { font-size: 10px } .drag-hint { font-size: 10px; bottom: 3px } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
@@ -236,7 +241,6 @@ h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; lette
 .campus-strip figcaption span { font-weight:500 }
 .chapter-copy > p.learning-question,.station-card-body .learning-question { color:#a51c21; font-weight:730 }
 .station-card-body .learning-question { display:block; margin-top:.35em }
-.play { z-index:2; touch-action:manipulation; background:#fffaf0 }
 footer { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:.3em; line-height:1.55; text-align:center }
 footer .credit-part { white-space:nowrap }
 @media (max-width:760px) {
@@ -259,12 +263,17 @@ footer .credit-part { white-space:nowrap }
 <body>
   <a class="skip" href="#showcase">Skip to lessons</a>
   <header class="mast">
-    <a class="brand" href="#top" aria-label="Phan Bội Châu · Back to the beginning">
+    <a class="identity brand" href="#top" aria-label="PHAN BOI CHAU SECONDARY SCHOOL · Back to the beginning">
       <span class="badge-face"><img src="assets/v6_3/school-badge.jpg" width="392" height="392" alt=""></span>
-      <span><b lang="vi">Phan Bội Châu</b><small>English Department</small></span>
+      <span class="wordmark"><b>PHAN BOI CHAU</b> <small>SECONDARY SCHOOL</small></span>
     </a>
-
-    <a class="ward" href="#teaching" aria-label="Phường An Hải · Visit our classrooms"><span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt="Huy hiệu phường An Hải" lang="vi"></span></a>
+    <button class="qr-open" type="button" aria-haspopup="dialog" aria-controls="portal-qr" aria-expanded="false" aria-label="Scan QR, enlarge the code">
+      <img src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="49" height="49" alt=""><span>Scan QR</span>
+    </button>
+    <a class="identity ward" href="#teaching" aria-label="AN HAI WARD - DA NANG CITY · Visit our classrooms">
+      <span class="wordmark"><b>AN HAI WARD</b> <small>- DA NANG CITY</small></span>
+      <span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt=""></span>
+    </a>
   </header>
   <main>
     <section class="hero-run" id="top" aria-labelledby="studio-title">
@@ -301,8 +310,8 @@ footer .credit-part { white-space:nowrap }
           <a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
-          <video id="pho-video" aria-label="Steam rising from beef pho" width="800" height="500" muted playsinline webkit-playsinline loop preload="none" data-poster="assets/v6_3/pho-still.webp" data-clip="assets/v6_3/pho-preview.mp4"></video>
-          <button class="play" type="button" aria-controls="pho-video">Play preview</button>
+          <video id="pho-video" aria-label="Steam rising from beef pho" width="800" height="500" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="assets/v6_3/pho-still.webp" data-clip="assets/v6_3/pho-steam-loop.mp4"></video>
+          <button class="film-surface" type="button" aria-controls="pho-video" aria-label="Animate the beef pho preview" aria-pressed="false"></button>
         </figure>
       </div>
     </section>
@@ -315,8 +324,8 @@ footer .credit-part { white-space:nowrap }
           <a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
-          <video id="pottery-video" aria-label="A potter shaping the rim of a vase on a spinning wheel" width="960" height="540" muted playsinline webkit-playsinline loop preload="none" data-poster="assets/v6_3/thanh-ha-wheel-16x9-poster.webp" data-clip="assets/v6_3/thanh-ha-wheel-16x9.mp4"></video>
-          <button class="play" type="button" aria-controls="pottery-video">Play preview</button>
+          <video id="pottery-video" aria-label="A potter shaping the rim of a vase on a spinning wheel" width="960" height="540" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="assets/v6_3/thanh-ha-wheel-16x9-poster.webp" data-clip="assets/v6_3/thanh-ha-wheel-16x9.mp4"></video>
+          <button class="film-surface" type="button" aria-controls="pottery-video" aria-label="Animate the pottery wheel preview" aria-pressed="false"></button>
         </figure>
       </div>
     </section>
@@ -396,6 +405,10 @@ footer .credit-part { white-space:nowrap }
   </main>
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
   <button class="dock glass-button" type="button" data-menu="all" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> Lesson menu</button>
+  <dialog id="portal-qr" aria-labelledby="qr-title" data-lenis-prevent>
+    <div class="qr-heading"><h2 id="qr-title">Scan to open the studio</h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
+    <img class="qr-large" src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="960" height="960" alt="QR code for the English Discovery Studio portal">
+  </dialog>
   <dialog id="station-card" aria-label="Learning station" data-lenis-prevent><div class="station-card-body">
     <button type="button" class="close" aria-label="Close learning station">×</button>
     <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food">Beef pho</h2><p>Broth is the savoury liquid in phở. <strong class="learning-question">Which ingredients give the broth its flavour?</strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
@@ -421,6 +434,9 @@ footer .credit-part { white-space:nowrap }
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
       const menu = document.querySelector("#lesson-menu");
       const stationCard = document.getElementById("station-card");
+      const qrDialog = document.getElementById("portal-qr");
+      const qrButton = document.querySelector(".qr-open");
+      const dialogOpen = () => menu.open || stationCard.open || qrDialog.open;
       const stage = window.createDaylightStage(document.querySelector(".flight-stage"),openStation);
       const hero = document.querySelector(".hero-run");
       const gallery = document.querySelector(".gallery-run");
@@ -436,7 +452,7 @@ footer .credit-part { white-space:nowrap }
       rail.querySelector(".reel").append(duplicate);
       const previews = [...document.querySelectorAll(".preview")].map(frame => ({
         frame, video: frame.querySelector("video"), button: frame.querySelector("button"),
-        visible:false, inView:false, intent:null, requested:false, blocked:false, sequence:0
+        inView:false, intent:null, requested:false, presenting:false, blocked:false, sequence:0
       }));
       const locked = () => reduced.matches;
       let lenis = null, opener = null, dialogEffect = null;
@@ -528,52 +544,69 @@ footer .credit-part { white-space:nowrap }
         if (galleryNear) paintGallery(galleryProgress);
       }).observe(gallery);
 
-      function previewLabel(item) {
-        const playing=item.requested || !item.video.paused;
-        item.button.textContent=playing?"Pause preview":"Play preview";
-        item.button.setAttribute("aria-pressed",String(playing));
+      function wantsPreview(item) {
+        return item.inView && !document.hidden && !dialogOpen() &&
+          (item.intent === true || (item.intent === null && !locked() && !item.blocked));
       }
-      function syncPreview(item,gesture=false) {
-        const v=item.video;
-        const want=!document.hidden && !menu.open && !stationCard.open &&
-          (item.intent===true ? item.inView : item.intent===null && item.visible && !locked() && !item.blocked);
-        if(!want){
-          if(item.requested || !v.paused){item.sequence++;item.requested=false;v.pause();}
-          previewLabel(item);return;
+      function showPlaybackState(item) {
+        item.button.setAttribute("aria-pressed", String(item.presenting));
+        item.frame.toggleAttribute("data-tap-to-play", !item.presenting && (locked() || item.blocked || item.intent === false));
+      }
+      function syncPreview(item, gesture = false) {
+        const video = item.video;
+        if (!wantsPreview(item)) {
+          if (item.requested || !video.paused) {
+            item.sequence++;
+            item.requested = false;
+            video.pause();
+          }
+          item.presenting = false;
+          showPlaybackState(item);
+          return;
         }
-        if(item.requested && !gesture || !v.paused){previewLabel(item);return;}
-        const token=++item.sequence;
-        item.requested=true;v.defaultMuted=true;v.muted=true;
-        if(!v.hasAttribute("src"))v.src=v.dataset.clip;
-        const pending=v.play();
-        previewLabel(item);
-        if(pending)pending.catch(()=>{
-          if(item.sequence!==token)return;
-          item.requested=false;item.blocked=true;item.intent=null;previewLabel(item);
+        if (!gesture && (item.requested || !video.paused)) return;
+        const token = ++item.sequence;
+        item.requested = true;
+        video.muted = true;
+        if (!video.hasAttribute("src")) video.src = video.dataset.clip;
+        video.play().catch(() => {
+          if (item.sequence !== token) return;
+          item.requested = false;
+          item.presenting = false;
+          item.blocked = true;
+          item.intent = null;
+          showPlaybackState(item);
         });
       }
       const videoObserver = new IntersectionObserver(entries=>{
         for(const entry of entries){
           const item=previews.find(p=>p.frame===entry.target);
           item.inView=entry.isIntersecting && entry.intersectionRect.height>0;
-          item.visible=item.inView && entry.intersectionRatio>=.35;
           if(item.inView && !item.video.poster)item.video.poster=item.video.dataset.poster;
-          if(!item.inView && item.intent===true)item.intent=null;
+          if(!item.inView) {
+            item.blocked=false;
+            if(item.intent===true)item.intent=null;
+          }
           syncPreview(item);
         }
-      },{threshold:[0,.01,.35]});
+      },{threshold:[0,.01]});
       for(const item of previews){
         const v=item.video;
         item.button.addEventListener("click",()=>{
           const r=item.frame.getBoundingClientRect();item.inView=r.bottom>0 && r.top<innerHeight;
-          item.intent=!(item.requested || !v.paused);
+          item.intent=!item.presenting;
           item.blocked=false;
           if(item.intent && v.error)v.load();
           syncPreview(item,true);
         });
-        v.addEventListener("playing",()=>previewLabel(item));
-        v.addEventListener("pause",()=>{if(v.paused){item.requested=false;previewLabel(item);}});
-        v.addEventListener("error",()=>{item.sequence++;item.requested=false;item.blocked=true;item.intent=null;previewLabel(item);});
+        v.addEventListener("play",()=>{if(!wantsPreview(item))v.pause();});
+        v.addEventListener("playing",()=>{
+          item.requested=false;
+          if(!wantsPreview(item)){syncPreview(item);return;}
+          item.presenting=true;showPlaybackState(item);
+        });
+        v.addEventListener("pause",()=>{if(v.paused){item.requested=false;item.presenting=false;showPlaybackState(item);}});
+        v.addEventListener("error",()=>{item.sequence++;item.requested=false;item.presenting=false;item.blocked=true;item.intent=null;showPlaybackState(item);});
         videoObserver.observe(item.frame);
       }
 
@@ -593,7 +626,7 @@ footer .credit-part { white-space:nowrap }
       yardSize.observe(yard); yardSize.observe(yardPhoto);
       new IntersectionObserver(([entry])=>{yardVisible=entry.isIntersecting;yardTime=null;}).observe(yard);
       function travelYard(time) {
-        if(!yardVisible||!yardLimit||yardDrag||menu.open||stationCard.open||performance.now()<yardHold){yardTime=null;return;}
+        if(!yardVisible||!yardLimit||yardDrag||dialogOpen()||performance.now()<yardHold){yardTime=null;return;}
         if(yardTime!==null){
           const x=yardX+yardDirection*18*Math.min(.08,time-yardTime);
           if(x>=yardLimit||x<=0)yardDirection=x<=0?1:-1;
@@ -632,7 +665,7 @@ footer .credit-part { white-space:nowrap }
         if (document.hidden) return;
         lenis?.raf(time * 1000);
         stage.advance(time);travelYard(time);
-        if (!railVisible || railHeld || railHover || railFocused || menu.open || stationCard.open || !railSpan || performance.now() < railWait) {
+        if (!railVisible || railHeld || railHover || railFocused || dialogOpen() || !railSpan || performance.now() < railWait) {
           lastRailTime = null; return;
         }
         if (lastRailTime === null) railPosition = rail.scrollLeft;
@@ -673,6 +706,7 @@ footer .credit-part { white-space:nowrap }
       }
       function mode(change = false) {
         const stopped = locked();
+        for (const item of previews) item.video.autoplay = !stopped;
         if (stopped && change) for (const item of previews) item.intent = null;
         const oldTop = gallery.getBoundingClientRect().top;
         const inGallery = change && oldTop < innerHeight * .45 && gallery.getBoundingClientRect().bottom > innerHeight * .5;
@@ -699,6 +733,7 @@ footer .credit-part { white-space:nowrap }
           if (inGallery) shots[spot].figure.scrollIntoView({block:"center",behavior:"instant"});
         } else {
           lenis = new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.115,anchors:false});
+          if (dialogOpen()) lenis.stop();
           lenis.on("scroll",ScrollTrigger.update);
           attachCamera(hero,p => stage.travel(p));
           attachCamera(gallery,paintGallery);
@@ -722,9 +757,30 @@ footer .credit-part { white-space:nowrap }
       gallery.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click",() => jumpPhoto(currentPhoto+Number(b.dataset.step))));
       reduced.addEventListener("change",() => mode(true));
 
+      qrButton.addEventListener("click",() => {
+        if (dialogOpen()) return;
+        qrDialog.showModal();
+        qrButton.setAttribute("aria-expanded","true");
+        qrDialog.querySelector(".close").focus({preventScroll:true});
+        lenis?.stop(); stage.cover(true);
+        previews.forEach(item=>syncPreview(item));
+      });
+      qrDialog.querySelector(".close").addEventListener("click",()=>qrDialog.close());
+      qrDialog.addEventListener("click",event => {
+        if (event.target !== qrDialog) return;
+        const r = qrDialog.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) qrDialog.close();
+      });
+      qrDialog.addEventListener("close",() => {
+        qrButton.setAttribute("aria-expanded","false");
+        qrButton.focus({preventScroll:true});
+        stage.cover(dialogOpen()); if (!dialogOpen()) lenis?.start();
+        previews.forEach(item=>syncPreview(item));
+      });
+
       let stationOpener=null, stationTarget=null;
       function openStation(key,button) {
-        if(stationCard.open || menu.open) return;
+        if(dialogOpen()) return;
         for(const article of stationCard.querySelectorAll("[data-card]")) article.hidden=article.dataset.card!==key;
         stationCard.setAttribute("aria-labelledby","station-"+key);
         stationOpener=button;button.setAttribute("aria-expanded","true");
@@ -757,7 +813,7 @@ footer .credit-part { white-space:nowrap }
           {duration:closing ? 140 : 210,easing:"ease-out"});
       }
       function openMenu(button) {
-        if (menu.open) return;
+        if (dialogOpen()) return;
         opener = button;
         lenis?.stop();
         menu.showModal(); stage.cover(true);
@@ -811,7 +867,7 @@ footer .credit-part { white-space:nowrap }
         previews.forEach(item=>syncPreview(item));
       });
       window.addEventListener("pageshow",event => {
-        if (event.persisted) { if (menu.open) menu.close(); if (stationCard.open) stationCard.close(); ScrollTrigger.refresh(); }
+        if (event.persisted) { if (menu.open) menu.close(); if (stationCard.open) stationCard.close(); if (qrDialog.open) qrDialog.close(); ScrollTrigger.refresh(); }
       });
       mode();
 
