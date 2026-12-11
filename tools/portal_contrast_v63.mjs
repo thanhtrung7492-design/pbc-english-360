@@ -153,9 +153,12 @@ async function raster(tab) {
 }
 
 async function picturePair(tab, worker, width) {
+  // Hold the projected annotations through the normal hover interaction so the
+  // ink and its backdrop share the same model pose on both raster captures.
+  await tab.js("document.querySelector('.station-pin').dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));document.getAnimations().filter(a=>a.animationName==='badge-glint').forEach(a=>a.pause()); ("+ticks.toString()+")()");
   const runs=await tab.js("("+getRuns.toString()+")()");
   const dpr=await tab.js("devicePixelRatio");
-  const signature="JSON.stringify([scrollY,document.fonts.status,...[...document.querySelectorAll('video')].map(v=>[v.currentTime,v.paused])])";
+  const signature="JSON.stringify([scrollY,document.fonts.status,...[...document.querySelectorAll('video')].map(v=>[v.currentTime,v.paused]),...[...document.querySelectorAll('.anchor-dot')].map(d=>d.style.transform)])";
   const before=await tab.js(signature);
   const ink=await raster(tab);
   await tab.js("document.getElementById('audit-clear').disabled=false; ("+ticks.toString()+")()");
@@ -233,19 +236,19 @@ async function primeVideo(tab,id,reduced) {
 
 async function sampleMode(context, w, h, reduced, worker) {
   const {cdp,newTab,run,portal}=context, tab=await newTab(cdp), mode=reduced?"reduced":"normal";
-  const result={viewport:w+"×"+h,mode,states:0,chapters:0,transitions:0,rooms:0,drawer:0,comparisons:0,
+  const result={viewport:w+"×"+h,mode,states:0,chapters:0,transitions:0,rooms:0,cards:0,drawer:0,comparisons:0,
     minNormal:null,minLarge:null,maxBgStd:0,review:0,fail:0,gaps:0,failedAt:[],reviewAt:[]};
   const log=fs.openSync(path.join(run,"contrast-"+w+"-"+mode+".jsonl"),"wx");
   try {
     await tab.viewport(w,h,w!==1366); await tab.media(reduced); await tab.go(portal);
     await tab.js("document.fonts.ready.then(()=>true)");
-    assert(await tab.js("document.querySelector('.art-type').getAttribute('aria-hidden')==='true' && !document.querySelector('h1').closest('[aria-hidden=true]')"));
+    assert(await tab.js("document.querySelector('#daylight-canvas').getAttribute('aria-hidden')==='true' && document.querySelectorAll('.station-pin').length===4 && !document.querySelector('h1').closest('[aria-hidden=true]')"));
     result.videoFrames={};
     for(const id of ["pho","pottery"]) result.videoFrames[id]=await primeVideo(tab,id,reduced);
     for(const selector of [".practice-prints img:first-child",".practice-prints img:last-child",".rail"]) await tab.scroll(selector);
     // Holding the strip freezes its picture while the reading ink and backdrop are captured.
     await tab.js("document.querySelector('.rail').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}))");
-    await tab.js("(()=>{const s=document.createElement('style');s.id='audit-clear';s.textContent='body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important } .art-type { -webkit-text-fill-color:currentColor !important }';document.head.append(s);s.disabled=true})()");
+    await tab.js("(()=>{const s=document.createElement('style');s.id='audit-clear';s.textContent='body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important }';document.head.append(s);s.disabled=true})()");
     const plan=await tab.js("("+planShots.toString()+")()");
     const keys=new Set();
     async function measure(shot) {
@@ -283,14 +286,22 @@ async function sampleMode(context, w, h, reduced, worker) {
       if(shot.name.startsWith("transition-")) result.transitions++;
       if(shot.name.startsWith("classroom-")) result.rooms++;
     }
+    await tab.js("scrollTo({top:0,behavior:'instant'})");
+    await tab.js("("+ticks.toString()+")()");
+    for(const key of ["food","pottery","classrooms","practice"]) {
+      await tab.interact(".station-pin[data-station="+key+"]");
+      assert(await tab.js("document.querySelector('#station-card').open"));
+      await measure({name:"station-"+key}); result.cards++;
+      await tab.interact("#station-card .close");
+    }
     await tab.interact(".dock");
-    await tab.js("Promise.all(document.querySelector('dialog').getAnimations().map(a=>a.finished)).then(()=>true)");
+    await tab.js("Promise.all(document.querySelector('#lesson-menu').getAnimations().map(a=>a.finished)).then(()=>true)");
     for(const position of [0,1]) {
-      await tab.js("document.querySelector('dialog').scrollTop="+position+"*document.querySelector('dialog').scrollHeight");
+      await tab.js("document.querySelector('#lesson-menu').scrollTop="+position+"*document.querySelector('#lesson-menu').scrollHeight");
       await measure({name:"drawer-"+position}); result.drawer++;
     }
-    assert.equal(result.chapters,6); assert.equal(result.transitions,25); assert.equal(result.rooms,6);
-    const required=await tab.js("[...document.querySelectorAll('#lesson-menu nav a,.room-shot figcaption [lang],main .primary,h1 em')].map(e=>e.textContent.replace(/[↗↓↑]/g,'').trim())");
+    assert.equal(result.chapters,6); assert.equal(result.transitions,25); assert.equal(result.rooms,6); assert.equal(result.cards,4);
+    const required=await tab.js("[...document.querySelectorAll('#lesson-menu nav a,.room-shot figcaption [lang],main .primary,h1 em,.station-pin span,#station-card article h2,#station-card article p,#station-card article a,.campus-strip figcaption')].map(e=>e.textContent.replace(/[↗↓↑]/g,'').trim().slice(0,55))");
     for(const label of required) assert([...keys].some(k=>k.includes(label)),"Unsampled text: "+label);
     for(const i of [0,1]) for(const label of ["topic","counter","question",...Array.from({length:4},(_,j)=>["letter-"+j,"option-"+j]).flat()])
       assert([...keys].some(k=>k.startsWith("practice-"+i+" "+label+".")),"Unsampled printed question or option: "+i+" "+label);

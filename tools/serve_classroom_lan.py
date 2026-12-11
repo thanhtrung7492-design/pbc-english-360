@@ -1,4 +1,4 @@
-"""Serve the offline portal on one private LAN address with HTTP byte ranges."""
+"""Serve the offline portal with byte ranges on a private address or a selected Wi-Fi adapter."""
 
 from argparse import ArgumentParser
 from http import HTTPStatus
@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 import mimetypes
 import re
+import socket
 import stat
 import subprocess
 
@@ -38,7 +39,9 @@ def public_files():
         files.add("assets/v6_3/" + name + ".webp")
     files.update({"assets/v6_3/pho-preview.mp4", "assets/v6_3/pottery-preview.mp4"})
     files.update({"assets/v6_3/flight-stage.js", "vendor/cinematic/gsap-3.12.7.min.js",
-                  "vendor/cinematic/ScrollTrigger-3.12.7.min.js", "vendor/cinematic/lenis-1.3.17.min.js"})
+                  "vendor/cinematic/ScrollTrigger-3.12.7.min.js", "vendor/cinematic/lenis-1.3.17.min.js",
+                  "vendor/three.min.js", "assets/v6_3/daylight-model.js", "assets/v6_3/daylight-stage.js",
+                  "assets/v6_3/daylight-still.webp", "assets/v6_3/school-badge.jpg", "assets/v6_3/an-hai-badge.jpg"})
     return frozenset(files)
 
 
@@ -149,19 +152,48 @@ class Portal(BaseHTTPRequestHandler):
                     pass
 
 
+def wifi_server(interface, parser):
+    try:
+        from psutil import net_if_addrs
+    except ImportError:
+        parser.error("Binding to all addresses requires psutil for Wi-Fi interface selection.")
+
+    def radio_addresses():
+        addresses = (IPv4Address(item.address) for item in net_if_addrs().get(interface, ())
+                     if item.family == socket.AF_INET)
+        return {ip for ip in addresses if any(ip in network for network in PRIVATE_LANS)}
+
+    if not radio_addresses():
+        parser.error("The selected Wi-Fi adapter has no private IPv4 address.")
+
+    class WiFiServer(ThreadingHTTPServer):
+        def verify_request(self, connection, client_address):
+            local = IPv4Address(connection.getsockname()[0])
+            peer = IPv4Address(client_address[0])
+            if local.is_loopback:
+                return peer.is_loopback
+            return local in radio_addresses() and any(peer in network for network in PRIVATE_LANS)
+
+    return WiFiServer
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--bind", required=True, type=IPv4Address)
     parser.add_argument("--port", type=int, default=8763)
+    parser.add_argument("--wifi-interface", help="Wi-Fi adapter name for a wildcard listener and localhost.")
     options = parser.parse_args()
-    if not (options.bind.is_loopback or any(options.bind in net for net in PRIVATE_LANS)):
+    server = ThreadingHTTPServer
+    if options.bind.is_unspecified and options.wifi_interface:
+        server = wifi_server(options.wifi_interface, parser)
+    elif not (options.bind.is_loopback or any(options.bind in net for net in PRIVATE_LANS)):
         parser.error("Choose the private IPv4 address of the classroom LAN.")
     for directory in [*reversed(ROOT.parents), ROOT]:
         info = directory.lstat()
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
             parser.error("The portal root must be a direct local directory.")
     allowed = public_files()
-    with ThreadingHTTPServer((str(options.bind), options.port), Portal) as httpd:
+    with server((str(options.bind), options.port), Portal) as httpd:
         httpd.public = allowed
         httpd.serve_forever()
 

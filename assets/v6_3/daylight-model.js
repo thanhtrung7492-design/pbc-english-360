@@ -1,0 +1,229 @@
+/* A single batched, locally modelled study of the Thu Bồn riverfront. Units are model-space units. */
+(() => {
+  "use strict";
+  window.createDaylightModel = function createDaylightModel(T) {
+    const group = new T.Group();
+    group.name = "Da Nang and Hoi An learning diorama";
+    const batches = new Map(), colors = new Map();
+    const finishes = { masonry: [.93,.015], glaze: [.4,.045], water: [.3,.09], metal: [.45,.25] };
+    const vector = a => new T.Vector3(...a);
+    const matrix = new T.Matrix4(), orientation = new T.Quaternion(), rotation = new T.Euler();
+    const palettes = { paper:0xf7f4ee, sand:0xe5b765, navy:0x0b3954, river:0x397c88,
+      clay:0xc85a32, tile:0xac472c, ochre:0xe5a93c, wood:0x61402c, jade:0x296464 };
+    const P = palettes;
+
+    // Merge equally finished pieces. A tile, a shutter and a chopstick do not need separate draw calls.
+    function put(geometry, color, at, scale=[1,1,1], angles=[0,0,0], finish="masonry", quaternion=null) {
+      if (!batches.has(finish)) batches.set(finish,{positions:[],normals:[],colors:[],indices:[]});
+      const b=batches.get(finish);
+      matrix.compose(vector(at),quaternion || orientation.setFromEuler(rotation.set(...angles)),vector(scale));
+      geometry.applyMatrix4(matrix);
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+      const pos=geometry.attributes.position, normal=geometry.attributes.normal;
+      if (!colors.has(color)) colors.set(color,new T.Color(color).convertSRGBToLinear());
+      const c=colors.get(color), offset=b.positions.length/3;
+      for (let i=0;i<pos.count;i++) {
+        b.positions.push(pos.getX(i),pos.getY(i),pos.getZ(i));
+        b.normals.push(normal.getX(i),normal.getY(i),normal.getZ(i)); b.colors.push(c.r,c.g,c.b);
+      }
+      const index=geometry.index;
+      for (let i=0,n=index?index.count:pos.count;i<n;i++) b.indices.push(offset+(index?index.getX(i):i));
+      geometry.dispose();
+    }
+    function box(x,y,z,w,h,d,c,angles=[0,0,0],finish="masonry") {
+      put(new T.BoxGeometry(w,h,d),c,[x,y,z],[1,1,1],angles,finish);
+    }
+    function round(x,y,z,top,bottom,height,c,sides=24,stretch=[1,1,1],finish="masonry") {
+      put(new T.CylinderGeometry(top,bottom,height,sides),c,[x,y,z],stretch,[0,0,0],finish);
+    }
+    function oval(x,y,z,rx,ry,rz,c,finish="masonry") {
+      put(new T.SphereGeometry(1,12,8),c,[x,y,z],[rx,ry,rz],[0,0,0],finish);
+    }
+    function beam(start,end,radius,color,finish="masonry",sides=7) {
+      const a=vector(start),b=vector(end),d=b.clone().sub(a);
+      const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());
+      put(new T.CylinderGeometry(radius,radius,d.length(),sides),color,a.add(b).multiplyScalar(.5).toArray(),[1,1,1],[0,0,0],finish,q);
+    }
+    function profile(x,y,z,points,color,finish="glaze",sides=32) {
+      put(new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),sides),color,[x,y,z],[1,1,1],[0,0,0],finish);
+    }
+    function line(points,radius,color,segments=14,finish="masonry") {
+      put(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(vector)),segments,radius,5,false),color,[0,0,0],[1,1,1],[0,0,0],finish);
+    }
+    function surfaces(triangles,color,finish="masonry") {
+      const geometry=new T.BufferGeometry();
+      geometry.setAttribute("position",new T.Float32BufferAttribute(triangles.flat(2),3)); geometry.computeVertexNormals();
+      put(geometry,color,[0,0,0],[1,1,1],[0,0,0],finish);
+    }
+
+    // Enameled edge and the shallow, winding river cut across the sandstone top.
+    round(0,-.42,0,1,.96,.19,P.navy,72,[4.45,1,2.58]);
+    round(0,-.29,0,1,1,.07,0xc99440,72,[4.46,1,2.59],"metal");
+    round(0,-.14,0,1,1,.24,0xc28d56,72,[4.43,1,2.56]);
+    round(0,-.012,0,1,1,.055,0xe8c784,72,[4.41,1,2.54]);
+    for(let i=0;i<15;i++) {
+      const a=(.17+i*.048)*Math.PI;
+      box(Math.cos(a)*4.42,-.284,Math.sin(a)*2.58,.033,.055,.018,0xf6dca4,[0,-a+Math.PI/2,0]);
+    }
+    const river=[[.75,-2.44,.13],[.74,-2.03,.57],[.56,-1.4,.72],[.44,-.8,.79],
+      [.1,-.16,.83],[-.18,.56,.89],[-.40,1.2,.94],[-.67,1.82,.8],[-.83,2.26,.48],[-.91,2.46,.035]];
+    for(let i=1;i<river.length;i++){
+      const [a,z,r]=river[i-1],[b,k,s]=river[i],y=.025;
+      const l=[a-r,y,z],m=[a+r,y,z],n=[b-s,y,k],o=[b+s,y,k];
+      surfaces([[l,n,m],[m,n,o]],P.river,"water");
+    }
+    for(const [x,z,w] of [[.70,-1.55,.37],[.52,-1.25,.22],[-.21,.9,.34],[-.91,1.42,.22],
+      [-.86,1.95,.32],[-.46,2.07,.22],[-.08,1.68,.18]]) {
+      line([[x-w,.041,z],[x,.043,z+.026],[x+w,.04,z-.015]],.012,0x96bfba,5,"water");
+    }
+
+    function roof(x,y,z,w,d,rise) {
+      const stations=[-.5,-.4,0,.4,.5];
+      function point(f,side,ridge=false) {
+        const lift=Math.max(0,Math.abs(f)-.38)*(ridge?.85:1.45);
+        return [x+w*f,y+(ridge?rise:0)+lift,z+(ridge?0:side*d*.5)];
+      }
+      for(let i=1;i<stations.length;i++) {
+        const a=stations[i-1],b=stations[i],aR=point(a,0,true),bR=point(b,0,true);
+        for(const side of [-1,1]) {
+          const e=point(a,side),f=point(b,side);
+          surfaces(side===1?[[aR,e,bR],[bR,e,f]]:[[aR,bR,e],[bR,f,e]],side===1?0xb95332:0xc36a3d);
+          beam(e,f,.037,0x83482e);
+        }
+        beam(aR,bR,.059,0xd78a4e);
+      }
+      for(let j=0,n=Math.round(w/.17);j<=n;j++){
+        const f=j/n-.5;
+        for(const side of [-1,1]) beam(point(f,0,true),point(f,side),.018,j%3===0?0xd78552:0xbf6a40);
+      }
+      for(const side of [-1,1]){
+        const f=side*.5; surfaces([[point(f,-1),point(f,0,true),point(f,1)]],0xe3af64);
+      }
+    }
+    function lantern(x,y,z,tone,scale=1) {
+      beam([x,y+.22*scale,z],[x,y+.39*scale,z],.011,P.wood);
+      oval(x,y,z,.16*scale,.235*scale,.15*scale,tone,"glaze");
+      for(const sign of [-1,1])round(x,y+sign*.202*scale,z,.085*scale,.085*scale,.043*scale,P.ochre,12);
+      beam([x,y-.21*scale,z],[x,y-.33*scale,z],.019*scale,P.clay);
+    }
+    function windowBay(x,y,z,w,h) {
+      box(x,y,z,w,h,.034,0xf5d69a);
+      box(x,y,z+.026,w*.85,h*.85,.033,0x28565a);
+      box(x,y,z+.051,.027,h*.86,.023,0xf4ce83);
+      box(x,y,z+.049,w*.87,.028,.024,0xeac283);
+      box(x,y-h*.5,z+.048,w+.09,.049,.106,0xc18c4b);
+    }
+    function house(x,z,w,d,h,wall,withArcade) {
+      box(x,.10,z,w+.10,.18,d+.10,0xc39966);
+      box(x,.17+h/2,z,w,h,d,wall);
+      box(x,h+.14,z,w+.095,.095,d+.08,0xf4cf82);
+      const front=z+d/2+.014;
+      for(const f of [-.29,0,.29])windowBay(x+w*f,h*.72+.15,front,w*.205,h*.28);
+      box(x,.49,front,w*.205,.64,.06,0x345f5d);
+      for(const f of [-.32,.32])windowBay(x+w*f,.54,front,w*.19,.42);
+      if(withArcade){
+        box(x,.91,front+.09,w+.10,.075,.28,0xd18b43);
+        for(const f of [-.42,.42])box(x+w*f,.48,front+.18,.052,.82,.052,P.wood);
+      }
+      roof(x,h+.18,z,w+.30,d+.24,.42);
+    }
+    // An ochre riverfront school and a narrow Hội An shop house.
+    house(-2.03,-.96,2.05,.95,1.56,0xeab450,true);
+    house(-.58,-1.55,.86,.69,1.15,0xf3d49a,false);
+    house(1.64,-1.32,1.34,.81,1.27,0xeabc67,true);
+    lantern(1.24,.91,-.77,0xc95233,.76);lantern(2.02,.91,-.77,0xdba73c,.72);
+    // Fan palms rise behind the school, with divided fronds folded along a central rib.
+    function palm(x,z,h,spread) {
+      const top=[x+.15,h,z-.04];
+      beam([x,.04,z],[x+.03,h*.5,z+.03],.062,0x8d7250);
+      beam([x+.03,h*.5,z+.03],top,.049,0xac8757);
+      for(let i=0;i<7;i++){
+        const a=i*2.39996,dx=Math.cos(a)*spread,dz=Math.sin(a)*spread;
+        const mid=[top[0]+dx*.49,h+.16,top[2]+dz*.49];
+        const tip=[top[0]+dx,h-.13-.055*(i%3),top[2]+dz];
+        const left=[mid[0]-dz*.105,mid[1]-.045,mid[2]+dx*.105],right=[mid[0]+dz*.105,mid[1]-.038,mid[2]-dx*.105];
+        surfaces([[top,left,mid],[mid,left,tip],[top,mid,right],[mid,tip,right]],i%2?0x345d4d:0x557451);
+      }
+    }
+    palm(-3.32,-.62,2.13,.69);palm(2.48,-1.41,1.83,.52);
+
+    // Covered timber bridge with stone stairs, railings, tiled eaves and hanging silk lanterns.
+    const bridgeX=.12, bridgeZ=-.13;
+    for(const sign of [-1,1]){
+      box(bridgeX+sign*1.06,.26,bridgeZ,.38,.47,.91,0xb89c73);
+      for(let i=0;i<3;i++)box(bridgeX+sign*(1.38+i*.12),.21-i*.051,bridgeZ,.18,.39-i*.096,.88,0xd9c29a);
+    }
+    box(bridgeX,.52,bridgeZ,2.86,.15,.91,0x77533a);
+    for(const side of [-1,1]){
+      const z=bridgeZ+side*.39;
+      for(let j=0;j<5;j++)box(bridgeX-1.23+j*.615,.99,z,.068,.88,.067,0x78412d);
+      box(bridgeX,.80,z,2.65,.054,.058,0x823d2c);
+      box(bridgeX,1.37,z,2.75,.085,.079,0x5c3d2d);
+      for(let j=0;j<12;j++)box(bridgeX-1.18+j*.215,.68,z,.030,.21,.031,0xaa663d);
+    }
+    roof(bridgeX,1.40,bridgeZ,3.02,1.15,.42);
+    lantern(bridgeX-1.17,1.12,bridgeZ+.49,0xc55a37,.63);
+    lantern(bridgeX+1.17,1.12,bridgeZ+.49,0xe2a533,.63);
+
+    // A hand-painted ceramic bowl, a visible broth surface, noodles, herbs and bamboo chopsticks.
+    const bx=-2.48,bz=.96;
+    round(bx,.045,bz,.64,.64,.035,0xbe9968,28,[1,1,.76]);
+    profile(bx,.065,bz,[[.06,0],[.31,0],[.36,.07],[.40,.12],[.64,.29],[.79,.53],[.84,.69],[.86,.72],[.80,.74],[.76,.63]],0xf6ead2);
+    profile(bx,.065,bz,[[.798,.56],[.822,.60],[.83,.63]],0x2f6773);
+    round(bx,.744,bz,.795,.79,.045,0xa95d24,36,[1,1,1],"glaze");
+    for(let i=0;i<6;i++){
+      const x=bx-.44+i*.13;
+      line([[x,.78,bz+.36],[x+.13,.785,bz+.12],[x-.035,.78,bz-.14],[x+.14,.776,bz-.31]],.021,0xf4dba1,11);
+    }
+    for(const [dx,dz,a] of [[.23,-.26,.5],[.40,-.02,-.5],[.26,.21,.2]]){
+      put(new T.SphereGeometry(1,10,6),0xc98764,[bx+dx,.786,bz+dz],[.16,.029,.088],[0,a,0]);
+    }
+    for(const [dx,dz] of [[-.38,.0],[-.32,.13],[-.48,-.12],[.01,-.35],[-.08,-.29]]){
+      oval(bx+dx,.805,bz+dz,.12,.032,.069,0x315e3d);
+    }
+    for(const [dx,dz] of [[.10,.38],[.39,.10],[-.47,-.18]])round(bx+dx,.807,bz+dz,.049,.049,.014,0xa73519,9);
+    for(const dx of [0,.13])beam([bx-.25+dx,.86,bz+.38],[bx+.96+dx,1.19,bz-.67],.029,0x976538);
+
+    // Thanh Hà wheel and the turned ribs, flared lip and glaze of its terracotta vessels.
+    const vx=2.04,vz=.77;
+    round(vx,.10,vz,.75,.62,.17,0x927248,32);
+    round(vx,.222,vz,.81,.81,.10,0xc49559,36);
+    profile(vx,.265,vz,[[.12,0],[.36,.02],[.37,.09],[.46,.18],[.52,.41],[.49,.62],[.37,.83],[.27,.94],
+      [.26,1.12],[.34,1.18],[.35,1.22],[.28,1.24],[.23,1.17],[.22,1.01],[.12,.94]],P.clay);
+    round(vx,1.422,vz,.238,.214,.015,0x613b2b);
+    for(const [h,r] of [[.27,.495],[.34,.513],[.41,.524],[.49,.517]]){
+      profile(vx,.265,vz,[[r-.022,h-.016],[r+.006,h],[r-.015,h+.016]],0xd17b4b);
+    }
+    const jx=2.97,jz=.24;
+    profile(jx,.04,jz,[[.11,0],[.23,.04],[.32,.30],[.28,.46],[.15,.56],[.15,.69],[.21,.73],[.17,.77],[.12,.71]],0xc7804b);
+    // An open exercise book and pencil at the riverfront study station.
+    const nx=3.03,nz=-.91;
+    box(nx,.26,nz,.91,.47,.67,0xc7985c);
+    box(nx,.515,nz,.99,.070,.74,P.navy);
+    for(const sign of [-1,1]){
+      box(nx+sign*.21,.60,nz,.43,.09,.61,0xf7e9c9,[0,0,-sign*.14]);
+      for(let i=0;i<3;i++)box(nx+sign*.22,.657,nz-.14+i*.10,.25,.014,.012,0x678287,[0,0,-sign*.14]);
+    }
+    beam([nx+.10,.67,nz+.19],[nx+.57,.75,nz-.25],.023,P.ochre,"metal");
+    // A small sampan, its benches and paddle.
+    oval(-.46,.085,1.43,.21,.104,.51,0x75472d);
+    oval(-.46,.156,1.43,.177,.032,.425,0xb98751);
+    for(const dz of [-.13,.16])box(-.46,.199,1.43+dz,.32,.028,.061,0x7a4d31);
+    beam([-.52,.22,1.48],[-.12,.085,1.88],.014,0xf1cb7b);
+
+    for(const [finish,data] of batches){
+      const geometry=new T.BufferGeometry();
+      geometry.setAttribute("position",new T.Float32BufferAttribute(data.positions,3));
+      geometry.setAttribute("normal",new T.Float32BufferAttribute(data.normals,3));
+      geometry.setAttribute("color",new T.Float32BufferAttribute(data.colors,3));
+      geometry.setIndex(data.indices); geometry.computeBoundingSphere();
+      const [roughness,metalness]=finishes[finish];
+      const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,
+        side:finish==="masonry"?T.DoubleSide:T.FrontSide}));
+      mesh.castShadow=finish!=="water"; mesh.receiveShadow=true; mesh.name=finish;
+      group.add(mesh);
+    }
+    return {group,anchors:{food:vector([bx,.91,bz+.08]),pottery:vector([vx,1.52,vz]),
+      classrooms:vector([-2.05,1.99,-.96]),practice:vector([nx,.72,nz])}};
+  };
+})();
