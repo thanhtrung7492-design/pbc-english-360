@@ -175,7 +175,7 @@ function localPayload(requests) {
   return { bytes: total, files };
 }
 
-const identityFits = "(()=>{const mast=document.querySelector('.mast').getBoundingClientRect(),motion=document.querySelector('#motion').getBoundingClientRect();return [...document.querySelectorAll('.brand b,.brand small')].every(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.top>=mast.top && b.bottom<=mast.bottom && b.right<motion.left;});})()";
+const identityFits = "(()=>{const mast=document.querySelector('.mast').getBoundingClientRect(),right=document.querySelector('.ward').getBoundingClientRect();return [...document.querySelectorAll('.brand b,.brand small')].every(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.top>=mast.top && b.bottom<=mast.bottom && b.right<right.left;});})()";
 const noOverflow = "document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth";
 const report = {protocol:"file://", bytesPerMB:1000000, viewports:[], links:[], reducedLinks:[], failures:[]};
 const sizes = [[360,800],[390,844],[430,932],[412,915],[1366,768]];
@@ -251,8 +251,8 @@ async function viewportShot(t, name) {
   const s=await t.call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
   fs.writeFileSync(path.join(run,name+".png"),Buffer.from(s.data,"base64"),{flag:"wx"});
 }
-async function drag(t, xDistance, yDistance) {
-  const point=await t.js("(()=>{const r=document.querySelector('.flight-stage').getBoundingClientRect();return {x:Math.round(r.left+r.width*.53),y:Math.round(r.top+r.height*.55)}})()");
+async function drag(t, xDistance, yDistance, selector=".flight-stage") {
+  const point=await t.js("(()=>{const r=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect();return {x:Math.round(r.left+r.width*.53),y:Math.round(r.top+r.height*.55)}})()");
   if (t.mobile) await t.call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
   else await t.call("Input.dispatchMouseEvent",{type:"mousePressed",button:"left",buttons:1,...point});
   for(let i=1;i<=8;i++) {
@@ -324,8 +324,19 @@ async function checkViewport(cdp,w,h) {
     row.world=second;
     row.badges=await t.js("Promise.all([...document.querySelectorAll('.mast .badge-face img')].map(async i=>{await i.decode();const r=i.closest('a').getBoundingClientRect();return {src:i.src.split('/').pop(),size:i.naturalWidth,width:r.width,height:r.height,left:r.left,right:r.right,glint:getComputedStyle(i.parentElement,'::after').animationDuration};}))");
     assert.deepEqual(row.badges.map(b=>b.size),[392,447]);assert(row.badges.every(b=>b.width>=44&&b.height>=44&&b.glint==="4s"));
-    assert(row.badges[0].left<32 && (await t.js('document.documentElement.clientWidth'))-row.badges[1].right<32 && await t.js("document.querySelector('.brand').getBoundingClientRect().right<=document.querySelector('#motion').getBoundingClientRect().left && document.querySelector('#motion').getBoundingClientRect().right<=document.querySelector('.ward').getBoundingClientRect().left"));
+    assert(row.badges[0].left<32 && (await t.js('document.documentElement.clientWidth'))-row.badges[1].right<32 && await t.js("!document.querySelector('#motion') && document.querySelector('.brand').getBoundingClientRect().right<=document.querySelector('.ward').getBoundingClientRect().left"));
     assert(await t.js(identityFits),"The school identity must fit the running header");
+    assert(await t.js("document.querySelector('.riverfront figcaption').getBoundingClientRect().bottom<=document.querySelector('.flight-stage').getBoundingClientRect().top+.5"),"The riverfront caption has its own row above the interactive labels");
+    const yardPos=()=>t.js("document.querySelector('.campus-window img').style.transform");
+    const initialYard=await yardPos();await delay(400);assert.notEqual(await yardPos(),initialYard,"Courtyard pans on entry");
+    const yardLeft=()=>t.js("document.querySelector('.campus-window img').getBoundingClientRect().left");
+    const beforePan=await yardLeft();await drag(t,-64,1,".campus-window");
+    assert(beforePan-await yardLeft()>40,"Horizontal drag moves the courtyard photograph");
+    await t.js("document.querySelector('.campus-window').focus({preventScroll:true})");
+    await t.call("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
+    await t.call("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
+    assert(await t.js("(()=>{const c=document.querySelector('.campus-window'),i=c.querySelector('img');return i.offsetWidth>c.clientWidth && Math.abs(i.getBoundingClientRect().right-c.getBoundingClientRect().right)<1;})()"),"The far edge of the courtyard is reachable");
+    row.courtyardPan=true;
     const beforeYaw=(await state()).yaw;
     await drag(t,65,3);
     assert(Math.abs((await state()).yaw-beforeYaw)>.18,"Direct drag must change the 3D orientation");
@@ -353,10 +364,10 @@ async function checkViewport(cdp,w,h) {
     assert(row.flight.cameraMoved && row.flight.frames>=80, "Frame sample must exercise the camera");
     if(w===390 || w===1366) await viewportShot(t,"hero-travel-"+w);
     await waitHome(t);
-    await t.interact("#motion");
-    await until(()=>t.js(stable),"Pause all motion");
+    await t.media(true);
+    await until(()=>t.js(stable),"System reduced motion");
     await t.js("new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))");
-    assert(await t.js(identityFits),"The school identity must fit beside Resume motion");
+    assert(await t.js(identityFits),"The school identity must fit in reduced motion");
     const frozen=await t.js(signature);
     const frozenPixels=await paintedCenter(t);
     await drag(t,67,2);await delay(190);
@@ -366,14 +377,13 @@ async function checkViewport(cdp,w,h) {
     const idle=(await state()).frames;
     await delay(220);assert.equal((await state()).frames,idle,"The stopped renderer must go idle");
     assert(await t.js("[...document.querySelectorAll('.badge-face')].every(e=>getComputedStyle(e,'::after').animationName==='none'&&getComputedStyle(e).transform==='none')"));
-    await t.interact("#motion");
-    await until(()=>t.js("ScrollTrigger.getAll().length===2"),"Resume camera");
+    await t.media(false);
+    await until(()=>t.js("ScrollTrigger.getAll().length===2"),"System resumes motion");
     for(const id of ["pho","pottery"]) {
       const v="document.querySelector('#"+id+"-video')", btn="button[aria-controls='"+id+"-video']";
       await t.scroll("#"+id+"-video");
       await until(()=>t.js(v+".poster.endsWith('-still.webp')"),"Poster "+id);
       assert(await t.js(v+".muted && "+v+".hasAttribute('playsinline') && "+v+".hasAttribute('webkit-playsinline')"));
-      if(mobile) { assert(await t.js(v+".paused && !"+v+".getAttribute('src')")); await t.interact(btn); }
       await until(()=>t.js("!"+v+".paused && "+v+".currentTime>.10"),"Video plays "+id);
       await t.interact(btn); assert(await t.js(v+".paused"),"Inline video pause");
       await t.interact(btn); await until(()=>t.js("!"+v+".paused"),"Video resume");
@@ -428,16 +438,22 @@ async function checkViewport(cdp,w,h) {
     assert(await t.js("[...document.querySelectorAll('.room-shot')].every(s=>getComputedStyle(s).position==='static' && getComputedStyle(s.querySelector('img')).transform==='none')"));
     await t.scroll(".rail"); const pausedRail=await railX(); await delay(320); assert.equal(await railX(),pausedRail);
     await t.go(portal+"?reduced-test=1"); await until(()=>t.js(stable),"Reduced first paint");
-    assert(await t.js(identityFits),"The school identity must fit beside Motion paused");
+    assert(await t.js(identityFits),"The school identity must fit in reduced motion");
     const firstReduced=await t.js(signature);await delay(230);assert.equal(await t.js(signature),firstReduced);
     row.reducedPins=await checkPins(t);
+    for(const id of ["pho","pottery"]){
+      const v="document.getElementById('"+id+"-video')",button="button[aria-controls='"+id+"-video']";
+      await t.scroll("#"+id+"-video");assert(await t.js(v+".paused && !"+v+".getAttribute('src')"));
+      await t.interact(button);await until(()=>t.js("!"+v+".paused && "+v+".currentTime>.1"),"Manual preview in reduced motion");
+      await t.interact(button);assert(await t.js(v+".paused"));
+    }
     assert(await t.js("[...document.querySelectorAll('.badge-face')].every(e=>getComputedStyle(e,'::after').animationName==='none')"));
     assert(await t.js("document.querySelector('.demo, .teach-actions button').disabled"));
     assert.equal(await t.js("document.querySelector('footer').textContent"),"Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu");
     for(const sel of ["#studio-title","#title-7","#title-9","#models-title","#practice-title","#teaching-title","footer"]) {
       await t.scroll(sel); assert(await t.js(noOverflow),"Overflow at "+sel);
     }
-    row.overflowX=false; row.paused=true; row.reduced=true;
+    row.overflowX=false; row.reducedPlayback=true; row.reduced=true;
   } finally {
     row.consoleErrors=t.errors; row.externalRequests=[...t.external]; row.failedLocalLoads=t.failed;
     if(t.errors.length||t.external.size||t.failed.length) report.failures.push({viewport:row.viewport,console:t.errors,http:[...t.external],local:t.failed});
@@ -472,6 +488,29 @@ const destinations = [
   "assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"
 ].sort();
 
+function modelStepOnScreen() {
+  const get=id=>document.getElementById(id);
+  const read=document.querySelector(".model-reading").getBoundingClientRect();
+  const stage=get("stage").getBoundingClientRect();
+  const english=get("english"), vietnamese=get("vietnamese");
+  return {label:(get("step")||get("lessonId")||get("lesson-label")).textContent,
+    gap:read.top-stage.bottom, english:english.innerText.trim(), vietnamese:vietnamese.innerText.trim(),
+    textInside:english.getBoundingClientRect().top>=read.top-1 && vietnamese.getBoundingClientRect().bottom<=read.bottom+1};
+}
+async function checkModelStep(t, relative) {
+  const pottery=relative.includes("ThanhHaPottery"), pho=relative.includes("PhoBo");
+  const item=pho ? "#entries button:last-child" : "#steps li:last-child button";
+  const first=pho ? "#entries button:first-child" : "#steps li:first-child button";
+  for (const [button,n] of [[item,6],[first,1]]) {
+    if(n===1) await t.interact(pottery?"#make":"#build");
+    await t.interact(button);
+    const getStep=()=>t.js("("+modelStepOnScreen.toString()+")()");
+    await until(async()=>(await getStep()).label.startsWith(n+" / 6"),"Selected bilingual step "+n);
+    const step=await getStep();
+    assert(step.gap>=-1 && step.gap<=12 && step.english && step.vietnamese && step.textInside,"Model instructions next to canvas: "+relative);
+  }
+}
+
 async function checkLinks(cdp, reduced=false) {
   const t=await newTab(cdp);
   try {
@@ -505,9 +544,16 @@ async function checkLinks(cdp, reduced=false) {
         assert(await t.js(voice + ".paused"), "Practice audio stops on the next question");
         (report.practiceAudio ??= []).push({mode:reduced ? "reduced" : "normal", recording});
       }
+      if(relative.includes("grade7_food")) {
+        await until(()=>t.js("!!window.CourtyardLesson"),"Grade 7 stations ready");
+        await t.interact("#stops button:nth-child(3)");
+        const lines=await t.js("[...document.querySelectorAll('.roleBlock > .model-line .en-line .reading-turn')].map(e=>e.innerText.trim())");
+        assert.deepEqual(lines,["How much is a bowl of beef noodle soup?","— It’s thirty-five thousand dong.","How many bottles of water would you like?","— One, please."]);
+      }
       if(relative.includes("3d_lab")) {
         const ready=relative.includes("ThanhHaPottery") ? "document.getElementById('poster')?.hidden" : "window.__recipeStudio?.state().ready";
         await until(()=>t.js("!!document.querySelector('canvas') && "+ready),"Decoded classroom model "+relative,20000);
+        await checkModelStep(t,relative);
       }
       await delay(240);
       (reduced ? report.reducedLinks : report.links).push({path:relative,title,loaded:true,consoleErrors:t.errors.length,externalRequests:t.external.size,

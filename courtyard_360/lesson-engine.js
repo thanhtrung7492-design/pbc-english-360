@@ -34,7 +34,7 @@
       box.className='response feedback'+(ok?'':' retry');
       box.innerHTML='<h4>'+html(ok?'That’s right.':'Try again.',ok?'Chính xác!':'Thử lại nhé.')+'</h4>';
       ['Meaning','Grammar','In the situation'].forEach((label,i)=>{
-        const p=document.createElement('p');text(p,label+' · '+en[i],['Ngữ nghĩa','Ngữ pháp','Ngữ cảnh'][i]+' · '+vi[i]);box.append(p);
+        const p=document.createElement('p');if(i===1)p.className='learning-grammar';text(p,label+' · '+en[i],['Ngữ nghĩa','Ngữ pháp','Ngữ cảnh'][i]+' · '+vi[i]);box.append(p);
       });
     }
     function budget(parent) {
@@ -71,7 +71,7 @@
       lessonNotes();
       const index=state.q,q=data.menu[index];
       const section=document.createElement('div');section.className='lessonGrid';lesson.append(section);
-      section.innerHTML='<div><span class="eyebrow">Question '+(index+1)+' / '+data.menu.length+'</span><h3>'+html(q.question,copy.questionVi[index])+'</h3><p class="bodyText">'+html(copy.wallPrompt,data.wallPrompt)+'</p><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div></div><aside class="clue"><h4>'+html('Language tip','Gợi ý ngôn ngữ')+'</h4><p>'+html(copy.hint[index],q.hint)+'</p></aside>';
+      section.innerHTML='<div><span class="eyebrow">Question '+(index+1)+' / '+data.menu.length+'</span><h3 class="question-prompt">'+html(q.question,copy.questionVi[index])+'</h3><p class="bodyText">'+html(copy.wallPrompt,data.wallPrompt)+'</p><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div></div><aside class="clue"><h4>'+html('Language tip','Gợi ý ngôn ngữ')+'</h4><p>'+html(copy.hint[index],q.hint)+'</p></aside>';
       const choices=section.querySelector('.choices'),advance=section.querySelector('.advance');
       function update(){
         const pick=state.answers[index],ok=pick===q.correct;
@@ -91,7 +91,7 @@
     }
     function branch(focus){
       const section=lesson.querySelector('.branch');section.hidden=false;
-      section.innerHTML='<span class="eyebrow">'+html('Your reply','Chọn lời đáp')+'</span><h3 tabindex="-1">'+html(copy.question,data.stall.question)+'</h3><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div>';
+      section.innerHTML='<span class="eyebrow">'+html('Your reply','Chọn lời đáp')+'</span><h3 tabindex="-1" class="question-prompt">'+html(copy.question,data.stall.question)+'</h3><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div>';
       const choices=section.querySelector('.choices');
       function update(){
         const j=state.order;if(j===null)return;
@@ -126,9 +126,9 @@
         block.append(reminder);
       }
       StationActivities.roles(block,data,copy,state);
-      const model=document.createElement('p');model.className='clue model-line';text(model,data.role.model,copy.modelVi);block.append(model);
+      const model=document.createElement('p');model.className='clue model-line';text(model,data.role.model,copy.modelVi,true);block.append(model);
       const cards=document.createElement('div');cards.className='studyCards';
-      data.role.cards.forEach((item,i)=>{const card=document.createElement('article');card.innerHTML='<h4>'+html(copy.cardNames[i],item.name.split(' · ')[0])+'</h4><p>'+html(copy.cardTasks[i],item.text)+'</p><p class="model-line">'+html(item.en,copy.cardsVi[i])+'</p>';cards.append(card);});
+      data.role.cards.forEach((item,i)=>{const card=document.createElement('article');card.innerHTML='<h4>'+html(copy.cardNames[i],item.name.split(' · ')[0])+'</h4><p>'+html(copy.cardTasks[i],item.text)+'</p><p class="model-line">'+html(item.en,copy.cardsVi[i],true)+'</p>';cards.append(card);});
       block.append(cards);
       const timer=document.createElement('section');timer.className='lessonTimer';block.append(timer);release=attachLessonTimer(timer,data.grade);
       if(grade7)budget(block);

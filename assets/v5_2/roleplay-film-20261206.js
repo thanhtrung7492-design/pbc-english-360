@@ -22,6 +22,7 @@
   }
   function line(c, lang) {
     const n = el('span', 'film52-line'); n.lang = lang; let from = 0;
+    if (c[lang].includes('?')) n.classList.add('learning-question');
     for (const [index, term] of c.focus[lang].entries()) {
       const at = c[lang].indexOf(term, from);
       if (at < 0) continue;

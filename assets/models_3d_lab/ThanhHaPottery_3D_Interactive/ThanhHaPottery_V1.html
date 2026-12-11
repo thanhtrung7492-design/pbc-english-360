@@ -201,6 +201,26 @@ for(const [family,encoded,descriptors] of [["PBC Be Vietnam Pro","d09GMgABAAAAAC
   .camera-tools { flex-wrap: wrap; }
 }
 </style>
+<style>
+/* Keep the learning text in document flow, immediately after the drawing surface. */
+body :is(h1,h2) { font-family:"Bahnschrift SemiCondensed","Aptos Display",system-ui,sans-serif; font-style:normal; font-weight:800; letter-spacing:-.035em }
+body h1 .title-clay { color:inherit; font-weight:inherit }
+.model-reading { box-sizing:border-box; width:100%; min-width:0; padding:10px clamp(12px,2.1vw,24px); margin:0; color:#16384a; background:#fffaf0; border-block:1px solid #d9cbb3; text-align:start; overflow-wrap:break-word }
+.model-reading #step,.model-reading #lessonId,.model-reading #lesson-label { display:block; margin:0 0 4px; padding:0; border:0; color:#21485a; font:750 clamp(14px,1.12vw,18px)/1.25 system-ui,sans-serif; letter-spacing:.015em; white-space:normal }
+.model-reading #directions { display:block; padding:0; margin:0 }
+.model-reading #english,.model-reading #vietnamese { display:block; margin:0; font:650 clamp(16px,1.3vw,21px)/1.32 system-ui,sans-serif; color:#123a4b }
+.model-reading #vietnamese { margin-top:2px; font-size:clamp(14px,1.08vw,18px); font-weight:500; color:#374f56 }
+.model-reading [data-question], .reflection-question { color:#aa1e22; background:#fff8ef }
+body .v55-step { display:none !important }
+body .gallery .model-reading { position:static; display:block; margin:0; min-height:0; border-radius:0; }
+body .gallery .model-reading .lesson-actions { margin-top:7px }
+body .gallery .model-reading #english[data-question] { color:#a51c21 }
+body .gallery .camera-tools { position:static; inset:auto; width:fit-content; margin:5px auto; display:flex }
+body .gallery #stage-hint,body .gallery #anchor { display:none }
+body .gallery:fullscreen { display:flex; flex-direction:column; overflow:auto; background:#163848 }
+body .gallery:fullscreen .stage { flex:1 1 auto; height:auto; min-height:40vh }
+body #reflection .reflection-question { color:#a51c21; background:#fff7ee; border-radius:3px }
+</style>
 </head>
 <body>
 <header><div class="topline"><a id="leave" href="#workshop" title="Back · Quay lại">← <span lang="en">Back</span> · Quay lại</a><div class="wordmark"><span class="seal" aria-hidden="true">▥</span> <strong>Xưởng gốm</strong><span class="locale"> / Thanh Hà</span></div></div><span class="course">GLOBAL SUCCESS 9 <b>·</b> UNIT 5</span></header>
@@ -210,11 +230,13 @@ for(const [family,encoded,descriptors] of [["PBC Be Vietnam Pro","d09GMgABAAAAAC
 <section class="display" aria-label="Mô hình bình gốm Thanh Hà">
 <div class="gallery"><div class="stage-bar" role="group" aria-label="Điều khiển khung 3D"><div class="stage-heading"><small id="stage-index"></small><h2 id="stage-title"></h2></div><button id="tour" type="button" aria-pressed="false">Auto · Tự động</button></div><div class="stage" id="stage">
 <div id="poster-frame"><img id="poster" alt="Mô hình đất sét ở công đoạn đang chọn"><i id="poster-fire" aria-hidden="true" hidden></i></div><canvas id="model" width="600" height="440" tabindex="0" aria-label="Bình gốm 3D. Kéo hoặc dùng phím mũi tên để xoay. Dùng cộng, trừ để thu phóng và Home để đặt lại góc nhìn."></canvas><div id="anchor" hidden></div>
-<div class="camera-tools"><button type="button" id="spin" aria-label="Rotate · Xoay" title="Rotate · Xoay" aria-pressed="false">⟳</button><button type="button" id="home" aria-label="Home view · Góc gốc" title="Home view · Góc gốc">⌂</button><button type="button" id="photo" aria-label="Snapshot · Chụp ảnh" title="Snapshot · Chụp ảnh">▣</button><button type="button" id="full" aria-label="Full screen · Toàn màn hình" title="Full screen · Toàn màn hình">⛶</button></div>
+
 <span class="stage-hint" id="stage-hint">Drag to rotate · Kéo để xoay</span></div>
-<div class="motion-strip" id="motion-strip" hidden><button type="button" id="motion-play" aria-label="Phát lại động tác">↻ Xem lại</button><label for="motion-range">Tiến độ động tác</label><input id="motion-range" type="range" min="0" max="100" step="1" value="0"><output id="motion-percent" for="motion-range">0%</output></div></div>
-<div class="lesson" id="lesson" aria-live="polite"><div class="lesson-copy"><p class="eyebrow" id="lesson-label"></p><p id="english" lang="en"></p><p id="vietnamese"></p></div>
+<div class="lesson model-reading" id="lesson" aria-live="polite"><div class="lesson-copy"><p class="eyebrow" id="lesson-label"></p><p id="english" lang="en"></p><p id="vietnamese"></p></div>
 <div class="lesson-actions"><button type="button" id="replayVoice" disabled>↻ Replay · Nghe lại</button><button type="button" id="loadVoice">Load audio · Nạp bản thu</button><input hidden type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" multiple id="voiceFiles"></div></div>
+<div class="camera-tools"><button type="button" id="spin" aria-label="Rotate · Xoay" title="Rotate · Xoay" aria-pressed="false">⟳</button><button type="button" id="home" aria-label="Home view · Góc gốc" title="Home view · Góc gốc">⌂</button><button type="button" id="photo" aria-label="Snapshot · Chụp ảnh" title="Snapshot · Chụp ảnh">▣</button><button type="button" id="full" aria-label="Full screen · Toàn màn hình" title="Full screen · Toàn màn hình">⛶</button></div>
+<div class="motion-strip" id="motion-strip" hidden><button type="button" id="motion-play" aria-label="Phát lại động tác">↻ Xem lại</button><label for="motion-range">Tiến độ động tác</label><input id="motion-range" type="range" min="0" max="100" step="1" value="0"><output id="motion-percent" for="motion-range">0%</output></div></div>
+
 </section>
 <section class="process" aria-labelledby="process-title"><div class="section-top"><h2 id="process-title">Quy trình làm bình</h2><span id="progress"></span></div>
 <div class="modes"><button id="look" type="button" aria-pressed="true">View · Xem mẫu</button><button id="make" type="button" aria-pressed="false">Make · Thực hành</button></div>
@@ -707,7 +729,7 @@ let T,R,S,C,world,shadow,holder,modelInfo,roots=[],nodes=[],digestOK=false,ready
 let inView=true,flight=null,baseFov=24,stepWake=0;
 let yaw=.20,elev=.29,zoom=1,targetY=.131,pose=0,anchorId=0,hasLabel=false,spinTime=0;
 const anchors=[[0,.21,0],[-.045,.077,.052],[.018,.112,.056],[.066,.235,.045],[.03,.349,.034],[.049,.236,.052],[.042,.206,.062]];
-const centerY=[.132,.056,.080,.166,.237,.142,.15];
+const centerY=[.085,.04,.06,.10,.155,.095,.10];
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unzip(s){return new Response(new Blob([b64(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 function message(text){$('notice').textContent=text}
@@ -719,12 +741,12 @@ function fit(){
  const low=document.documentElement.dataset.tier==='economy';
  R.setPixelRatio(Math.min(devicePixelRatio||1,low?1:matchMedia('(pointer:coarse)').matches||innerWidth<980?1.5:2));
  R.setSize(w,h,false);C.aspect=w/h;
- baseFov=2*Math.atan(Math.max(.184,.268/C.aspect)/(1.2*zoom))*180/Math.PI;
+ baseFov=2*Math.atan(Math.max(.38,.48/C.aspect)/(1.2*zoom))*180/Math.PI;
  C.fov=baseFov;C.updateProjectionMatrix();requestDraw()
 }
 function setCamera(reset=false){
  if(reset){yaw=.20;elev=pose===1||pose===2?.46:.29;zoom=1}
- targetY=centerY[Math.max(0,pose)]??.12;if(pose===-1)targetY=.012;if(pose===3)targetY=.131+.078*motionProgress;
+ targetY=centerY[Math.max(0,pose)]??.12;if(pose===-1)targetY=.012;if(pose===3)targetY=.085+.03*motionProgress;
  if(!ready)return;
  fit();const len=1.2;C.position.set(len*Math.sin(yaw)*Math.cos(elev),targetY+len*Math.sin(elev),len*Math.cos(yaw)*Math.cos(elev));
  C.lookAt(0,targetY,0);C.updateMatrixWorld();requestDraw();
@@ -826,7 +848,7 @@ function setMotion(n,t){
  const entry=clips.get(n);if(!entry)return;
  const action=entry.action;
  if(!action.isScheduled()){action.reset().play();action.paused=true}
- action.time=entry.clip.duration*t;mixer.update(0);motionProgress=t;if(n===3)targetY=.131+.078*t;motionLabel(t);shadowDirty=true;
+ action.time=entry.clip.duration*t;mixer.update(0);motionProgress=t;if(n===3)targetY=.085+.03*t;motionLabel(t);shadowDirty=true;
 }
 function playPreview(){
  if(!ready||!clips.has(pose)||state.active||state.auto||reduce.matches)return;
@@ -1277,7 +1299,7 @@ canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','A
  if(e.key==='Home'){setCamera(true);return}if(e.key==='ArrowLeft')yaw-=.15;if(e.key==='ArrowRight')yaw+=.15;if(e.key==='ArrowUp')elev=Math.min(1.28,elev+.10);if(e.key==='ArrowDown')elev=Math.max(.075,elev-.10);if(e.key==='+'||e.key==='=')zoom=Math.min(2.8,zoom*1.12);if(e.key==='-')zoom=Math.max(.65,zoom/1.12);fit();requestDraw()});
 $('home').onclick=()=>setCamera(true);
 $('spin').onclick=()=>{if(reduce.matches){message('Chế độ giảm chuyển động đang bật. Bạn vẫn có thể kéo để xoay.');return}state.spin=!state.spin;$('spin').setAttribute('aria-pressed',String(state.spin));requestDraw()};
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch{message('Trình duyệt chưa cho phép toàn màn hình.')}};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.closest('.gallery').requestFullscreen()}catch{message('Trình duyệt chưa cho phép toàn màn hình.')}};
 $('photo').onclick=()=>{const shot=document.createElement('canvas');shot.width=1440;shot.height=Math.round(1440*stage.clientHeight/stage.clientWidth);
  const g=shot.getContext('2d');const studioWash=g.createRadialGradient(shot.width*.42,shot.height*.32,0,shot.width*.42,shot.height*.32,shot.width*.67);studioWash.addColorStop(0,'#d6e3df');studioWash.addColorStop(.55,'#b7cecb');studioWash.addColorStop(1,'#93b0b2');g.fillStyle=studioWash;g.fillRect(0,0,shot.width,shot.height);
  if(ready){R.render(S,C);g.drawImage(canvas,0,0,shot.width,shot.height)}else if(pose>=0)g.drawImage(poster,0,0,shot.width,shot.height);
@@ -1359,7 +1381,8 @@ for(const [i,item] of lessons.entries()){
 for(const [i,example] of reflections.entries()){
  const cell=document.createElement('div');cell.className='example';
  const tense=document.createElement('em');tense.lang='en';tense.textContent=i===3?'Past Simple · yesterday':'Present Perfect · experience';
- const en=document.createElement('strong');en.lang='en';en.textContent=example.en;const vi=document.createElement('small');vi.textContent=example.vi;
+ const en=document.createElement('strong');en.lang='en';en.textContent=example.en;const vi=document.createElement('small');vi.lang='vi';vi.textContent=example.vi;
+ if(example.en.includes('?'))en.classList.add('reflection-question');if(example.vi.includes('?'))vi.classList.add('reflection-question');tense.classList.add('reflection-question');
  cell.append(tense,en,vi);$('examples').append(cell)
 }
 $('read-reflect').onclick=()=>{state.soundEnabled=true;refresh();narration('reflection',reflections.map(x=>x.en).join(' '))};
@@ -1373,7 +1396,8 @@ function refresh(){
  for(const [i,b] of stepButtons.entries()){const k=i+1;const current=n===k;b.classList.toggle('current',current);b.setAttribute('aria-current',current?'step':'false');
  b.disabled=state.auto||(!v&&(!!state.active||k!==state.done+1));b.lastChild.textContent=v?(current?'●':String(k).padStart(2,'0')):(k<=state.done?'✓':(k===state.done+1?'+':'·'))}
  $('reflection').hidden=v||state.done!==6||!!state.active;
- if(n){const s=lessons[n-1];$('lesson-label').textContent='STEP '+String(n).padStart(2,'0')+' / 06';$('english').textContent=s.say;$('vietnamese').textContent=s.meaning;
+ $('english').toggleAttribute('data-question',v&&!n);
+ if(n){const s=lessons[n-1];$('lesson-label').textContent=n+' / 6 · '+s.en+' · '+s.vi;$('english').textContent=s.say;$('vietnamese').textContent=s.meaning;
  $('stage-index').textContent='STEP '+String(n).padStart(2,'0')+' / 06';$('stage-title').textContent=s.callout;}
  else{$('stage-index').textContent=v?'THÀNH PHẨM':'BẮT ĐẦU';$('stage-title').textContent=v?'Fired terracotta':'Work surface';
  $('lesson-label').textContent=v?'EXPLORE · KHÁM PHÁ':'PRACTICE · THỰC HÀNH';$('english').textContent=v?'How does clay become a vase?':'Start with the clay.';

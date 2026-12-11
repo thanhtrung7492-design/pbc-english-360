@@ -9,15 +9,13 @@
   <link rel="icon" href="data:,">
   <script>
     if (new URLSearchParams(location.search).get("teacher") === "1") location.replace("./teacher_review.html");
-    var manualStill = false;
-    try { manualStill = localStorage.getItem("pbc.portal.v63.pause") === "1"; } catch {}
-    document.documentElement.dataset.motion = manualStill || matchMedia("(prefers-reduced-motion: reduce)").matches ? "paused" : "running";
+    document.documentElement.dataset.motion=matchMedia("(prefers-reduced-motion: reduce)").matches?"paused":"running";
   </script>
   <style>
 :root {
   color-scheme: light; --paper: #F7F4EE; --sea: #0B3954; --clay: #C85A32; --sun: #E5A93C;
   --ink: var(--sea); --secondary: #344f5b;
-  --line: #c2b5a3; --serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --line: #c2b5a3; --display: "Barlow Condensed", "Bahnschrift SemiCondensed", "Aptos Display", system-ui, sans-serif;
   --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif; --gut: clamp(18px, 5.8vw, 96px);
   --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
   --head: calc(68px + var(--safe-top));
@@ -26,8 +24,7 @@
 html { overflow-x: clip; scroll-padding-top: var(--head) }
 body { margin: 0; color: var(--ink); background: var(--paper); font: 18px/1.45 var(--sans); overflow-x: clip }
 h1, h2, h3, p, figure { margin: 0 }
-h1, h2 { font: 400 4rem/.98 var(--serif); letter-spacing: -.055em }
-h1 em, h2 em { color: var(--clay); font-weight: 400 }
+h1, h2 { font: 400 4rem/.98 var(--display); letter-spacing: -.055em }
 a { color: inherit }
 button, a { touch-action: manipulation; font: inherit }
 button { cursor: pointer }
@@ -38,7 +35,7 @@ button:disabled { cursor: default }
 .mast { position: fixed; z-index: 8; inset: 0 0 auto; height: var(--head); padding: var(--safe-top) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px)); display: flex; align-items: center; gap: clamp(9px,1.5vw,24px); background: rgba(247,244,238,.97); border-bottom: 1px solid #b9b0a3; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px) }
 .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; line-height: 1.13 }
 .brand b, .brand small { display: block }
-.brand b { font: 700 19px/1.1 var(--serif); letter-spacing: -.04em }
+.brand b { font: 700 19px/1.1 var(--display); letter-spacing: -.04em }
 .brand small { margin-top: 2px; font-size: 12px; color: var(--secondary) }
 .brand { min-width: 0; margin-right: auto }
 .ward { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50% }
@@ -54,8 +51,8 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 @media (prefers-reduced-motion:reduce) { .mast .badge-face { transform: none !important } .badge-face::after { opacity: 0 !important } }
 .glass-button, .play, .close, .film-controls button { min-height: 46px; min-width: 46px; border: 1px solid #71858a; background: rgba(252,249,242,.97); color: var(--ink); border-radius: 28px; font-weight: 650 }
 .glass-button { display: inline-flex; gap: 9px; align-items: center; padding: 6px 16px; font-size: 15px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
-#motion i { width: 10px; height: 12px; border-inline: 3px solid currentColor }
-#motion[aria-pressed="true"] i { width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0 }
+
+
 .dock { position: fixed; z-index: 9; right: max(18px, var(--gut), env(safe-area-inset-right,0px)); bottom: max(15px,calc(var(--safe-bottom) + 9px)); min-height: 49px; box-shadow: 0 4px 18px #0b395419 }
 .menu-icon { width: 17px; height: 12px; border-block: 2px solid currentColor; position: relative }
 .menu-icon::after { content: ""; position: absolute; left: 0; right: 5px; top: 3px; border-top: 2px solid }
@@ -66,7 +63,6 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: #395566; font: 730 13px/1.35 var(--sans); letter-spacing: .12em; text-transform: uppercase }
 .eyebrow i { width: 29px; height: 2px; background: var(--sun); flex: none }
 h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
-h1 em { display: inline-block }
 .hero-copy .intro, .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .gallery-head > p { color: var(--secondary); max-width: 29em; font-size: clamp(19px,1.8vw,27px); line-height: 1.34 }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 19px; min-height: 48px; min-width: 48px; margin-top: clamp(16px,2.1vw,29px); padding: .55em 1.05em; border: 1px solid var(--sea); border-radius: 30px; color: #fffaf0; background: var(--sea); text-decoration: none; font: 650 clamp(16px,1.38vw,23px)/1.35 var(--sans) }
 .primary span { font-size: 1.1em }
@@ -83,7 +79,12 @@ h1 em { display: inline-block }
 .flight-stage[data-surface="still"] .model-still { display: block }
 .flight-stage[data-surface="still"] canvas, .flight-stage[data-surface="still"] .gesture { visibility: hidden }
 .stage-caption, .drag-hint { position: absolute; left: 14px; z-index: 2; pointer-events: none; color: var(--sea); background: #f7f4ee; border: 1px solid #c3b396 }
-.stage-caption { top: 12px; padding: 4px 9px; font: 700 12px/1.3 var(--sans); letter-spacing: .075em }
+.riverfront { margin:0; min-width:0; min-height:0; height:min(72vh,690px); display:grid; grid-template-rows:auto minmax(0,1fr); align-self:center }
+.riverfront figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:4px 1px; color:var(--sea) }
+.riverfront figcaption > span { position:static; padding:0; border:0; background:var(--paper) }
+.stage-caption { font:700 12px/1.3 var(--sans); letter-spacing:.045em }
+.riverfront .flight-stage { height:100%; max-height:none; margin:0 }
+.riverfront:has(.flight-stage[data-surface="still"]) .gesture { display:none }
 .drag-hint { bottom: 11px; padding: 5px 9px; font: 650 12px/1.35 var(--sans) }
 .station-spot { position: absolute; inset: 0; pointer-events: none }
 .station-pin { position: absolute; z-index: 3; top: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; min-width: 46px; height: 46px; color: var(--sea); font: 700 clamp(12px,.99vw,15px)/1 var(--sans); background: transparent; pointer-events: auto }
@@ -112,7 +113,6 @@ h1 em { display: inline-block }
 .chapter-copy h2, .section-head h2 { margin: .16em 0 .21em; font-size: clamp(49px,6.8vw,109px) }
 .food { background: #f5ead1 }
 .clay { background: #f1e1d1 }
-.clay h2 em { color: #9c4326 }
 .clay .preview { grid-column: 1; grid-row: 1 } .clay .chapter-copy { grid-column: 2 }
 .preview { position: relative; aspect-ratio: 8/5; border: 7px solid #fffaf0; box-shadow: 0 5px 0 #d5bc98; background: #ddcab3 }
 .preview video { width: 100%; height: 100%; object-fit: cover; display: block }
@@ -124,7 +124,7 @@ h1 em { display: inline-block }
 .strip { gap: 14px; padding-right: 14px }
 .strip figure { background: #f9f5eb; padding: 6px; border: 1px solid #b4bab5; width: clamp(188px,21vw,330px) }
 .strip img { width: 100%; height: auto; display: block; aspect-ratio: 452/300; object-fit: cover; background: #e1d9c9 }
-.strip figcaption { font: 400 clamp(20px,1.9vw,29px)/1.35 var(--serif); padding: .25em .22em }
+.strip figcaption { font: 400 clamp(20px,1.9vw,29px)/1.35 var(--display); padding: .25em .22em }
 .practice { background: #f4ebdd }
 .practice-prints { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px }
 .practice-prints img { display: block; width: min(100%,520px); height: auto; filter: brightness(.88) contrast(1.5); background: #f5e8cd; box-shadow: 0 0 0 4px #fffbec, 0 6px 0 #d7c2a8 }
@@ -180,7 +180,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .intro, .hero-copy .intro { font-size: 18px; max-width: 33ch }
   .eyebrow { font-size: 12px }
   .primary { margin-top: 14px }
-  .flight-stage { height: 100%; min-height: 0; max-height: 550px; align-self: center }
+  .riverfront { height:100%; max-height:550px; }
   .hero-actions { flex-direction: row; align-items: center; gap: 15px }
   .campus-strip { width: min(40vw,210px) }
   .flight-stage { margin-top: 6px }
@@ -202,7 +202,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   :root { --head: calc(48px + var(--safe-top)) }
   .hero-pin { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr); align-items: center; padding-bottom: 18px }
   h1 { font-size: clamp(34px,8vh,53px) } .hero-copy .intro { font-size: 16px }
-  .flight-stage { height: 100% } .gallery-head .eyebrow { display: none }
+  .riverfront { height:100% } .gallery-head .eyebrow { display: none }
 }
 @media (max-width:480px) {
   .brand { gap: 6px }
@@ -210,19 +210,43 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .brand small { line-height: 1.2; white-space: nowrap }
   .brand > span:last-child { background-color: var(--paper) }
   .brand .badge-face,.ward .badge-face { width: 46px; height: 46px }
-  #motion { gap: 6px; padding-inline: 10px; flex-shrink: 0 }
+
 }
 @media (min-width:340px) and (max-width:379px) {
   .mast { gap: 5px }
   .brand,.ward { flex-shrink: 0 }
-  #motion { padding-inline: 8px }
-  #motion i { display: none }
+
+
 }
 @media (max-width:339px) { .brand small { display: none } .brand b { white-space: normal } }
 @media (pointer:coarse) { .flight-stage { cursor: auto } }
 @media (max-height:520px) and (orientation:landscape) { .brand .badge-face,.ward .badge-face { width: 38px; height: 38px } .hero-actions { flex-direction: row; gap: 12px } .campus-strip { width: 105px } .stage-caption { font-size: 10px } .drag-hint { font-size: 10px; bottom: 3px } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
 
+h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; letter-spacing: -.055em; line-height: .98; color: var(--ink); text-shadow: 0 1px 0 #fff8e9, 0 2px 0 #a8b6b5 }
+@keyframes heading-arrival { from { transform: translateY(9px) } to { transform: translateY(0) } }
+@media (prefers-reduced-motion:no-preference) { .heading-arrived { animation: heading-arrival .29s ease-out both } }
+.hero-actions { gap: 12px }
+.campus-strip { width: 100%; max-width: 640px; padding-top: 5px }
+.campus-window { position: relative; height: clamp(135px,22vh,215px); overflow: clip; touch-action: pan-y; cursor: grab; background: #e2e8df; user-select: none; -webkit-user-select: none }
+.campus-window:active { cursor: grabbing }
+.campus-window img { display:block; height:100%; width:auto; min-width:100%; max-width:none; object-fit:cover; pointer-events:none; will-change:transform }
+.campus-strip figcaption { display:flex; justify-content:space-between; align-items:center; padding:5px 1px; font-size:12px; font-weight:650 }
+.campus-strip figcaption span { font-weight:500 }
+.chapter-copy > p.learning-question,.station-card-body .learning-question { color:#a51c21; font-weight:730 }
+.station-card-body .learning-question { display:block; margin-top:.35em }
+.play { z-index:2; touch-action:manipulation; background:#fffaf0 }
+footer { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:.3em; line-height:1.55; text-align:center }
+footer .credit-part { white-space:nowrap }
+@media (max-width:760px) {
+  .hero-actions { flex-direction:column; align-items:flex-start; gap:8px; margin-top:9px }
+  .hero-copy .campus-strip { width:100% }
+  .campus-window { height:clamp(94px,16svh,155px) }
+  h1 { font-size:clamp(39px,11.3vw,68px) }
+  footer { display:grid; justify-items:center; gap:0; padding-inline:12px }
+  footer .credit-dash { display:none }
+}
+@media (max-height:520px) and (orientation:landscape) { .campus-window { height:60px } .hero-actions { margin-top:3px; gap:2px } .campus-strip figcaption { padding:1px 0 } }
   </style>
   <script defer src="vendor/cinematic/gsap-3.12.7.min.js"></script>
   <script defer src="vendor/cinematic/ScrollTrigger-3.12.7.min.js"></script>
@@ -238,7 +262,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <span class="badge-face"><img src="assets/v6_3/school-badge.jpg" width="392" height="392" alt=""></span>
       <span><b lang="vi">Phan Bội Châu</b><small>English Department</small></span>
     </a>
-    <button id="motion" class="glass-button" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Pause motion</span></button>
+
     <a class="ward" href="#teaching" aria-label="Phường An Hải · Visit our classrooms"><span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt="Huy hiệu phường An Hải" lang="vi"></span></a>
   </header>
   <main>
@@ -246,23 +270,24 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="hero-pin sticky-pane">
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
-          <h1 id="studio-title">English<br>Discovery <em>Studio</em></h1>
-          <p class="intro">Explore food, pottery and classroom English along the river from Đà Nẵng to Hội An.</p>
+          <h1 id="studio-title">English<br>Discovery Studio</h1>
+
           <div class="hero-actions">
             <a class="primary" href="#showcase">Start exploring <span aria-hidden="true">↓</span></a>
-            <figure class="campus-strip"><img src="assets/images/school-v4.webp" width="4096" height="933" fetchpriority="high" alt="Daylight panorama of the Phan Bội Châu school courtyard."><figcaption>School courtyard</figcaption></figure>
+            <figure class="campus-strip"><div class="campus-window" tabindex="0" role="group" aria-label="School courtyard panorama. Drag or use the arrow keys to explore."><img draggable="false" src="assets/images/school-v4.webp" width="4096" height="933" fetchpriority="high" alt="Daylight panorama of the Phan Bội Châu school courtyard."></div><figcaption>School courtyard <span>Drag to explore</span></figcaption></figure>
           </div>
         </div>
-        <div class="flight-stage" tabindex="0" role="group" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
-          <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
-          <canvas id="daylight-canvas" aria-hidden="true"></canvas>
-          <span class="stage-caption" lang="vi">Đà Nẵng · Hội An</span>
-          <div class="station-spot" data-side="left" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
-          <div class="station-spot" data-side="right" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Pottery</span></button></div>
-          <div class="station-spot" data-side="left" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
-          <div class="station-spot" data-side="right" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
-          <span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span>
-        </div>
+        <figure class="riverfront">
+          <figcaption><span class="stage-caption" lang="vi">Đà Nẵng · Hội An</span><span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span></figcaption>
+          <div class="flight-stage" tabindex="0" role="group" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
+            <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
+            <canvas id="daylight-canvas" aria-hidden="true"></canvas>
+            <div class="station-spot" data-side="left" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
+            <div class="station-spot" data-side="right" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Pottery</span></button></div>
+            <div class="station-spot" data-side="left" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
+            <div class="station-spot" data-side="right" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
+          </div>
+        </figure>
         <span class="hero-rule" aria-hidden="true"></span>
       </div>
     </section>
@@ -270,8 +295,8 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 7 · Unit 5</p>
-          <h2 id="title-7">Food <em>and Drink</em></h2>
-          <p>What are the main ingredients of pho?</p>
+          <h2 id="title-7">Food and Drink</h2>
+          <p class="learning-question">What are the main ingredients of pho?</p>
           <a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
@@ -284,12 +309,12 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 9 · Unit 5</p>
-          <h2 id="title-9">Our <em>Experiences</em></h2>
-          <p>What did you make?</p>
+          <h2 id="title-9">Our Experiences</h2>
+          <p class="learning-question">What did you make?</p>
           <a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
-          <video id="pottery-video" aria-label="A turning wheel at Thanh Hà pottery workshop" width="800" height="500" muted playsinline webkit-playsinline loop preload="none" data-poster="assets/v6_3/pottery-still.webp" data-clip="assets/v6_3/pottery-preview.mp4"></video>
+          <video id="pottery-video" aria-label="Hands shaping clay on a pottery wheel" width="800" height="500" muted playsinline webkit-playsinline loop preload="none" data-poster="assets/v6_3/pottery-workshop-still.webp" data-clip="assets/v6_3/pottery-workshop-loop.mp4"></video>
           <button class="play" type="button" aria-controls="pottery-video">Play preview</button>
         </figure>
       </div>
@@ -297,7 +322,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
     <section id="home-counter" class="collection" aria-labelledby="models-title">
       <div class="section-head">
         <p class="eyebrow"><i aria-hidden="true"></i>Object collection</p>
-        <h2 id="models-title">Explore <em>in 3D</em></h2>
+        <h2 id="models-title">Explore in 3D</h2>
         <p>Turn an object in your hands. Describe what you see.</p>
         <button class="primary" type="button" data-menu="objects">Choose an object <span aria-hidden="true">↗</span></button>
       </div>
@@ -315,13 +340,13 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grades 7 &amp; 9</p>
-          <h2 id="practice-title">Practice <em>Lab</em></h2>
+          <h2 id="practice-title">Practice Lab</h2>
           <p>Choose an answer, listen to the model and try saying it yourself.</p>
           <button class="primary" type="button" data-menu="practice">Choose your grade <span aria-hidden="true">↗</span></button>
         </div>
         <div class="practice-prints">
-          <img data-src="assets/v6_3/practice-7.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients.">
-          <img data-src="assets/v6_3/practice-9.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef.">
+          <img data-src="assets/v6_3/practice-7-reading.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients.">
+          <img data-src="assets/v6_3/practice-9-reading.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef.">
         </div>
       </div>
     </section>
@@ -329,7 +354,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="gallery-run">
         <div class="gallery-pin sticky-pane">
           <div class="gallery-head">
-            <div><p class="eyebrow"><i aria-hidden="true"></i>Classroom sequence</p><h2 id="teaching-title">Teaching <em>in Action</em></h2></div>
+            <div><p class="eyebrow"><i aria-hidden="true"></i>Classroom sequence</p><h2 id="teaching-title">Teaching in Action</h2></div>
             <p>Observe. Speak in pairs. Share with the class.</p>
           </div>
           <div class="gallery-screen">
@@ -368,12 +393,12 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       <div class="teach-actions"><button type="button" disabled>Watch demo · Coming soon</button><a class="primary" href="#showcase">Back to lessons <span aria-hidden="true">↑</span></a></div>
     </section>
   </main>
-  <footer lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+  <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
   <button class="dock glass-button" type="button" data-menu="all" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> Lesson menu</button>
   <dialog id="station-card" aria-label="Learning station" data-lenis-prevent><div class="station-card-body">
     <button type="button" class="close" aria-label="Close learning station">×</button>
-    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food">Beef pho</h2><p>Broth is the savoury liquid in phở. Which ingredients give the broth its flavour?</p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
-    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh Hà pottery</h2><p>A potter shapes soft clay on a wheel. What did you make?</p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
+    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food">Beef pho</h2><p>Broth is the savoury liquid in phở. <strong class="learning-question">Which ingredients give the broth its flavour?</strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
+    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh Hà pottery</h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question">What did you make?</strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
     <article data-card="classrooms" hidden><p class="eyebrow">Teaching in Action</p><h2 id="station-classrooms">Our classrooms</h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="#teaching">Visit the classrooms</a></article>
     <article data-card="practice" hidden><p class="eyebrow">Practice Lab</p><h2 id="station-practice">Rehearse a sentence</h2><p>To rehearse is to practise before you speak. Choose your grade and try a model sentence.</p><a class="primary" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a><a class="primary" href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></article>
   </div></dialog>
@@ -393,8 +418,6 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       "use strict";
       const root = document.documentElement;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-      const fine = matchMedia("(hover: hover) and (pointer: fine)");
-      const motion = document.querySelector("#motion");
       const menu = document.querySelector("#lesson-menu");
       const stationCard = document.getElementById("station-card");
       const stage = window.createDaylightStage(document.querySelector(".flight-stage"),openStation);
@@ -412,9 +435,9 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       rail.querySelector(".reel").append(duplicate);
       const previews = [...document.querySelectorAll(".preview")].map(frame => ({
         frame, video: frame.querySelector("video"), button: frame.querySelector("button"),
-        visible: false, intent: null, pending: false, failed: false
+        visible:false, inView:false, intent:null, requested:false, blocked:false, sequence:0
       }));
-      const locked = () => manualStill || reduced.matches;
+      const locked = () => reduced.matches;
       let lenis = null, opener = null, dialogEffect = null;
       let galleryNear = false, galleryProgress = 0, currentPhoto = 0;
       let railVisible = false, railHeld = false, railHover = false, railFocused = false;
@@ -505,58 +528,109 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       }).observe(gallery);
 
       function previewLabel(item) {
-        const text = locked() ? "Motion paused" : item.failed ? "Preview unavailable" : item.video.paused ? "Play preview" : "Pause preview";
-        item.button.textContent = text;
-        item.button.disabled = locked() || item.failed;
+        const playing=item.requested || !item.video.paused;
+        item.button.textContent=playing?"Pause preview":"Play preview";
+        item.button.setAttribute("aria-pressed",String(playing));
       }
-      function wantsPlayback(item) {
-        return item.visible && !locked() && !document.hidden && !menu.open && !stationCard.open && !item.failed &&
-          (item.intent === true || (item.intent === null && fine.matches));
-      }
-      function syncPreview(item) {
-        const video = item.video;
-        if (!wantsPlayback(item)) { video.pause(); previewLabel(item); return; }
-        if (item.pending || !video.paused) return;
-        if (!video.getAttribute("src")) video.src = video.dataset.clip;
-        video.muted = true;
-        item.pending = true;
-        video.play().catch(error => {
-          if (error.name === "NotSupportedError") item.failed = true;
-          if (error.name === "NotAllowedError") item.intent = false;
-        }).finally(() => {
-          item.pending = false;
-          if (!wantsPlayback(item)) video.pause();
-          previewLabel(item);
+      function syncPreview(item,gesture=false) {
+        const v=item.video;
+        const want=!document.hidden && !menu.open && !stationCard.open &&
+          (item.intent===true ? item.inView : item.intent===null && item.visible && !locked() && !item.blocked);
+        if(!want){
+          if(item.requested || !v.paused){item.sequence++;item.requested=false;v.pause();}
+          previewLabel(item);return;
+        }
+        if(item.requested && !gesture || !v.paused){previewLabel(item);return;}
+        const token=++item.sequence;
+        item.requested=true;v.defaultMuted=true;v.muted=true;
+        if(!v.hasAttribute("src"))v.src=v.dataset.clip;
+        const pending=v.play();
+        previewLabel(item);
+        if(pending)pending.catch(()=>{
+          if(item.sequence!==token)return;
+          item.requested=false;item.blocked=true;item.intent=null;previewLabel(item);
         });
       }
-      const videoObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          const item = previews.find(v => v.frame === entry.target);
-          if (entry.isIntersecting && entry.intersectionRect.height > 0 && !item.video.poster)
-            item.video.poster = item.video.dataset.poster;
-          item.visible = entry.isIntersecting && entry.intersectionRatio >= .35;
-          if (!item.visible && item.intent === true) item.intent = null;
+      const videoObserver = new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          const item=previews.find(p=>p.frame===entry.target);
+          item.inView=entry.isIntersecting && entry.intersectionRect.height>0;
+          item.visible=item.inView && entry.intersectionRatio>=.35;
+          if(item.inView && !item.video.poster)item.video.poster=item.video.dataset.poster;
+          if(!item.inView && item.intent===true)item.intent=null;
           syncPreview(item);
         }
-      }, {threshold:[0,.01,.35,.8]});
-      for (const item of previews) {
-        item.button.addEventListener("click", () => {
-          item.intent = item.video.paused;
-          syncPreview(item);
+      },{threshold:[0,.01,.35]});
+      for(const item of previews){
+        const v=item.video;
+        item.button.addEventListener("click",()=>{
+          const r=item.frame.getBoundingClientRect();item.inView=r.bottom>0 && r.top<innerHeight;
+          item.intent=!(item.requested || !v.paused);
+          item.blocked=false;
+          if(item.intent && v.error)v.load();
+          syncPreview(item,true);
         });
-        item.video.addEventListener("play", () => {
-          if (!wantsPlayback(item)) item.video.pause();
-          previewLabel(item);
-        });
-        item.video.addEventListener("pause", () => previewLabel(item));
-        item.video.addEventListener("error", () => { item.failed = true; previewLabel(item); });
+        v.addEventListener("playing",()=>previewLabel(item));
+        v.addEventListener("pause",()=>{if(v.paused){item.requested=false;previewLabel(item);}});
+        v.addEventListener("error",()=>{item.sequence++;item.requested=false;item.blocked=true;item.intent=null;previewLabel(item);});
         videoObserver.observe(item.frame);
       }
+
+      const yard = document.querySelector(".campus-window");
+      const yardPhoto = yard.querySelector("img");
+      let yardX=0, yardLimit=0, yardDirection=1, yardTime=null, yardVisible=false, yardHold=0, yardDrag=null;
+      function placeYard(x) {
+        yardX=Math.max(0,Math.min(yardLimit,x));
+        yardPhoto.style.transform="translate3d("+(-yardX).toFixed(2)+"px,0,0)";
+      }
+      function sizeYard() {
+        const fraction=yardLimit?yardX/yardLimit:0;
+        yardLimit=Math.max(0,yardPhoto.offsetWidth-yard.clientWidth);
+        placeYard(fraction*yardLimit);
+      }
+      const yardSize=new ResizeObserver(sizeYard);
+      yardSize.observe(yard); yardSize.observe(yardPhoto);
+      new IntersectionObserver(([entry])=>{yardVisible=entry.isIntersecting;yardTime=null;}).observe(yard);
+      function travelYard(time) {
+        if(!yardVisible||!yardLimit||yardDrag||menu.open||stationCard.open||performance.now()<yardHold){yardTime=null;return;}
+        if(yardTime!==null){
+          const x=yardX+yardDirection*18*Math.min(.08,time-yardTime);
+          if(x>=yardLimit||x<=0)yardDirection=x<=0?1:-1;
+          placeYard(x);
+        }
+        yardTime=time;
+      }
+      yard.addEventListener("pointerdown",e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        yardDrag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:yardX,axis:null};yardTime=null;
+      });
+      yard.addEventListener("pointermove",e=>{
+        if(!yardDrag||yardDrag.id!==e.pointerId)return;
+        const dx=e.clientX-yardDrag.x,dy=e.clientY-yardDrag.y;
+        if(!yardDrag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>5){
+          yardDrag.axis=Math.abs(dx)>=Math.abs(dy)?"x":"y";
+          if(yardDrag.axis==="x")yard.setPointerCapture(e.pointerId);
+        }
+        if(yardDrag.axis==="x")placeYard(yardDrag.origin-dx);
+      });
+      function releaseYard(e){
+        if(yardDrag?.id===e.pointerId){yardDrag=null;yardHold=performance.now()+1600;yardTime=null;}
+      }
+      for(const event of ["pointerup","pointercancel","lostpointercapture"])window.addEventListener(event,releaseYard,{passive:true});
+      yard.addEventListener("keydown",e=>{
+        const to={ArrowLeft:yardX-48,ArrowRight:yardX+48,Home:0,End:yardLimit};
+        if(!(e.key in to))return;
+        e.preventDefault();placeYard(to[e.key]);yardHold=performance.now()+1800;yardTime=null;
+      });
+      const titles = new IntersectionObserver(entries=>{
+        for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("heading-arrived");titles.unobserve(entry.target);}
+      },{threshold:.35});
+      document.querySelectorAll("main h1,main h2").forEach(title=>titles.observe(title));
 
       function tick(time) {
         if (document.hidden) return;
         lenis?.raf(time * 1000);
-        stage.advance(time);
+        stage.advance(time);travelYard(time);
         if (!railVisible || railHeld || railHover || railFocused || menu.open || stationCard.open || !railSpan || performance.now() < railWait) {
           lastRailTime = null; return;
         }
@@ -598,6 +672,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       }
       function mode(change = false) {
         const stopped = locked();
+        if (stopped && change) for (const item of previews) item.intent = null;
         const oldTop = gallery.getBoundingClientRect().top;
         const inGallery = change && oldTop < innerHeight * .45 && gallery.getBoundingClientRect().bottom > innerHeight * .5;
         let spot = currentPhoto;
@@ -616,9 +691,6 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
         for (const tween of tweens.splice(0)) { tween.scrollTrigger.kill(); tween.kill(); }
         root.dataset.motion = stopped ? "paused" : "running";
         stage.pause(stopped);
-        motion.setAttribute("aria-pressed",String(stopped));
-        motion.setAttribute("aria-disabled",String(reduced.matches));
-        motion.querySelector("span").textContent = reduced.matches ? "Motion paused" : stopped ? "Resume motion" : "Pause motion";
         resetShots();
         if (stopped) {
           dialogEffect?.cancel();
@@ -647,14 +719,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
         lenis?.scrollTo(y,{immediate:instant,duration:.48,force:true});
       }
       gallery.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click",() => jumpPhoto(currentPhoto+Number(b.dataset.step))));
-      motion.addEventListener("click",() => {
-        if (reduced.matches) return;
-        manualStill = !manualStill;
-        try { localStorage.setItem("pbc.portal.v63.pause",manualStill ? "1" : "0"); } catch {}
-        mode(true);
-      });
       reduced.addEventListener("change",() => mode(true));
-      fine.addEventListener("change",() => previews.forEach(syncPreview));
 
       let stationOpener=null, stationTarget=null;
       function openStation(key,button) {
@@ -662,7 +727,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
         for(const article of stationCard.querySelectorAll("[data-card]")) article.hidden=article.dataset.card!==key;
         stationCard.setAttribute("aria-labelledby","station-"+key);
         stationOpener=button;button.setAttribute("aria-expanded","true");
-        lenis?.stop();stage.cover(true);stationCard.showModal();previews.forEach(syncPreview);
+        lenis?.stop();stage.cover(true);stationCard.showModal();previews.forEach(item=>syncPreview(item));
         stationCard.querySelector(".close").focus({preventScroll:true});
       }
       stationCard.querySelector(".close").addEventListener("click",()=>stationCard.close());
@@ -682,7 +747,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
           (target.querySelector("h2")||target).focus({preventScroll:true});
           if(lenis)lenis.scrollTo(target,{duration:.7,force:true});else target.scrollIntoView({behavior:"instant"});
         } else stationOpener?.focus({preventScroll:true});
-        stationOpener=null;previews.forEach(syncPreview);
+        stationOpener=null;previews.forEach(item=>syncPreview(item));
       });
       function animateMenu(closing) {
         if (locked() || !menu.animate) return null;
@@ -695,7 +760,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
         opener = button;
         lenis?.stop();
         menu.showModal(); stage.cover(true);
-        previews.forEach(syncPreview);
+        previews.forEach(item=>syncPreview(item));
         button.setAttribute("aria-expanded","true");
         const group = button.dataset.menu;
         const target = group === "objects" ? menu.querySelector("#object-menu a") :
@@ -725,7 +790,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       menu.addEventListener("touchmove",e => { if (e.target === menu) e.preventDefault(); },{passive:false});
       menu.addEventListener("close",() => {
         closing = false; opener?.setAttribute("aria-expanded","false");
-        opener?.focus({preventScroll:true}); stage.cover(stationCard.open); lenis?.start(); previews.forEach(syncPreview);
+        opener?.focus({preventScroll:true}); stage.cover(stationCard.open); lenis?.start(); previews.forEach(item=>syncPreview(item));
       });
       // In-page links retain their real fragments, including when platform motion is reduced.
       document.addEventListener("click",event => {
@@ -740,8 +805,9 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
       });
       document.addEventListener("visibilitychange",() => {
         lastRailTime = null;
+        yardTime=null;
         if (document.hidden) for (const item of previews) if (item.intent === true) item.intent = null;
-        previews.forEach(syncPreview);
+        previews.forEach(item=>syncPreview(item));
       });
       window.addEventListener("pageshow",event => {
         if (event.persisted) { if (menu.open) menu.close(); if (stationCard.open) stationCard.close(); ScrollTrigger.refresh(); }

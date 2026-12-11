@@ -6,6 +6,7 @@
 
   function englishSubtitle(target, words) {
     target.replaceChildren();
+    target.classList.toggle('learning-question', words.includes('?'));
     let offset = 0;
     for (const match of words.matchAll(keyPhrase)) {
       const term = document.createElement('mark');

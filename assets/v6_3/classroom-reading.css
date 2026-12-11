@@ -1,0 +1,22 @@
+/* Shared print colours and turn spacing for the two bilingual tours and Practice. */
+:root { --teaching-red:#a61d25; --reading-paper:#fff8ef }
+body :is(h1,h2,h3,.station-title,#page-title,.panelTitle,.cardTitle) { font-family:"Barlow Condensed","Bahnschrift SemiCondensed","Aptos Display",system-ui,sans-serif; font-weight:800; font-style:normal; letter-spacing:-.033em }
+body .reading-turn { display:block; white-space:normal; overflow-wrap:break-word; line-height:1.45 }
+body .reading-turn + .reading-turn { margin-top:.3em }
+body .reading-turn + .reading-turn:has(.learning-question) { margin-top:.65em }
+body .learning-question,body .learning-grammar,body .learning-grammar :is(.en-line,.vi-line),body .language-key :is(.en-line,.vi-line),body .question-prompt :is(.en-line,.vi-line),body #q-prompt:not(.model-complete) :is(.en-line,.vi-line),body #q-tag.grammar-focus,body #q-fb.grammar-focus :is(.en-line,.vi-line) {
+  color:var(--teaching-red); background-color:var(--reading-paper); font-weight:720; -webkit-box-decoration-break:clone; box-decoration-break:clone;
+}
+#activity .review-quiz .tour-model > .learning-question,
+#activity .g9-exp-lab .g9-quiz-prompt,
+#activity .response .learning-grammar .bi > :is(.en-line,.vi-line),
+#activity .station-subtitles.learning-question,
+#activity .station-subtitles.learning-question mark,
+#film52-player :is(.film52-caption,.film52-pair) .film52-line.learning-question[lang],
+#film52-player :is(.film52-caption,.film52-pair) .film52-line.learning-question mark { color:var(--teaching-red); background-color:var(--reading-paper) }
+#film52-player .film52-line.learning-question .film52-focus.is-current { background-color:#ffe8a4; text-decoration:underline; text-underline-offset:.15em }
+body .clue.model-line { text-align:start; line-height:1.5 }
+body .dialogue-exchange .vi-line { margin-top:.6em }
+html[data-vi="off"] .dialogue-exchange .vi-line { display:none }
+@keyframes station-title-enter { from{transform:translateY(7px)} to{transform:translateY(0)} }
+@media(prefers-reduced-motion:no-preference) { .activity h2,.roleBlock h3,#page-title { animation:station-title-enter .26s ease-out } }

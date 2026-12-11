@@ -156,9 +156,10 @@ async function picturePair(tab, worker, width) {
   // Hold the projected annotations through the normal hover interaction so the
   // ink and its backdrop share the same model pose on both raster captures.
   await tab.js("document.querySelector('.station-pin').dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));document.getAnimations().filter(a=>a.animationName==='badge-glint').forEach(a=>a.pause()); ("+ticks.toString()+")()");
+  await tab.js("document.querySelector('.campus-window').dispatchEvent(new PointerEvent('pointerdown',{isPrimary:true,pointerId:91,button:0,pointerType:'touch'}));Promise.all(document.getAnimations().filter(a=>a.animationName==='heading-arrival').map(a=>a.finished.catch(()=>{}))).then(()=>true)");
   const runs=await tab.js("("+getRuns.toString()+")()");
   const dpr=await tab.js("devicePixelRatio");
-  const signature="JSON.stringify([scrollY,document.fonts.status,...[...document.querySelectorAll('video')].map(v=>[v.currentTime,v.paused]),...[...document.querySelectorAll('.anchor-dot')].map(d=>d.style.transform)])";
+  const signature="JSON.stringify([scrollY,document.fonts.status,...[...document.querySelectorAll('video')].map(v=>[v.currentTime,v.paused]),...[...document.querySelectorAll('.anchor-dot')].map(d=>d.style.transform),document.querySelector('.campus-window img').style.transform])";
   const before=await tab.js(signature);
   const ink=await raster(tab);
   await tab.js("document.getElementById('audit-clear').disabled=false; ("+ticks.toString()+")()");
@@ -301,7 +302,17 @@ async function sampleMode(context, w, h, reduced, worker) {
       await measure({name:"drawer-"+position}); result.drawer++;
     }
     assert.equal(result.chapters,6); assert.equal(result.transitions,25); assert.equal(result.rooms,6); assert.equal(result.cards,4);
-    const required=await tab.js("[...document.querySelectorAll('#lesson-menu nav a,.room-shot figcaption [lang],main .primary,h1 em,.station-pin span,#station-card article h2,#station-card article p,#station-card article a,.campus-strip figcaption')].map(e=>e.textContent.replace(/[↗↓↑]/g,'').trim().slice(0,55))");
+    const required=await tab.js("("+ (function(){
+      const labels=[];
+      for(const el of document.querySelectorAll("#lesson-menu nav a,.room-shot figcaption [lang],main .primary,h1,.station-pin span,#station-card article h2,#station-card article p,#station-card article a,.campus-strip figcaption,footer .credit-part")){
+        const tree=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+        for(let n=tree.nextNode();n;n=tree.nextNode()){
+          if(n.parentElement.closest('[aria-hidden=true]'))continue;
+          const text=n.textContent.trim().slice(0,55);if(text)labels.push(text);
+        }
+      }
+      return labels;
+    }).toString()+")()");
     for(const label of required) assert([...keys].some(k=>k.includes(label)),"Unsampled text: "+label);
     for(const i of [0,1]) for(const label of ["topic","counter","question",...Array.from({length:4},(_,j)=>["letter-"+j,"option-"+j]).flat()])
       assert([...keys].some(k=>k.startsWith("practice-"+i+" "+label+".")),"Unsampled printed question or option: "+i+" "+label);

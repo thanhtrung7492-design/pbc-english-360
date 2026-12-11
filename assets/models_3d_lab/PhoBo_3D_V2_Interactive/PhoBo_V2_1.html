@@ -223,7 +223,7 @@ h2{font-weight:600;letter-spacing:-.86px}
 @media(max-width:860px){
  #lesson{padding:10px 12px;margin-top:10px}.lessonTools{margin-bottom:6px}
  .lessonTools button{min-height:37px}#vietnamese{font-size:13.5px}
- [data-mode=build] .show{height:clamp(267px,36svh,435px)}
+ [data-mode=build] .show{height:auto}
  [data-mode=build] .intro .eyebrow{display:none}
  [data-mode=build] .intro h1{font-size:38px}
  [data-mode=build] #stage{top:55px;bottom:31px}
@@ -384,6 +384,24 @@ footer .credit-school, footer .credit-teacher {white-space:nowrap}
   .camera-tools { flex-wrap: wrap; }
 }
 </style>
+<style>
+/* Keep the learning text in document flow, immediately after the drawing surface. */
+body :is(h1,h2) { font-family:"Bahnschrift SemiCondensed","Aptos Display",system-ui,sans-serif; font-style:normal; font-weight:800; letter-spacing:-.035em }
+.model-reading { box-sizing:border-box; width:100%; min-width:0; padding:10px clamp(12px,2.1vw,24px); margin:0; color:#16384a; background:#fffaf0; border-block:1px solid #d9cbb3; text-align:start; overflow-wrap:break-word }
+.model-reading #step,.model-reading #lessonId,.model-reading #lesson-label { display:block; margin:0 0 4px; padding:0; border:0; color:#21485a; font:750 clamp(14px,1.12vw,18px)/1.25 system-ui,sans-serif; letter-spacing:.015em; white-space:normal }
+.model-reading #directions { display:block; padding:0; margin:0 }
+.model-reading #english,.model-reading #vietnamese { display:block; margin:0; font:650 clamp(16px,1.3vw,21px)/1.32 system-ui,sans-serif; color:#123a4b }
+.model-reading #vietnamese { margin-top:2px; font-size:clamp(14px,1.08vw,18px); font-weight:500; color:#374f56 }
+.model-reading [data-question], .reflection-question { color:#aa1e22; background:#fff8ef }
+body .v55-step { display:none !important }
+body main .show { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; align-self:start; height:auto; min-height:0; gap:0 }
+body main .show .intro { position:static; flex:none; }
+body .page .show #stage { bottom:auto }
+body main .show #stage { position:relative; inset:auto; width:100%; height:clamp(232px,44svh,465px); min-height:0; flex:none; }
+body main .show .tools { position:static; flex:none; align-self:center; transform:none; margin:6px auto 9px }
+body .show .tag { display:none }
+@media (max-width:760px){ body main .show #stage { height:clamp(207px,32svh,342px) } }
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -428,6 +446,7 @@ footer .credit-school, footer .credit-teacher {white-space:nowrap}
 <canvas id="steam" aria-hidden="true"></canvas>
 <div id="state" role="status">Đang chuẩn bị tô phở…</div><div class="tag" id="tag" hidden></div><div class="tag" id="chilli" hidden>Ớt<span lang="en">Chilli</span></div>
 </div>
+<section class="model-reading" aria-label="Current step" aria-live="polite" aria-atomic="true"><span id="step"></span><div id="directions"><strong id="english" lang="en-GB"></strong><span id="vietnamese"></span></div></section>
 <div id="tourStep" class="v55-step" hidden><b></b><span lang="en"></span><span lang="vi"></span></div>
 <div class="tools" role="group" aria-label="Điều khiển góc nhìn">
 <button id="spin" aria-pressed="false" class="v55-control" title="Rotate · Xoay"><svg><use href="#i-spin"/></svg><span class="v55-label"><span lang="en">Rotate</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Xoay</span></span></button><i></i>
@@ -446,13 +465,13 @@ footer .credit-school, footer .credit-teacher {white-space:nowrap}
 <div id="entries"></div>
 <div id="lesson" hidden>
  <div class="lessonTools">
-  <span id="step"></span>
+
   <button type="button" id="replayVoice" disabled class="v55-control" title="Replay · Nghe lại"><svg aria-hidden="true"><use href="#i-audio"/></svg><span class="v55-label"><span lang="en">Replay</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Nghe lại</span></span></button>
   <button type="button" id="loadVoice" class="v55-control" title="Load audio · Nạp bản thu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h6l2 3h10v12H3zM12 17v-6m-3 3 3-3 3 3"/></svg><span class="v55-label"><span lang="en">Load audio</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Nạp bản thu</span></span></button>
   <input id="voiceFiles" type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" multiple hidden>
  </div>
  <div id="voice-pace"></div>
-  <div id="directions" aria-live="polite" aria-atomic="true"><strong id="english" lang="en-GB"></strong><span id="vietnamese"></span></div>
+
  <span id="voiceStatus" role="status" aria-live="polite"></span>
 </div>
 <button id="start" class="v55-control" title="Start cooking · Bắt đầu chế biến"><svg><use href="#i-cook"/></svg><span class="v55-label"><span lang="en">Start cooking</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Bắt đầu chế biến</span></span></button>
@@ -1083,13 +1102,20 @@ function resize(){
  w=Math.max(1,stage.clientWidth);h=Math.max(1,stage.clientHeight);
  render.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt(2000000/(w*h))));
  render.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
- const diameter=Math.min(w*.935,h*1.192),rad=.1067;
+ const diameter=Math.min(w*.77,h*.84),rad=.1067;
  base=Math.hypot(rad,rad*h/(diameter*Math.tan(cam.fov*Math.PI/360)));
  vapor.width=Math.round(w*.88);vapor.height=Math.round(h*.88);fog.setTransform(vapor.width/w,0,0,vapor.height/h,0,0);draw()
 }
 function rotate(on){turn=on;$('spin').setAttribute('aria-pressed',on);button('spin',on?'Dừng xoay':'Tự xoay');draw()}
+function describeStep(){
+ const n=mode==='build'?(active||done):(selected>=0?selected+1:0);
+ const item=n?items[n-1]:null;
+ $('step').textContent=item?n+' / 6 · '+item[1]+' · '+item[0]:(mode==='build'?'0 / 6 · Chuẩn bị':'Beef pho · Phở bò');
+ $('english').textContent=item?item[2]:(mode==='build'?'Start with the rice noodles.':'Select an ingredient to explore the bowl.');
+ $('vietnamese').textContent=item?item[3]:(mode==='build'?'Chọn bánh phở để bắt đầu.':'Chọn một nguyên liệu để tìm hiểu tô phở.');
+}
 function mark(i){
- selected=i;tag.hidden=i<0;$('chilli').hidden=i!==5;
+ selected=i;describeStep();tag.hidden=i<0;$('chilli').hidden=i!==5;
  if(i>=0)tag.innerHTML=(i===5?'Chanh':items[i][0])+'<span lang="en">'+(i===5?'Lime':items[i][1])+'</span>';
  if(mode==='full')rows.forEach((r,j)=>r.setAttribute('aria-pressed',i===j));draw()
 }
@@ -1137,11 +1163,8 @@ function refresh(){
   b.setAttribute('aria-label',(build?'Bước '+(i+1)+(finished?', đã thêm. ':', '):'Xem ')+items[i][0]+' · '+items[i][1]);
   if(build)b.removeAttribute('aria-pressed');else b.setAttribute('aria-pressed',selected===i)
  });
+ describeStep();
  if(build){
-  $('step').textContent=done===6?'✓ 6/6':at+'/6';
-  $('english').textContent=at?scriptLines[at-1].en:'Start with the rice noodles.';
-  $('vietnamese').textContent=at?scriptLines[at-1].vi:'Chọn bánh phở để bắt đầu.';
-  if(done===6)$('step').setAttribute('aria-label','Đã hoàn thành sáu bước');else $('step').removeAttribute('aria-label');
   controls();
   if(at&&!soundEnabled&&!$('voiceStatus').textContent)notice('Bật Âm thanh để nghe hướng dẫn.');
   button('again',done===6?'Chế biến lại':'Làm lại từ đầu')

@@ -7,11 +7,33 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
-  function html(en, vi) {
-    return '<span class="bi"><span class="en-line" lang="en">' + escape(en) + '</span>' +
-      (vi ? '<span class="vi-line" lang="vi">' + escape(vi) + '</span>' : '') + '</span>';
+  function lineMarkup(value, dialogue=false) {
+    const source=String(value??"");
+    if(!source.includes("?") && !(dialogue || /:\s*["“]/u.test(source)) )return escape(source);
+    const exchange=(dialogue || source.includes("?") || /:\s*["“]/u.test(source)) && /\s—\s/u.test(source);
+    const speakers=exchange?source.split(/\s+—\s+/u):[source];
+    const lines=[];
+    speakers.forEach((speaker,i)=>{
+      const sentences=speaker.replace(/([.!?][”"’']?)\s+(?=[A-ZÀ-ỸĐ“"])/gu,"$1\n").split("\n");
+      let turn=null;
+      for(const sentence of sentences){
+        const question=sentence.includes("?");
+        if(!turn || question || turn.question){
+          turn={question,text:(!turn && i>0?"— ":"")+sentence};
+          lines.push(turn);
+        } else turn.text+=" "+sentence;
+      }
+    });
+    return lines.map(line=>{
+      const ink=line.question?'<span class="learning-question">'+escape(line.text)+'</span>':escape(line.text);
+      return lines.length>1?'<span class="reading-turn">'+ink+'</span>':ink;
+    }).join("");
   }
-  function text(element, en, vi) { element.innerHTML = html(en, vi); }
+  function html(en, vi, dialogue=false) {
+    return '<span class="bi'+(dialogue?' dialogue-exchange':'')+'"><span class="en-line" lang="en">'+lineMarkup(en,dialogue)+'</span>'+
+      (vi?'<span class="vi-line" lang="vi">'+lineMarkup(vi,dialogue)+'</span>':'')+'</span>';
+  }
+  function text(element,en,vi,dialogue=false){element.innerHTML=html(en,vi,dialogue);}
   function paint() {
     document.documentElement.dataset.vi = on ? 'on' : 'off';
     const button = document.getElementById('vi-toggle');
