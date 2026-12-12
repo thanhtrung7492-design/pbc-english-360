@@ -6,7 +6,10 @@
     group.name = "Da Nang and Hoi An learning diorama";
     const batches = new Map(), colors = new Map();
     let station = "";
-    const finishes = { masonry: [.93,.015], glaze: [.4,.045], water: [.3,.09], metal: [.45,.25] };
+    const finishes = {
+      masonry:[.94,.01], tile:[.64,.025], clay:[.84,.012], glaze:[.21,.07],
+      water:[.17,.12], wood:[.53,.016], brass:[.38,.31]
+    };
     const vector = a => new T.Vector3(...a);
     const matrix = new T.Matrix4(), orientation = new T.Quaternion(), rotation = new T.Euler();
     const palettes = { paper:0xf7f4ee, sand:0xe5b765, navy:0x0b3954, river:0x397c88,
@@ -60,7 +63,7 @@
 
     // Enameled edge and the shallow, winding river cut across the sandstone top.
     round(0,-.42,0,1,.96,.19,P.navy,72,[4.45,1,2.58]);
-    round(0,-.29,0,1,1,.07,0xc99440,72,[4.46,1,2.59],"metal");
+    round(0,-.29,0,1,1,.07,0xc99440,72,[4.46,1,2.59],"brass");
     round(0,-.14,0,1,1,.24,0xc28d56,72,[4.43,1,2.56]);
     round(0,-.012,0,1,1,.055,0xe8c784,72,[4.41,1,2.54]);
     for(let i=0;i<15;i++) {
@@ -89,14 +92,14 @@
         const a=stations[i-1],b=stations[i],aR=point(a,0,true),bR=point(b,0,true);
         for(const side of [-1,1]) {
           const e=point(a,side),f=point(b,side);
-          surfaces(side===1?[[aR,e,bR],[bR,e,f]]:[[aR,bR,e],[bR,f,e]],side===1?0xb95332:0xc36a3d);
+          surfaces(side===1?[[aR,e,bR],[bR,e,f]]:[[aR,bR,e],[bR,f,e]],side===1?0xac472c:0xb35330,"tile");
           beam(e,f,.037,0x83482e);
         }
-        beam(aR,bR,.059,0xd78a4e);
+        beam(aR,bR,.059,0xd78a4e,"tile");
       }
       for(let j=0,n=Math.round(w/.17);j<=n;j++){
         const f=j/n-.5;
-        for(const side of [-1,1]) beam(point(f,0,true),point(f,side),.018,j%3===0?0xd78552:0xbf6a40);
+        for(const side of [-1,1]) beam(point(f,0,true),point(f,side),.018,j%3===0?0xd78552:0xbf6a40,"tile");
       }
       for(const side of [-1,1]){
         const f=side*.5; surfaces([[point(f,-1),point(f,0,true),point(f,1)]],0xe3af64);
@@ -104,7 +107,7 @@
     }
     function lantern(x,y,z,tone,scale=1) {
       beam([x,y+.22*scale,z],[x,y+.39*scale,z],.011,P.wood);
-      oval(x,y,z,.16*scale,.235*scale,.15*scale,tone,"glaze");
+      oval(x,y,z,.16*scale,.235*scale,.15*scale,tone,"brass");
       for(const sign of [-1,1])round(x,y+sign*.202*scale,z,.085*scale,.085*scale,.043*scale,P.ochre,12);
       beam([x,y-.21*scale,z],[x,y-.33*scale,z],.019*scale,P.clay);
     }
@@ -157,10 +160,10 @@
       box(bridgeX+sign*1.06,.26,bridgeZ,.38,.47,.91,0xb89c73);
       for(let i=0;i<3;i++)box(bridgeX+sign*(1.38+i*.12),.21-i*.051,bridgeZ,.18,.39-i*.096,.88,0xd9c29a);
     }
-    box(bridgeX,.52,bridgeZ,2.86,.15,.91,0x77533a);
+    box(bridgeX,.52,bridgeZ,2.86,.15,.91,0x77533a,[0,0,0],"wood");
     for(const side of [-1,1]){
       const z=bridgeZ+side*.39;
-      for(let j=0;j<5;j++)box(bridgeX-1.23+j*.615,.99,z,.068,.88,.067,0x78412d);
+      for(let j=0;j<5;j++)box(bridgeX-1.23+j*.615,.99,z,.068,.88,.067,0x78412d,[0,0,0],"wood");
       box(bridgeX,.80,z,2.65,.054,.058,0x823d2c);
       box(bridgeX,1.37,z,2.75,.085,.079,0x5c3d2d);
       for(let j=0;j<12;j++)box(bridgeX-1.18+j*.215,.68,z,.030,.21,.031,0xaa663d);
@@ -169,12 +172,35 @@
     lantern(bridgeX-1.17,1.12,bridgeZ+.49,0xc55a37,.63);
     lantern(bridgeX+1.17,1.12,bridgeZ+.49,0xe2a533,.63);
 
+    // Recessed teak cross braces and a small hanging lintel on both river approaches.
+    for(const side of [-1,1]){
+      const z=bridgeZ+side*.401;
+      for(let j=0;j<=4;j++)for(const sign of [-1,1]){
+        const x=bridgeX-1.23+j*.615;
+        beam([x,1.10,z],[x+sign*.215,1.355,z],.024,0x974926,"wood");
+      }
+      box(bridgeX,1.28,z+side*.06,.41,.17,.043,P.ochre);
+      box(bridgeX,1.28,z+side*.084,.36,.12,.014,0x83482e);
+      for(const dx of [-.10,0,.10])box(bridgeX+dx,1.28,z+side*.095,.046,.046,.012,P.sand,[0,0,.78]);
+    }
+    // Low riverbank planting keeps the view over the bridge open when rotating.
+    for(const [x,z,r] of [[-3.64,.06,.31],[-3.48,.38,.19],[-1.22,.61,.16],[.94,.66,.24],
+      [1.12,.95,.14],[3.54,.52,.30],[3.25,.88,.20],[-1.32,-1.86,.21],[2.54,-1.29,.26]]){
+      oval(x,r*.56,z,r,r*.71,r*.92,0x346557);
+      oval(x-r*.32,r*.94,z+.05,r*.74,r*.51,r*.65,0x698447);
+      oval(x+r*.44,r*.68,z+r*.40,r*.5,r*.46,r*.59,0x89a759);
+    }
     // A hand-painted ceramic bowl, a visible broth surface, noodles, herbs and bamboo chopsticks.
     station="food";
     const bx=-2.48,bz=1.23;
     round(bx,.045,bz,.64,.64,.035,0xbe9968,28,[1,1,.76]);
     profile(bx,.065,bz,[[.06,0],[.31,0],[.36,.07],[.40,.12],[.64,.29],[.79,.53],[.84,.69],[.86,.72],[.80,.74],[.76,.63]],0xf6ead2);
-    profile(bx,.065,bz,[[.798,.56],[.822,.60],[.83,.63]],0x2f6773);
+    profile(bx,.065,bz,[[.813,.55],[.82,.58],[.837,.64]],0x185368);
+    profile(bx,.065,bz,[[.73,.418],[.754,.46]],0x287584);
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12;
+      oval(bx+.774*Math.cos(a),.567,bz+.774*Math.sin(a),.026,.035,.026,P.jade,"glaze");
+    }
     round(bx,.744,bz,.795,.79,.045,0xa95d24,36,[1,1,1],"glaze");
     for(let i=0;i<6;i++){
       const x=bx-.44+i*.13;
@@ -192,16 +218,16 @@
     // Thanh Hà wheel and the turned ribs, flared lip and glaze of its terracotta vessels.
     station="pottery";
     const vx=2.20,vz=1.08;
-    round(vx,.10,vz,.75,.62,.17,0x927248,32);
-    round(vx,.222,vz,.81,.81,.10,0xc49559,36);
+    round(vx,.10,vz,.75,.62,.17,0x825634,32,[1,1,1],"wood");
+    round(vx,.222,vz,.81,.81,.10,0xc49559,36,[1,1,1],"wood");
     profile(vx,.265,vz,[[.12,0],[.36,.02],[.37,.09],[.46,.18],[.52,.41],[.49,.62],[.37,.83],[.27,.94],
-      [.26,1.12],[.34,1.18],[.35,1.22],[.28,1.24],[.23,1.17],[.22,1.01],[.12,.94]],P.clay);
-    round(vx,1.422,vz,.238,.214,.015,0x613b2b);
+      [.26,1.12],[.34,1.18],[.35,1.22],[.28,1.24],[.23,1.17],[.22,1.01],[.12,.94]],P.clay,"clay");
+    round(vx,1.422,vz,.238,.214,.015,0x512915,24,[1,1,1],"clay");
     for(const [h,r] of [[.27,.495],[.34,.513],[.41,.524],[.49,.517]]){
-      profile(vx,.265,vz,[[r-.022,h-.016],[r+.006,h],[r-.015,h+.016]],0xd17b4b);
+      profile(vx,.265,vz,[[r-.022,h-.016],[r+.006,h],[r-.015,h+.016]],0xd17b4b,"clay");
     }
     const jx=2.97,jz=.24;
-    profile(jx,.04,jz,[[.11,0],[.23,.04],[.32,.30],[.28,.46],[.15,.56],[.15,.69],[.21,.73],[.17,.77],[.12,.71]],0xc7804b);
+    profile(jx,.04,jz,[[.11,0],[.23,.04],[.32,.30],[.28,.46],[.15,.56],[.15,.69],[.21,.73],[.17,.77],[.12,.71]],0xc7804b,"clay");
     // An open exercise book and pencil at the riverfront study station.
     station="practice";
     const nx=3.28,nz=-.90;
@@ -211,10 +237,10 @@
       box(nx+sign*.21,1.015,nz,.43,.09,.61,0xf7e9c9,[0,0,-sign*.14]);
       for(let i=0;i<3;i++)box(nx+sign*.22,1.072,nz-.14+i*.10,.25,.014,.012,0x678287,[0,0,-sign*.14]);
     }
-    beam([nx+.10,1.085,nz+.19],[nx+.57,1.165,nz-.25],.023,P.ochre,"metal");
+    beam([nx+.10,1.085,nz+.19],[nx+.57,1.165,nz-.25],.023,P.ochre);
     station="";
     // A small sampan, its benches and paddle.
-    oval(-.46,.085,1.43,.21,.104,.51,0x75472d);
+    oval(-.46,.085,1.43,.21,.104,.51,0x75472d,"wood");
     oval(-.46,.156,1.43,.177,.032,.425,0xb98751);
     for(const dz of [-.13,.16])box(-.46,.199,1.43+dz,.32,.028,.061,0x7a4d31);
     beam([-.52,.22,1.48],[-.12,.085,1.88],.014,0xf1cb7b);
@@ -228,13 +254,43 @@
       geometry.setIndex(data.indices); geometry.computeBoundingSphere();
       const [roughness,metalness]=finishes[finish];
       const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,
-        side:finish==="masonry"?T.DoubleSide:T.FrontSide}));
+        side:finish==="masonry"||finish==="tile"?T.DoubleSide:T.FrontSide}));
       mesh.castShadow=finish!=="water"; mesh.receiveShadow=true; mesh.name=finish;
       mesh.userData.station=data.station;
       group.add(mesh);
     }
+    // Radial contact patches share one translucent draw, including on phones without a shadow map.
+    // They sit just above their receiving surfaces, never participate in picking or camera fitting.
+    const ground=[],patch=[],indices=[];
+    function shadow(x,y,z,rx,rz,strength){
+      const start=ground.length/3;
+      for(const [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+        ground.push(x+rx*u,y,z+rz*v);patch.push(u,v,strength);
+      }
+      indices.push(start,start+1,start+2,start,start+2,start+3);
+    }
+    shadow(.05,-.56,.04,5.08,3.1,.28);
+    shadow(.10,-.55,.06,4.71,2.86,.36);
+    for(const [x,z,r,d] of [[bx,bz,.91,.68],[vx,vz,.98,.83],[jx,jz,.47,.36],[nx,nz,.69,.51],
+      [-2.03,-.96,1.5,.86],[1.64,-1.32,.92,.70],[-.58,-1.55,.60,.59],[-3.32,-.62,.52,.42]]){
+      shadow(x+.05,.021,z,r,d,.53);
+    }
+    shadow(bridgeX,.032,bridgeZ,1.79,.74,.42);
+    shadow(-.43,.032,1.43,.33,.58,.48);
+    shadow(vx,.277,vz,.63,.51,.56);
+    const contactGeometry=new T.BufferGeometry();
+    contactGeometry.setIndex(indices);
+    contactGeometry.setAttribute("position",new T.Float32BufferAttribute(ground,3));
+    contactGeometry.setAttribute("contactUV",new T.Float32BufferAttribute(patch,3));
+    const contact=new T.Mesh(contactGeometry,new T.ShaderMaterial({
+      transparent:true, depthWrite:false,
+      vertexShader:"attribute vec3 contactUV; varying vec3 p; void main(){p=contactUV;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:"varying vec3 p; void main(){float a=1.-smoothstep(.08,1.,dot(p.xy,p.xy));gl_FragColor=vec4(.14,.105,.066,p.z*a);}"
+    }));
+    contact.name="contact";contact.raycast=()=>{};group.add(contact);
+
     // Each sight line ends inside its own solid, including when viewed from behind.
-    return {group,anchors:{
+    return {group,bowlRim:vector([bx,.80,bz]),anchors:{
       food:vector([bx,.72,bz]), pottery:vector([vx,1.19,vz]),
       classrooms:vector([-2.03,1.87,-.96]), practice:vector([nx+.12,1.015,nz])
     }};

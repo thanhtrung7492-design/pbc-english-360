@@ -242,7 +242,7 @@ async function sampleMode(context, w, h, reduced, worker) {
     minNormal:null,minLarge:null,maxBgStd:0,review:0,fail:0,gaps:0,failedAt:[],reviewAt:[]};
   const log=fs.openSync(path.join(run,"contrast-"+w+"-"+mode+".jsonl"),"wx");
   try {
-    await tab.viewport(w,h,w!==1366); await tab.media(reduced); await tab.go(portal);
+    await tab.viewport(w,h,w<1000); await tab.media(reduced); await tab.go(portal);
     await tab.js("document.fonts.ready.then(()=>true)");
     assert(await tab.js("document.querySelector('#daylight-canvas').getAttribute('aria-hidden')==='true' && document.querySelectorAll('.station-pin').length===4 && !document.querySelector('h1').closest('[aria-hidden=true]')"));
     result.videoFrames={};

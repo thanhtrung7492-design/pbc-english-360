@@ -62,7 +62,7 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 .menu-icon::after { content: ""; position: absolute; left: 0; right: 5px; top: 3px; border-top: 2px solid }
 .sticky-pane { position: sticky; top: 0; height: 100vh; height: 100dvh }
 .hero-run { height: 197vh; height: calc(100dvh + 97svh); position: relative }
-.hero-pin { isolation: isolate; display: grid; grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr); align-items: center; padding: var(--head) var(--gut) calc(46px + var(--safe-bottom)); background: var(--paper); column-gap: clamp(18px,3vw,52px); overflow: clip }
+.hero-pin { isolation: isolate; display: grid; grid-template-columns: minmax(0,.79fr) minmax(0,1.21fr); align-items: center; padding: var(--head) max(2vw,env(safe-area-inset-right,0px)) calc(46px + var(--safe-bottom)) max(var(--gut),env(safe-area-inset-left,0px)); background: var(--paper); column-gap: clamp(6px,1.2vw,20px); overflow: clip }
 .hero-copy { position: relative; z-index: 2; min-width: 0; padding-block: 10px }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: #213f50; font: 730 13px/1.35 var(--sans); letter-spacing: .12em; text-transform: uppercase }
 .eyebrow i { width: 29px; height: 2px; background: var(--sun); flex: none }
@@ -76,30 +76,27 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .campus-strip { width: min(100%,365px); min-width: 0; border-top: 2px solid var(--sun); padding-top: 4px }
 .campus-strip img { display: block; width: 100%; height: auto; aspect-ratio: 4096/933; object-fit: contain }
 .campus-strip figcaption { padding-top: 3px; color: var(--secondary); font: 650 12px/1.3 var(--sans) }
-.flight-stage { position: relative; width: 100%; height: min(72vh,690px); min-height: 0; align-self: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 2px; isolation: isolate; background: #f3ebdb; border-block: 1px solid #c9b798 }
+.flight-stage { position: relative; width: 100%; height: min(72vh,690px); min-height: 0; align-self: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: 2px; isolation: isolate }
 .flight-stage.dragging { cursor: grabbing }
 #daylight-canvas, .model-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none }
 .model-still { display: none; object-fit: contain }
 .flight-stage[data-surface="still"] .model-still { display: block }
 .flight-stage[data-surface="still"] canvas, .flight-stage[data-surface="still"] .gesture { visibility: hidden }
-.stage-caption, .drag-hint { position: absolute; left: 14px; z-index: 2; pointer-events: none; color: var(--sea); background: #f7f4ee; border: 1px solid #c3b396 }
-.riverfront { margin:0; min-width:0; min-height:0; height:min(72vh,690px); display:grid; grid-template-rows:auto minmax(0,1fr); align-self:center }
-.riverfront figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:4px 1px; color:var(--sea) }
-.riverfront figcaption > span { position:static; padding:0; border:0; background:var(--paper) }
-.stage-caption { font:700 12px/1.3 var(--sans); letter-spacing:.045em }
+.estuary { position:absolute; right:-2%; top:47%; transform:translateY(-50%); width:75%; height:auto; z-index:-1; pointer-events:none }
+.riverfront { margin:0; min-width:0; min-height:0; height:min(73vh,800px); display:grid; grid-template-rows:minmax(0,1fr) auto; align-self:center }
+.riverfront figcaption { text-align:center; padding:4px 1px; color:var(--sea); font:650 clamp(13px,1vw,16px)/1.38 var(--sans) }
+.drag-hint { display:block }
+.drag-hint[lang="vi"] { font-weight:500 }
 .riverfront .flight-stage { height:100%; max-height:none; margin:0 }
 .riverfront:has(.flight-stage[data-surface="still"]) .gesture { display:none }
-.drag-hint { bottom: 11px; padding: 5px 9px; font: 650 12px/1.35 var(--sans) }
 .station-spot { position: absolute; inset: 0; pointer-events: none }
 .station-pin { position: absolute; z-index: 3; top: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; min-width: 46px; height: 46px; color: var(--sea); font: 700 clamp(12px,.99vw,15px)/1 var(--sans); background: transparent; pointer-events: auto }
-.station-pin span { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; justify-content:center; padding: 5px 9px; background: #fffaf0; border: 1px solid #8e7961; border-radius: 4px; box-shadow: 0 2px 0 #a68a5f42 }
-.station-pin span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--clay) }
+.station-pin span { display:inline-flex; align-items:center; min-height:36px; justify-content:center; padding:6px 11px; background:#fffcf4; border:1px solid #5f634e; border-radius:2px 12px; box-shadow:0 3px 6px #0b395421; transition:background .16s,color .16s }
 .station-pin:hover span, .station-pin:focus-visible span, .station-pin[aria-expanded="true"] span { color: #fffaf0; background: var(--sea); border-color: var(--sea) }
-.station-pin:hover span::before, .station-pin:focus-visible span::before { background: var(--sun) }
 .anchor-dot,.anchor-line { position: absolute; left: 0; top: 0; pointer-events: none }
 .anchor-line { width: 1px; height: 1px; transform-origin: 0 0; background: #532c14; box-shadow: 0 1px #fff9df,0 -1px #fff9df }
-.anchor-dot { z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; cursor: pointer; pointer-events: auto }
-.anchor-dot::before { content: ""; position: absolute; inset: 17px; border-radius: 50%; border: 2px solid #fff9df; background: #9d3617; box-shadow: 0 0 0 1px #602609 }
+.anchor-dot { z-index: 2; width: 48px; height: 48px; margin: -24px 0 0 -24px; cursor: pointer; pointer-events: auto }
+.anchor-dot::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px solid #fff9df; background: #9d3617; box-shadow: 0 0 0 1px #602609 }
 .flight-stage[data-surface] .station-spot { visibility: visible }
 .flight-stage:not([data-surface]) .station-spot { visibility: hidden }
 #station-card { width: min(426px,calc(100% - 24px)); inset: auto max(12px,var(--gut)) max(13px,calc(var(--safe-bottom) + 12px)) auto; border-radius: 14px; background: rgba(247,244,238,.985); border-top: 4px solid var(--clay) }
@@ -115,35 +112,58 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .lesson-body { max-width: 1450px; width: 100%; margin: auto; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); align-items: center; gap: clamp(22px,6vw,98px) }
 .chapter-copy, .section-head { min-width: 0 }
 .chapter-copy h2, .section-head h2 { margin: .16em 0 .21em; font-size: clamp(49px,6.8vw,109px) }
-.food { background: #f5ead1 }
-.clay { background: #f1e1d1 }
+.food { background:#f8f1df; padding-bottom:clamp(32px,6svh,80px) }
+.clay { background:#f4e5d5; padding-top:clamp(32px,6svh,80px) }
+.clay .lesson-body { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) }
+.lesson .chapter-copy { z-index:3 }
+.food .chapter-copy { background:#f8f1df }
+.clay .chapter-copy { background:#f4e5d5 }
+.rim-track { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; opacity:0 }
+.flight-stage .rim-track { position:absolute; z-index:0; overflow:clip }
+.rim-track ellipse { stroke-width:3; fill:none; stroke:#a44725 }
+.rim-track ellipse + ellipse { stroke-width:1.5; stroke:#ffdf8a }
+html[data-motion="paused"] .rim-track { display:none }
 .clay .preview { grid-column: 1; grid-row: 1; aspect-ratio: auto } .clay .chapter-copy { grid-column: 2 }
-.preview { position: relative; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); isolation: isolate; aspect-ratio: 8/5; border: 7px solid #fffaf0; box-shadow: 0 5px 0 #d5bc98; background: #ddcab3 }
+.preview { position: relative; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); isolation: isolate; aspect-ratio: 8/5; border: 0; box-shadow: 0 6px 0 #e5a93c; background: #ddcab3 }
 .preview video, .film-surface { grid-area: 1 / 1 }
+.clay .preview { box-shadow:0 6px 0 var(--clay) }
 .preview video { z-index: 1; pointer-events: none; width: 100%; height: 100%; object-fit: cover; display: block }
 .clay .preview video { height: auto; aspect-ratio: 16 / 9; object-fit: contain }
 .film-surface { padding: 0; border: 0; background: transparent }
 .preview:has(.film-surface:focus-visible) { outline: 3px solid var(--sea); outline-offset: 3px }
 .preview[data-tap-to-play]::after { content: "▶"; position: absolute; z-index: 2; pointer-events: none; display: grid; place-items: center; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; color: white; background: var(--sea); font: 18px/1 var(--sans) }
 @media (prefers-reduced-motion:reduce) { .preview { animation: none } }
-.collection { background: #e6edf0; display: block; overflow: clip }
+.collection { background: #e4ede8; display: block; overflow: clip }
 .section-head { max-width: 1050px }
-.rail { margin-top: clamp(20px,4vw,46px); overflow-x: auto; overflow-y: clip; scrollbar-width: thin; scrollbar-color: #547580 #d1dbdd; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding-bottom: 8px }
+.rail { padding-top:14px; margin-top: clamp(20px,4vw,46px); overflow-x: auto; overflow-y: clip; scrollbar-width: thin; scrollbar-color: #547580 #d1dbdd; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding-bottom: 8px }
 .reel, .strip { display: flex; width: max-content }
 .strip { gap: 14px; padding-right: 14px }
-.strip figure { background: #f9f5eb; padding: 6px; border: 1px solid #b4bab5; width: clamp(188px,21vw,330px) }
+.strip figure { background:#fffaf1; border-bottom:3px solid #235467; width: clamp(188px,21vw,330px); box-shadow:0 5px 8px #17394b17 }
+.strip figcaption::after { content:"↗" / ""; float:right; font:600 18px/1.55 var(--sans) }
+@media (prefers-reduced-motion:no-preference) {
+  .strip figure { transform:perspective(780px) rotateY(-5deg) rotateX(2deg); transition:transform .28s ease-out }
+  .strip a:is(:hover,:focus-visible,:active) figure { transform:perspective(780px) translate3d(0,-6px,5px) }
+  .primary,.glass-button,.practice-prints a,.film-controls button { transition:transform .18s,background-color .18s }
+  .primary:active,.glass-button:active,.practice-prints a:active,.film-controls button:active { transform:translateY(2px) scale(.98) }
+}
 .strip img { width: 100%; height: auto; display: block; aspect-ratio: 452/300; object-fit: cover; background: #e1d9c9 }
-.strip figcaption { font: 400 clamp(20px,1.9vw,29px)/1.35 var(--display); padding: .25em .22em }
+.strip figcaption { font: 730 clamp(19px,1.72vw,27px)/1.35 var(--display); padding:.42em .55em }
 .practice { background: #f4ebdd }
 .practice-prints { display: grid; min-width:0; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 12px }
 .strip a,.practice-prints a { display:block; text-decoration:none; color:var(--sea) }
 .strip a:focus-visible { outline-offset:-4px }
 .strip a:hover figure,.practice-prints a:hover { outline:2px solid var(--sea); outline-offset:-2px }
 .strip a:is(:focus-visible,:hover) figcaption { text-decoration:underline; text-underline-offset:.14em }
-.practice-prints a { width:min(100%,520px) }
-.practice-prints img { display: block; width:100%; height: auto; filter: brightness(.88) contrast(1.5); background: #f5e8cd; box-shadow: 0 0 0 4px #fffbec, 0 6px 0 #d7c2a8 }
+.practice-prints a { width:min(100%,490px) }
+.practice-prints strong { display:flex; align-items:center; justify-content:space-between; padding:9px 0; font:730 clamp(20px,1.6vw,25px)/1.2 var(--display) }
+.practice-prints a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.16em }
+.practice-prints img { display: block; width:100%; height: auto; filter: brightness(.88) contrast(1.5); background: #f5e8cd; border-bottom:2px solid #795133 }
+/* Retain the small printed counter when a 768px exercise is reduced to one device pixel per CSS pixel. */
+@media (max-width:480px) and (max-resolution:1.5dppx) {
+  .practice-prints img { filter:brightness(.80) contrast(1.95) }
+}
 #teaching { background: #ebe3d5 }
-.gallery-run { height: 520vh; height: calc(100dvh + 420svh) }
+.gallery-run { height: 325vh; height: calc(100dvh + 225svh) }
 .gallery-pin { display: grid; grid-template-columns:minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; padding: calc(var(--head) + 12px) 0 max(12px,calc(var(--safe-bottom) + 8px)); background: #ebe3d5 }
 .gallery-head { margin: 0 var(--gut) 11px; display: flex; justify-content: space-between; align-items: end; gap: 12px }
 .gallery-head h2 { font-size: clamp(34px,4.2vw,72px); margin-top: .12em }
@@ -182,7 +202,7 @@ dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 .menu-card nav a:hover, .menu-card nav a:focus-visible { background: #d1dddf }
 html.lenis, html.lenis body { height: auto } .lenis.lenis-smooth { scroll-behavior: auto !important }
 html[data-motion="paused"] .hero-run { height: auto }
-html[data-motion="paused"] .drag-hint { visibility: hidden }
+html[data-motion="paused"] .gesture { display:none }
 html[data-motion="paused"] .gallery-run { height: auto }
 html[data-motion="paused"] .gallery-pin { height: auto; position: relative; display: block; padding-bottom: 20px }
 html[data-motion="paused"] .gallery-screen { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: min(100% - 2 * var(--gut),1060px); margin: auto }
@@ -195,7 +215,15 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
 @media (min-width:1000px) { .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .intro { font-size: max(24px,1.8vw) } }
 @media (max-width:760px) {
   :root { --gut: clamp(16px,5.3vw,32px); --head: calc(74px + var(--safe-top)) }
-  .hero-pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); align-items: stretch; padding-top: calc(var(--head) + clamp(13px,3vh,28px)); padding-bottom: calc(60px + var(--safe-bottom)) }
+  .hero-pin { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto auto; align-items:center; padding:calc(var(--head) + clamp(8px,1.8svh,18px)) var(--gut) max(15px,calc(var(--safe-bottom) + 9px)) }
+  .hero-copy,.hero-actions { display:contents }
+  .hero-copy .primary { order:5; justify-self:start; margin-top:7px; min-height:49px; padding-inline:14px; gap:10px }
+  .hero-copy .campus-strip { order:4; justify-self:center }
+  .hero-copy .eyebrow,.hero-copy h1 { justify-self:center }
+  .hero-copy h1 { text-align:center; width:100% }
+  .riverfront { margin-inline:calc(8px - var(--gut)) }
+  .estuary { right:50%; transform:translate(50%,-50%); top:48%; width:135%; max-height:53vh }
+  .station-pin span { padding:5px 8px; min-height:31px; border-radius:2px 10px }
   .hero-copy { padding: 0 }
   h1 { font-size: clamp(48px,12.9vw,75px); line-height: .94; margin: .16em 0 .21em }
   .intro, .hero-copy .intro { font-size: 18px; max-width: 33ch }
@@ -205,12 +233,19 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .hero-actions { flex-direction: row; align-items: center; gap: 15px }
   .campus-strip { width: min(40vw,210px) }
   .flight-stage { margin-top: 6px }
-  .stage-caption { left: 10px; top: 7px }
-  .drag-hint { left: 10px; bottom: 7px }
   .mast { padding-inline: max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px)); gap: 6px }
   .glass-button { font-size: 14px; padding-inline: 12px }
-  .lesson-body { grid-template-columns: minmax(0,1fr); gap: 26px }
-  .clay .preview,.clay .chapter-copy { grid-column: auto; grid-row: auto }
+  .lesson-body,.clay .lesson-body { grid-template-columns:minmax(0,1fr); gap:28px }
+  .food,.clay { align-content:normal; min-height:0; padding-block:clamp(62px,10svh,94px) }
+  .food { padding-bottom:6svh }
+  .clay { padding-top:6svh }
+  .clay .chapter-copy { grid-column:1; grid-row:2; text-align:right }
+  .clay .eyebrow { justify-content:flex-end }
+  .clay .preview { grid-row:1; grid-column:1; margin-inline:calc(-1 * var(--gut)) }
+  .food .preview { margin-right:calc(-1 * var(--gut)) }
+  .clay .chapter-copy > p.learning-question { margin-left:auto }
+  .clay .chapter-copy .primary { display:flex; width:fit-content }
+  .food .chapter-copy .primary,.clay .chapter-copy .primary { gap:9px; padding-inline:13px }
   .chapter-copy h2,.section-head h2 { font-size: clamp(47px,11.8vw,75px) }
   .practice-prints a { width: min(100%,430px) }
   .gallery-head { display: block; margin-bottom: 10px }
@@ -221,25 +256,45 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
 }
 @media (max-height:520px) and (orientation:landscape) {
   :root { --head: calc(54px + var(--safe-top)) }
-  .hero-pin { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr); align-items: center; padding-bottom: 18px }
+  .hero-pin { grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); grid-template-rows:minmax(0,1fr); align-items:center; padding-block:var(--head) 8px }
+  .hero-copy { display:block; padding:0 }
+  .hero-copy h1 { text-align:left }
+  .hero-copy .hero-actions { display:flex; flex-direction:column; align-items:flex-start }
+  .hero-copy .hero-actions .primary { margin:2px 0; font-size:15px; min-height:44px }
+  .riverfront { margin:0 }
+  .estuary { right:-2%; width:70%; transform:translateY(-50%); max-height:none }
+  .riverfront figcaption { font-size:12px; line-height:1.16 }
   h1 { font-size: clamp(34px,8vh,53px) } .hero-copy .intro { font-size: 16px }
   .riverfront { height:calc(100% - 56px - var(--safe-bottom)); align-self:start } .gallery-head .eyebrow { display: none }
 }
 @media (max-width:480px) {
-  .identity { gap: 5px }
+  .identity { gap: 3px }
   .identity .badge-face { width: clamp(34px,9vw,40px); height: clamp(34px,9vw,40px) }
   .wordmark b { font-size: clamp(11px,2.9vw,13px); letter-spacing: .005em }
-  .wordmark small { margin-top: 2px; font: 700 clamp(10px,2.65vw,11.5px)/1.18 var(--display); letter-spacing: .005em }
+  .wordmark small { margin-top: 2px; font: 700 clamp(9px,2.62vw,11.5px)/1.18 var(--display); letter-spacing: .005em }
   .ward-divider { display: none }
   .qr-open { flex-direction: column; gap: 0; padding: 0 2px 2px; font-size: 10px }
 }
 @media (pointer:coarse) { .flight-stage { cursor: auto } }
-@media (max-height:520px) and (orientation:landscape) { .brand .badge-face,.ward .badge-face { width: 38px; height: 38px } .hero-actions { flex-direction: row; gap: 12px } .campus-strip { width: 105px } .stage-caption { font-size: 10px } .drag-hint { font-size: 10px; bottom: 3px } }
+@media (max-height:520px) and (orientation:landscape) { .brand .badge-face,.ward .badge-face { width: 38px; height: 38px } .hero-actions { flex-direction: row; gap: 12px } .campus-strip { width: 105px } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
 
 h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; letter-spacing: -.055em; line-height: .98; color: var(--ink); text-shadow: 0 1px 0 #fff8e9, 0 2px 0 #a8b6b5 }
-@keyframes heading-arrival { from { transform: translateY(9px) } to { transform: translateY(0) } }
-@media (prefers-reduced-motion:no-preference) { .heading-arrived { animation: heading-arrival .29s ease-out both } }
+/* The heading moves as one accessible line or block. The question remains on the page grid. */
+#studio-title { --rise:24px; --lean:-2deg }
+#title-7 { --sweep:max(-.45em,-3vw); --rise:.18em }
+#title-9 { --sweep:min(.39em,3vw); --lean:2.5deg }
+#models-title { --sweep:-.3em; --lean:-1.4deg }
+#practice-title { --rise:.16em; --pace:.38s }
+#teaching-title { --rise:.42em }
+@keyframes heading-arrival {
+  from { transform:translate3d(calc(var(--dir)*var(--sweep,0px)),calc(var(--dir)*var(--rise,0px)),0) rotate(calc(var(--dir)*var(--lean,0deg))); clip-path:inset(0 0 17%); opacity:.86 }
+  to { transform:none; clip-path:inset(-12%); opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .heading-arrived { --dir:1; animation:heading-arrival var(--pace,.62s) cubic-bezier(.18,.72,.17,1) backwards }
+  .heading-arrived[data-direction="back"] { --dir:-1 }
+}
 .hero-actions { gap: 12px }
 .campus-strip { width: 100%; max-width: 640px; padding-top: 5px }
 .campus-window { position: relative; height: clamp(135px,22vh,215px); overflow: clip; touch-action: pan-y; cursor: grab; background: #e2e8df; user-select: none; -webkit-user-select: none }
@@ -247,9 +302,9 @@ h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; lette
 .campus-window img { display:block; height:100%; width:auto; min-width:100%; max-width:none; object-fit:cover; pointer-events:none; will-change:transform }
 .campus-strip figcaption { display:flex; justify-content:space-between; align-items:center; padding:5px 1px; font-size:12px; font-weight:650 }
 .campus-strip figcaption span { font-weight:500 }
-.linked-question a { display:inline-block; min-height:44px; padding-block:6px; text-decoration:none; box-shadow:inset 0 -1px currentColor }
-.linked-question a:is(:hover,:focus-visible) { box-shadow:inset 0 -2px currentColor }
-.chapter-copy > p.learning-question,.station-card-body .learning-question { color:#a51c21; font-weight:730 }
+.linked-question a { display:inline-block; min-height:44px; padding:6px 2px 5px; text-decoration:none; border-bottom:1px solid currentColor }
+.linked-question a:is(:hover,:focus-visible) { border-bottom-width:2px; padding-bottom:4px }
+.chapter-copy > p.learning-question,.station-card-body .learning-question { color:#B91C1C; font-weight:730 }
 .station-card-body .learning-question { display:block; margin-top:.35em }
 h1,h2,h3,.learning-question { text-wrap: balance }
 .keep-words { white-space: nowrap }
@@ -259,16 +314,28 @@ h1,h2,h3,.learning-question { text-wrap: balance }
 footer { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:.3em; line-height:1.55; text-align:center }
 footer .credit-part { white-space:nowrap }
 @media (max-width:760px) {
-  .hero-actions { flex-direction:column; align-items:flex-start; gap:8px; margin-top:9px }
+  .hero-actions { gap:8px }
   .hero-copy .campus-strip { width:100% }
-  .campus-window { height:clamp(94px,16svh,155px) }
+  .campus-window { height:clamp(94px,14svh,155px) }
   h1 { font-size:clamp(39px,11.3vw,68px) }
   footer { display:grid; justify-items:center; gap:0; padding-inline:12px }
   footer .credit-dash { display:none }
 }
 @media (max-height:520px) and (orientation:landscape) { .campus-window { height:60px } .hero-actions { margin-top:3px; gap:2px } .campus-strip figcaption { padding:1px 0 } }
-.hero-copy,.station-card-body {container-type:inline-size}
-.hero-copy h1 {font-size:min(clamp(39px,7.8vw,124px),11.55cqi)}
+.hero-pin,.station-card-body { container-type:inline-size }
+.hero-copy h1 { font-size:min(4.7cqi,10.8vh); letter-spacing:-.047em; line-height:.94 }
+.hero-copy h1 .keep-words { font-size:.96em }
+@media (max-width:760px) and (orientation:portrait) {
+  .hero-copy h1 { font-size:min(12.1cqi,8svh); margin:.09em 0 .1em }
+  .hero-rule { display:none }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .hero-copy h1 { font-size:min(5.1cqi,11svh); margin:.12em 0 }
+  .hero-actions .campus-strip { width:min(100%,64vh) }
+  .campus-strip .campus-window { height:23vh }
+  .hero-copy .eyebrow { font-size:11px }
+  .hero-rule { display:none }
+}
 .station-card-body h2 {font-size:clamp(25px,9cqi,40px)}
 @media (max-width:480px) { .menu-title h2 {font-size:clamp(21px,6vw,29px)} }
   </style>
@@ -294,9 +361,37 @@ footer .credit-part { white-space:nowrap }
       <span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt=""></span>
     </a>
   </header>
+  <svg class="rim-track" aria-hidden="true"><ellipse pathLength="100" stroke-dasharray="43 7 43 7"/><ellipse pathLength="100" stroke-dasharray="33 17 33 17"/></svg>
   <main>
     <section class="hero-run" id="top" aria-labelledby="studio-title">
       <div class="hero-pin sticky-pane">
+        <svg class="estuary" aria-hidden="true" viewBox="0 0 1120 700" fill="none">
+          <defs>
+            <linearGradient id="tide" x2="0" y2="1">
+              <stop stop-color="#96c6c5"/><stop offset=".67" stop-color="#d2e2d8"/><stop offset="1" stop-color="#f7f4ee"/>
+            </linearGradient>
+            <linearGradient id="haze">
+              <stop stop-color="#f7f4ee"/><stop offset=".42" stop-color="#f7f4ee" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <circle cx="845" cy="176" r="115" fill="#f2c669"/>
+          <g stroke="#fff1ca" stroke-linecap="round">
+            <path d="M668 162h150m-65 13h111m97-62h89m-147 9h104" stroke-width="6"/>
+            <path d="M640 170h74m165 6h32m53-46h50" stroke-width="2"/>
+          </g>
+          <path fill="#d2ded4" d="M0 324Q89 315 145 273L217 248 301 200 346 218 385 209 452 229 573 250 662 230 720 219 772 211 821 185 865 195 925 163 957 172 998 151 1042 156 1120 121V364H0Z"/>
+          <path fill="#adccc7" d="M0 333L150 305 237 258 300 265 335 243 409 236 459 250 545 255 580 273 688 268 831 225 857 228 959 186 1010 202 1060 177 1120 172V354H0Z"/>
+          <path fill="#779f9c" d="M0 338L110 319 220 301 296 278 363 270 440 290 526 299 614 325 778 317 898 277 957 245 1029 239 1081 199 1120 215V359H0Z"/>
+          <path fill="url(#tide)" d="M0 339H1120V688H0Z"/>
+          <g stroke="#fff7de" stroke-linecap="round">
+            <path stroke-width="4" d="M51 345h314m467 0h150m-46 10h260m-990 24h131m623 12h152m-164 68h70m-61 16h33M98 474h142m-29 52h101m578 45h109"/>
+            <path stroke-width="2" d="M302 357h174m538 38h53m-931 62h62m730 132h33m-182-6h85m-385 37h119m21-9h106m317-121h86"/>
+          </g>
+          <g stroke="#285561" stroke-linejoin="round" stroke-linecap="round">
+            <path stroke-width="4" d="M594 111q19-3 33 10 8-17 31-22m-84 47q11-1 19 6 4-9 17-13m83-69q13-2 22 8 6-12 20-14"/>
+          </g>
+          <path fill="url(#haze)" d="M0 0h1120v700H0z"/>
+        </svg>
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
           <h1 id="studio-title" aria-label="English Discovery Studio">English <br><span class="keep-words">Discovery Studio</span></h1>
@@ -307,8 +402,7 @@ footer .credit-part { white-space:nowrap }
           </div>
         </div>
         <figure class="riverfront">
-          <figcaption><span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span></figcaption>
-          <div class="flight-stage" tabindex="0" role="group" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
+          <div class="flight-stage" tabindex="0" role="group" aria-describedby="model-guide" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
             <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
             <canvas id="daylight-canvas" aria-hidden="true"></canvas>
             <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
@@ -316,6 +410,10 @@ footer .credit-part { white-space:nowrap }
             <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
             <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
           </div>
+          <figcaption id="model-guide">
+            <span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span>
+            <span class="drag-hint" lang="vi"><span class="gesture">Kéo để xoay · </span>Chạm để khám phá</span>
+          </figcaption>
         </figure>
         <span class="hero-rule" aria-hidden="true"></span>
       </div>
@@ -374,8 +472,8 @@ footer .credit-part { white-space:nowrap }
           <button class="primary" type="button" data-menu="practice">Choose your grade <span aria-hidden="true">↗</span></button>
         </div>
         <div class="practice-prints">
-          <a href="en_unit5_practice_lab.html?grade=7" aria-label="Grade 7 Practice"><img data-src="assets/v6_3/practice-7-reading.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients."></a>
-          <a href="en_unit5_practice_lab.html?grade=9" aria-label="Grade 9 Practice"><img data-src="assets/v6_3/practice-9-reading.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef."></a>
+          <a href="en_unit5_practice_lab.html?grade=7" aria-label="Grade 7 Practice"><strong>Grade 7 Practice <span aria-hidden="true">↗</span></strong><img data-src="assets/v6_3/practice-7-reading.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients."></a>
+          <a href="en_unit5_practice_lab.html?grade=9" aria-label="Grade 9 Practice"><strong>Grade 9 Practice <span aria-hidden="true">↗</span></strong><img data-src="assets/v6_3/practice-9-reading.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef."></a>
         </div>
       </div>
     </section>
@@ -687,14 +785,92 @@ footer .credit-part { white-space:nowrap }
         e.preventDefault();placeYard(to[e.key]);yardHold=performance.now()+1800;yardTime=null;
       });
       const titles = new IntersectionObserver(entries=>{
-        for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("heading-arrived");titles.unobserve(entry.target);}
-      },{threshold:.35});
+        for(const entry of entries){
+          const title=entry.target;
+          if(entry.isIntersecting && entry.intersectionRatio>=.35){
+            title.dataset.direction=entry.boundingClientRect.top<innerHeight/2 && scrollY>0?"back":"forward";
+            title.classList.add("heading-arrived");
+          } else if(!entry.isIntersecting)title.classList.remove("heading-arrived");
+        }
+      },{threshold:[0,.35]});
       document.querySelectorAll("main h1,main h2").forEach(title=>titles.observe(title));
+
+      // Fit unbreakable display lines to the actual local font (not all phones have a condensed face).
+      const titleBox=document.querySelector(".hero-copy h1"), pin=hero.querySelector(".hero-pin");
+      const canvas=hero.querySelector("canvas"), track=document.querySelector(".rim-track");
+      // Composite the opening arc under the projected buttons, in the model's local plane.
+      const departure=track.cloneNode(true);
+      canvas.after(departure);
+      const ruler=document.createElement("canvas").getContext("2d");
+      let match=null, paintedY=-1;
+      function measureScenes(){
+        const styles=getComputedStyle(titleBox);
+        ruler.font=styles.fontWeight+" 100px "+styles.fontFamily;
+        const line=titleBox.querySelector(".keep-words").textContent;
+        const width=ruler.measureText(line).width-(line.length-1)*4.7;
+        const portrait=matchMedia("(max-width:760px) and (orientation:portrait)").matches;
+        const cap=innerHeight*(portrait ? .08 : .108);
+        titleBox.style.fontSize=Math.min(cap,titleBox.clientWidth*100/width).toFixed(2)+"px";
+        const gradeNine=document.getElementById("title-9");
+        const gradeWidth=ruler.measureText(gradeNine.textContent).width-(gradeNine.textContent.length-1)*5.5;
+        gradeNine.style.fontSize=Math.min(109,gradeNine.clientWidth*98/gradeWidth).toFixed(2)+"px";
+        const release=hero.offsetHeight-pin.offsetHeight;
+        const focus=(video,u,v,rx,ry)=>{
+          const box=video.getBoundingClientRect();
+          return {x:box.left+u*box.width,y:scrollY+box.top+v*box.height,rx:box.width*rx,ry:box.height*ry};
+        };
+        // Ellipses are measured on the two uncropped masters, independent of column order.
+        const pho=focus(previews[0].video,.5,.42,.447,.375);
+        const pot=focus(previews[1].video,.566,.249,.108,.022);
+        match={pho,pot,
+          start:release-innerHeight*.14,arrive:pho.y-innerHeight*.55,
+          leave:pho.y-innerHeight*.40,end:pot.y-innerHeight*.44};
+        paintedY=-1;
+      }
+      measureScenes();
+      const layout=new ResizeObserver(measureScenes);
+      for(const node of [pin,canvas,hero,...previews.map(item=>item.video)])layout.observe(node);
+      document.fonts.ready.then(measureScenes);
+      ScrollTrigger.addEventListener("refresh",measureScenes);
+      function drawRim(y){
+        if(!match || paintedY===y)return;
+        paintedY=y;
+        const {start,arrive,leave,end,pho,pot}=match;
+        let from,to,u,layer=track;
+        if(y>start && y<arrive){
+          const bowl=stage.bowl();
+          if(!bowl){track.style.opacity=departure.style.opacity=0;return;}
+          const shot=(y-start)/(arrive-start);
+          if(shot<.34){
+            u=shot/.34;
+            layer=departure;
+            from=bowl;
+            to={...from,rx:pho.rx,ry:pho.ry};
+          } else {
+            u=(shot-.34)/.66;
+            from={...pho,rx:Math.max(bowl.rx,pho.rx*.35),ry:pho.ry*.35};
+            to=pho;
+          }
+        } else if(y>leave && y<end){
+          from=pho;to=pot;u=(y-leave)/(end-leave);
+        } else {
+          if(track.style.opacity!=="0" || departure.style.opacity!=="0")track.style.opacity=departure.style.opacity=0;
+          return;
+        }
+        const t=u*u*(3-2*u), mix=key=>from[key]+(to[key]-from[key])*t;
+        const cy=mix("y")-(layer===track?y:0),cx=mix("x"),rx=mix("rx"),ry=mix("ry");
+        (layer===track?departure:track).style.opacity=0;
+        Array.from(layer.children).forEach((ring,i)=>{
+          ring.setAttribute("cx",cx);ring.setAttribute("cy",cy);
+          ring.setAttribute("rx",rx+4*i);ring.setAttribute("ry",ry+3*i);
+        });
+        layer.style.opacity=Math.min(.91,Math.sin(Math.PI*u)*1.8);
+      }
 
       function tick(time) {
         if (document.hidden) return;
         lenis?.raf(time * 1000);
-        stage.advance(time);travelYard(time);
+        stage.advance(time);travelYard(time);drawRim(scrollY);
         if (!railVisible || railHeld || railHover || railFocused || dialogOpen() || !railSpan || performance.now() < railWait) {
           lastRailTime = null; return;
         }
@@ -715,7 +891,7 @@ footer .credit-part { white-space:nowrap }
       rail.addEventListener("pointerdown", () => { railHeld = true; }, {passive:true});
       function releaseRail() {
         if (!railHeld) return;
-        railHeld = false; railWait = performance.now() + 1100; railPosition = rail.scrollLeft;
+        railHeld = false; railWait = performance.now() + 1600; railPosition = rail.scrollLeft;
       }
       window.addEventListener("pointerup", releaseRail, {passive:true});
       window.addEventListener("pointercancel", releaseRail, {passive:true});
@@ -914,6 +1090,11 @@ footer .credit-part { white-space:nowrap }
         if (event.persisted) { if (menu.open) menu.close(); if (stationCard.open) stationCard.close(); if (qrDialog.open) qrDialog.close(); ScrollTrigger.refresh(); }
       });
       mode();
+      stage.resize();
+      Promise.all([document.fonts.ready,yardPhoto.decode().catch(()=>{})]).then(()=>{
+        measureScenes();
+        requestAnimationFrame(()=>performance.mark("studio-ready"));
+      });
 
     });
   </script>

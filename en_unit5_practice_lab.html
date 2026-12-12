@@ -215,6 +215,14 @@
       background: currentColor;
       transition: height 0.2s ease;
     }
+    #btn-speak.is-playing, .speaking-tools #btn-take.is-playing {
+      background:#0B3954; color:#fff; --support-text:#fff; border-color:#0B3954;
+    }
+    .speaking-tools #btn-record[data-retry="true"][aria-pressed="false"] {
+      color:#613313; --support-text:#613313; background:#ffefc9; border-color:#864a2c;
+    }
+    #q-opts .is-picked { outline:2px solid currentColor; outline-offset:2px; padding-inline-start:18px }
+    #btn-restart { color:#fff; --support-text:#fff; background:#843917; border-color:#843917 }
     #btn-speak.is-playing .wave-bars i { animation: wavePulse 0.7s ease-in-out infinite; }
     #btn-speak.is-playing .wave-bars i:nth-child(2) { animation-delay: 0.12s; }
     #btn-speak.is-playing .wave-bars i:nth-child(3) { animation-delay: 0.24s; }
@@ -697,8 +705,10 @@
       function paintRecorder(){
         const recording=Boolean(capture?.recorder);
         recordButton.setAttribute('aria-pressed',String(recording));
-        EnglishUI.text(recordButton,recording?'Stop recording':capture?'Cancel':'Record my voice',
-          recording?'Dừng ghi âm':capture?'Huỷ':'Ghi âm');
+        const retry=Boolean(state.takes[state.idx]);
+        recordButton.dataset.retry=String(retry);
+        EnglishUI.text(recordButton,recording?'Stop recording':capture?'Cancel':retry?'Record again':'Record my voice',
+          recording?'Dừng ghi âm':capture?'Huỷ':retry?'Ghi lại':'Ghi âm');
         takeButton.hidden=Boolean(capture)||!state.takes[state.idx];
       }
       function stopCapture(){
@@ -774,10 +784,11 @@
         recordStatus.replaceChildren();
         const src=URL.createObjectURL(take);
         const playing=LessonVoice.play(takeOwner,'',src,{
-          stopped:()=>URL.revokeObjectURL(src),
+          stopped:()=>{takeButton.classList.remove('is-playing');URL.revokeObjectURL(src);},
           error:()=>EnglishUI.text(recordStatus,'This browser could not play the recording. Try another audio format.',
             'Trình duyệt không phát được bản thu. Hãy thử định dạng âm thanh khác.')
         });
+        takeButton.classList.toggle('is-playing',Boolean(playing));
         if(!playing)URL.revokeObjectURL(src);
       });
 

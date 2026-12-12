@@ -1,5 +1,5 @@
 /* Shared print colours and turn spacing for the two bilingual tours and Practice. */
-:root { --teaching-red:#a61d25; --reading-paper:#fff8ef }
+:root { --teaching-red:#B91C1C; --reading-paper:#fff8ef }
 body :is(h1,h2,h3,h4,.station-title,.panelTitle,.cardTitle,.reading-turn,.learning-question,.g9-quiz-prompt,.station-subtitles,.film52-line),
 body :is(h1,h2,h3,h4,.question-prompt,#q-prompt,.learning-grammar,.clue,.roleBlock,.tour-model) :is(.en-line,.vi-line) { text-wrap:balance }
 body .reading-tail { white-space:nowrap }
@@ -12,7 +12,9 @@ body .learning-question,body .learning-grammar,body .learning-grammar :is(.en-li
 }
 #activity .review-quiz .tour-model > .learning-question,
 #activity .g9-exp-lab .g9-quiz-prompt,
-#activity .response .learning-grammar .bi > :is(.en-line,.vi-line),
+html[data-craft] #activity .clue.learning-grammar,
+html[data-craft] #activity .learning-grammar,
+html[data-craft] #activity :is(.learning-question,.learning-grammar,.language-key,.question-prompt) :is(.en-line,.vi-line),
 #activity .station-subtitles.learning-question,
 #activity .station-subtitles.learning-question mark,
 #film52-player :is(.film52-caption,.film52-pair) .film52-line.learning-question[lang],
@@ -44,8 +46,9 @@ html[data-craft] #activity .cast-art .station-media-slot { min-height:min-conten
 html[data-craft] #activity .eyebrow,body.practice .practice-intro .overline { color:#183e53; opacity:1 }
 body.practice .teacher-credit { color:#142e49; background:#eaf0fa }
 body.practice .overline b {opacity:1}
-body.practice .speaking-tools #btn-record .vi-line {color:#fff}
-body.practice #btn-take .vi-line {color:#1c3955}
+/* Both languages follow the control when recording, retrying or playing a take. */
+body.practice .speaking-tools :is(#btn-record,#btn-take) .vi-line,
+body.practice #btn-restart .vi-line {color:inherit; opacity:1}
 body.practice .practice-intro {container-type:inline-size}
 body.practice #page-title {font-size:min(11.3cqi,68px); line-height:1.12}
 body.practice #page-title .en-line {font-size:inherit}

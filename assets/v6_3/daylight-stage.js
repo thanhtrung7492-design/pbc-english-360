@@ -12,9 +12,10 @@
     });
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.12,75);
     const model=window.createDaylightModel(T), pivot=model.group;
-    scene.add(pivot,new T.HemisphereLight(0xfff2dd,0x94acb0,.70));
-    const sun=new T.DirectionalLight(0xffead0,1.42); sun.position.set(-3.4,8,5); scene.add(sun);
-    const fill=new T.DirectionalLight(0xe0f2ff,.30);fill.position.set(4,3,-3);scene.add(fill);
+    scene.add(pivot,new T.HemisphereLight(0xfff5e3,0x93bcc7,.68));
+    const sun=new T.DirectionalLight(0xffe8be,1.64); sun.position.set(-5.6,7,4.1); scene.add(sun);
+    const fill=new T.DirectionalLight(0xd7f2ff,.43);fill.position.set(4,3,5);scene.add(fill);
+    const rim=new T.DirectionalLight(0xffdf9c,.81);rim.position.set(2,3,-5.2);scene.add(rim);
     sun.shadow.mapSize.set(512,512);
     Object.assign(sun.shadow.camera,{left:-5.4,right:5.4,top:4,bottom:-4,near:.1,far:22});
     sun.shadow.normalBias=.035; sun.shadow.bias=-.0003;
@@ -49,7 +50,7 @@
         if(!gl) {useStill();return;}
         renderer=new T.WebGLRenderer({...attrs,canvas,context:gl});
         renderer.outputEncoding=T.sRGBEncoding;
-        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
+        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
         renderer.setClearColor(0x000000,0);renderer.shadowMap.type=T.PCFShadowMap;
         stage.dataset.surface="webgl";
       } catch { renderer=null;useStill(); }
@@ -64,25 +65,67 @@
       }
       dustGeometry.setDrawRange(0,n);dustGeometry.attributes.position.needsUpdate=true;
     }
+    // Bin the silhouette once. For each XY cell, extrema in Z suffice for all four
+    // frustum planes. Bounding each cell by its half diagonal also covers tilted roofs.
+    const cells=new Map(), step=.18;
+    for(const part of pivot.children){
+      if(part.name==="contact")continue;
+      const v=part.geometry.attributes.position;
+      for(let i=0;i<v.count;i++){
+        const x=Math.round(v.getX(i)/step),y=Math.round(v.getY(i)/step),z=v.getZ(i),k=x*256+y;
+        const cell=cells.get(k);
+        if(!cell)cells.set(k,{x:x*step,y:y*step,lo:z,hi:z});
+        else {cell.lo=Math.min(cell.lo,z);cell.hi=Math.max(cell.hi,z);}
+      }
+    }
+    const hull=[];
+    for(const c of cells.values())hull.push(c.x,c.y,c.lo,c.x,c.y,c.hi);
+    const smooth=n=>n*n*(3-2*n);
+    let opening=locked?0:1,manual=locked;
     function pose(aspect,t,scroll,userYaw,userPitch) {
-      pivot.rotation.set(userPitch,userYaw-.10+.044*t+.035*Math.sin(t*.24),0,"YXZ");
-      // A higher sight line clears the school roof when the bowl turns to the far bank.
-      // Allow for the long axis of the plinth turning towards the viewer.
-      const a=.22-.32*scroll, elevation=1.03+.055*scroll;
-      const half=Math.max(3.18+1.6*Math.sin(pivot.rotation.y-a)**2,5.18/aspect);
-      const distance=half/Math.tan(Math.PI/10)*(1.03-.09*scroll);
-      look.set(.07*scroll,.48+.11*scroll,.02-.11*scroll);
-      camera.aspect=aspect;camera.position.set(look.x+Math.sin(a)*Math.cos(elevation)*distance,
-        look.y+Math.sin(elevation)*distance,look.z+Math.cos(a)*Math.cos(elevation)*distance);
+      if(!manual && !locked)opening=1-smooth(limit(t/2.48,0,1));
+      // On early input retain the exact current pose; don't jump to the end of the shot.
+      const orbit=manual ? 0 : -.58*opening;
+      pivot.rotation.set(0,userYaw+orbit-.095+.041*t+.028*Math.sin(t*.24),0,"YXZ");
+      const a=.19-.50*scroll,local=a-pivot.rotation.y;
+      const side=Math.acos(Math.cos(local));
+      const rear=smooth(limit((side-.85)/.90,0,1));
+      const elevation=Math.max(.56+userPitch+.09*scroll+opening*.14,.49+.55*rear);
+      const c=Math.cos(local),s=Math.sin(local),ce=Math.cos(elevation),se=Math.sin(elevation);
+      const target=.54+.07*scroll, tan=Math.tan(camera.fov*Math.PI/360);
+      const fx=1/(tan*aspect*.955),fy=1/(tan*.865);
+      const padX=step*Math.SQRT1_2*Math.hypot(fx,1),padY=step*Math.SQRT1_2*Math.hypot(fy,1);
+      let distance=0;
+      for(let i=0;i<hull.length;i+=3){
+        const x=hull[i],y=hull[i+1]-target,z=hull[i+2];
+        const depth=s*x+c*z;
+        distance=Math.max(distance,se*y+ce*depth+
+          Math.max(Math.abs(c*x-s*z)*fx+padX,Math.abs(ce*y-se*depth)*fy+padY));
+      }
+      distance*=1+.12*opening;
+      look.set(0,target,0);
+      camera.aspect=aspect;camera.position.set(Math.sin(a)*ce*distance,
+        target+se*distance,Math.cos(a)*ce*distance);
       camera.lookAt(look);camera.updateProjectionMatrix();camera.updateMatrixWorld();
       pivot.updateMatrixWorld(true);
+    }
+    function takeControl(){
+      if(!manual){yaw-=opening*.58;manual=true;}
+    }
+    // Use the same projection for the departing bowl and its HTML leader.
+    function bowl(){
+      if(!renderer||lost)return null;
+      point.copy(model.bowlRim).applyMatrix4(pivot.matrixWorld);
+      const radius=.86*height/(2*Math.tan(Math.PI/10)*point.distanceTo(camera.position));
+      point.project(camera);
+      return {x:(point.x+1)*width/2,y:(1-point.y)*height/2,rx:radius,ry:radius*camera.matrixWorld.elements[9]};
     }
     // The offline fallback is a fixed 960 × 540 photograph of the original layout.
     const posterPoints={classrooms:[324,92], food:[230,246], pottery:[663,295], practice:[780,252]};
     const slots=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
     function placeLabel(pin,index) {
       const {x,y,width:bw,height:bh}=pin;
-      const edge=4, gap=width<500?18:28;
+      const edge=4, gap=width<500?27:Math.min(86,width*.10);
       let best=Infinity;
       // Prefer a short outward leader. Keep its current side until another fits materially better.
       const previous=pin.slot;
@@ -93,6 +136,8 @@
         const cx=left+bw/2,cy=top+bh/2;
         const outward=(cx-x)*(x/width-.5)+(cy-y)*(y/height-.5);
         let cost=Math.hypot(cx-x,cy-y)-1.5*outward-(i===previous?10:0);
+        // Keep food and clay labels clear of the rim and the wheel in the opening view.
+        if((pin.key==="food"||pin.key==="pottery") && y>height*.45 && sy!==1)cost+=55;
         for(let j=0;j<pins.length;j++){
           const p=pins[j];
           if(j<index && left<p.left+p.width+3 && left+bw+3>p.left &&
@@ -122,7 +167,7 @@
       pins.forEach(placeLabel);
     }
     function render() {
-      if(width<2||height<2) return;
+      if(width<2||height<2||!visible||document.hidden) return;
       if(renderer&&!lost){
         pose(width/height,clock,progress,yaw,pitch);updatePoints();
         renderer.render(scene,camera);
@@ -148,7 +193,9 @@
     function advance(time) {
       if(!visible||document.hidden||locked||covered||lost||!renderer){lastTime=null;return;}
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
-      if(pointer===null&&!hoverKey&&!holdingPin&&!keyboardPin && dt>0){clock+=Math.min(dt,.085);dirty=true;}
+      if(pointer===null&&!hoverKey&&!holdingPin&&!keyboardPin && dt>0){clock+=Math.min(dt,.16);
+        if(manual)opening*=Math.exp(-dt*4);
+        dirty=true;}
       if(coarse.matches && cap>1.01 && dt>.033 && dt<.18)slow++;else slow=Math.max(0,slow-1);
       if(slow>20){cap=1;renderer.setPixelRatio(1);dustMaterial.uniforms.pointSize.value=2.8;slow=0;dirty=true;}
       if(dirty)render();
@@ -170,6 +217,7 @@
         if(axis==="rotate"){stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");}
       }
       if(axis==="rotate"){
+        if(!manual){takeControl();startYaw=yaw;}
         yaw=startYaw+dx*3.8/Math.max(160,width);pitch=limit(startPitch+dy*1.6/Math.max(160,height),-.10,.10);dirty=true;
       }
     });
@@ -177,12 +225,12 @@
       window.addEventListener(type,e=>{holdingPin=false;if(e.pointerId===pointer)release();},{passive:true});
     stage.addEventListener("keydown",e=>{
       if(locked||covered||lost||!renderer||e.target!==stage||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;
-      e.preventDefault();
+      e.preventDefault();takeControl();
       if(e.key==="ArrowLeft")yaw-=.17;
       if(e.key==="ArrowRight")yaw+=.17;
       if(e.key==="ArrowUp")pitch=limit(pitch-.09,-.10,.10);
       if(e.key==="ArrowDown")pitch=limit(pitch+.09,-.10,.10);
-      if(e.key==="Home"){yaw=0;pitch=0;}
+      if(e.key==="Home"){yaw=0;pitch=0;opening=0;clock=2.48;}
       dirty=true;
     });
     window.addEventListener("keydown",()=>{keyInput=true;},{capture:true});
@@ -206,15 +254,15 @@
     canvas.addEventListener("webglcontextrestored",()=>{lost=false;stage.dataset.surface="webgl";resize(true);});
     const viewport=new IntersectionObserver(entries=>{
       visible=entries[entries.length-1].isIntersecting;lastTime=null;
-      if(visible && dirty)render();
+      if(visible && dirty && !document.hidden)render();
     });
     viewport.observe(stage);
     const observer=new ResizeObserver(()=>resize());observer.observe(stage);
     createRenderer();resize();
     coarse.addEventListener("change",()=>resize(true));
-    document.addEventListener("visibilitychange",()=>{lastTime=null;});
+    document.addEventListener("visibilitychange",()=>{lastTime=null;if(!document.hidden&&dirty)render();});
     return {
-      advance,
+      advance,bowl,resize,
       travel(value){if(locked||progress===value)return;progress=value;dirty=true;},
       pause(value){locked=value;lastTime=null;release();if(visible&&dirty)render();},
       cover(value){covered=value;lastTime=null;if(value)hoverKey=false;release();}

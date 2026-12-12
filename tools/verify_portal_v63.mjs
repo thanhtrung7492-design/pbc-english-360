@@ -83,11 +83,11 @@ class Tab {
   }
   event(method, p) {
     if (method === "Network.requestWillBeSent") {
-      this.requests.set(p.requestId, { url: p.request.url, bytes: null });
+      this.requests.set(p.requestId, { url: p.request.url, bytes: null, offset:p.wallTime-p.timestamp });
       if (/^(https?|wss?):/i.test(p.request.url)) this.external.add(p.request.url);
     }
     if (method === "Network.loadingFinished") {
-      const req = this.requests.get(p.requestId); if (req) req.bytes = p.encodedDataLength;
+      const req = this.requests.get(p.requestId); if (req) {req.bytes=p.encodedDataLength;req.finishedMs=(req.offset+p.timestamp)*1000;}
     }
     if (method === "Network.loadingFailed" && !p.canceled && p.errorText !== "net::ERR_ABORTED")
       this.failed.push([this.requests.get(p.requestId)?.url, p.errorText]);
@@ -160,11 +160,11 @@ async function newTab(cdp,sharedContext) {
   return t;
 }
 
-function localPayload(requests) {
+function localPayload(requests, deadline=Infinity) {
   const files = [];
   let total = 0;
   for (const req of requests.values()) {
-    if (!req.url.startsWith("file:")) continue;
+    if (!req.url.startsWith("file:") || req.finishedMs>deadline) continue;
     const filename = fileURLToPath(req.url);
     assert(filename.startsWith(root + path.sep), "Unexpected local resource");
     const bytes = fs.statSync(filename).size;
@@ -191,7 +191,7 @@ const identityFits = "(" + (function () {
 }).toString() + ")()";
 const noOverflow = "document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth";
 const report = {protocol:"file://", bytesPerMB:1000000, viewports:[], links:[], reducedLinks:[], failures:[]};
-const sizes = [[360,800],[390,844],[430,932],[412,915],[1366,768]];
+const sizes = [[360,800],[390,844],[430,932],[844,390],[1440,900],[412,915],[1366,768]];
 function observeScene() {
   const sample=window.__daylightAudit={frames:0};
   let factory;
@@ -230,8 +230,7 @@ const stationLinks={
   classrooms:["#teaching"],
   practice:["en_unit5_practice_lab.html?grade=7","en_unit5_practice_lab.html?grade=9"]
 };
-async function checkPins(t) {
-  const errors=await t.js("("+ (function(){
+function readPins() {
     const q=window.__daylightAudit,r=document.querySelector("#daylight-canvas").getBoundingClientRect(),boxes=[];
     const ray=new THREE.Raycaster();
     const ds=[...document.querySelectorAll(".station-pin")].map(pin=>{
@@ -242,19 +241,66 @@ async function checkPins(t) {
       const x=dot.left+dot.width/2,y=dot.top+dot.height/2;
       ray.setFromCamera({x:2*(x-r.left)/r.width-1,y:1-2*(y-r.top)/r.height},q.camera);
       const hit=ray.intersectObjects(q.model.group.children,false)[0]?.object.userData.station;
-      return {key,hit,error:Math.hypot(x-wantX,y-wantY),w:Math.min(b.width,dot.width),h:Math.min(b.height,dot.height)};
+      const buttonHit=pin.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+      const dotHit=Boolean(document.elementFromPoint(x,y)?.closest(".anchor-dot"));
+      return {key,hit,error:Math.hypot(x-wantX,y-wantY),w:Math.min(b.width,dot.width),h:Math.min(b.height,dot.height),buttonHit,dotHit};
     });
     const overlaps=boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top));
     return {ds,overlaps};
-  }).toString()+")()");
-  assert(!errors.overlaps && errors.ds.length===4 && errors.ds.every(b=>b.hit===b.key&&b.error<1&&b.w>=44&&b.h>=44),JSON.stringify(errors));
+}
+function assertPins({ds,overlaps}){
+  assert(!overlaps && ds.length===4 && ds.every(b=>b.hit===b.key && b.error<.5 &&
+    b.w>=46 && b.h>=46 && b.buttonHit && b.dotHit),JSON.stringify({ds,overlaps}));
+}
+// Project every solid vertex, not just its anchor. Skip the soft shadow and light particles.
+async function sweep(read) {
+  const stage=document.querySelector(".flight-stage"),q=window.__daylightAudit;
+  stage.focus({preventScroll:true});
+  const key=key=>stage.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));
+  const frames=[],v=new THREE.Vector3(),matrix=new THREE.Matrix4();
+  for(let i=0;i<45;i++){
+    const before=q.frames;
+    key(i ? "ArrowRight" : "Home");
+    if([13,15,28,29].includes(i))key("ArrowUp");
+    if([32,33,34].includes(i))key("ArrowDown");
+    for(let n=0;n<12 && before===q.frames;n++)await new Promise(requestAnimationFrame);
+    if(q.frames===before)throw Error("No render after keyboard rotation "+i+" "+JSON.stringify([document.hidden,document.activeElement.className,document.documentElement.dataset.motion,scrollY]));
+    matrix.multiplyMatrices(q.camera.projectionMatrix,q.camera.matrixWorldInverse).multiply(q.model.group.matrixWorld);
+    let bound=0;
+    for(const mesh of q.model.group.children){
+      if(mesh.name==="contact")continue;
+      const positions=mesh.geometry.attributes.position;
+      for(let j=0;j<positions.count;j++){
+        v.fromBufferAttribute(positions,j).applyMatrix4(matrix);
+        bound=Math.max(bound,Math.abs(v.x),Math.abs(v.y),Math.abs(v.z));
+      }
+    }
+    frames.push({...read(),yaw:q.model.group.rotation.y,bound});
+  }
+  stage.blur();
+  return frames;
+}
+async function checkSweep(t) {
+  const frames=await t.js("("+sweep.toString()+")("+readPins.toString()+")");
+  assert(frames.at(-1).yaw-frames[0].yaw>=2*Math.PI,"A full manual turn");
+  for(const frame of frames){assertPins(frame);assert(frame.bound<1,"Solid clipped at yaw "+frame.yaw);}
+  const rays=frames.flatMap(f=>f.ds);
+  assert.equal(rays.length,180);
+  return {poses:frames.length,rays:rays.length,maxProjectionError:Math.max(...rays.map(r=>r.error)),
+    minHit:Math.min(...rays.map(r=>Math.min(r.w,r.h))),maxClipCoordinate:Math.max(...frames.map(f=>f.bound))};
+}
+async function checkPins(t) {
+  const errors=await t.js("("+readPins.toString()+")()");
+  assertPins(errors);
   for(const [key,links] of Object.entries(stationLinks)){
     const s=".station-pin[data-station="+key+"]";
     await t.interact(s);await until(()=>t.js("document.querySelector('#station-card').open"),"Open "+key);
     const actual=await t.js("Array.from(document.querySelectorAll('#station-card article:not([hidden]) a'),a=>a.getAttribute('href'))");
     assert.deepEqual(actual,links);
     assert.equal(await t.js("document.querySelector('#station-card article:not([hidden])').dataset.card"),key);
-    await t.interact("#station-card .close");await until(()=>t.js("!document.querySelector('#station-card').open"),"Close station");
+    await t.interact("#station-card .close");
+    // close() clears .open synchronously; the close event restores keyboard control later.
+    await until(()=>t.js("!document.querySelector('#station-card').open && !document.querySelector('.station-pin[aria-expanded=true]')"),"Close station and release the camera");
     assert(await t.js("document.activeElement.matches("+JSON.stringify(s)+")"));
   }
   await t.js("document.activeElement.blur()");
@@ -312,7 +358,7 @@ async function waitHome(t) {
   await delay(160);
 }
 async function checkViewport(cdp,w,h) {
-  const mobile=w!==1366, t=await newTab(cdp);
+  const mobile=w<1000, t=await newTab(cdp);
   const row={viewport:w+"×"+h};
   report.viewports.push(row);
   try {
@@ -322,7 +368,16 @@ async function checkViewport(cdp,w,h) {
     await until(()=>t.js("document.documentElement.classList.contains('lenis') && ScrollTrigger.getAll().length===2"),"Local scroll runtime");
     await delay(250);
     assert.deepEqual(await t.js("[innerWidth,innerHeight]"),[w,h]);
+    await until(()=>t.js("performance.getEntriesByName('studio-ready').length && performance.getEntriesByName('first-paint').length"),"Paint and interactive milestones");
+    const times=await t.js("({origin:performance.timeOrigin,paint:performance.getEntriesByName('first-paint')[0].startTime,ready:performance.getEntriesByName('studio-ready')[0].startTime})");
+    // Completed local files only; no guessed network compression or double-counted inline CSS.
+    const usable=Math.max(times.paint,times.ready);
+    await delay(Math.max(0,3000-await t.js("performance.now()")));
+    row.milestones={paintMs:times.paint,usableMs:usable,coldMs:await t.js("performance.now()"),
+      paintBytes:localPayload(t.requests,times.origin+times.paint).bytes,
+      usableBytes:localPayload(t.requests,times.origin+usable).bytes};
     row.firstScreen=localPayload(t.requests);
+    assert(row.milestones.paintBytes>0 && row.milestones.paintBytes<=row.milestones.usableBytes && row.milestones.usableBytes<=row.firstScreen.bytes);
     assert(row.firstScreen.bytes>=1500000 && row.firstScreen.bytes<=3000000);
     assert(row.firstScreen.files.some(f=>f.file.endsWith("three.min.js")) && row.firstScreen.files.every(f=>!f.file.endsWith("daylight-still.webp")));
     assert(row.firstScreen.files.every(f=>!/(practice-[79]|class-9-|panorama-9-|pho-still|pottery-still|object-|\.mp4$)/.test(f.file)),"Later chapters loaded at the start");
@@ -345,7 +400,15 @@ async function checkViewport(cdp,w,h) {
     assert.deepEqual(row.badges.map(b=>b.size),[392,447]);assert(row.badges.every(b=>b.width>=44&&b.height>=44&&b.glint==="4s"));
     assert(row.badges[0].left<32 && (await t.js('document.documentElement.clientWidth'))-row.badges[1].right<32 && await t.js("!document.querySelector('#motion') && document.querySelector('.brand').getBoundingClientRect().right<=document.querySelector('.ward').getBoundingClientRect().left"));
     assert(await t.js(identityFits),"The school identity must fit the running header");
-    assert(await t.js("document.querySelector('.riverfront figcaption').getBoundingClientRect().bottom<=document.querySelector('.flight-stage').getBoundingClientRect().top+.5"),"The riverfront caption has its own row above the interactive labels");
+    const guide=await t.js("("+ (function(){
+      const frame=document.querySelector(".flight-stage"), caption=frame.nextElementSibling;
+      const labels=[...caption.querySelectorAll(".drag-hint")];
+      return {gap:caption.getBoundingClientRect().top-frame.getBoundingClientRect().bottom,
+        associated:frame.getAttribute("aria-describedby")===caption.id && caption.matches("figcaption"),
+        bilingual:labels.length===2 && labels[1].lang==="vi" && labels.every(s=>s.innerText.trim() && s.offsetHeight>0)};
+    }).toString()+")()");
+    assert(guide.associated && guide.bilingual && guide.gap>=-.5 && guide.gap<=12,"Bilingual instructions directly beneath the interactive model");
+    assert(await t.js("[...document.querySelectorAll('.station-pin span')].every(e=>getComputedStyle(e,'::before').content==='none')"));
     const yardPos=()=>t.js("document.querySelector('.campus-window img').style.transform");
     const initialYard=await yardPos();await delay(400);assert.notEqual(await yardPos(),initialYard,"Courtyard pans on entry");
     const yardLeft=()=>t.js("document.querySelector('.campus-window img').getBoundingClientRect().left");
@@ -361,6 +424,7 @@ async function checkViewport(cdp,w,h) {
     assert(Math.abs((await state()).yaw-beforeYaw)>.18,"Direct drag must change the 3D orientation");
     assert(Math.abs(await t.js("scrollY")-y)<4);
     row.pins=await checkPins(t);
+    row.rotation=await checkSweep(t);
     row.drag=true;
     if (mobile) {
       const hold=await t.js("scrollY");
@@ -371,7 +435,7 @@ async function checkViewport(cdp,w,h) {
       await until(()=>t.js("scrollY>50"),"Lenis wheel scroll");
     }
     await waitHome(t);
-    if(w===390 || w===1366) await viewportShot(t,"hero-start-"+w);
+    if(w===390 || w===1440 || w===1366) await viewportShot(t,"hero-start-"+w);
     await t.call("Performance.enable");
     const metrics=async()=>Object.fromEntries((await t.call("Performance.getMetrics")).metrics.map(m=>[m.name,m.value]));
     const initial=await metrics();
@@ -381,7 +445,7 @@ async function checkViewport(cdp,w,h) {
     const sticky=await t.js("(()=>{const r=document.querySelector('.hero-pin').getBoundingClientRect();return [r.top,r.height]})()");
     assert(Math.abs(sticky[0])<1 && Math.abs(sticky[1]-h)<1,"Viewport-height sticky stage");
     assert(row.flight.cameraMoved && row.flight.frames>=80, "Frame sample must exercise the camera");
-    if(w===390 || w===1366) await viewportShot(t,"hero-travel-"+w);
+    if(w===390 || w===1440 || w===1366) await viewportShot(t,"hero-travel-"+w);
     await waitHome(t);
     await t.media(true);
     await until(()=>t.js(stable),"System reduced motion");
@@ -466,6 +530,7 @@ async function checkViewport(cdp,w,h) {
     await t.scroll(".rail"); const pausedRail=await railX(); await delay(320); assert.equal(await railX(),pausedRail);
     await t.go(portal+"?reduced-test=1"); await until(()=>t.js(stable),"Reduced first paint");
     assert(await t.js(identityFits),"The school identity must fit in reduced motion");
+    await until(()=>t.js("performance.getEntriesByName('studio-ready').length"),"First interactive frame in reduced mode");
     const firstReduced=await t.js(signature);await delay(230);assert.equal(await t.js(signature),firstReduced);
     row.reducedPins=await checkPins(t);
     for(const id of ["pho","pottery"]){
@@ -643,9 +708,10 @@ try {
   const version=await cdp.call("Browser.getVersion");
   report.browser=version.product;
   const framesOnly=process.argv.includes("--frames-only");
+  const raysOnly=process.argv.includes("--rays-only");
   const controlsOnly=process.argv.includes("--controls-only");
   const widthArg=process.argv.find(a=>a.startsWith("--width="));
-  report.scope=framesOnly ? "selected contrast frames" : controlsOnly ? "interaction checks only" :
+  report.scope=raysOnly ? "rotations only" : framesOnly ? "selected contrast frames" : controlsOnly ? "interaction checks only" :
     widthArg ? "selected viewport acceptance" : "cinematic acceptance";
   report.contrastMethod={
     positions:["max(0, start - 0.001)","start","25%","50%","95%"],
@@ -657,7 +723,21 @@ try {
   };
   const selected=widthArg ? sizes.filter(([w])=>w===Number(widthArg.slice(8))) : sizes;
   assert(selected.length,"Unknown viewport");
-  if(!framesOnly) {
+  if(raysOnly){
+    for(const [w,h] of selected){
+      const t=await newTab(cdp);
+      try{
+        await t.call("Page.addScriptToEvaluateOnNewDocument",{source:"("+observeScene.toString()+")()"});
+        await t.viewport(w,h,w<1000);await t.media(false);await t.go(portal);
+        await until(()=>t.js("performance.getEntriesByName('studio-ready').length"),"Scene ready");
+        const rotation=await checkSweep(t);
+        assert(await t.js(noOverflow) && !t.errors.length && !t.external.size && !t.failed.length);
+        report.viewports.push({viewport:w+"×"+h,rotation,consoleErrors:t.errors,externalRequests:[...t.external],failedLocalLoads:t.failed});
+        console.log(w,h,rotation);
+      }catch(e){report.failures.push({viewport:w+"×"+h,reason:e.message});}
+      finally{await t.close();}
+    }
+  }else if(!framesOnly) {
     for(const [w,h] of selected) {
       try { await checkViewport(cdp,w,h); }
       catch(e){report.failures.push({ viewport:w+"×"+h,reason:e.message });}
@@ -673,7 +753,7 @@ try {
         JSON.stringify(report.failures.filter(f=>f.check==="links" && f.reduced===reduced)));
     }
   }
-  report.contrast=controlsOnly ? [] : await auditFrames({cdp,newTab,portal,run,sizes:selected});
+  report.contrast=controlsOnly || raysOnly ? [] : await auditFrames({cdp,newTab,portal,run,sizes:selected});
   for(const row of report.contrast) if(row.status!=="PASS")
     report.failures.push({wcag:row.viewport,mode:row.mode,review:row.reviewAt,fail:row.failedAt});
 } catch(e) {

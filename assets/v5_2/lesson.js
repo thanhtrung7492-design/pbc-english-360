@@ -308,7 +308,7 @@
       if(closing){closing.kill();closing=null;gsap.set(drawer,{clearProps:'transform,opacity'});}
       release();release=()=>{};state.index=i;const s=data.stops[i];
       SchoolRoom.visit(data.grade,i);
-      $('activityHead').innerHTML='<span class="activityIcon tone'+i+'">'+icon(s.icon)+'</span><div><span class="eyebrow">Station 0'+(i+1)+'</span><h2 id="activityTitle" tabindex="-1">'+html(s.name,copy.names[i])+'</h2></div><span class="actType">'+html(copy.kinds[i],s.kind)+'</span>';
+      $('activityHead').innerHTML='<span class="activityIcon tone'+i+'">'+icon(s.icon)+'</span><div><span class="eyebrow">Station 0'+(i+1)+'</span><h2 id="activityTitle" tabindex="-1">'+html(s.name,copy.names[i],false,true)+'</h2></div><span class="actType">'+html(copy.kinds[i],s.kind)+'</span>';
       lesson.classList.remove('station-enter');void lesson.offsetWidth;lesson.classList.add('station-enter');
       if(i===wall)menu();else if(i===video)listening();else rolePlay();
       progress();Pano.select(i,focus);
