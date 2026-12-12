@@ -227,6 +227,204 @@ body .audio-controls #rate {width:auto;max-width:100%}
 body footer,body .lesson-footer {color:#213d48}
 body .kicker,body .intro .eyebrow {color:#753820}
 </style>
+<style data-studio="model-frame.css">
+/* A label occupies its own rail. The WebGL drawing surface cannot extend into it,
+   even while a piece is falling, a camera is zoomed or the pottery wheel spins. */
+body main #stage { --rail-x:0px; --rail-y:0px; container-type:inline-size;
+  background:radial-gradient(ellipse at 48% 27%,#fffdf6 8%,#f7eed9 57%,#e0ddcd 98%) }
+body main #stage:has(:is(#tag,#anchor,#pin):not([hidden])) { --rail-y:61px }
+@container (min-width: 520px) {
+  body main #stage :is(#tag,#anchor,#pin,#chilli) { font-size:14px }
+}
+body main #stage > :is(canvas#canvas,canvas#steam,canvas#model) {
+  position:absolute; inset:var(--rail-y) auto auto var(--rail-x);
+  display:block; width:calc(100% - var(--rail-x)); height:calc(100% - var(--rail-y)); mask-image:none }
+@media (orientation:landscape) and (max-height:520px) {
+  body main #stage:has(:is(#tag,#anchor,#pin):not([hidden])) { --rail-x:min(29%,150px); --rail-y:0px }
+}
+body main #stage :is(#tag,#chilli,#pin,#anchor):not([hidden]) {
+  z-index:3; width:max-content; max-width:calc(100% - 16px); padding:5px 10px;
+  color:#fff; background:#0b3954; box-shadow:0 2px 5px #0b39541c;
+  border:0; border-radius:9px; white-space:normal; text-align:center;
+  font:700 clamp(12px,1.1vw,15px)/1.2 system-ui,sans-serif; text-wrap:balance;
+  transform:none; transition:none; pointer-events:none; overflow:visible; box-sizing:border-box }
+body main #stage :is(#tag,#chilli,#pin,#anchor) span { color:inherit; border:none; padding:0;
+  display:block; font:inherit; background:none; white-space:normal }
+body main #stage :is(#tag,#chilli,#pin,#anchor) [lang=en] { color:#ffdf90 }
+body main #stage :is(#tag,#chilli,#pin,#anchor)::before {
+  height:1.5px; background:#863719; box-shadow:0 0 0 1px #fffc; pointer-events:none }
+body main #stage :is(#tag,#chilli,#pin,#anchor)::after { background:#ae411f; pointer-events:none }
+html[data-craft=pottery] body main #stage { background:radial-gradient(ellipse at 46% 25%,#ffe0ae,#e2b584 44%,#704331 100%) }
+body main #stage:has(#anchor:not([hidden])) #stage-hint { display:none }
+
+/* Let the selector use its full wording when space is tight. */
+body main #lesson:not(.model-reading):not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:7px; align-items:stretch; padding:9px; min-width:0; width:100%; box-sizing:border-box }
+body main #lesson .lessonTools { display:contents }
+body main #lesson #replayVoice { grid-column:1; grid-row:2 }
+body main #lesson #loadVoice { grid-column:2; grid-row:2; margin:0 }
+body main #lesson #voice-pace { grid-column:1/-1; grid-row:1; display:block; width:100%; min-width:0; margin:0 }
+body main #lesson #voice-pace label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
+  gap:5px; background:#fffcf6; width:100%; min-width:0; box-sizing:border-box; padding:3px 6px; text-align:center; color:#0b3954 }
+body main #lesson #voice-pace select { display:block; width:100%; box-sizing:border-box;
+  min-width:0; max-width:100%; min-height:44px; font:650 14px/1.25 system-ui; padding:4px; color:#0b3954; background:#fff }
+body main #lesson #voice-pace label span { min-width:0; font-size:13px; line-height:1.25; white-space:normal }
+body main #lesson #voiceStatus:empty { display:none }
+body main #lesson #voiceStatus { grid-column:1/-1; min-height:0; margin:0; white-space:normal }
+body main #lesson :is(#loadVoice,#replayVoice), body main .audio-controls :is(#voiceLoad,#replay,.v55-speed) {
+  display:flex; min-width:44px; width:100%; min-height:46px; height:auto; margin:0; padding:5px;
+  align-self:stretch; justify-content:center; align-items:center; flex-wrap:wrap;
+  white-space:normal; line-height:1.3; box-sizing:border-box }
+body main #lesson .lesson-actions :is(#loadVoice,#replayVoice) { grid-row:auto }
+body main .audio-controls :is(.v55-label,.v55-label [lang]),body main #lesson .v55-label [lang] {
+  min-width:0; max-width:100%; white-space:normal; line-height:1.25; text-align:center }
+body main .audio-controls #rate,body .mast-actions #speed { min-height:44px; min-width:44px; max-width:100%; padding:3px }
+@media(max-width:768px){
+  body main #lesson:not(.model-reading) :is(#loadVoice,#replayVoice) {flex-direction:row; gap:8px}
+}
+@media(max-width:350px){
+  body main #lesson #voice-pace label {grid-template-columns:minmax(0,1fr)}
+}
+
+/* On short tablets keep the sticky model in a different column from the steps. */
+@media (min-width:769px) and (max-width:860px) {
+  body .page:has(main > .show) {max-width:none;--pad:16px}
+  body .page main:has(> .show) {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(320px,1fr);gap:12px;align-items:start}
+  body .page main:has(> .show) aside {width:100%;max-width:100%;min-width:0;margin:0;padding:10px}
+  body .page main .show {min-width:0;min-height:0;height:auto}
+  body .page main .show .tools {max-width:100%;flex-wrap:wrap}
+}
+@media (min-width:769px) and (max-height:520px) {
+  body .page main .show, body #workshop .workspace>.display {
+    align-self:start;position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto}
+  body .page main .show .intro {padding:0 4px;display:flex;align-items:center;justify-content:center;gap:10px}
+  body .page main .show .intro .eyebrow,body .page main .show .intro .sprig {display:none}
+  body .page main .show .intro h1 {font-size:32px;white-space:nowrap}
+  body .page main .show .intro p {font-size:14px;margin:0;text-wrap:balance}
+  body .page main .show #stage,body #workshop .gallery #stage {height:42vh;height:42dvh;min-height:0}
+  body #workshop .gallery .stage-bar {min-height:44px;padding:2px 8px}
+  body #workshop .gallery .model-reading {padding:6px 9px;gap:4px}
+}
+</style>
+<script data-studio="daylight.js">
+/* Local lighting shared by the r14x portal and the r180 lesson viewers.
+   Values in this procedural latitude/longitude map are linear radiance. */
+window.DaylightStudio = (() => {
+  'use strict';
+  function lightMap(T, renderer, scene, strength=1) {
+    const width=256, height=128, pixels=new Float32Array(4*width*height);
+    const panels=[
+      // Surface normal, horizontal extent, height, radiance and colour.
+      [-.72,.60,.35,.48,.59,4.3,[1,.89,.71]],
+      [.43,.37,-.82,.16,.52,6.2,[.92,.98,1]],
+      [.87,.30,.39,.09,.44,3.2,[.77,.92,1]],
+      [-.17,.95,-.21,.32,.26,4.9,[1,.97,.84]]
+    ].map(([x,y,z,w,h,gain,rgb])=>{
+      const n=new T.Vector3(x,y,z).normalize(),u=new T.Vector3(-z,0,x).normalize();
+      return {n,u,v:new T.Vector3().crossVectors(n,u),w,h,gain,rgb};
+    });
+    const dir=new T.Vector3();
+    for(let row=0,i=0;row<height;row++) {
+      const lat=((row+.5)/height-.5)*Math.PI;
+      for(let col=0;col<width;col++,i+=4) {
+        const lng=((col+.5)/width-.5)*Math.PI*2;
+        dir.set(Math.cos(lng)*Math.cos(lat),Math.sin(lat),Math.sin(lng)*Math.cos(lat));
+        const sky=Math.max(0,dir.y), ground=Math.max(0,-dir.y);
+        pixels.set([.085+.19*sky+.16*ground,.1+.25*sky+.09*ground,.13+.30*sky+.04*ground,1],i);
+        for(const p of panels) {
+          const front=dir.dot(p.n);
+          if(front<=0)continue;
+          const a=Math.abs(dir.dot(p.u))/(front*p.w), b=Math.abs(dir.dot(p.v))/(front*p.h);
+          const energy=p.gain*Math.min(1,Math.max(0,(1.08-Math.max(a,b))*6));
+          for(let k=0;k<3;k++)pixels[i+k]+=p.rgb[k]*energy;
+        }
+      }
+    }
+    const map=new T.DataTexture(pixels,width,height,T.RGBAFormat,T.FloatType);
+    map.mapping=T.EquirectangularReflectionMapping;map.needsUpdate=true;
+    const generator=new T.PMREMGenerator(renderer);
+    const env=generator.fromEquirectangular(map);
+    scene.environment=env.texture;
+    if('environmentIntensity' in scene)scene.environmentIntensity=strength;
+    generator.dispose();map.dispose();
+    return env;
+  }
+
+  // Keep the falloff in model space, so reflections change with the camera.
+  function floor(T, scene, radius, y, tint, opacity) {
+    const mat=new T.MeshPhysicalMaterial({color:tint,metalness:.09,roughness:.39,
+      clearcoat:.28,clearcoatRoughness:.34,envMapIntensity:.59,
+      transparent:true,depthWrite:false,opacity});
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec2 floorUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nfloorUV=uv*2.-1.;');
+      shader.fragmentShader='varying vec2 floorUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\ndiffuseColor.a*=1.-smoothstep(.22,.99,dot(floorUV,floorUV));');
+    };
+    const mesh=new T.Mesh(new T.PlaneGeometry(2*radius,2*radius),mat);
+    mesh.name='Studio floor';mesh.position.y=y;mesh.rotation.x=-Math.PI/2;
+    mesh.receiveShadow=true;mesh.renderOrder=-5;scene.add(mesh);
+    const spot=new T.SpotLight(0xfff0cc, .54,0,.48,.96,0);
+    spot.position.set(-.14*radius,y+1.55*radius,.24*radius);
+    spot.target.position.y=y;scene.add(spot,spot.target);
+    return mesh;
+  }
+  return {lightMap,floor};
+})();
+</script>
+<script data-studio="model-frame.js">
+/* The canvas and the label rail share the #stage origin. A CSS rail remains
+   outside the projected image at every orbit, including pinch and Auto. */
+window.LabFrame = (() => {
+  'use strict';
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  function label(el,en,vi) {
+    const line=(lang,text)=>Object.assign(document.createElement('span'),{lang,textContent:text});
+    el.replaceChildren(line('en',en),' ',line('vi',vi));
+  }
+
+  // Find a surface point on the selected part once, then carry its local
+  // coordinates through the same world matrix as the animated ingredient.
+  function anchor(T,parts,seed) {
+    let best=Infinity,part=null;
+    const at=new T.Vector3(...seed),p=new T.Vector3(),local=new T.Vector3();
+    for(const root of parts)root.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      const a=o.geometry.attributes.position;
+      for(let i=0;i<a.count;i++){
+        p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);
+        const d=p.distanceToSquared(at);
+        if(d<best){best=d;part=o;local.fromBufferAttribute(a,i)}
+      }
+    });
+    return camera=> (part?p.copy(local).applyMatrix4(part.matrixWorld):p.copy(at)).project(camera);
+  }
+
+  function place(el,x,y,side=0) {
+    const stage=el.parentElement, canvas=stage.querySelector('canvas:not(#steam)');
+    const dx=canvas.offsetLeft,dy=canvas.offsetTop,w=stage.clientWidth,h=stage.clientHeight;
+    const sideRail=dx>0;
+    const cap=sideRail?dx-12:(side?w*.46:w-16);
+    const maxWidth=Math.floor(cap)+'px';
+    if(el.style.maxWidth!==maxWidth)el.style.maxWidth=maxWidth;
+    const width=el.offsetWidth,height=el.offsetHeight;
+    x=clamp(x,4,canvas.clientWidth-4)+dx;
+    y=clamp(y,4,canvas.clientHeight-4)+dy;
+    const mid=side===0?.5:side<0?.25:.75;
+    const left=Math.round(sideRail?(dx-width)*.5:clamp(w*mid-width/2,5,w-width-5));
+    const top=Math.round(sideRail?clamp(h*mid-height/2,3,h-height-3):(dy-height)*.5);
+    const sx=sideRail?width:clamp(x-left,8,width-8);
+    const sy=sideRail?clamp(y-top,6,height-6):height;
+    const vx=x-left-sx,vy=y-top-sy;
+    el.style.left=left+'px';el.style.top=top+'px';
+    for(const [key,n] of [['line-x',sx],['line-y',sy],['line-size',Math.hypot(vx,vy)],['tip-x',x-left],['tip-y',y-top]])
+      el.style.setProperty('--'+key,n+'px');
+    el.style.setProperty('--line-angle',Math.atan2(vy,vx)+'rad');
+    el.style.visibility='visible';
+  }
+  return {label,anchor,place};
+})();
+</script>
 </head><body>
 <header class="top"><div class="top-start"><a id="leave" href="../../../courtyard_360/unit5_grade7_food_and_drink_360/index.html" class="v55-control" title="Back · Quay lại"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="v55-label"><span lang="en">Back</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Quay lại</span></span></a><div class="brand"><span class="stamp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 13.2h19c-.6 4-4 6.6-9.5 6.6s-8.9-2.6-9.5-6.6ZM6.5 21h11M8 10.2c-2.3-3.3 2.7-3.3.5-6.3m4.2 6.3c-2.3-3.5 2.9-4 .7-7.4m3.4 7.4c-1.7-2.5 1.7-3.5.7-5.1"/></svg></span>Bếp Việt<span class="course">Tiếng Anh 7</span></div></div><div class="toptools"><button class="v55-control sound" id="sound" aria-pressed="true" title="Sound · Âm thanh"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/></svg><span class="v55-label"><span lang="en">Sound</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Âm thanh</span></span></button><button class="v55-control icon" id="fs" title="Fullscreen · Toàn màn hình"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span class="v55-label"><span lang="en">Fullscreen</span><span class="v55-dot" aria-hidden="true"> · </span><span lang="vi">Toàn màn hình</span></span></button></div></header>
 <main><section class="studio" aria-label="Góc quan sát món ăn"><div id="stage"><canvas id="canvas" tabindex="0" aria-label="Orange juice 3D. Kéo hoặc dùng phím mũi tên để xoay. Dùng cộng, trừ để thu phóng và Home để đặt lại."></canvas><img id="poster" alt="Orange juice hoàn chỉnh" hidden><div id="pin" hidden><span></span></div><div id="loading" class="load" role="status">Đang mở mô hình…</div></div>
@@ -462,7 +660,7 @@ function refresh(){
   for(const id of ['home','minus','plus','spin','save'])$(id).disabled=!ready||lost;
   $('steps').dataset.done=String(done);$('steps').dataset.active=String(active);document.body.dataset.mode=mode;
   $('pin').hidden=!(n && ready && !lost);
-  if(n)$('pin').firstElementChild.textContent=steps[n-1][0];
+  if(n)LabFrame.label($('pin'),steps[n-1][0],steps[n-1][1]);
 }
 function stopSfx(){if(sfxNode){try{sfxNode.stop()}catch{}sfxNode=null}}
 function stopVoice(){
@@ -534,18 +732,8 @@ function studioBackdrop(){
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
 }
 function environment(){
-  const w=192,h=96,out=new Uint16Array(w*h*4);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const a=(x+.5)/w*2*Math.PI-Math.PI,e=(y+.5)/h*Math.PI-Math.PI/2;const dx=Math.cos(e)*Math.cos(a),dy=Math.sin(e),dz=Math.cos(e)*Math.sin(a);
-    const soft=(v,lo,hi)=>smooth(clamp((v-lo)/(hi-lo)));
-    const left=soft(-dx,.20,.72)*soft(dy,-.30,.05)*(1-soft(Math.abs(dz-.27),.20,.48));
-    const strip=soft(dz,.44,.72)*(1-soft(Math.abs(dx-.54),.045,.15))*soft(dy,-.40,-.15);
-    const ceiling=soft(dy,.60,.93),edge=soft(-dz,.52,.95)*soft(dy,-.2,.32);
-    const base=.22+.26*soft(dy,-.35,.62),s=left*2.6+strip*3.5+ceiling*1.05+edge*1.4;
-    const i=(y*w+x)*4;for(let c=0;c<3;c++)out[i+c]=T.DataUtils.toHalfFloat((base+s)*[1,.985,.94][c]);out[i+3]=T.DataUtils.toHalfFloat(1);
-  }
-  const env=new T.DataTexture(out,w,h,T.RGBAFormat,T.HalfFloatType);env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true;
-  const pm=new T.PMREMGenerator(renderer);pmremTarget=pm.fromEquirectangular(env);world.environment=pmremTarget.texture;world.environmentIntensity=.60;pm.dispose();env.dispose();
+  pmremTarget=DaylightStudio.lightMap(T,renderer,world,.76);
+  DaylightStudio.floor(T,world,isPlate?23:15,-.12,0xe6cfac,.6);
 }
 function makeTexture(kind){
   if(textureCache.has(kind))return textureCache.get(kind);
@@ -562,6 +750,7 @@ const optics={
 function surface(kind,original){
   const o=optics[kind];let m;
   if(o){m=new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:o[0],metalness:0,ior:kind==='ice'?1.31:kind==='honey'?1.49:1.333,transparent:true,opacity:o[1],depthWrite:kind==='orangejuice',side:T.FrontSide,specularIntensity:1,envMapIntensity:kind==='ice'?1.15:1.04});
+    m.clearcoat=.68;m.clearcoatRoughness=.095;
     if(kind==='ice'){m.transmission=.74;m.thickness=.010;m.attenuationDistance=.38;m.attenuationColor.setHex(0xf3faf8);m.clearcoat=.44;m.clearcoatRoughness=.06;m.opacity=.60}
     m.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
       'float viewEdge = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.2);',
@@ -569,7 +758,8 @@ function surface(kind,original){
       (kind==='glass'||kind==='glass_edge'?'float strip = (1.0 - smoothstep(0.045, 0.17, abs(normal.x + 0.60))) * (1.0 - smoothstep(0.20, 0.75, abs(normal.y))); outgoingLight=mix(outgoingLight,vec3(2.0),strip*0.48);diffuseColor.a+=strip*.19;':''),
       (kind==='glass'||kind==='glass_edge'||kind==='ice'?'outgoingLight = mix(outgoingLight, vec3(0.19,0.26,0.23), viewEdge * 0.36);':''),
       '#include <opaque_fragment>'].join('\n'))};m.customProgramCacheKey=()=>kind;
-  }else{m=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,metalness:kind==='steel'?.82:0,roughness:original.roughness,side:T.DoubleSide,envMapIntensity:.68});
+  }else{m=new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,metalness:kind==='steel'?.88:0,
+    clearcoat:kind==='steel'?.18:kind==='pastry'?.03:kind==='rind'?.28:.36,clearcoatRoughness:.24,roughness:original.roughness,side:T.DoubleSide,envMapIntensity:.68});
     if(['pastry','rind','stone'].includes(kind)){m.map=makeTexture(kind);if(kind==='pastry'){m.bumpMap=m.map;m.bumpScale=.010}}}
   return m;
 }
@@ -609,6 +799,7 @@ function preparePlateContact(mesh){
 
 function compose(){
   if(!ready||lost)return;
+  if(!active)tip=null;
   if(isPlate)plateContact(mode==='full'?6:active||done);
   const n=active,p=clamp(progress),t=smooth(p),waterStep=orange?3:5;
   const hasFill=mode==='full'||done>=waterStep?1:n===waterStep?t:0;
@@ -653,29 +844,17 @@ function positionCamera(){
   camera.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,cy+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);
   camera.lookAt(0,cy,0);camera.updateMatrixWorld();
 }
-function placeCallout(el, x, y, width, height, below = false) {
- const pad = 5, gap = Math.min(38, height * .12);
- const ew = el.offsetWidth, eh = el.offsetHeight;
- const left = Math.max(pad, Math.min(width - ew - pad, x - ew / 2));
- const above = y - gap - eh, under = y + gap;
- const preferUnder = below ? under + eh + pad <= height : above < pad;
- const top = Math.max(pad, Math.min(height - eh - pad, preferUnder ? under : above));
- const sx = Math.max(6, Math.min(ew - 6, x - left)), sy = y > top + eh / 2 ? eh : 0;
- const dx = x - left - sx, dy = y - top - sy;
- el.style.left = left + 'px'; el.style.top = top + 'px';
- el.style.setProperty('--line-x',sx+'px'); el.style.setProperty('--line-y',sy+'px');
- el.style.setProperty('--line-size',Math.hypot(dx,dy)+'px');
- el.style.setProperty('--line-angle',Math.atan2(dy,dx)+'rad');
- el.style.setProperty('--tip-x',(x-left)+'px'); el.style.setProperty('--tip-y',(y-top)+'px');
- el.style.visibility = x >= 0 && x <= width && y >= 0 && y <= height ? 'visible' : 'hidden';
-}
+let markedStep=0,tip=null;
 function updatePin(){
  const pin=$('pin'),step=current();
  if(pin.hidden || !step)return;
- const pos=new T.Vector3(...anchors[step-1]).project(camera);
- placeCallout(pin,(pos.x+1)*stageW/2,(1-pos.y)*stageH/2,stageW,stageH);
+ if(!tip||step!==markedStep){
+   tip=LabFrame.anchor(T,groups[step],anchors[step-1]);markedStep=step;
+ }
+ const pos=tip(camera);
+ LabFrame.place(pin,(pos.x+1)*stageW/2,(1-pos.y)*stageH/2);
 }
-function resize(){if(!ready||lost)return;const box=stage.getBoundingClientRect();stageW=Math.max(1,Math.round(box.width));stageH=Math.max(1,Math.round(box.height));const dpr=Math.min(devicePixelRatio||1,pixelCap,Math.sqrt(1550000/(stageW*stageH)));
+function resize(){if(!ready||lost)return;const box=canvas.getBoundingClientRect();stageW=Math.max(1,Math.round(box.width));stageH=Math.max(1,Math.round(box.height));const dpr=Math.min(devicePixelRatio||1,pixelCap,Math.sqrt(1550000/(stageW*stageH)));
   renderer.setPixelRatio(dpr);renderer.setSize(stageW,stageH,false);camera.aspect=stageW/stageH;camera.updateProjectionMatrix();positionCamera();draw()}
 function renderFrame(){positionCamera();renderer.render(world,camera);frameCount++;updatePin()}
 function draw(){if(ready&&!lost&&!document.hidden&&!raf)raf=requestAnimationFrame(tick)}
@@ -796,17 +975,18 @@ async function launch(){
     if(!cache.has(finish))cache.set(finish,surface(finish,m.material));obsolete.add(m.material);m.material=cache.get(finish);
     if(m.material.map){const p=m.geometry.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[2*i]=p.getX(i)*31+p.getZ(i)*4;uv[2*i+1]=p.getY(i)*27+p.getZ(i)*19}m.geometry.setAttribute('uv',new T.BufferAttribute(uv,2))}
     if(m.userData.ingredient==='Blue_and_white_porcelain')preparePlateContact(m);
-    m.castShadow=isPlate; m.receiveShadow=isPlate; m.renderOrder=optics[finish]?.[3]||0;groups[step].push(m);meshes.push(m);triangles+=m.geometry.index.count/3;
+    m.castShadow=isPlate||!['glass','glass_edge','dew','water','liquid_edge'].includes(finish);
+    m.receiveShadow=true; m.renderOrder=optics[finish]?.[3]||0;groups[step].push(m);meshes.push(m);triangles+=m.geometry.index.count/3;
   });
   if(triangles!==D.tris||groups.slice(1).some(g=>g.length===0))throw Error('Incomplete geometry');
   for(const m of obsolete)m.dispose();
   world.add(new T.HemisphereLight(0xf9fbff,0xb2ab93,.81));
-  for(const [col,power,x,y,z] of [[0xfff6e8,1.82,-12,25,14],[0xebf3ff,.40,11,9,6],[0xffefd7,1.0,2,14,-13]]){const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);if(isPlate&&x===-12){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:66});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.00016;l.shadow.normalBias=.015;l.shadow.radius=2.7}world.add(l)}
-  renderer.shadowMap.enabled=isPlate;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;if(!isPlate){world.background=studioBackdrop();renderer.transmissionResolutionScale=.50}environment();createShadow();effects();ready=true;world.updateMatrixWorld(true);if(!D.thumbs?.length)bakePictures();compose();resize();renderFrame();
+  for(const [col,power,x,y,z] of [[0xfff6e8,1.82,-12,25,14],[0xebf3ff,.40,11,9,6],[0xffefd7,1.0,2,14,-13]]){const l=new T.DirectionalLight(col,power);l.position.set(x,y,z);if(x===-12){l.castShadow=true;const size=matchMedia("(pointer:coarse)").matches?512:1024;l.shadow.mapSize.set(size,size);Object.assign(l.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:66});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.00016;l.shadow.normalBias=.015;l.shadow.radius=2.7}world.add(l)}
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;if(!isPlate){world.background=studioBackdrop();renderer.transmissionResolutionScale=.50}environment();createShadow();effects();ready=true;world.updateMatrixWorld(true);if(!D.thumbs?.length)bakePictures();compose();resize();renderFrame();
   const gl=renderer.getContext();const debug=gl.getExtension('WEBGL_debug_renderer_info');const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
   window.__recipeStudio={captureDetail,state:()=>({key:D.key,mode,done,active,selected,ready,lost,enabled,rate,spin,tour:tour.running,yaw,pitch,zoom,frameCount,framesDrawn:renderer.info.render.frame,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,dpr:renderer.getPixelRatio(),gpu,visible:groups.map(g=>g.filter(o=>o.visible).length)}),
     capturePoster:()=>{const old=renderer.getPixelRatio(),w=stageW,h=stageH;renderer.setPixelRatio(1);renderer.setSize(640,576,false);const aspect=camera.aspect;camera.aspect=640/576;camera.updateProjectionMatrix();const oldW=stageW,oldH=stageH;stageW=640;stageH=576;renderFrame();const image=canvas.toDataURL('image/webp',.90);stageW=oldW;stageH=oldH;camera.aspect=aspect;camera.updateProjectionMatrix();renderer.setPixelRatio(old);renderer.setSize(w,h,false);renderFrame();return image}};
-  new ResizeObserver(resize).observe(stage);$('loading').hidden=true;refresh();draw();
+  new ResizeObserver(resize).observe(canvas);$('loading').hidden=true;refresh();draw();
 }
 launch().catch(error=>{console.error('3D scene:',error);fallback()});
 

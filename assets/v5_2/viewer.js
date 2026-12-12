@@ -94,13 +94,13 @@
     const isBoard = step === 'board';
     const index = typeof step === 'number' ? step : -1;
     const scene = scenes[current];
-    const point = campus ? scene.info.points.entry : (isBoard ? [.785, .505] : scene.info.points[stops[index].id]);
+    const point = campus ? scene.info.points.entry : (isBoard ? (scene.info.room?home(scene):[.785, .505]) : scene.info.points[stops[index].id]);
     const en = campus ? 'Classroom door' : (isBoard ? 'Chalkboard & Goals' : stops[index].name);
     const vi = campus ? 'Cửa lớp học' : (isBoard ? 'Bảng xanh & mục tiêu' : copy.names[index]);
     guided.key = isBoard ? 'board' : (campus ? 'entry' : stops[index].id);
     guided.index = index;
-    guided.en = campus ? 'Welcome! Entering classroom...' : (isBoard ? 'Check the board & 4 goals.' : en);
-    guided.vi = campus ? 'Chào bạn! Cùng vào lớp học nhé.' : (isBoard ? 'Xem bảng xanh & 4 mục tiêu bài học.' : vi);
+    guided.en = campus ? 'Welcome! Entering classroom...' : (isBoard ? 'Check the board & '+goals.length+' goals.' : en);
+    guided.vi = campus ? 'Chào bạn! Cùng vào lớp học nhé.' : (isBoard ? 'Xem bảng xanh & '+goals.length+' mục tiêu bài học.' : vi);
     guided.phase = 'travel';
     stage.dataset.tourPhase = 'travel';
     stage.dataset.tourStation = guided.key;
@@ -199,11 +199,12 @@
   for (const [key,info] of Object.entries(window.__PANORAMAS__)) {
     const image = new Image();
     image.alt = info.alt; image.draggable = false; image.className = 'tour-photo';
-    image.src = window.__INLINE_TEXTURES__[info.file.split('/').pop()] || info.file;
-    const s = scenes[key] = {key,info,image,arc:info.arcDeg*Math.PI/180,cx:info.start[0],cy:info.start[1],zoom:1};
-    pending.push(image.decode().catch(async()=>{ image.src=key==='lesson'?'../../assets/v5_2/classroom-lossless.webp':info.file; await image.decode(); }).then(()=>{
-      s.w=image.naturalWidth; s.h=image.naturalHeight; s.rise=s.arc*s.h/s.w;
-      s.surface=SchoolSurfaces.prepare(image,key==='lesson');
+    image.src = info.room ? (window.gradeNineJPEG?.[info.file.split('/').pop()] || info.file) : window.__INLINE_TEXTURES__[info.file.split('/').pop()] || info.file;
+    const s = scenes[key] = {key:info.room?'lesson':key,info,image,arc:info.arcDeg*Math.PI/180,cx:info.start[0],cy:info.start[1],zoom:1};
+    pending.push(image.decode().catch(async()=>{ image.src=info.room?info.file:key==='lesson'?'../../assets/v5_2/classroom-lossless.webp':info.file; await image.decode(); }).then(()=>{
+      s.w=image.naturalWidth; s.h=image.naturalHeight;
+      s.roomPixels=info.room ? 4096*s.h/s.w : key==='lesson'?1:0; s.rise=s.arc*s.h/s.w;
+      s.surface=info.room?image:SchoolSurfaces.prepare(image,key==='lesson');
     }));
   }
   const compact = () => width/height < .84;
@@ -302,12 +303,18 @@
     }
     vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     vec3 viewPhoto(sampler2D photo,vec4 lens,float room){
-      float pixels=mix(933.,883.,room);
+      float pixels=room>1. ? room : mix(933.,883.,room);
       vec2 ray=screenUV*vec2(aspect,-1.)*lens.w;
       vec2 uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
       vec2 p=uv*vec2(4096.,pixels);
       if(room<.5 && motion>.5)uv+=breeze(p)/vec2(4096.,pixels);
       vec3 color=texture2D(photo,uv,-.35).rgb;
+      if(room>1.){
+        // Carry the tones of the photograph into the margins without stretching the room.
+        float feather=smoothstep(.47,.51,abs(uv.y-.5));
+        vec3 haze=texture2D(photo,clamp(uv,vec2(.04),vec2(.96)),5.).rgb;
+        return mix(color,haze*.68+vec3(.03,.07,.085),feather);
+      }
       if(motion>.5){
         if(room<.5)color=yardLight(color,p);
         else color=windowLight(color,p);
@@ -334,7 +341,7 @@
     void main(){
       vec3 color=viewPhoto(bMap,bFrame,bRoom);
       if(blend<1.)color=mix(viewPhoto(aMap,aFrame,aRoom),color,blend);
-      vec3 tint=mix(vec3(1.035,1.012,.97),vec3(.985,1.015,1.025),bRoom);
+      vec3 tint=mix(vec3(1.035,1.012,.97),vec3(.985,1.015,1.025),min(bRoom,1.));
       float edge=smoothstep(.25,1.35,length(screenUV*.88));
       color=color*tint*(1.-.09*edge);
       gl_FragColor=vec4(color,1.);
@@ -348,7 +355,7 @@
     return tex;
   }
   function startRenderer(){
-    if(!window.THREE || !Object.values(scenes).every(s=>s.image.src.startsWith('data:')))return;
+    if(!window.THREE || !Object.values(scenes).every(s=>s.image.src.startsWith('data:') || (s.info.room && location.protocol!=='file:')))return;
     const options={alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'};
     const context=canvas.getContext('webgl2',options);
     if(!context || context.getParameter(context.MAX_TEXTURE_SIZE)<4096)return;
@@ -377,7 +384,7 @@
       screen.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
       s.surface.className='tour-photo';
       s.surface.setAttribute('aria-label',s.image.alt);
-      layer.append(s.surface,screen);$('layers').append(layer);
+      layer.style.opacity='0'; layer.append(s.surface); if(!s.info.room)layer.append(screen);$('layers').append(layer);
       s.layer=layer; s.ctx=screen.getContext('2d');s.lastArt='';
     }
     canvas.hidden=true;stage.dataset.renderer='photograph';
@@ -388,7 +395,8 @@
     const x=clamp(width/2-w*s.cx,width-w,0),y=clamp(height/2-h*s.cy,height-h,0);
     s.flat={w,h,x,y};
     s.layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+ratio+')';
-    s.layer.style.opacity=alpha; s.layer.style.zIndex=s.key===current?'2':'1';
+    s.layer.style.opacity=alpha; s.layer.style.zIndex=s===scenes[current]?'2':'1';
+    if(s.info.room)return;
     const room=s.key==='lesson', key=room?done.join(''):slide+'-'+fade;
     if(key===s.lastArt)return;
     s.lastArt=key;
@@ -408,7 +416,9 @@
   }
   function optics(s){
     const baseTan=s.rise*.482*s.zoom;
-    s.tan=Math.tan(Math.atan(baseTan)+fovLift*Math.PI/360);
+    // Frame the blackboard even when the phone is upright.
+    const distance=s.info.room?clamp(height/(width*1.03),1.14,2.3):1;
+    s.tan=Math.tan(Math.atan(baseTan*distance)+fovLift*Math.PI/360);
     s.lensX=s.cx+depth.x*.0025;s.lensY=s.cy+depth.y*.002;
     stage.dataset.fovLift=fovLift.toFixed(2);
     const mx=Math.min(.5,Math.atan(s.tan*width/height)/s.arc),my=Math.min(.5,.482*s.zoom);
@@ -456,7 +466,13 @@
       const offset = clamp(x, 8 + captionWidth / 2, width - 8 - captionWidth / 2) - x;
       pin.style.setProperty('--caption-offset', offset.toFixed(1) + 'px');
     }
-    if(board){
+    if(board && s.info.room){
+      const panel=board.children[1];
+      board.children[0].hidden=board.children[2].hidden=true;
+      board.hidden=!placePanel(panel,s,s.info.board);
+      if(!board.hidden)positionBoardCaption(board.lastElementChild,s,s.info.board,.5,0);
+      for(const row of goalRows)row.hidden=row.caption.hidden=true;
+    }else if(board){
       let seen=false;
       for(let i=0;i<3;i++)seen=placePanel(board.children[i],s,art.corners[overlays[i]])||seen;
       if(board.hidden===seen)board.hidden=!seen;
@@ -484,13 +500,14 @@
       u.seconds.value=worldTime;u.motion.value=moving()?1:0;
       u.aMap.value=a.tex;u.bMap.value=s.tex;
       u.aFrame.value.set(a.lensX,a.lensY,a.arc,a.tan);u.bFrame.value.set(s.lensX,s.lensY,s.arc,s.tan);
-      u.aRoom.value=a===scenes.lesson?1:0;u.bRoom.value=s===scenes.lesson?1:0;
+      // Use the photograph's aspect ratio and bypass the old board atlas on Grade 9.
+      u.aRoom.value=a.roomPixels;u.bRoom.value=s.roomPixels;
       u.ticks.value.set(+done[0],+done[1],+done[2]);u.page.value=slide;u.fade.value=fade;
       u.aspect.value=width/height;u.blend.value=sceneMix;
       renderer.render(world,camera);
     }else{
       if(a!==s)paintFlat(a,1);
-      else scenes[current==='campus'?'lesson':'campus'].layer.style.opacity=0;
+      for(const other of Object.values(scenes))if(other!==a && other!==s)other.layer.style.opacity=0;
       paintFlat(s,sceneMix);
     }
     if(pinDirty)layout(s);
@@ -682,8 +699,13 @@
   function sceneUI(){
     const campus=current==='campus',s=scenes[current];
     root.dataset.palette=theme();
+    if(roomChoice){
+      roomChoice.hidden=campus;
+      stage.dataset.room=s.info.room||'';
+      for(const btn of roomChoice.children)btn.setAttribute('aria-pressed',String(btn.dataset.room===s.info.room));
+    }
     stage.dataset.scene=current;stage.dataset.textureSize=s.w+'x'+s.h;
-    stage.setAttribute('aria-label',campus?'School courtyard':'Classroom');
+    stage.setAttribute('aria-label',campus?'School courtyard':s.info.title||'Classroom');
     surface.setAttribute('aria-description',campus?labels.join('. '):'Drag to look around. Select the green chalkboard to open the lesson.');
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===current));
     stage.querySelector('.sceneName').textContent=campus?'School courtyard':'The classroom';
@@ -781,8 +803,35 @@
   });
   $('turnLeft').onclick=()=>pan(-.045,0);$('turnRight').onclick=()=>pan(.045,0);
   tour.onclick=()=>drift?.intro?moveTo(...home(scenes.campus),160):intro();
+  const roomChoice=stage.querySelector('.room-choice');
+  const goalsPanel=$('room-goals');
+  if(roomChoice){
+    paintControl(goalsBtn,'Goals','Mục tiêu','craft-layers');
+    const close=goalsPanel.lastElementChild;
+    close.onclick=()=>goalsPanel.close();
+    goals.forEach((text,i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=text;
+      button.onclick=()=>{goalsPanel.close();goalRows[i]?.caption.click()};
+      goalsPanel.insertBefore(button,close);
+    });
+    for(const btn of roomChoice.children)btn.onclick=()=>{
+      if(!ready || current!=='lesson')return;
+      finishTrip();stopIntro();aim=null;
+      const from=scenes.lesson;
+      if(from.info.room===btn.dataset.room){moveTo(...home(from),500);return}
+      const to=scenes.annex;
+      scenes.annex=from;scenes.lesson=to;resetView(to);
+      if(moving()){
+        trip={from,zoom:to.zoom,start:performance.now(),ms:620};
+        sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
+      }
+      sceneUI();makePins();request();
+    };
+  }
   goalsBtn.onclick=()=>{
     finishTrip();
+    if(goalsPanel){goalsPanel.showModal();return}
     const s=scenes.lesson,back=s.cx>.796;
     moveTo(back?home(s)[0]:.851,.505,550);
   };

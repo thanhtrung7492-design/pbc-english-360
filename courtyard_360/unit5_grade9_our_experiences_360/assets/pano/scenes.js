@@ -25,33 +25,24 @@ window.__PANORAMAS__ = {
       0.515
     ]
   },
-  "lesson": {
-    "projection": "cylinder3d",
-    "file": "assets/images/Lop_hoc_1_clean.jpg",
-    "title": "Phòng học · Our Experiences",
-    "alt": "Phòng học thật với bảng xanh, cửa sổ và các dãy bàn gỗ.",
-    "arcDeg": 215,
-    "start": [
-      0.7375,
-      0.505
-    ],
-    "points": {
-      "apology": [
-        0.622,
-        0.597
-      ],
-      "wall": [
-        0.741,
-        0.616
-      ],
-      "desk": [
-        0.843,
-        0.608
-      ]
-    },
-    "phoneStart": [
-      0.741,
-      0.505
-    ]
-  }
+  ...gradeNineRooms()
+
 };
+
+// The two photographs face different walls. Coordinates refer to their original pixels.
+function gradeNineRooms() {
+  function room(name, file, x, top, bottom, height) {
+    const centre = x / 1024;
+    const start = [centre, .5];
+    return { projection:'cylinder3d', room:name, file:'../../assets/v6_5/'+file,
+      title:'Lớp '+name+' · Our Experiences',
+      alt:'Toàn cảnh lớp '+name+' với bảng xanh và màn hình Unit 5, Trường THCS Phan Bội Châu.',
+      arcDeg:180, start, phoneStart:start,
+      points:{apology:[centre-.115,.69],wall:[centre,.70],desk:[centre+.115,.69]},
+      board:[[x-92,top],[x+92,top],[x+92,bottom],[x-92,bottom]], height };
+  }
+  return {
+    lesson:room('9/4','Lop_9-4_panorama_polished_web.jpg',209,76,139,241),
+    annex:room('9/6','Lop_9-6_panorama_polished_web_v2.jpg',730,80,140,226)
+  };
+}

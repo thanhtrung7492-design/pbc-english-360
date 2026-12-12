@@ -489,6 +489,7 @@
     const above=Math.max(...['.scene-caption','.camera-tools','.tour-header'].map(q=>rect(q)?.bottom||0))-base.top+10;
     const below=Math.min(h-8,(rect('.spatial-dock')?.top||base.bottom)-base.top-13);
     const free=Math.max(50,below-above);
+    const boardEdge=s.info.room ? ctx.project(s.info.board[2][0]/s.w,s.info.board[2][1]/s.h)[1] : 0;
     const clamp=(a,l,r)=>Math.max(l,Math.min(r,a));
     const visible=[];
     const pinWidth=132,pinHeight=50;
@@ -518,9 +519,10 @@
       const room=space-pinWidth-gap;
       const charH=Math.min(free-6,Math.max(96,h*item.spanV),308,Math.max(0,room)/ratio);
       const stack=charH<86;
-      const actorH=stack?Math.max(0,Math.min(free-pinHeight-16,126,(space-4)/ratio)):charH;
+      const actorLimit=s.info.room?Math.max(0,below-boardEdge-8-(stack?pinHeight+gap:0)):free;
+      const actorH=Math.min(actorLimit,stack?Math.max(0,Math.min(free-pinHeight-16,126,(space-4)/ratio)):charH);
       const actorW=actorH*ratio;
-      const [footX,footY]=ctx.project(item.u,item.v);
+      const [footX,footY]=s.info.room?[x+(i%2?1:-1)*142,below]:ctx.project(item.u,item.v);
       const onLeft=footX<x;
       const high=ctx.guided&&(item.point?ctx.guided.stepKey===item.point:ctx.guided.station===item.station);
       if(high)el.dataset.tourActive='1';else delete el.dataset.tourActive;
@@ -529,7 +531,9 @@
       if(!fits){el.hidden=pin.hidden=true;continue}
       const px=stack?clamp(x-pinWidth/2,left,right-pinWidth):
         clamp(x-pinWidth/2,left+(onLeft?actorW+gap:0),right-pinWidth-(onLeft?0:actorW+gap));
-      const py=clamp(y-pinHeight/2,above,below-pinHeight-(stack?actorH+gap:0));
+      const bottom=below-pinHeight-(stack && (!s.info.room||actorH>=64)?actorH+gap:0);
+      const minY=s.info.room?Math.max(above,Math.min(boardEdge+3,bottom)):above;
+      const py=clamp(y-pinHeight/2,minY,bottom);
       place(pin,px,py);
       taken.push(box(px,py,pinWidth,pinHeight));
       el.hidden=actorH<64;
@@ -554,7 +558,8 @@
       const x=clamp(r.x-base.x,8,w-r.width-8);
       const maxY=below-r.height;
       const choices=[r.y-base.y, ...taken.map(b=>b.y-r.height-9),above];
-      const y=choices.find(y=>y>=above&&y<=maxY&&taken.every(b=>x+r.width+6<=b.x||x>=b.right+6||y+r.height+6<=b.y||y>=b.bottom+6));
+      if(s.info.room)choices.unshift(boardEdge+4);
+      const y=choices.find(y=>y>=Math.max(above,boardEdge)&&y<=maxY&&taken.every(b=>x+r.width+6<=b.x||x>=b.right+6||y+r.height+6<=b.y||y>=b.bottom+6));
       if(y===undefined){cap.hidden=true;continue}
       place(cap,x,y);taken.push(box(x,y,r.width,r.height));
     }

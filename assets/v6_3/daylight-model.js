@@ -8,8 +8,9 @@
     let station = "";
     const finishes = {
       masonry:[.94,.01], tile:[.64,.025], clay:[.84,.012], glaze:[.21,.07],
-      water:[.17,.12], wood:[.53,.016], brass:[.38,.31]
+      water:[.13,.08], broth:[.105,.015], wood:[.58,.016], brass:[.29,.62]
     };
+    const coating={glaze:.84,water:.72,broth:.96,brass:.28,tile:.13,wood:.065};
     const vector = a => new T.Vector3(...a);
     const matrix = new T.Matrix4(), orientation = new T.Quaternion(), rotation = new T.Euler();
     const palettes = { paper:0xf7f4ee, sand:0xe5b765, navy:0x0b3954, river:0x397c88,
@@ -18,8 +19,9 @@
 
     // Merge equally finished pieces. A tile, a shutter and a chopstick do not need separate draw calls.
     function put(geometry, color, at, scale=[1,1,1], angles=[0,0,0], finish="masonry", quaternion=null) {
-      const key=station+":"+finish;
-      if (!batches.has(key)) batches.set(key,{station,finish,positions:[],normals:[],colors:[],indices:[]});
+      // Merge surfaces of each selectable object without losing its raycast identity.
+      const key=station || ":"+finish;
+      if (!batches.has(key)) batches.set(key,{station,finish,positions:[],normals:[],colors:[],indices:[],physical:[]});
       const b=batches.get(key);
       matrix.compose(vector(at),quaternion || orientation.setFromEuler(rotation.set(...angles)),vector(scale));
       geometry.applyMatrix4(matrix);
@@ -30,6 +32,7 @@
       for (let i=0;i<pos.count;i++) {
         b.positions.push(pos.getX(i),pos.getY(i),pos.getZ(i));
         b.normals.push(normal.getX(i),normal.getY(i),normal.getZ(i)); b.colors.push(c.r,c.g,c.b);
+        if(station)b.physical.push(...finishes[finish],coating[finish]||0);
       }
       const index=geometry.index;
       for (let i=0,n=index?index.count:pos.count;i<n;i++) b.indices.push(offset+(index?index.getX(i):i));
@@ -201,7 +204,7 @@
       const a=i*Math.PI/12;
       oval(bx+.774*Math.cos(a),.567,bz+.774*Math.sin(a),.026,.035,.026,P.jade,"glaze");
     }
-    round(bx,.744,bz,.795,.79,.045,0xa95d24,36,[1,1,1],"glaze");
+    round(bx,.744,bz,.795,.79,.045,0xa95d24,36,[1,1,1],"broth");
     for(let i=0;i<6;i++){
       const x=bx-.44+i*.13;
       line([[x,.78,bz+.36],[x+.13,.785,bz+.12],[x-.035,.78,bz-.14],[x+.14,.776,bz-.31]],.021,0xf4dba1,11);
@@ -253,13 +256,30 @@
       geometry.setAttribute("color",new T.Float32BufferAttribute(data.colors,3));
       geometry.setIndex(data.indices); geometry.computeBoundingSphere();
       const [roughness,metalness]=finishes[finish];
-      const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,
+      const mesh=new T.Mesh(geometry,new T.MeshPhysicalMaterial({vertexColors:true,roughness,metalness,
+        clearcoat:coating[finish]||0,clearcoatRoughness:Math.max(.065,roughness*.78),
+        envMapIntensity:finish==="brass"?1.1:roughness<.3?.86:.43,
         side:finish==="masonry"||finish==="tile"?T.DoubleSide:T.FrontSide}));
+      if(data.station){
+        geometry.setAttribute("finish",new T.Float32BufferAttribute(data.physical,3));
+        mesh.material.clearcoat=1;
+        mesh.material.envMapIntensity=.72;
+        mesh.material.onBeforeCompile=shader=>{
+          shader.vertexShader="attribute vec3 finish;varying vec3 surfaceFinish;\n"+
+            shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nsurfaceFinish=finish;");
+          shader.fragmentShader="varying vec3 surfaceFinish;\n"+shader.fragmentShader
+            .replace("#include <roughnessmap_fragment>","float roughnessFactor=surfaceFinish.x;")
+            .replace("#include <metalnessmap_fragment>","float metalnessFactor=surfaceFinish.y;")
+            .replace("#include <lights_physical_fragment>",T.ShaderChunk.lights_physical_fragment
+              .replace("material.clearcoat = clearcoat;","material.clearcoat = surfaceFinish.z;")
+              .replace("material.clearcoatRoughness = clearcoatRoughness;","material.clearcoatRoughness = max(.065,surfaceFinish.x*.78);"));
+        };
+      }
       mesh.castShadow=finish!=="water"; mesh.receiveShadow=true; mesh.name=finish;
       mesh.userData.station=data.station;
       group.add(mesh);
     }
-    // Radial contact patches share one translucent draw, including on phones without a shadow map.
+    // Radial contact patches share one translucent draw, under the directional shadow.
     // They sit just above their receiving surfaces, never participate in picking or camera fitting.
     const ground=[],patch=[],indices=[];
     function shadow(x,y,z,rx,rz,strength){
