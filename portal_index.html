@@ -32,7 +32,7 @@ button:disabled { cursor: default }
 :focus-visible { outline: 3px solid #934225; outline-offset: 3px }
 .skip { position: fixed; z-index: 20; padding: 12px; left: 12px; top: 8px; transform: translateY(-180%); color: white; background: var(--sea) }
 .skip:focus { transform: none }
-.mast { position: fixed; z-index: 8; inset: 0 0 auto; height: var(--head); padding: var(--safe-top) max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px)); display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; background: linear-gradient(105deg,#fffaf2f5,#f7f4eef5 52%,#fff8eaf5); border-bottom: 1px solid #bfac8c; box-shadow: inset 0 1px #fff, 0 2px 12px #0b395412; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+.mast { position: fixed; z-index: 9; inset: 0 0 auto; height: var(--head); padding: var(--safe-top) max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px)); display: grid; grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr); align-items: center; gap: 12px; background: linear-gradient(105deg,#fffaf2f5,#f7f4eef5 52%,#fff8eaf5); border-bottom: 1px solid #bfac8c; box-shadow: inset 0 1px #fff, 0 2px 12px #0b395412; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
 .identity { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; min-height: 44px; color: var(--sea); text-decoration: none }
 .brand { justify-self: start }
 .ward { justify-self: end; text-align: right }
@@ -57,7 +57,13 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 .glass-button { display: inline-flex; gap: 9px; align-items: center; padding: 6px 16px; font-size: 15px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
 
 
-.dock { position: fixed; z-index: 9; right: max(18px, var(--gut), env(safe-area-inset-right,0px)); bottom: max(15px,calc(var(--safe-bottom) + 9px)); min-height: 49px; box-shadow: 0 4px 18px #0b395419 }
+.mast .dock { min-height: 46px; min-width: 46px; border-radius: 10px; border-color: var(--sea); background: #fffdf8; color: var(--sea) }
+@media (max-width: 800px) {
+  header.mast { display: flex; justify-content: space-between; gap: 3px }
+  .mast .dock { flex: none; flex-direction: column; justify-content: center; gap: 4px; padding: 0; font-size: 11px; line-height: 1.1 }
+  .dock .lesson-prefix { display: none }
+  .dock > span { text-transform: capitalize }
+}
 .menu-icon { width: 17px; height: 12px; border-block: 2px solid currentColor; position: relative }
 .menu-icon::after { content: ""; position: absolute; left: 0; right: 5px; top: 3px; border-top: 2px solid }
 .sticky-pane { position: sticky; top: 0; height: 100vh; height: 100dvh }
@@ -192,6 +198,9 @@ dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 .qr-heading h2 { font-size: clamp(23px,3vw,35px); letter-spacing: -.035em }
 .qr-large { display: block; width: min(82vw,640px,calc(100vh - 110px)); width: min(82vw,640px,calc(100dvh - 110px - var(--safe-top) - var(--safe-bottom))); height: auto; background: white }
 .menu-card { padding: clamp(16px,3vw,27px) }
+@media (max-height: 420px) and (orientation: landscape) {
+  .menu-card { padding-block: 10px } /* Keep the Grade 9 heading visible at the end of the drawer. */
+}
 .menu-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 6px }
 .menu-title h2 { font-size: 39px }
 .menu-card nav section { border-top: 1px solid #b8ad9a; margin-top: 12px; padding-top: 8px }
@@ -356,6 +365,7 @@ footer .credit-part { white-space:nowrap }
     <button class="qr-open" type="button" aria-haspopup="dialog" aria-controls="portal-qr" aria-expanded="false" aria-label="Scan QR, enlarge the code">
       <img src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="49" height="49" alt=""><span>Scan QR</span>
     </button>
+    <button class="dock glass-button" type="button" data-menu="all" aria-label="Lesson menu" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> <span><span class="lesson-prefix">Lesson </span>menu</span></button>
     <a class="identity ward" href="#teaching" aria-label="AN HAI WARD - DA NANG CITY · Visit our classrooms">
       <span class="wordmark"><b>AN HAI WARD</b> <small><span class="ward-divider">- </span>DA NANG CITY</small></span>
       <span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt=""></span>
@@ -521,7 +531,6 @@ footer .credit-part { white-space:nowrap }
     </section>
   </main>
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
-  <button class="dock glass-button" type="button" data-menu="all" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> Lesson menu</button>
   <dialog id="portal-qr" aria-labelledby="qr-title" data-lenis-prevent>
     <div class="qr-heading"><h2 id="qr-title">Scan to open <span class="keep-words">the studio</span></h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
     <img class="qr-large" src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="960" height="960" alt="QR code for the English Discovery Studio portal">
