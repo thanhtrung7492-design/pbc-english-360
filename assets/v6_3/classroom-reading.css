@@ -23,3 +23,34 @@ body .dialogue-exchange .vi-line { margin-top:.6em }
 html[data-vi="off"] .dialogue-exchange .vi-line { display:none }
 @keyframes station-title-enter { from{transform:translateY(7px)} to{transform:translateY(0)} }
 @media(prefers-reduced-motion:no-preference) { .activity h2,.roleBlock h3,#page-title { animation:station-title-enter .26s ease-out } }
+
+/* Give progress and credits their own readable surface over the changing panorama. */
+html[data-craft] #viewer .tour-identity,
+html[data-craft] body.spatial-tour #viewer .scene-caption { background:#102f3bed !important }
+html[data-craft] #viewer .scene-caption .overline { color:#fff1cd !important }
+html[data-craft] body.spatial-tour #viewer > footer {
+  width:fit-content; max-width:calc(100% - 24px); margin-inline:auto; box-sizing:border-box;
+  color:#fff; background:#102f3bed; border-radius:5px; padding:2px 8px; text-shadow:none;
+}
+html[data-craft] #activity .tour-progress { color:#173849; font:700 13px/1.4 system-ui,sans-serif; letter-spacing:0; text-transform:none }
+html[data-craft] #activity .tour-progress b { color:#134633 }
+/* A station's Vietnamese line also sits over the photograph, just like the English one. */
+html[data-craft] #activity .station-media-caption {
+  --support-text:#fff; color:#fff; background:#102f3b; align-self:flex-start;
+  padding:5px 9px; border-radius:6px; max-width:100%; text-shadow:none;
+}
+html[data-craft] #activity .station-media-caption :is(.en-line,.vi-line) { color:inherit; opacity:1 }
+html[data-craft] #activity .cast-art .station-media-slot { min-height:min-content }
+html[data-craft] #activity .eyebrow,body.practice .practice-intro .overline { color:#183e53; opacity:1 }
+body.practice .teacher-credit { color:#142e49; background:#eaf0fa }
+body.practice .overline b {opacity:1}
+body.practice .speaking-tools #btn-record .vi-line {color:#fff}
+body.practice #btn-take .vi-line {color:#1c3955}
+body.practice .practice-intro {container-type:inline-size}
+body.practice #page-title {font-size:min(11.3cqi,68px); line-height:1.12}
+body.practice #page-title .en-line {font-size:inherit}
+body.practice #page-title .vi-line {line-height:1.45}
+@media (max-width:480px) {
+  .spatial-tour #viewer #stops .tour-label {max-width:100%; white-space:normal; text-wrap:balance; overflow-wrap:break-word}
+  .spatial-tour #viewer #stops .tour-label span {font-size:11px; letter-spacing:-.02em}
+}

@@ -64,7 +64,7 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 .hero-run { height: 197vh; height: calc(100dvh + 97svh); position: relative }
 .hero-pin { isolation: isolate; display: grid; grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr); align-items: center; padding: var(--head) var(--gut) calc(46px + var(--safe-bottom)); background: var(--paper); column-gap: clamp(18px,3vw,52px); overflow: clip }
 .hero-copy { position: relative; z-index: 2; min-width: 0; padding-block: 10px }
-.eyebrow { display: flex; align-items: center; gap: 10px; color: #395566; font: 730 13px/1.35 var(--sans); letter-spacing: .12em; text-transform: uppercase }
+.eyebrow { display: flex; align-items: center; gap: 10px; color: #213f50; font: 730 13px/1.35 var(--sans); letter-spacing: .12em; text-transform: uppercase }
 .eyebrow i { width: 29px; height: 2px; background: var(--sun); flex: none }
 h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .hero-copy .intro, .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .gallery-head > p { color: var(--secondary); max-width: 29em; font-size: clamp(19px,1.8vw,27px); line-height: 1.34 }
@@ -92,14 +92,14 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .drag-hint { bottom: 11px; padding: 5px 9px; font: 650 12px/1.35 var(--sans) }
 .station-spot { position: absolute; inset: 0; pointer-events: none }
 .station-pin { position: absolute; z-index: 3; top: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; min-width: 46px; height: 46px; color: var(--sea); font: 700 clamp(12px,.99vw,15px)/1 var(--sans); background: transparent; pointer-events: auto }
-.station-pin span { display: inline-flex; gap: 6px; align-items: center; min-height: 29px; padding: 5px 9px; background: #fffaf0; border: 1px solid #8e7961; border-radius: 4px; box-shadow: 0 2px 0 #a68a5f42 }
+.station-pin span { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; justify-content:center; padding: 5px 9px; background: #fffaf0; border: 1px solid #8e7961; border-radius: 4px; box-shadow: 0 2px 0 #a68a5f42 }
 .station-pin span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--clay) }
 .station-pin:hover span, .station-pin:focus-visible span, .station-pin[aria-expanded="true"] span { color: #fffaf0; background: var(--sea); border-color: var(--sea) }
 .station-pin:hover span::before, .station-pin:focus-visible span::before { background: var(--sun) }
 .anchor-dot,.anchor-line { position: absolute; left: 0; top: 0; pointer-events: none }
-.anchor-line { width: 1px; height: 1px; transform-origin: 0 0; background: #744424; opacity: .82 }
-.anchor-dot { z-index: 2; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff9df; background: var(--clay); box-shadow: 0 0 0 1px #753f25; cursor: pointer; pointer-events: auto }
-.anchor-dot::before { content: ""; position: absolute; inset: -10px; border-radius: 50% }
+.anchor-line { width: 1px; height: 1px; transform-origin: 0 0; background: #532c14; box-shadow: 0 1px #fff9df,0 -1px #fff9df }
+.anchor-dot { z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; cursor: pointer; pointer-events: auto }
+.anchor-dot::before { content: ""; position: absolute; inset: 17px; border-radius: 50%; border: 2px solid #fff9df; background: #9d3617; box-shadow: 0 0 0 1px #602609 }
 .flight-stage[data-surface] .station-spot { visibility: visible }
 .flight-stage:not([data-surface]) .station-spot { visibility: hidden }
 #station-card { width: min(426px,calc(100% - 24px)); inset: auto max(12px,var(--gut)) max(13px,calc(var(--safe-bottom) + 12px)) auto; border-radius: 14px; background: rgba(247,244,238,.985); border-top: 4px solid var(--clay) }
@@ -135,18 +135,23 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .strip img { width: 100%; height: auto; display: block; aspect-ratio: 452/300; object-fit: cover; background: #e1d9c9 }
 .strip figcaption { font: 400 clamp(20px,1.9vw,29px)/1.35 var(--display); padding: .25em .22em }
 .practice { background: #f4ebdd }
-.practice-prints { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px }
-.practice-prints img { display: block; width: min(100%,520px); height: auto; filter: brightness(.88) contrast(1.5); background: #f5e8cd; box-shadow: 0 0 0 4px #fffbec, 0 6px 0 #d7c2a8 }
+.practice-prints { display: grid; min-width:0; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 12px }
+.strip a,.practice-prints a { display:block; text-decoration:none; color:var(--sea) }
+.strip a:focus-visible { outline-offset:-4px }
+.strip a:hover figure,.practice-prints a:hover { outline:2px solid var(--sea); outline-offset:-2px }
+.strip a:is(:focus-visible,:hover) figcaption { text-decoration:underline; text-underline-offset:.14em }
+.practice-prints a { width:min(100%,520px) }
+.practice-prints img { display: block; width:100%; height: auto; filter: brightness(.88) contrast(1.5); background: #f5e8cd; box-shadow: 0 0 0 4px #fffbec, 0 6px 0 #d7c2a8 }
 #teaching { background: #ebe3d5 }
 .gallery-run { height: 520vh; height: calc(100dvh + 420svh) }
-.gallery-pin { display: grid; grid-template-rows: auto minmax(0,1fr) auto; padding: calc(var(--head) + 12px) 0 max(12px,calc(var(--safe-bottom) + 8px)); background: #ebe3d5 }
+.gallery-pin { display: grid; grid-template-columns:minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; padding: calc(var(--head) + 12px) 0 max(12px,calc(var(--safe-bottom) + 8px)); background: #ebe3d5 }
 .gallery-head { margin: 0 var(--gut) 11px; display: flex; justify-content: space-between; align-items: end; gap: 12px }
 .gallery-head h2 { font-size: clamp(34px,4.2vw,72px); margin-top: .12em }
 .gallery-head > p { max-width: 24ch; font-size: clamp(16px,1.65vw,24px) }
 .gallery-screen { min-height: 0; position: relative }
-.room-shot { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0,1fr) auto; opacity: 0; pointer-events: none }
+.room-shot { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; opacity: 0; pointer-events: none }
 .room-shot:first-child { opacity: 1 }
-.room-window { min-height: 0; width: 100%; background: #e2d8c9 }
+.room-window { min-width:0; min-height:0; overflow:clip; width:100%; background: #e2d8c9 }
 .room-window img { display: block; width: 100%; height: 100%; object-fit: contain }
 .room-shot figcaption { position: relative; padding: .45em var(--gut); background: #faf6ee; border-bottom: 1px solid #c6bbaa; line-height: 1.24; font-size: clamp(16px,1.6vw,25px) }
 .room-shot figcaption strong, .room-shot figcaption span { display: block }
@@ -156,8 +161,9 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .film-controls output { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; font-size: 16px }
 .teach-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; align-items: center; padding: 40px var(--gut); background: #f6f0e5 }
 .teach-actions .primary { margin: 0 }
-.teach-actions button { border: 0; background: transparent; color: #435662; font-size: 16px; min-height: 44px }
-footer { background: var(--sea); color: #fffaf1; text-align: center; padding: 25px var(--gut) calc(80px + var(--safe-bottom)); font-size: 17px }
+.demo-status { color:#224052; font-size:16px; font-weight:650 }
+.demo-status::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#a14723 }
+footer { background: var(--sea); color: #fff; text-align: center; padding: 25px var(--gut) calc(80px + var(--safe-bottom)); font-size: 17px }
 dialog { position: fixed; inset: auto max(10px,calc(var(--gut) - 6px)) max(10px,calc(var(--safe-bottom) + 8px)) auto; margin: 0; padding: 0; border-radius: 22px; border: 1px solid #9aa8a7; color: var(--ink); width: min(510px,calc(100% - 20px)); max-height: calc(100vh - 24px - var(--safe-top) - var(--safe-bottom)); max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; overscroll-behavior: contain; background: rgba(250,247,238,.98); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 50px #0b39542b }
 dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 #portal-qr { inset: 0; margin: auto; width: max-content; max-width: calc(100% - 24px); height: fit-content; padding: clamp(10px,2vh,22px); background: var(--paper); border-top: 3px solid var(--sun) }
@@ -171,6 +177,7 @@ dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 .menu-card nav section { border-top: 1px solid #b8ad9a; margin-top: 12px; padding-top: 8px }
 .menu-card nav h3 { font: 680 15px/1.4 var(--sans); color: #365463; margin-bottom: 4px }
 .menu-card nav section > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px }
+.menu-card nav [hidden] { display:none }
 .menu-card nav a { display: flex; align-items: center; min-width: 44px; min-height: 46px; padding: 6px 10px; border-radius: 7px; background: #e3e9e8; color: var(--sea); font-size: 16px; font-weight: 650; text-decoration: none }
 .menu-card nav a:hover, .menu-card nav a:focus-visible { background: #d1dddf }
 html.lenis, html.lenis body { height: auto } .lenis.lenis-smooth { scroll-behavior: auto !important }
@@ -205,7 +212,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .lesson-body { grid-template-columns: minmax(0,1fr); gap: 26px }
   .clay .preview,.clay .chapter-copy { grid-column: auto; grid-row: auto }
   .chapter-copy h2,.section-head h2 { font-size: clamp(47px,11.8vw,75px) }
-  .practice-prints img { width: min(100%,430px) }
+  .practice-prints a { width: min(100%,430px) }
   .gallery-head { display: block; margin-bottom: 10px }
   .gallery-head > p { max-width: none; margin-top: 5px }
   .room-shot figcaption { font-size: 17px }
@@ -216,7 +223,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   :root { --head: calc(54px + var(--safe-top)) }
   .hero-pin { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr); align-items: center; padding-bottom: 18px }
   h1 { font-size: clamp(34px,8vh,53px) } .hero-copy .intro { font-size: 16px }
-  .riverfront { height:100% } .gallery-head .eyebrow { display: none }
+  .riverfront { height:calc(100% - 56px - var(--safe-bottom)); align-self:start } .gallery-head .eyebrow { display: none }
 }
 @media (max-width:480px) {
   .identity { gap: 5px }
@@ -240,12 +247,15 @@ h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; lette
 .campus-window img { display:block; height:100%; width:auto; min-width:100%; max-width:none; object-fit:cover; pointer-events:none; will-change:transform }
 .campus-strip figcaption { display:flex; justify-content:space-between; align-items:center; padding:5px 1px; font-size:12px; font-weight:650 }
 .campus-strip figcaption span { font-weight:500 }
+.linked-question a { display:inline-block; min-height:44px; padding-block:6px; text-decoration:none; box-shadow:inset 0 -1px currentColor }
+.linked-question a:is(:hover,:focus-visible) { box-shadow:inset 0 -2px currentColor }
 .chapter-copy > p.learning-question,.station-card-body .learning-question { color:#a51c21; font-weight:730 }
 .station-card-body .learning-question { display:block; margin-top:.35em }
 h1,h2,h3,.learning-question { text-wrap: balance }
 .keep-words { white-space: nowrap }
 .chapter-copy { container-type: inline-size }
-#title-9 { font-size: min(clamp(36px,6.8vw,109px),13cqi) }
+#title-9 { font-size:min(clamp(36px,6.8vw,109px),11.7cqi) }
+#practice-title { font-size:min(clamp(45px,6.8vw,109px),14.7cqi) }
 footer { display:flex; justify-content:center; align-items:baseline; flex-wrap:wrap; gap:.3em; line-height:1.55; text-align:center }
 footer .credit-part { white-space:nowrap }
 @media (max-width:760px) {
@@ -258,9 +268,9 @@ footer .credit-part { white-space:nowrap }
 }
 @media (max-height:520px) and (orientation:landscape) { .campus-window { height:60px } .hero-actions { margin-top:3px; gap:2px } .campus-strip figcaption { padding:1px 0 } }
 .hero-copy,.station-card-body {container-type:inline-size}
-.hero-copy h1 {font-size:min(clamp(39px,7.8vw,124px),12.5cqi)}
+.hero-copy h1 {font-size:min(clamp(39px,7.8vw,124px),11.55cqi)}
 .station-card-body h2 {font-size:clamp(25px,9cqi,40px)}
-@media (max-width:480px) { .menu-title h2 {font-size:clamp(27px,8vw,35px)} }
+@media (max-width:480px) { .menu-title h2 {font-size:clamp(21px,6vw,29px)} }
   </style>
   <script defer src="vendor/cinematic/gsap-3.12.7.min.js"></script>
   <script defer src="vendor/cinematic/ScrollTrigger-3.12.7.min.js"></script>
@@ -289,7 +299,7 @@ footer .credit-part { white-space:nowrap }
       <div class="hero-pin sticky-pane">
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
-          <h1 id="studio-title">English<br><span class="keep-words">Discovery Studio</span></h1>
+          <h1 id="studio-title" aria-label="English Discovery Studio">English <br><span class="keep-words">Discovery Studio</span></h1>
 
           <div class="hero-actions">
             <a class="primary" href="#showcase">Start exploring <span aria-hidden="true">↓</span></a>
@@ -301,10 +311,10 @@ footer .credit-part { white-space:nowrap }
           <div class="flight-stage" tabindex="0" role="group" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
             <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
             <canvas id="daylight-canvas" aria-hidden="true"></canvas>
-            <div class="station-spot" data-side="left" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
-            <div class="station-spot" data-side="right" data-row="lower"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Pottery</span></button></div>
-            <div class="station-spot" data-side="left" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
-            <div class="station-spot" data-side="right" data-row="upper"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Pottery</span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
           </div>
         </figure>
         <span class="hero-rule" aria-hidden="true"></span>
@@ -314,8 +324,8 @@ footer .credit-part { white-space:nowrap }
       <div class="lesson-body">
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 7 · Unit 5</p>
-          <h2 id="title-7">Food <span class="keep-words">and Drink</span></h2>
-          <p class="learning-question">What are the main ingredients <span class="keep-words">of Pho?</span></p>
+          <h2 id="title-7" aria-label="Food and Drink">Food <span class="keep-words">and Drink</span></h2>
+          <p class="learning-question linked-question"><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero" aria-label="What are the main ingredients of Pho? Open Beef Pho in 3D">What are the main ingredients <span class="keep-words">of Pho?</span></a></p>
           <a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
@@ -329,7 +339,7 @@ footer .credit-part { white-space:nowrap }
         <div class="chapter-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Grade 9 · Unit 5</p>
           <h2 id="title-9"><span class="keep-words">Our Experiences</span></h2>
-          <p class="learning-question">What did <span class="keep-words">you make?</span></p>
+          <p class="learning-question linked-question"><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero" aria-label="What did you make? Open Thanh Hà Pottery in 3D">What did <span class="keep-words">you make?</span></a></p>
           <a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter the tour <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="preview">
@@ -347,11 +357,11 @@ footer .credit-part { white-space:nowrap }
       </div>
       <div class="rail" tabindex="0" role="region" aria-label="Swipe through the five objects">
         <div class="reel"><div class="strip">
-          <figure><img data-src="assets/v6_3/object-pho.webp" width="452" height="300" alt=""><figcaption>Beef Pho</figcaption></figure>
-          <figure><img data-src="assets/v6_3/object-rolls.webp" width="452" height="300" alt=""><figcaption>Spring rolls</figcaption></figure>
-          <figure><img data-src="assets/v6_3/object-orange.webp" width="452" height="300" alt=""><figcaption>Orange juice</figcaption></figure>
-          <figure><img data-src="assets/v6_3/object-lemon.webp" width="452" height="300" alt=""><figcaption>Lemonade</figcaption></figure>
-          <figure><img data-src="assets/v6_3/object-clay.webp" width="452" height="300" alt=""><figcaption>Thanh Hà pottery</figcaption></figure>
+          <a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero"><figure><img data-src="assets/v6_3/object-pho.webp" width="452" height="300" alt=""><figcaption>Beef Pho</figcaption></figure></a>
+          <a href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal"><figure><img data-src="assets/v6_3/object-rolls.webp" width="452" height="300" alt=""><figcaption>Spring Rolls</figcaption></figure></a>
+          <a href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal"><figure><img data-src="assets/v6_3/object-orange.webp" width="452" height="300" alt=""><figcaption>Orange Juice</figcaption></figure></a>
+          <a href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal"><figure><img data-src="assets/v6_3/object-lemon.webp" width="452" height="300" alt=""><figcaption>Lemonade</figcaption></figure></a>
+          <a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"><figure><img data-src="assets/v6_3/object-clay.webp" width="452" height="300" alt=""><figcaption>Thanh Hà Pottery</figcaption></figure></a>
         </div></div>
       </div>
     </section>
@@ -364,8 +374,8 @@ footer .credit-part { white-space:nowrap }
           <button class="primary" type="button" data-menu="practice">Choose your grade <span aria-hidden="true">↗</span></button>
         </div>
         <div class="practice-prints">
-          <img data-src="assets/v6_3/practice-7-reading.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients.">
-          <img data-src="assets/v6_3/practice-9-reading.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef.">
+          <a href="en_unit5_practice_lab.html?grade=7" aria-label="Grade 7 Practice"><img data-src="assets/v6_3/practice-7-reading.webp" width="768" height="424" alt="Grade 7 practice question about pancake ingredients."></a>
+          <a href="en_unit5_practice_lab.html?grade=9" aria-label="Grade 9 Practice"><img data-src="assets/v6_3/practice-9-reading.webp" width="768" height="424" alt="Grade 9 practice question about a coral reef."></a>
         </div>
       </div>
     </section>
@@ -378,28 +388,28 @@ footer .credit-part { white-space:nowrap }
           </div>
           <div class="gallery-screen">
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-6-board.webp" width="960" height="720" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Bảng và tivi</strong><span lang="en">Class 9/6 · Board and TV</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/class-9-6-board.webp" width="960" height="720" alt="Class 9/6, front wall with the board and television."></div>
+              <figcaption><strong lang="vi">Lớp 9/6 · Bảng và tivi</strong> <span lang="en">Class 9/6 · Board and TV</span></figcaption>
             </figure>
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-6-rear.webp" width="960" height="720" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Góc nhìn từ cuối lớp</strong><span lang="en">Class 9/6 · View from the back</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/class-9-6-rear.webp" width="960" height="720" alt="Rows of desks facing the board, seen from the back of Class 9/6."></div>
+              <figcaption><strong lang="vi">Lớp 9/6 · Góc nhìn từ cuối lớp</strong> <span lang="en">Class 9/6 · View from the back</span></figcaption>
             </figure>
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-4-board.webp" width="960" height="720" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Bảng và tivi</strong><span lang="en">Class 9/4 · Board and TV</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/class-9-4-board.webp" width="960" height="720" alt="Class 9/4, teaching area with the board and television."></div>
+              <figcaption><strong lang="vi">Lớp 9/4 · Bảng và tivi</strong> <span lang="en">Class 9/4 · Board and TV</span></figcaption>
             </figure>
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-4-rear.webp" width="960" height="720" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Góc nhìn từ cuối lớp</strong><span lang="en">Class 9/4 · View from the back</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/class-9-4-rear.webp" width="960" height="720" alt="View across the desks towards the front of Class 9/4 from the last row."></div>
+              <figcaption><strong lang="vi">Lớp 9/4 · Góc nhìn từ cuối lớp</strong> <span lang="en">Class 9/4 · View from the back</span></figcaption>
             </figure>
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/panorama-9-4.webp" width="1024" height="241" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Toàn cảnh phòng học</strong><span lang="en">Class 9/4 · Classroom panorama</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/panorama-9-4.webp" width="1024" height="241" alt="Panorama of Class 9/4 showing the rows of desks and the teaching area."></div>
+              <figcaption><strong lang="vi">Lớp 9/4 · Toàn cảnh phòng học</strong> <span lang="en">Class 9/4 · Classroom panorama</span></figcaption>
             </figure>
             <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/panorama-9-6-v2.webp" width="1024" height="226" alt=""></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Toàn cảnh phòng học</strong><span lang="en">Class 9/6 · Classroom panorama</span></figcaption>
+              <div class="room-window"><img data-src="assets/v6_3/panorama-9-6-v2.webp" width="1024" height="226" alt="Wide view of Class 9/6 showing the seating layout across the room."></div>
+              <figcaption><strong lang="vi">Lớp 9/6 · Toàn cảnh phòng học</strong> <span lang="en">Class 9/6 · Classroom panorama</span></figcaption>
             </figure>
           </div>
           <div class="film-controls" aria-label="Classroom photographs">
@@ -409,7 +419,7 @@ footer .credit-part { white-space:nowrap }
           </div>
         </div>
       </div>
-      <div class="teach-actions"><button type="button" disabled>Watch demo · Coming soon</button><a class="primary" href="#showcase">Back to lessons <span aria-hidden="true">↑</span></a></div>
+      <div class="teach-actions"><span class="demo-status">Watch demo · Coming soon</span><a class="primary" href="#showcase">Back to lessons <span aria-hidden="true">↑</span></a></div>
     </section>
   </main>
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
@@ -420,18 +430,18 @@ footer .credit-part { white-space:nowrap }
   </dialog>
   <dialog id="station-card" aria-label="Learning station" data-lenis-prevent><div class="station-card-body">
     <button type="button" class="close" aria-label="Close learning station">×</button>
-    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food"><span class="keep-words">Beef Pho</span></h2><p>Broth is the savoury liquid in Pho. <strong class="learning-question">Which ingredients give the broth <span class="keep-words">its flavour?</span></strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
-    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh <span class="keep-words">Hà pottery</span></h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question">What did <span class="keep-words">you make?</span></strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
+    <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food"><span class="keep-words">Beef Pho</span></h2><p>Broth is the savoury liquid in Pho. <strong class="learning-question linked-question"><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero" aria-label="Which ingredients give the broth its flavour? Open Beef Pho in 3D">Which ingredients give the broth <span class="keep-words">its flavour?</span></a></strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
+    <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh <span class="keep-words">Hà Pottery</span></h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question linked-question"><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero" aria-label="What did you make? Open Thanh Hà Pottery in 3D">What did <span class="keep-words">you make?</span></a></strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
     <article data-card="classrooms" hidden><p class="eyebrow">Teaching in Action</p><h2 id="station-classrooms"><span class="keep-words">Our classrooms</span></h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="#teaching">Visit the classrooms</a></article>
     <article data-card="practice" hidden><p class="eyebrow">Practice Lab</p><h2 id="station-practice">Rehearse <span class="keep-words">a sentence</span></h2><p>To rehearse is to practise before you speak. Choose your grade and try a model sentence.</p><a class="primary" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a><a class="primary" href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></article>
   </div></dialog>
   <dialog id="lesson-menu" aria-labelledby="menu-title" data-lenis-prevent>
     <div class="menu-card">
-      <div class="menu-title"><h2 id="menu-title"><span class="keep-words">Lesson menu</span></h2><button type="button" class="close" aria-label="Close lesson menu">×</button></div>
+      <div class="menu-title"><h2 id="menu-title"><span>Lesson menu</span></h2><button type="button" class="close" aria-label="Close lesson menu">×</button></div>
       <nav aria-label="All ten lesson destinations">
         <section><h3>Grade 7</h3><div><a href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Food and Drink Tour</a><a id="practice-seven" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a></div></section>
         <section><h3>Grade 9</h3><div><a href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Our Experiences Tour</a><a href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></div></section>
-        <section id="object-menu"><h3>Open in 3D</h3><div><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero">Beef Pho</a><a href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal">Spring rolls</a><a href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal">Orange juice</a><a href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal">Lemonade</a><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero">Thanh Hà pottery</a></div></section>
+        <section id="object-menu"><h3>Open in 3D</h3><div><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero">Beef Pho</a><a href="assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html?from=portal">Spring Rolls</a><a href="assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html?from=portal">Orange Juice</a><a href="assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html?from=portal">Lemonade</a><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero">Thanh Hà Pottery</a></div></section>
         <section><h3>Teaching</h3><div><a href="teacher_review.html" lang="vi">Góc giáo viên</a></div></section>
       </nav>
     </div>
@@ -458,7 +468,18 @@ footer .credit-part { white-space:nowrap }
       const strip = rail.querySelector(".strip");
       const duplicate = strip.cloneNode(true);
       duplicate.setAttribute("aria-hidden","true");
+      for (const link of duplicate.querySelectorAll("a")) link.tabIndex = -1;
       rail.querySelector(".reel").append(duplicate);
+
+      // Carry the shared six-station trail even in browsers with per-file storage.
+      const trail = Number(new URLSearchParams(location.search).get("trail"));
+      if (Number.isInteger(trail) && trail > 0 && trail < 64) {
+        for (const link of document.querySelectorAll('a[href^="courtyard_360/"],a[href^="en_unit5_practice_lab.html"]')) {
+          const url = new URL(link.href);
+          url.searchParams.set("trail",trail);
+          link.href = url.href;
+        }
+      }
       const previews = [...document.querySelectorAll(".preview")].map(frame => ({
         frame, video: frame.querySelector("video"), button: frame.querySelector("button"),
         inView:false, intent:null, requested:false, presenting:false, blocked:false, sequence:0
@@ -698,8 +719,8 @@ footer .credit-part { white-space:nowrap }
       }
       window.addEventListener("pointerup", releaseRail, {passive:true});
       window.addEventListener("pointercancel", releaseRail, {passive:true});
-      rail.addEventListener("focus",() => { railFocused = rail.matches(":focus-visible"); });
-      rail.addEventListener("blur",() => { railFocused = false; });
+      rail.addEventListener("focusin",event => { railFocused = event.target.matches(":focus-visible"); });
+      rail.addEventListener("focusout",() => { railFocused = false; });
       rail.addEventListener("scroll",() => {
         if (railHeld || performance.now() < railWait) {
           railPosition = rail.scrollLeft; railWait = performance.now() + 500;
@@ -821,9 +842,22 @@ footer .credit-part { white-space:nowrap }
           [{opacity:.15,transform:"translateY(14px)"},{opacity:1,transform:"translateY(0)"}],
           {duration:closing ? 140 : 210,easing:"ease-out"});
       }
+      function selectMenu(group) {
+        const nav=menu.querySelector("nav");
+        const heading={objects:"Choose an object",practice:"Choose your grade",all:"Lesson menu"}[group];
+        menu.querySelector("#menu-title span").textContent=heading;
+        nav.setAttribute("aria-label",group==="all"?"All ten lesson destinations":heading);
+        for (const section of nav.children) {
+          const models=section.id==="object-menu";
+          const practice=section.querySelector('a[href*="practice_lab"]');
+          section.hidden=(group==="objects" && !models) || (group==="practice" && !practice);
+          for (const link of section.querySelectorAll("a")) link.hidden=group==="practice" && link!==practice;
+        }
+      }
       function openMenu(button) {
         if (dialogOpen()) return;
         opener = button;
+        selectMenu(button.dataset.menu);
         lenis?.stop();
         menu.showModal(); stage.cover(true);
         previews.forEach(item=>syncPreview(item));
@@ -855,6 +889,7 @@ footer .credit-part { white-space:nowrap }
       menu.addEventListener("click",e => { if (e.target === menu) closeMenu(); });
       menu.addEventListener("touchmove",e => { if (e.target === menu) e.preventDefault(); },{passive:false});
       menu.addEventListener("close",() => {
+        selectMenu("all");
         closing = false; opener?.setAttribute("aria-expanded","false");
         opener?.focus({preventScroll:true}); stage.cover(stationCard.open); lenis?.start(); previews.forEach(item=>syncPreview(item));
       });

@@ -104,13 +104,17 @@
   let visited = mask(passed.get('trail')) | mask(read('trail'));
   function paintTrail() {
     const count = visited.toString(2).replace(/0/g, '').length;
+    for (const el of document.querySelectorAll('[data-trail-count]')) {
+      const label = 'Explored ' + count + '/6';
+      if (el.textContent !== label) el.textContent = label;
+    }
     for (const el of document.querySelectorAll('[data-explored]')) {
       EnglishUI.text(el, `Explored ${count}/6 stations`, `Đã khám phá ${count}/6 trạm`);
     }
     document.querySelectorAll('.journey-ticks i').forEach((tick, i) => tick.classList.toggle('seen', !!(visited & (1 << i))));
   }
   function visit(grade, index) {
-    if (![7, 9].includes(grade) || index < 0 || index > 2) return;
+    if (![7, 9].includes(grade) || !Number.isInteger(index) || index < 0 || index > 2) return;
     visited |= mask(read('trail')) | (1 << (index + (grade === 9 ? 3 : 0)));
     remember('trail', visited); paintTrail();
   }
@@ -192,6 +196,14 @@
       '<button type="button" id="school-tilt" aria-pressed="false" hidden></button>' +
       '<span class="journey"><span class="journey-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
       '<span data-explored role="status"></span></span>';
+    const settings = strip.closest('details.options');
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !settings?.open || event.defaultPrevented ||
+          document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      settings.open = false;
+      settings.querySelector('summary').focus({preventScroll:true});
+    });
     const picker = $('school-light'), still = $('school-still'), tilt = $('school-tilt');
     if (picker) {
       for (const [value, names] of Object.entries(lightNames)) {

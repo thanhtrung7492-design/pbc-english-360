@@ -247,7 +247,7 @@ async function sampleMode(context, w, h, reduced, worker) {
     assert(await tab.js("document.querySelector('#daylight-canvas').getAttribute('aria-hidden')==='true' && document.querySelectorAll('.station-pin').length===4 && !document.querySelector('h1').closest('[aria-hidden=true]')"));
     result.videoFrames={};
     for(const id of ["pho","pottery"]) result.videoFrames[id]=await primeVideo(tab,id,reduced);
-    for(const selector of [".practice-prints img:first-child",".practice-prints img:last-child",".rail"]) await tab.scroll(selector);
+    for(const selector of [".practice-prints a:first-child img",".practice-prints a:last-child img",".rail"]) await tab.scroll(selector);
     // Holding the strip freezes its picture while the reading ink and backdrop are captured.
     await tab.js("document.querySelector('.rail').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}))");
     await tab.js("(()=>{const s=document.createElement('style');s.id='audit-clear';s.textContent='body * { -webkit-text-fill-color:transparent !important; text-shadow:none !important }';document.head.append(s);s.disabled=true})()");

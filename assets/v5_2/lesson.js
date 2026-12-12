@@ -26,7 +26,7 @@
     const saved=readSaved();
     const state={
       index:0,
-      done:Array.isArray(saved?.done)&&saved.done.length===3?saved.done.map(Boolean):[false,false,false],
+      done:data.stops.map((stop,i)=>Array.isArray(saved?.done) && saved.done[i]===true),
       bonus:Boolean(saved?.bonus)||new URLSearchParams(location.search).get('returned3d')==='1',
       q:0,
       answers:Array.isArray(saved?.answers)&&saved.answers.length===wallQuiz.length?saved.answers:wallQuiz.map(()=>null),
@@ -45,13 +45,19 @@
         }));
       }catch{}
     }
+    // Completed stations from earlier sessions also count as visited.
+    state.done.forEach((done,i)=>{if(done)SchoolRoom.visit(data.grade,i);});
+    const drawerProgress=document.querySelector('[data-completed]');
     let release=()=>{};
     window.__courtyardMuted = !SchoolRoom.initialSound();
     function progress(){
-      const count=state.done.filter(Boolean).length+(state.bonus?1:0);
+      const count=state.done.filter(Boolean).length;
+      const total=data.stops.length;
       const pv=$('progValue');
-      pv.textContent=count+'/4';
-      pv.dataset.complete=String(count===4);
+      const label=count+'/'+total;
+      if(pv.textContent!==label)pv.textContent=label;
+      if(drawerProgress.textContent!==label)drawerProgress.textContent=label;
+      pv.dataset.complete=String(count===total);
 
       [...nav.children].forEach((b,i)=>{
         b.classList.toggle('on',i===state.index);b.classList.toggle('done',state.done[i]);
@@ -189,7 +195,7 @@
         quiz.options.forEach(option=>button(choices,option.text,'',()=>{
           if(state.answers[index]===quiz.correct.id)return;
           state.answers[index]=option.id;state.done[wall]=state.answers.every((id,k)=>id===wallQuiz[k].correct.id);
-          progress();update();if(option.correct)PBCListening.reward(!window.__courtyardMuted);
+          progress();update();if(grade7 && option.correct)PBCListening.reward(!window.__courtyardMuted);
         },'choice'));
         update();
         if(focus){
@@ -256,7 +262,7 @@
         if(!state.done[role]){text(notice,'Tick the things you did.','Đánh dấu những việc bạn đã làm được.');return;}
         const count=state.checks.filter(Boolean).length+'/'+state.checks.length;
         const extra=grade7?'':' · '+state.extra.filter(Boolean).length+'/2';
-        text(notice,'Self-check '+count+extra+(state.done.every(Boolean)?' · All three stations complete.':' · Revisit the other stations.'),'Tự đánh giá '+count+extra+(state.done.every(Boolean)?' · Bạn đã hoàn thành cả ba trạm.':' · Bạn có thể quay lại các trạm khác.'));
+        text(notice,'Self-check '+count+extra+(state.done.every(Boolean)?' · All stations complete.':' · Revisit the other stations.'),'Tự đánh giá '+count+extra+(state.done.every(Boolean)?' · Bạn đã hoàn thành tất cả các trạm.':' · Bạn có thể quay lại các trạm khác.'));
       }
       function field(en,vi,labels,old,checks,optional){
         const set=document.createElement('fieldset');set.className='checks'+(optional?' extraChecks':'');
@@ -301,7 +307,7 @@
       if(focus&&!drawer.open)returnTo=document.activeElement;
       if(closing){closing.kill();closing=null;gsap.set(drawer,{clearProps:'transform,opacity'});}
       release();release=()=>{};state.index=i;const s=data.stops[i];
-      if (focus) { SchoolRoom.visit(data.grade, i); }
+      SchoolRoom.visit(data.grade,i);
       $('activityHead').innerHTML='<span class="activityIcon tone'+i+'">'+icon(s.icon)+'</span><div><span class="eyebrow">Station 0'+(i+1)+'</span><h2 id="activityTitle" tabindex="-1">'+html(s.name,copy.names[i])+'</h2></div><span class="actType">'+html(copy.kinds[i],s.kind)+'</span>';
       lesson.classList.remove('station-enter');void lesson.offsetWidth;lesson.classList.add('station-enter');
       if(i===wall)menu();else if(i===video)listening();else rolePlay();
@@ -336,7 +342,7 @@
       if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||e.target.closest?.('input:not([type=range]),textarea,select'))return;
       const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();proj.click();}else if(k==='m'){e.preventDefault();mute.click();}
       else if(k==='t'){const d=lesson.querySelector('details.transcript');if(d)d.open=!d.open;}
-      else if(/^[123]$/.test(k)&&!document.querySelector('dialog[open]'))open(Number(k)-1,true);
+      else if(/^[1-9]$/.test(k)&&Number(k)<=data.stops.length&&!document.querySelector('dialog[open]'))open(Number(k)-1,true);
     },true);
   }
   window.CourtyardStudio=Object.freeze({start});

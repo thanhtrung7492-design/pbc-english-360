@@ -840,6 +840,7 @@
       const line = document.createElement('span');
       line.lang = lang;
       line.textContent = value;
+      if (label.childElementCount) label.append(" ");
       label.append(line);
     }
     return label;
@@ -916,7 +917,7 @@
         const caption = makeCaption(...words);
         caption.classList.add('tour-action-label');
         // The original answer, rate, progress number or media state stays above its caption.
-        b.append(caption);
+        b.append(" ",caption);
         if (b.matches('.film52-play,.film52-again,.film52-restore,.load52')) b.setAttribute('aria-label', words.join(' · '));
       } else if (b.querySelector('.bi .en-line') && b.querySelector('.bi .vi-line')) {
         b.classList.add('tour-text-control');

@@ -1,4 +1,4 @@
-/* V6.0 Wave 3 — Grade 9 Experience Clips, Highlighted Bilingual Subtitles, A/B/C Quiz & Thanh Ha Pottery 3D Link */
+/* V6.0 Wave 3 — Grade 9 Experience Clips, Highlighted Bilingual Subtitles, A/B/C Quiz & Thanh Hà Pottery 3D Link */
 (() => {
   'use strict';
 
@@ -24,7 +24,7 @@
     {
       file: 'unit5_g9_exp_pottery.mp4',
       source: 'unit5_g9_exp_pottery_clean_v61a.mp4',
-      labelEn: 'Thanh Ha Pottery',
+      labelEn: 'Thanh Hà Pottery',
       labelVi: 'Làng gốm Thanh Hà',
       badge: 'CLIP 03'
     }
@@ -78,7 +78,7 @@
     );
     const potteryBtn = el('a', 'g9-pottery-btn');
     potteryBtn.href = potteryHref;
-    potteryBtn.innerHTML = '<span aria-hidden="true">🏺</span><span><strong>Bình gốm Thanh Hà 3D</strong><small>Thanh Ha Pottery 3D</small></span>';
+    potteryBtn.innerHTML = '<span aria-hidden="true">🏺</span><span><strong>Bình gốm Thanh Hà 3D</strong> <small>Thanh Hà Pottery 3D</small></span>';
     head.append(titleWrap, potteryBtn);
 
     const tabs = el('div', 'g9-exp-tabs');
@@ -190,7 +190,7 @@
         const btn = el('button', 'g9-quiz-opt');
         btn.type = 'button';
         btn.dataset.opt = key;
-        btn.innerHTML = '<strong>' + key + '</strong><span>' + text + '</span>';
+        btn.innerHTML = '<strong>' + key + '</strong> <span>' + text + '</span>';
         on(btn, 'click', () => {
           for (const sib of optWrap.children) sib.setAttribute('aria-pressed', 'false');
           btn.setAttribute('aria-pressed', 'true');
@@ -244,7 +244,7 @@
       const tab = el('button', 'g9-exp-tab');
       tab.type = 'button';
       tab.setAttribute('role', 'tab');
-      tab.innerHTML = '<small>' + clip.badge + '</small><strong>' + clip.labelEn + '</strong><span>' + clip.labelVi + '</span>';
+      tab.innerHTML = '<small>' + clip.badge + '</small> <strong>' + clip.labelEn + '</strong> <span lang="vi">' + clip.labelVi + '</span>';
       on(tab, 'click', () => selectClip(idx, false));
       tabs.append(tab);
     });

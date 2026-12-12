@@ -8,7 +8,7 @@
     const pins=[...stage.querySelectorAll(".station-pin")].map(button=>{
       const parent=button.parentElement;
       return {key:button.dataset.station,button,dot:parent.querySelector(".anchor-dot"),line:parent.querySelector(".anchor-line"),
-        right:parent.dataset.side==="right",upper:parent.dataset.row==="upper",width:80,height:44,x:0,y:0};
+        width:80,height:46,x:0,y:0,left:0,top:0,slot:-1};
     });
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.12,75);
     const model=window.createDaylightModel(T), pivot=model.group;
@@ -35,7 +35,7 @@
     const dust=new T.Points(dustGeometry,dustMaterial);dust.frustumCulled=false;scene.add(dust);
     let renderer=null,visible=true,covered=false,locked=document.documentElement.dataset.motion==="paused",lost=false;
     let width=1,height=1,clock=0,lastTime=null,progress=0,yaw=0,pitch=0,pointer=null,axis="",originX=0,originY=0,startYaw=0,startPitch=0;
-    let hoverKey=false,keyboardPin=false,keyInput=false,dirty=true,cap=1,slow=0;
+    let hoverKey=false,holdingPin=false,keyboardPin=false,keyInput=false,dirty=true,cap=1,slow=0;
     const point=new T.Vector3(),look=new T.Vector3();
 
     function useStill() {
@@ -65,49 +65,74 @@
       dustGeometry.setDrawRange(0,n);dustGeometry.attributes.position.needsUpdate=true;
     }
     function pose(aspect,t,scroll,userYaw,userPitch) {
-      const half=Math.max(2.72,5.10/aspect);
-      const distance=half/Math.tan(Math.PI/10)*(1.03-.18*scroll);
-      const a=.22-.32*scroll, elevation=.49+.075*scroll;
-      look.set(.07*scroll,.35+.38*scroll,.02-.38*scroll);
+      pivot.rotation.set(userPitch,userYaw-.10+.044*t+.035*Math.sin(t*.24),0,"YXZ");
+      // A higher sight line clears the school roof when the bowl turns to the far bank.
+      // Allow for the long axis of the plinth turning towards the viewer.
+      const a=.22-.32*scroll, elevation=1.03+.055*scroll;
+      const half=Math.max(3.18+1.6*Math.sin(pivot.rotation.y-a)**2,5.18/aspect);
+      const distance=half/Math.tan(Math.PI/10)*(1.03-.09*scroll);
+      look.set(.07*scroll,.48+.11*scroll,.02-.11*scroll);
       camera.aspect=aspect;camera.position.set(look.x+Math.sin(a)*Math.cos(elevation)*distance,
         look.y+Math.sin(elevation)*distance,look.z+Math.cos(a)*Math.cos(elevation)*distance);
       camera.lookAt(look);camera.updateProjectionMatrix();camera.updateMatrixWorld();
-      pivot.rotation.set(userPitch,userYaw-.10+.044*t+.035*Math.sin(t*.24),0,"YXZ");
       pivot.updateMatrixWorld(true);
     }
-    function annotations(w,h,offsetX,offsetY) {
-      const edge=width<500?3:9;
-      for(const pin of pins){
-        point.copy(model.anchors[pin.key]).applyMatrix4(pivot.matrixWorld).project(camera);
-        const x=offsetX+(point.x*.5+.5)*w,y=offsetY+(-point.y*.5+.5)*h;
-        pin.x=x;pin.y=y;
-        const bw=pin.width,bh=pin.height;
-        const sideMargin=width*(width<500?.025:.055);
-        const bx=pin.right?limit(x+15,width-bw-sideMargin-20,width-bw-edge):
-          limit(x-bw-15,edge,sideMargin+22);
-        const middle=height*.52, gap=height<225?2:8;
-        const by=pin.upper?limit(y-bh-31,edge,Math.max(edge,middle-bh-gap)):
-          limit(y+24,Math.min(height-bh-edge,middle+gap),height-bh-edge);
-        pin.dot.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0)";
-        pin.button.style.transform="translate3d("+bx.toFixed(1)+"px,"+by.toFixed(1)+"px,0)";
-        const ex=pin.right?bx+5:bx+bw-5,ey=by+bh/2,dx=ex-x,dy=ey-y;
-        pin.line.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) rotate("+Math.atan2(dy,dx).toFixed(4)+"rad) scaleX("+Math.hypot(dx,dy).toFixed(1)+")";
+    // The offline fallback is a fixed 960 × 540 photograph of the original layout.
+    const posterPoints={classrooms:[324,92], food:[230,246], pottery:[663,295], practice:[780,252]};
+    const slots=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+    function placeLabel(pin,index) {
+      const {x,y,width:bw,height:bh}=pin;
+      const edge=4, gap=width<500?18:28;
+      let best=Infinity;
+      // Prefer a short outward leader. Keep its current side until another fits materially better.
+      const previous=pin.slot;
+      for(let i=0;i<slots.length;i++){
+        const [sx,sy]=slots[i];
+        const left=limit(x-bw/2+sx*(bw/2+gap),edge,width-bw-edge);
+        const top=limit(y-bh/2+sy*(bh/2+gap),edge,height-bh-edge);
+        const cx=left+bw/2,cy=top+bh/2;
+        const outward=(cx-x)*(x/width-.5)+(cy-y)*(y/height-.5);
+        let cost=Math.hypot(cx-x,cy-y)-1.5*outward-(i===previous?10:0);
+        for(let j=0;j<pins.length;j++){
+          const p=pins[j];
+          if(j<index && left<p.left+p.width+3 && left+bw+3>p.left &&
+              top<p.top+p.height+3 && top+bh+3>p.top) cost+=10000;
+          const dx=Math.max(0,Math.abs(p.x-cx)-bw/2),dy=Math.max(0,Math.abs(p.y-cy)-bh/2);
+          cost+=Math.max(0,18-Math.hypot(dx,dy))*100;
+        }
+        if(cost<best){best=cost;pin.left=left;pin.top=top;pin.slot=i;}
       }
+      const dx=pin.left+bw/2-x,dy=pin.top+bh/2-y;
+      pin.dot.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0)";
+      pin.button.style.transform="translate3d("+Math.round(pin.left)+"px,"+Math.round(pin.top)+"px,0)";
+      pin.line.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) rotate("+Math.atan2(dy,dx)+"rad) scaleX("+Math.hypot(dx,dy)+")";
+    }
+    function annotations() {
+      for(const pin of pins){
+        if(renderer && !lost){
+          point.copy(model.anchors[pin.key]).applyMatrix4(pivot.matrixWorld).project(camera);
+          pin.x=(point.x*.5+.5)*width;
+          pin.y=(.5-point.y*.5)*height;
+        } else {
+          const ratio=Math.min(width/960,height/540),[x,y]=posterPoints[pin.key];
+          pin.x=width/2+(x-480)*ratio;
+          pin.y=height/2+(y-270)*ratio;
+        }
+      }
+      pins.forEach(placeLabel);
     }
     function render() {
       if(width<2||height<2) return;
       if(renderer&&!lost){
         pose(width/height,clock,progress,yaw,pitch);updatePoints();
-        renderer.render(scene,camera);annotations(width,height,0,0);
-      } else {
-        const ratio=Math.min(width/960,height/540),w=960*ratio,h=540*ratio;
-        pose(960/540,0,0,0,0);annotations(w,h,(width-w)/2,(height-h)/2);
+        renderer.render(scene,camera);
       }
+      annotations();
       dirty=false;
     }
     let lastDensity=0,lastCoarse=null;
     function resize(force=false){
-      const r=stage.getBoundingClientRect(),density=Math.min(devicePixelRatio||1,coarse.matches?1.30:1.65);
+      const r=canvas.getBoundingClientRect(),density=Math.min(devicePixelRatio||1,coarse.matches?1.30:1.65);
       if(!force && r.width===width && r.height===height && density===lastDensity && lastCoarse===coarse.matches)return;
       width=r.width;height=r.height;lastDensity=density;lastCoarse=coarse.matches;
       if(width<2||height<2)return;
@@ -123,7 +148,7 @@
     function advance(time) {
       if(!visible||document.hidden||locked||covered||lost||!renderer){lastTime=null;return;}
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
-      if(!pointer&&!hoverKey&&!keyboardPin && dt>0){clock+=Math.min(dt,.085);dirty=true;}
+      if(pointer===null&&!hoverKey&&!holdingPin&&!keyboardPin && dt>0){clock+=Math.min(dt,.085);dirty=true;}
       if(coarse.matches && cap>1.01 && dt>.033 && dt<.18)slow++;else slow=Math.max(0,slow-1);
       if(slow>20){cap=1;renderer.setPixelRatio(1);dustMaterial.uniforms.pointSize.value=2.8;slow=0;dirty=true;}
       if(dirty)render();
@@ -133,7 +158,8 @@
       pointer=null;axis="";stage.classList.remove("dragging");
     }
     stage.addEventListener("pointerdown",e=>{
-      if(!renderer||lost||locked||covered||pointer!==null||e.button!==0||!e.isPrimary||e.target.closest("button"))return;
+      if(e.target.closest("button")){holdingPin=true;return;}
+      if(!renderer||lost||locked||covered||pointer!==null||e.button!==0||!e.isPrimary)return;
       pointer=e.pointerId;originX=e.clientX;originY=e.clientY;startYaw=yaw;startPitch=pitch;axis="";
     });
     stage.addEventListener("pointermove",e=>{
@@ -144,26 +170,33 @@
         if(axis==="rotate"){stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");}
       }
       if(axis==="rotate"){
-        yaw=startYaw+dx*3.8/Math.max(160,width);pitch=limit(startPitch+dy*1.6/Math.max(160,height),-.30,.32);dirty=true;
+        yaw=startYaw+dx*3.8/Math.max(160,width);pitch=limit(startPitch+dy*1.6/Math.max(160,height),-.10,.10);dirty=true;
       }
     });
     for(const type of ["pointerup","pointercancel","lostpointercapture"])
-      window.addEventListener(type,e=>{if(e.pointerId===pointer)release();},{passive:true});
+      window.addEventListener(type,e=>{holdingPin=false;if(e.pointerId===pointer)release();},{passive:true});
     stage.addEventListener("keydown",e=>{
       if(locked||covered||lost||!renderer||e.target!==stage||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;
       e.preventDefault();
       if(e.key==="ArrowLeft")yaw-=.17;
       if(e.key==="ArrowRight")yaw+=.17;
-      if(e.key==="ArrowUp")pitch=limit(pitch-.09,-.30,.32);
-      if(e.key==="ArrowDown")pitch=limit(pitch+.09,-.30,.32);
+      if(e.key==="ArrowUp")pitch=limit(pitch-.09,-.10,.10);
+      if(e.key==="ArrowDown")pitch=limit(pitch+.09,-.10,.10);
       if(e.key==="Home"){yaw=0;pitch=0;}
       dirty=true;
     });
     window.addEventListener("keydown",()=>{keyInput=true;},{capture:true});
     window.addEventListener("pointerdown",()=>{keyInput=false;keyboardPin=false;},{capture:true,passive:true});
+    stage.addEventListener("click",event=>{
+      if(!event.target.closest(".anchor-dot"))return;
+      // On a narrow display, overlapping touch margins belong to the closest visible dot.
+      const box=canvas.getBoundingClientRect();
+      const distance=p=>Math.hypot(p.x+box.left-event.clientX,p.y+box.top-event.clientY);
+      const target=pins.reduce((near,p)=>distance(p)<distance(near)?p:near);
+      onStation(target.key,target.button);
+    });
     for(const p of pins) {
       p.button.addEventListener("click",()=>onStation(p.key,p.button));
-      p.dot.addEventListener("click",()=>onStation(p.key,p.button));
       p.button.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")hoverKey=true;});
       p.button.addEventListener("pointerleave",()=>{hoverKey=false;});
       p.button.addEventListener("focus",()=>{keyboardPin=keyInput;});

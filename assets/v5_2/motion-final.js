@@ -4,7 +4,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),root=document.docum
 const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('vi',{granularity:'grapheme'}):null;
 const nfc=t=>segmenter?[...segmenter.segment(t)].map(x=>x.segment.normalize('NFC')).join(''):t.normalize('NFC');
 const moving=()=>!reduced.matches&&root.dataset.effects!=='still'&&window.SchoolRoom?.moving!==false;
-const targets='.hero-title-line,#showcase-title,.lesson-spread h3,.tour-identity h1,.sceneName,#page-title .en-line,.food52-head h3,#activityTitle .en-line,.role52 h3';
+const targets='.hero-title-line,#showcase-title,.lesson-spread h3,.tour-identity h1,.sceneName,.food52-head h3,#activityTitle .en-line,.role52 h3';
 if(!window.gsap||!window.SplitText)return;gsap.registerPlugin(SplitText);
 function reveal(el){if(!el.isConnected||watched.has(el)||!moving())return;
  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);for(let t=walk.nextNode();t;t=walk.nextNode()){if(!t.parentElement.closest('[aria-hidden=true]'))t.data=nfc(t.data);}

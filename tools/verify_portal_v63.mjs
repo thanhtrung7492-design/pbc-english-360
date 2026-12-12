@@ -225,25 +225,29 @@ async function paintedCenter(tab) {
   return image.data;
 }
 const stationLinks={
-  food:["courtyard_360/unit5_grade7_food_and_drink_360/index.html"],
-  pottery:["courtyard_360/unit5_grade9_our_experiences_360/index.html"],
+  food:["assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero","courtyard_360/unit5_grade7_food_and_drink_360/index.html"],
+  pottery:["assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero","courtyard_360/unit5_grade9_our_experiences_360/index.html"],
   classrooms:["#teaching"],
   practice:["en_unit5_practice_lab.html?grade=7","en_unit5_practice_lab.html?grade=9"]
 };
 async function checkPins(t) {
   const errors=await t.js("("+ (function(){
-    const q=window.__daylightAudit,r=document.querySelector(".flight-stage").getBoundingClientRect(),boxes=[];
+    const q=window.__daylightAudit,r=document.querySelector("#daylight-canvas").getBoundingClientRect(),boxes=[];
+    const ray=new THREE.Raycaster();
     const ds=[...document.querySelectorAll(".station-pin")].map(pin=>{
       const key=pin.dataset.station,v=q.model.anchors[key].clone().applyMatrix4(q.model.group.matrixWorld).project(q.camera);
       const dot=pin.parentElement.querySelector(".anchor-dot").getBoundingClientRect();
       const wantX=r.left+(v.x/2+.5)*r.width,wantY=r.top+(.5-v.y/2)*r.height;
       const b=pin.getBoundingClientRect(); boxes.push({left:b.left,right:b.right,top:b.top,bottom:b.bottom});
-      return {key,error:Math.hypot(dot.left+dot.width/2-wantX,dot.top+dot.height/2-wantY),w:b.width,h:b.height};
+      const x=dot.left+dot.width/2,y=dot.top+dot.height/2;
+      ray.setFromCamera({x:2*(x-r.left)/r.width-1,y:1-2*(y-r.top)/r.height},q.camera);
+      const hit=ray.intersectObjects(q.model.group.children,false)[0]?.object.userData.station;
+      return {key,hit,error:Math.hypot(x-wantX,y-wantY),w:Math.min(b.width,dot.width),h:Math.min(b.height,dot.height)};
     });
     const overlaps=boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top));
     return {ds,overlaps};
   }).toString()+")()");
-  assert(!errors.overlaps && errors.ds.length===4 && errors.ds.every(b=>b.error<3&&b.w>=44&&b.h>=44),JSON.stringify(errors));
+  assert(!errors.overlaps && errors.ds.length===4 && errors.ds.every(b=>b.hit===b.key&&b.error<1&&b.w>=44&&b.h>=44),JSON.stringify(errors));
   for(const [key,links] of Object.entries(stationLinks)){
     const s=".station-pin[data-station="+key+"]";
     await t.interact(s);await until(()=>t.js("document.querySelector('#station-card').open"),"Open "+key);
@@ -471,7 +475,8 @@ async function checkViewport(cdp,w,h) {
       await t.interact(button);assert(await t.js(v+".paused"));
     }
     assert(await t.js("[...document.querySelectorAll('.badge-face')].every(e=>getComputedStyle(e,'::after').animationName==='none')"));
-    assert(await t.js("document.querySelector('.demo, .teach-actions button').disabled"));
+    assert(await t.js("document.querySelector('.teach-actions .demo-status')?.textContent.includes('Coming soon') && !document.querySelector('.teach-actions button')"));
+    assert(await t.js("[...document.querySelectorAll('.room-shot img')].every(img=>img.alt.trim().length>20)"));
     assert.equal(await t.js("document.querySelector('footer').textContent"),"Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu");
     for(const sel of ["#studio-title","#title-7","#title-9","#models-title","#practice-title","#teaching-title","footer"]) {
       await t.scroll(sel); assert(await t.js(noOverflow),"Overflow at "+sel);
@@ -573,10 +578,36 @@ async function checkLinks(cdp, reduced=false) {
           voice + "," + JSON.stringify(expected) + ")"), "Requested local recording " + recording);
         await t.interact("#btn-next");
         assert(await t.js(voice + ".paused"), "Practice audio stops on the next question");
+        assert(await t.js("document.querySelector('#btn-record')?.getClientRects().length>0"),"Recorder survives Next");
+        const other=relative.endsWith("=9")?"7":"9";
+        await t.interact("#btn-g"+other);
+        const reset=await t.js("("+ (function(){
+          const url=new URL(location.href);
+          return [url.searchParams.get('grade'),url.hash,...['st-prog','st-score','st-streak','st-timer'].map(id=>document.getElementById(id).textContent),
+            document.querySelectorAll('#question-numbers [data-status=unanswered]').length];
+        }).toString()+")()");
+        assert.deepEqual(reset,[other,"#grade="+other,"1 / 5","0","0","00:00",5],"Switching grades starts a fresh attempt");
         (report.practiceAudio ??= []).push({mode:reduced ? "reduced" : "normal", recording});
       }
+      if(relative.startsWith("courtyard_360/")) {
+        await until(()=>t.js("!!window.CourtyardLesson"),"Tour stations ready");
+        const total=await t.js("document.querySelectorAll('#stops button').length");
+        assert.equal(await t.js("document.getElementById('progValue').textContent"),"0/"+total);
+        const trail="document.querySelector('[data-trail-count]').textContent";
+        const before=await t.js(trail);
+        await t.interact("#stops button:first-child");
+        const explored=await t.js(trail);
+        assert.equal(explored,"Explored "+(Number(before.match(/\d+/)[0])+1)+"/6");
+        await delay(350);
+        await t.interact("#close-activity");
+        await until(()=>t.js("!document.getElementById('activity').open"),"Station closed");
+        await t.interact("#stops button:first-child");
+        assert.equal(await t.js(trail),explored,"A repeat visit counts once");
+        await delay(350);
+        await t.interact("#close-activity");
+        await until(()=>t.js("!document.getElementById('activity').open"),"Station closed");
+      }
       if(relative.includes("grade7_food")) {
-        await until(()=>t.js("!!window.CourtyardLesson"),"Grade 7 stations ready");
         await t.interact("#stops button:nth-child(3)");
         const lines=await t.js("[...document.querySelectorAll('.roleBlock > .model-line .en-line .reading-turn')].map(e=>e.innerText.trim())");
         assert.deepEqual(lines,["How much is a bowl of beef noodle soup?","— It’s thirty-five thousand dong.","How many bottles of water would you like?","— One, please."]);

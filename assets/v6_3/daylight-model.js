@@ -5,6 +5,7 @@
     const group = new T.Group();
     group.name = "Da Nang and Hoi An learning diorama";
     const batches = new Map(), colors = new Map();
+    let station = "";
     const finishes = { masonry: [.93,.015], glaze: [.4,.045], water: [.3,.09], metal: [.45,.25] };
     const vector = a => new T.Vector3(...a);
     const matrix = new T.Matrix4(), orientation = new T.Quaternion(), rotation = new T.Euler();
@@ -14,8 +15,9 @@
 
     // Merge equally finished pieces. A tile, a shutter and a chopstick do not need separate draw calls.
     function put(geometry, color, at, scale=[1,1,1], angles=[0,0,0], finish="masonry", quaternion=null) {
-      if (!batches.has(finish)) batches.set(finish,{positions:[],normals:[],colors:[],indices:[]});
-      const b=batches.get(finish);
+      const key=station+":"+finish;
+      if (!batches.has(key)) batches.set(key,{station,finish,positions:[],normals:[],colors:[],indices:[]});
+      const b=batches.get(key);
       matrix.compose(vector(at),quaternion || orientation.setFromEuler(rotation.set(...angles)),vector(scale));
       geometry.applyMatrix4(matrix);
       if (!geometry.attributes.normal) geometry.computeVertexNormals();
@@ -128,7 +130,9 @@
       roof(x,h+.18,z,w+.30,d+.24,.42);
     }
     // An ochre riverfront school and a narrow Hội An shop house.
+    station="classrooms";
     house(-2.03,-.96,2.05,.95,1.56,0xeab450,true);
+    station="";
     house(-.58,-1.55,.86,.69,1.15,0xf3d49a,false);
     house(1.64,-1.32,1.34,.81,1.27,0xeabc67,true);
     lantern(1.24,.91,-.77,0xc95233,.76);lantern(2.02,.91,-.77,0xdba73c,.72);
@@ -145,7 +149,7 @@
         surfaces([[top,left,mid],[mid,left,tip],[top,mid,right],[mid,tip,right]],i%2?0x345d4d:0x557451);
       }
     }
-    palm(-3.32,-.62,2.13,.69);palm(2.48,-1.41,1.83,.52);
+    palm(-3.32,-.62,2.13,.69);palm(1.28,-1.98,1.83,.52);
 
     // Covered timber bridge with stone stairs, railings, tiled eaves and hanging silk lanterns.
     const bridgeX=.12, bridgeZ=-.13;
@@ -166,7 +170,8 @@
     lantern(bridgeX+1.17,1.12,bridgeZ+.49,0xe2a533,.63);
 
     // A hand-painted ceramic bowl, a visible broth surface, noodles, herbs and bamboo chopsticks.
-    const bx=-2.48,bz=.96;
+    station="food";
+    const bx=-2.48,bz=1.23;
     round(bx,.045,bz,.64,.64,.035,0xbe9968,28,[1,1,.76]);
     profile(bx,.065,bz,[[.06,0],[.31,0],[.36,.07],[.40,.12],[.64,.29],[.79,.53],[.84,.69],[.86,.72],[.80,.74],[.76,.63]],0xf6ead2);
     profile(bx,.065,bz,[[.798,.56],[.822,.60],[.83,.63]],0x2f6773);
@@ -185,7 +190,8 @@
     for(const dx of [0,.13])beam([bx-.25+dx,.86,bz+.38],[bx+.96+dx,1.19,bz-.67],.029,0x976538);
 
     // Thanh Hà wheel and the turned ribs, flared lip and glaze of its terracotta vessels.
-    const vx=2.04,vz=.77;
+    station="pottery";
+    const vx=2.20,vz=1.08;
     round(vx,.10,vz,.75,.62,.17,0x927248,32);
     round(vx,.222,vz,.81,.81,.10,0xc49559,36);
     profile(vx,.265,vz,[[.12,0],[.36,.02],[.37,.09],[.46,.18],[.52,.41],[.49,.62],[.37,.83],[.27,.94],
@@ -197,21 +203,24 @@
     const jx=2.97,jz=.24;
     profile(jx,.04,jz,[[.11,0],[.23,.04],[.32,.30],[.28,.46],[.15,.56],[.15,.69],[.21,.73],[.17,.77],[.12,.71]],0xc7804b);
     // An open exercise book and pencil at the riverfront study station.
-    const nx=3.03,nz=-.91;
-    box(nx,.26,nz,.91,.47,.67,0xc7985c);
-    box(nx,.515,nz,.99,.070,.74,P.navy);
+    station="practice";
+    const nx=3.28,nz=-.90;
+    box(nx,.465,nz,.91,.88,.67,0xc7985c);
+    box(nx,.93,nz,.99,.070,.74,P.navy);
     for(const sign of [-1,1]){
-      box(nx+sign*.21,.60,nz,.43,.09,.61,0xf7e9c9,[0,0,-sign*.14]);
-      for(let i=0;i<3;i++)box(nx+sign*.22,.657,nz-.14+i*.10,.25,.014,.012,0x678287,[0,0,-sign*.14]);
+      box(nx+sign*.21,1.015,nz,.43,.09,.61,0xf7e9c9,[0,0,-sign*.14]);
+      for(let i=0;i<3;i++)box(nx+sign*.22,1.072,nz-.14+i*.10,.25,.014,.012,0x678287,[0,0,-sign*.14]);
     }
-    beam([nx+.10,.67,nz+.19],[nx+.57,.75,nz-.25],.023,P.ochre,"metal");
+    beam([nx+.10,1.085,nz+.19],[nx+.57,1.165,nz-.25],.023,P.ochre,"metal");
+    station="";
     // A small sampan, its benches and paddle.
     oval(-.46,.085,1.43,.21,.104,.51,0x75472d);
     oval(-.46,.156,1.43,.177,.032,.425,0xb98751);
     for(const dz of [-.13,.16])box(-.46,.199,1.43+dz,.32,.028,.061,0x7a4d31);
     beam([-.52,.22,1.48],[-.12,.085,1.88],.014,0xf1cb7b);
 
-    for(const [finish,data] of batches){
+    for(const data of batches.values()){
+      const {finish}=data;
       const geometry=new T.BufferGeometry();
       geometry.setAttribute("position",new T.Float32BufferAttribute(data.positions,3));
       geometry.setAttribute("normal",new T.Float32BufferAttribute(data.normals,3));
@@ -221,9 +230,13 @@
       const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,
         side:finish==="masonry"?T.DoubleSide:T.FrontSide}));
       mesh.castShadow=finish!=="water"; mesh.receiveShadow=true; mesh.name=finish;
+      mesh.userData.station=data.station;
       group.add(mesh);
     }
-    return {group,anchors:{food:vector([bx,.91,bz+.08]),pottery:vector([vx,1.52,vz]),
-      classrooms:vector([-2.05,1.99,-.96]),practice:vector([nx,.72,nz])}};
+    // Each sight line ends inside its own solid, including when viewed from behind.
+    return {group,anchors:{
+      food:vector([bx,.72,bz]), pottery:vector([vx,1.19,vz]),
+      classrooms:vector([-2.03,1.87,-.96]), practice:vector([nx+.12,1.015,nz])
+    }};
   };
 })();

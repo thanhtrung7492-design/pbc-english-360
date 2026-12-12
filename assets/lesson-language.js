@@ -33,11 +33,11 @@
     return lines.map(line=>{
       const ink=line.question?'<span class="learning-question">'+keepEnding(line.text)+'</span>':escape(line.text);
       return lines.length>1?'<span class="reading-turn">'+ink+'</span>':ink;
-    }).join("");
+    }).join(" ");
   }
   function html(en, vi, dialogue=false, keep=false) {
     return '<span class="bi'+(dialogue?' dialogue-exchange':'')+'"><span class="en-line" lang="en">'+lineMarkup(en,dialogue,keep)+'</span>'+
-      (vi?'<span class="vi-line" lang="vi">'+lineMarkup(vi,dialogue,keep)+'</span>':'')+'</span>';
+      (vi?' <span class="vi-line" lang="vi">'+lineMarkup(vi,dialogue,keep)+'</span>':'')+'</span>';
   }
   function text(element,en,vi,dialogue=false){element.innerHTML=html(en,vi,dialogue,element.matches("h1,h2,h3,#q-prompt,.question-prompt"));}
   function paint() {
