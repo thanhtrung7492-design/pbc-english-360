@@ -1,0 +1,935 @@
+{
+  "release": "EduPortal 6.6",
+  "base": "807a1ab14375f18a9528973cbb2b2cd30f0607d7",
+  "entry": "index.html",
+  "budgetBytes": 100000000,
+  "files": [
+    {
+      "file": "assets/audio/practice/recordings.js",
+      "bytes": 335,
+      "sha256": "0fb0e23057ceb4036fd8e99960468d1821152a1353115ead5e00921b9e5a32fd"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g7-q1.mp3",
+      "bytes": 45030,
+      "sha256": "385a2aae47cfc5882de5758c88a40ab0ddd6cc891bac04a0622053904c71793c"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g7-q2.mp3",
+      "bytes": 89190,
+      "sha256": "b467f973cd828b55ed347b8463dbea8beb9f2f57e23fa778b3e09fdfa789d164"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g7-q3.mp3",
+      "bytes": 46566,
+      "sha256": "d065415f83ea4a6b40697160dbab22f8147b84e0eb98dcf64cbe5fefbcae63f1"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g7-q4.mp3",
+      "bytes": 175590,
+      "sha256": "55abad3330629b19dc7f8c7a326e46d8c269efa8126abb34419309eeb1d44bb7"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g7-q5.mp3",
+      "bytes": 94566,
+      "sha256": "0c1e373e366552e6854ce573879181b89c985d8a559de364d785ba65d3b1f8b6"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g9-q1.mp3",
+      "bytes": 76902,
+      "sha256": "d2de33edac8e678c12f82c353f7395b7337f1f2c7e27404e9760ff2c1e90c201"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g9-q2.mp3",
+      "bytes": 75750,
+      "sha256": "4d0b6ca77fca9e22e8e2c0c15c967260a1ad465d6918c2950bb63a146bbbe547"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g9-q4.mp3",
+      "bytes": 79590,
+      "sha256": "d658fca4891ca8942388e11acd933f0309f554cecdcb2ec50fd66954a19d3917"
+    },
+    {
+      "file": "assets/audio/unit5-lab-en-GB-20261206/g9-q5.mp3",
+      "bytes": 127590,
+      "sha256": "95a813058c678901c7ddeccea4495998000d7ab037d8982ad224492d3031b710"
+    },
+    {
+      "file": "assets/classroom-tools-v5_1.js",
+      "bytes": 21329,
+      "sha256": "7d16c0ea9778a0c031addb412a1bd6fb85d242efb9f9052bd318e69a4f623c9e"
+    },
+    {
+      "file": "assets/classroom-tools.css",
+      "bytes": 14945,
+      "sha256": "36b89bf793906bf5b2eae86052fa00baac286094fbf02449386c37a20e695f0e"
+    },
+    {
+      "file": "assets/daylight.css",
+      "bytes": 6954,
+      "sha256": "6527d78184d99ee1b075906cfe6c26444b26426afd3e568c43aef669d418f049"
+    },
+    {
+      "file": "assets/images/en7_unit5_courtyard360_still.webp",
+      "bytes": 345870,
+      "sha256": "1925650d1957d38d1b14933312501097c9663b72d9f78cfc41badc3f6c21c7b8"
+    },
+    {
+      "file": "assets/images/en9_unit5_experiences360_still.webp",
+      "bytes": 342656,
+      "sha256": "1ae58e1b6ec1c9dc9b13b7f11fbce91219c37a12924d4dda0f9ccca2c338048b"
+    },
+    {
+      "file": "assets/lesson-language.css",
+      "bytes": 2990,
+      "sha256": "32598d7c3cf3a61ba926645ab11e459510becc99f4474aad71036aff367ac257"
+    },
+    {
+      "file": "assets/lesson-language.js",
+      "bytes": 4545,
+      "sha256": "edf3bd61151fe091ca9b591dce44bf798bed1cde07a89b7b352db1e7979d75bd"
+    },
+    {
+      "file": "assets/listening-models-v5_1.js",
+      "bytes": 585720,
+      "sha256": "b28560877a7d7c77fa042a21010bc91fda75383ceef5d707df8e0eb0b9235233"
+    },
+    {
+      "file": "assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html",
+      "bytes": 1438180,
+      "sha256": "e6e2dec7f3895a38904378f4e912fa36642643fcc95c4061028c618ec52444b0"
+    },
+    {
+      "file": "assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html",
+      "bytes": 1307914,
+      "sha256": "c57f5459fc43ca1e61e2896f61e41f0aba8fd24a75833420b77fc3312deb6948"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step1_rice_noodles.mp3",
+      "bytes": 68454,
+      "sha256": "d9235c9bb537b5051ae7db80a95013ec97dd86cdb7939b1164e395c3a5a8f126"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step2_beef.mp3",
+      "bytes": 61542,
+      "sha256": "fd5eb7f6c847d161d7895703334c9140df52797987bd829416fe67d68ebfd7af"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step3_hot_broth.mp3",
+      "bytes": 89190,
+      "sha256": "93195373b45f1c4d2f007bdce2b8b841ea30e12c5ce67f5b18127da80a5ccaed"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step4_spring_onions.mp3",
+      "bytes": 73062,
+      "sha256": "4ade202b3dcf95ac0d0258500ecde359519f71050cee229a6acfc8c03eb32a47"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step5_herbs.mp3",
+      "bytes": 64230,
+      "sha256": "fab86a9f8095b0dbfa844890c2e8d2754fce350bf7650d49b484572f9d39f9a2"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step6_lime_chilli.mp3",
+      "bytes": 102246,
+      "sha256": "f25f8e8de1b4ddc1eb049ddce550683dd20f8080b1fe10bc9670e82fd7876e98"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html",
+      "bytes": 1886069,
+      "sha256": "3d2a113bb08af24a697e78711c59f83db73146c35d2cce69b967ea3f7d9c3c24"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2.html",
+      "bytes": 1863422,
+      "sha256": "0ca18af362a9632a752ecba2ed5fc6da701e676010e03cf0073d67a7b511b557"
+    },
+    {
+      "file": "assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html",
+      "bytes": 2753115,
+      "sha256": "18ae62b5d4c1830974742cccc000632205a61a88155b2657ea47106a2b0f6283"
+    },
+    {
+      "file": "assets/models_3d_lab/Student_Guide_Video/processed/boy_intro_en.webm",
+      "bytes": 4447486,
+      "sha256": "d70efbfc9858d09701ec3c01d1e4f37dfd2f1f491381081d862a755a125da47e"
+    },
+    {
+      "file": "assets/models_3d_lab/Student_Guide_Video/processed/girl_intro_en.webm",
+      "bytes": 5935362,
+      "sha256": "20a1f0d6a390aff1136ed19e7a0013c347b7b487bbe00da52226f8db854c9e89"
+    },
+    {
+      "file": "assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html",
+      "bytes": 3604819,
+      "sha256": "d2e9bd66ac345900a1a56935e2f6c9762b739ae844bf1455b1ca87ba07114af3"
+    },
+    {
+      "file": "assets/portal-daylight.css",
+      "bytes": 14135,
+      "sha256": "982027e485761b03fa05d4b0c38235c54b70ad1c3b46cb4744afcb65f0ac99d7"
+    },
+    {
+      "file": "assets/practice-daylight.css",
+      "bytes": 5788,
+      "sha256": "12515cec408a280c5756dc91a050644bd1576f4101e1c8affa919bb9c9343c46"
+    },
+    {
+      "file": "assets/qr-dialog.css",
+      "bytes": 4142,
+      "sha256": "d71cabdb684cca7618048ddfa08ae6bd83ed9e113c44b3689993f2aac36cba26"
+    },
+    {
+      "file": "assets/qr-dialog.js",
+      "bytes": 5594,
+      "sha256": "2920d4704874d46fcb8600c215f9a5a42c5033e56e6aeb61fc66bf72d58c7b51"
+    },
+    {
+      "file": "assets/results-store.js",
+      "bytes": 4260,
+      "sha256": "6ca189d29b339d26263170bba8f32955485f264b022753690c369a809d86d79b"
+    },
+    {
+      "file": "assets/school-mark.svg",
+      "bytes": 224,
+      "sha256": "3f544dc26a08199dbc6ba68dabae4419331c6d2ad4898399e104d2966c7c2f00"
+    },
+    {
+      "file": "assets/school-surfaces.js",
+      "bytes": 12936,
+      "sha256": "5ddb95c967c63c0f477dc0e4afa8d068a91ced6a58428356e1ee8704b0783925"
+    },
+    {
+      "file": "assets/submission-v5_3.css",
+      "bytes": 2000,
+      "sha256": "9b7aada206f7db80c097aaf22400524f0fdf221643886a54a15edbbfb49fc0f6"
+    },
+    {
+      "file": "assets/submission-v5_3.js",
+      "bytes": 15376,
+      "sha256": "92cc20b2196324af866645818c881b0bd4398401078426f59b17216613dd5ec5"
+    },
+    {
+      "file": "assets/v5_2/audio.js",
+      "bytes": 10675,
+      "sha256": "3d4e4d05929d13c1f9c358bc4b868e210a9ab2679c07a54d42adc9a9cb751ab8"
+    },
+    {
+      "file": "assets/v5_2/boards.js",
+      "bytes": 10895,
+      "sha256": "7dbc635ac1e3d8d2c62b168c3589f75a93af1f7b767c80041345cbc6f5d39aac"
+    },
+    {
+      "file": "assets/v5_2/finishes.css",
+      "bytes": 12818,
+      "sha256": "7ad7344a143573e19515b6a6a18c1bae5b844a038c8c0cb02c122bf592fdd559"
+    },
+    {
+      "file": "assets/v5_2/food-counter-final.js",
+      "bytes": 46334,
+      "sha256": "a6e07cf86dcf78dc955bc8a3699990539d846af3c54779c299e616f42eb90080"
+    },
+    {
+      "file": "assets/v5_2/food-photos.js",
+      "bytes": 932071,
+      "sha256": "5bbd972f0a7e74b53e5ca6be2d6e97e659fc8b130313437d02e8e4aa6c31b7c2"
+    },
+    {
+      "file": "assets/v5_2/gsap-splittext.js",
+      "bytes": 81315,
+      "sha256": "63f8d302bd35bd4dd6fcafa6e3137ae7fe9922e99582032cf7668a113b85b409"
+    },
+    {
+      "file": "assets/v5_2/language.css",
+      "bytes": 4520,
+      "sha256": "f38879c60a3af4285b18707179049954d1a1e18322a4ee360f9dfbc13e509ec5"
+    },
+    {
+      "file": "assets/v5_2/lesson.js",
+      "bytes": 22808,
+      "sha256": "5163c89e260866b31dce026704d7b2c0f832f48a35ce02a1dc6903c02f36dead"
+    },
+    {
+      "file": "assets/v5_2/motion-final.js",
+      "bytes": 2909,
+      "sha256": "505bf788de4736e23479506382baf6b4d7f2a61c62b15120700ee91f036d444c"
+    },
+    {
+      "file": "assets/v5_2/posters-fast.js",
+      "bytes": 1675,
+      "sha256": "9c5700224e20a29ef4cf81178bc6be34d9061896e365dc55fbc908946bdce797"
+    },
+    {
+      "file": "assets/v5_2/quiz-shuffle.js",
+      "bytes": 1357,
+      "sha256": "ca829fcf3ddc5cdf2faeb254d9997678e4c64d41d45510c3f984dbe507d9cfb4"
+    },
+    {
+      "file": "assets/v5_2/roleplay-film-20261206.css",
+      "bytes": 7043,
+      "sha256": "ab82db216e08c941b47acd6b1046f0949f06e781e0ea5dd84a4f9c302fcb71df"
+    },
+    {
+      "file": "assets/v5_2/roleplay-film-20261206.js",
+      "bytes": 12954,
+      "sha256": "eac9f4540bae1d62aee4e70726c0dc15ebec7c8d4eecb176a188f95de1acd54f"
+    },
+    {
+      "file": "assets/v5_2/roleplay-final.js",
+      "bytes": 8040,
+      "sha256": "c170d64fef5d91e581b2bb85f026ea9bef562ab9a2f035bd9fbd0c056219193b"
+    },
+    {
+      "file": "assets/v5_2/roleplay-poster.svg",
+      "bytes": 3922,
+      "sha256": "4486f6561c16b7d77a2ba5488bb25ae9bc6cbaee85c7836a347d519af0082258"
+    },
+    {
+      "file": "assets/v5_2/room-texture.js",
+      "bytes": 3284997,
+      "sha256": "644245f7db6054b423a139cab07df57a9be98b90b5ac66ab7a287ce5f0686f66"
+    },
+    {
+      "file": "assets/v5_2/station-player.js",
+      "bytes": 13656,
+      "sha256": "0054873eedd1c8ecf5c045c3642773a326b959b34d4f54dc26fb1772c24a235b"
+    },
+    {
+      "file": "assets/v5_2/stations.js",
+      "bytes": 8666,
+      "sha256": "2294ea18cc5b3d69820bb02212cb0e12ca8e6e623a9192969099707ba6a98604"
+    },
+    {
+      "file": "assets/v5_2/theme.css",
+      "bytes": 389704,
+      "sha256": "5896ae02b34faaa828e4e105b50cd9959ea13d51991793a7a73c5c0da75ec60e"
+    },
+    {
+      "file": "assets/v5_2/viewer.js",
+      "bytes": 77072,
+      "sha256": "197c5a58f00e797442328b19022dd4aba95f544cca5ca66a341a3101b5a03c1a"
+    },
+    {
+      "file": "assets/v6_0/g9-experience-clips.js",
+      "bytes": 10264,
+      "sha256": "f7a414b245f0d4b5364792eecfa0a744b9c70a4ae4099de8698313c644a098be"
+    },
+    {
+      "file": "assets/v6_0/npc-guide-25d.js",
+      "bytes": 290927,
+      "sha256": "ce8b96940afde0c12ec2dfb3f4b6a8f912ad3f03d8b9e88c893f9daeda181631"
+    },
+    {
+      "file": "assets/v6_0/student-guide-25d.js",
+      "bytes": 200248,
+      "sha256": "df1efbaa22df7d5bab6f992d9ae91b23e13bf06730c182cf44e2745b1ac393fa"
+    },
+    {
+      "file": "assets/v6_0/v6-enhancements.css",
+      "bytes": 29468,
+      "sha256": "cbe41ee7822aba19a6407609ff917f0d32c1e23a3d1bf7912e97a5ba8efe9bda"
+    },
+    {
+      "file": "assets/v6_2/channel.js",
+      "bytes": 6113,
+      "sha256": "667e0342b43388a29495e3a2943b160b606aeb42743c9f21d703c609a17be429"
+    },
+    {
+      "file": "assets/v6_2/craft.css",
+      "bytes": 11776,
+      "sha256": "3852e183b3761401139e39dbfd5b9fa4da51676622373d80d3d8299a909bc0d1"
+    },
+    {
+      "file": "assets/v6_2/editorial.js",
+      "bytes": 3181,
+      "sha256": "8e9763c60ac698273eeb76b7575ca45d53ec3d11864f6ece7c3e211aeff4f179"
+    },
+    {
+      "file": "assets/v6_2/mobile/sha256.js",
+      "bytes": 2487,
+      "sha256": "d333874df9e8b3d5b6696a7714ba8d13d11cf82461abf37ebea0897e15a71634"
+    },
+    {
+      "file": "assets/v6_2/mobile/touch.css",
+      "bytes": 579,
+      "sha256": "bbe5ddea32c979dac16c578fa70dbf0eafe4eefa308809e3dc085558475ed6ce"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/coral_reef-en-GB.mp4",
+      "bytes": 18732094,
+      "sha256": "fdb20580bedc6477677bae07836f37bc7ccbba418d89edaf4d9ce47e2ebf1afb"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/ecotour-en-GB.mp4",
+      "bytes": 23003032,
+      "sha256": "d2e09a82232a235e7b909fadfa3e5a0ccb2f61f8a4a35aa01a600176e26466a9"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/food-fair-en-GB.mp4",
+      "bytes": 2403717,
+      "sha256": "aeec264143336f2fc46e5c306dd91bc2e18ca1ecd79ebaf2ff2394caaccd80c9"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/pottery-en-GB.mp4",
+      "bytes": 4891122,
+      "sha256": "ac670272db8c45147a68d500a02a59ec24ad281bcc927befd6f0d466adf8400b"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/presentation-en-GB.mp4",
+      "bytes": 260720,
+      "sha256": "0babeb349ed93baf8e4443415ca826fdfa7a3bf46202b2a460bbc2af34c23fe3"
+    },
+    {
+      "file": "assets/v6_2/pupils/media/restaurant-en-GB.mp3",
+      "bytes": 546918,
+      "sha256": "e29ce7182e34d7f0e3c39efcc5814fd3f69fed884660f1f059c58c718c1e9453"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-1/7-0.mp3",
+      "bytes": 62694,
+      "sha256": "a16aaad3bcd6f1b48f94caa11d608dcdd4a48a3b9ebb6b7fa8059bfc4332b4ee"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-1/7-board.mp3",
+      "bytes": 45798,
+      "sha256": "a6f4cda301e1f3832b9db3a51a58a5cee192346c70ad1cd985d23b8686e6a870"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-1/tour7-q1.mp3",
+      "bytes": 27750,
+      "sha256": "78643f4c95c68cc959ee72c661957c40728119458130e5caf8d7562eb1b1d5ec"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-1/tour7-q2.mp3",
+      "bytes": 53094,
+      "sha256": "12179885765253d87d408330c2639aca65004ebcc3f0e402332545ab94fb5c9c"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-0.mp3",
+      "bytes": 143334,
+      "sha256": "bea7cac62e7eb7b7c6340f8cb8529c43cd0764e836496d7cb0f86756c1571d6f"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-1.mp3",
+      "bytes": 161382,
+      "sha256": "925ac03d9208e9f3a7e2857e5afd951ef2ba0108618f59e8ad177922fc1e8804"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-2.mp3",
+      "bytes": 169062,
+      "sha256": "8fcbdc80f85e5d5df829ebc7f27788803fe31a25e97f3feed5e210ac2e701cca"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-3.mp3",
+      "bytes": 183654,
+      "sha256": "1d2dd75b48e5f0492aaf8eec2b4142eb5e5b70f33ba078367561c4ebf655f4b8"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-4.mp3",
+      "bytes": 163686,
+      "sha256": "d8a73f661728f66850333d3861ddded9cb522861c4618e9354a62a5c4c844523"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-5.mp3",
+      "bytes": 159462,
+      "sha256": "6e9f34120a2906476c254cf212bf3e51da2003f62ad9e450c744a929e123fd32"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-2/food-6.mp3",
+      "bytes": 141030,
+      "sha256": "f3e03bf940487cc874ec097487c0d59107abfb094074d48434bcbfa7c88b9822"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-3/9-0.mp3",
+      "bytes": 52710,
+      "sha256": "5a35b31f0b23e32892ef947c7b1cf266f6b6efdcec7d2e126262b3b240fd37aa"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-3/9-2.mp3",
+      "bytes": 44262,
+      "sha256": "5263af4367f582a1d294df4f1f3737eab52b4ceb4d3b5bd793c3fa9ef8438edb"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-3/9-yard.mp3",
+      "bytes": 61926,
+      "sha256": "2a329558d5b3ba1a6eb08184d5a0c5efcd2b49c6d19ea10975a1cc6f744b227a"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-3/apologise.mp3",
+      "bytes": 43494,
+      "sha256": "73ac899fcd7d99ef190cb3da05260711a692e69f8d74ec51db8a838cca595e36"
+    },
+    {
+      "file": "assets/v6_2/pupils/nam-3/offer-a-solution.mp3",
+      "bytes": 42342,
+      "sha256": "c87c5c1802e5ec8a120575f1a63450298931e83cbf1ece267643999f4a19c27b"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-1/7-1.mp3",
+      "bytes": 33126,
+      "sha256": "ea26e56eeb2b8ca450cd5a264eece5e18d2dd8199241b76d08595c98d0a7c665"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-1/7-2.mp3",
+      "bytes": 67302,
+      "sha256": "d22b83707f2d7101f6fc39ab0fd73310aed32d79ef37baa37769993a27911eb7"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-1/7-yard.mp3",
+      "bytes": 50022,
+      "sha256": "d4eca29ec668433659e7813d3e22367b6e678c0fdc7db8f10781b14dfb05b4f0"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-2/praise-0.mp3",
+      "bytes": 15078,
+      "sha256": "e852f643010bcc5efdf5c60e44008909b2215921d1969165fa5a251bfce81585"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-2/praise-1.mp3",
+      "bytes": 12774,
+      "sha256": "356c502ef861b8370bb40f50fa0bf5546985597cc9054596e73197950472b349"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-2/praise-2.mp3",
+      "bytes": 11622,
+      "sha256": "f2354b86a3a9b4e08bae605708e980b0ce3920f5008afe8494829710cf238b1a"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-2/praise-3.mp3",
+      "bytes": 18918,
+      "sha256": "8b97e75d7190346544758b7c41021ff62685660d06fd160b78d52d2b63820bc9"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-2/respond.mp3",
+      "bytes": 45798,
+      "sha256": "e13c80f7addececd1ba12c6f93974eb4c7b9ed503c416660e1acd1819877bf54"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-3/9-1.mp3",
+      "bytes": 44646,
+      "sha256": "a97bd6655e09dff7806efe9eca764c06ae2f92f3b1c0a62424bb32ef5d7d64e1"
+    },
+    {
+      "file": "assets/v6_2/pupils/nu-3/9-board.mp3",
+      "bytes": 34278,
+      "sha256": "a6f4d18e3efcece8f5bda659f8a863424300773fa7f471c55533e26fd189f307"
+    },
+    {
+      "file": "assets/v6_2/voices.js",
+      "bytes": 8112,
+      "sha256": "3564118b08b49d310b4535421b2218b3feae1353ad206c4a00748abbc68c599d"
+    },
+    {
+      "file": "assets/v6_3/an-hai-badge.jpg",
+      "bytes": 33124,
+      "sha256": "d3629f8cbde838b93d22632164d6202afdfb05b01a00f14fe9d79d636d7a2761"
+    },
+    {
+      "file": "assets/v6_3/class-9-4-board.webp",
+      "bytes": 97446,
+      "sha256": "9c5c8b60622605f54c36bed4b03a771846efefade8fac400f809067ffb36ff7b"
+    },
+    {
+      "file": "assets/v6_3/class-9-4-rear.webp",
+      "bytes": 98676,
+      "sha256": "163129eb161343bbdd98cca4e2389f0bd8b7df01586cf23bebf72c2d2c3a34ce"
+    },
+    {
+      "file": "assets/v6_3/class-9-6-board.webp",
+      "bytes": 96988,
+      "sha256": "f154bc245bfbf236eb67fbe38d3ddb3b2c1c4e400141b9159c6308b9735d806a"
+    },
+    {
+      "file": "assets/v6_3/class-9-6-rear.webp",
+      "bytes": 94666,
+      "sha256": "199011b7c5c133c978ac7777b531507976349eb824ffdd4b8af92f07ba4a3a8c"
+    },
+    {
+      "file": "assets/v6_3/classroom-reading.css",
+      "bytes": 4757,
+      "sha256": "bc49e9c1dff152ad75ca6e01bee1916d41ec31f64545669641c3fc887478a483"
+    },
+    {
+      "file": "assets/v6_3/courtyard-wide.webp",
+      "bytes": 246854,
+      "sha256": "737bc59388e7e41d4787cc583656c02af5c11150e3c0c6c044309adcf4afd90b"
+    },
+    {
+      "file": "assets/v6_3/daylight-model.js",
+      "bytes": 19159,
+      "sha256": "f480559f85c84dc19206a8dee1f3d31a979a121d49a2322db449b275408783e6"
+    },
+    {
+      "file": "assets/v6_3/daylight-stage.js",
+      "bytes": 17553,
+      "sha256": "64e7522adda38af9f4430406b562f52493de64d19acf894d1193c020091e96fc"
+    },
+    {
+      "file": "assets/v6_3/flight-stage.js",
+      "bytes": 9593,
+      "sha256": "0bcfe02cbc17ad3f2c5cc5da059800f4644b41c89800206069c67d0c07a9cc7d"
+    },
+    {
+      "file": "assets/v6_3/object-clay.webp",
+      "bytes": 3928,
+      "sha256": "6cee12869f1d0743f26d4ede447376ffd065aba1328bcd812d35a3c7f53d3e21"
+    },
+    {
+      "file": "assets/v6_3/object-lemon.webp",
+      "bytes": 3770,
+      "sha256": "593cf4856f0ac4a1d9c5797b98b8dbd3ec60a650078cfa5ed3dd96f8ea1369de"
+    },
+    {
+      "file": "assets/v6_3/object-orange.webp",
+      "bytes": 3698,
+      "sha256": "ba368bc2a03a6873864cf0b6945b658ff49023b185c6e3412a154ab0071649aa"
+    },
+    {
+      "file": "assets/v6_3/object-pho.webp",
+      "bytes": 13224,
+      "sha256": "8d21c96e686e57d9c77ad7aad1f5472d2970674273c81269138dc5bb6b13bbf8"
+    },
+    {
+      "file": "assets/v6_3/object-rolls.webp",
+      "bytes": 8470,
+      "sha256": "e5a87db3fcd903a60ee1862cb7b9975a3ce44ccf9094d643247bb7d0e084fba6"
+    },
+    {
+      "file": "assets/v6_3/panorama-9-4.webp",
+      "bytes": 47800,
+      "sha256": "5709f67c2341818c5f44db96a6f601476339bad66b317f479b82840f056cc6b8"
+    },
+    {
+      "file": "assets/v6_3/panorama-9-6-v2.webp",
+      "bytes": 47968,
+      "sha256": "4fe52163c24c8865a8a25d3f58f87bd7da42071bc85ab6746a683a28fd77158f"
+    },
+    {
+      "file": "assets/v6_3/pho-steam-loop.mp4",
+      "bytes": 428844,
+      "sha256": "efa42d496eb23cdaf4c874614e9b53ac3a2a92e6c4c3913e189b674fb7ab7502"
+    },
+    {
+      "file": "assets/v6_3/pho-still.webp",
+      "bytes": 56248,
+      "sha256": "f8e739a50a1dbb956063e7426696bf47033852fdb8104e4a703c9990a4bb688d"
+    },
+    {
+      "file": "assets/v6_3/practice-7-reading.webp",
+      "bytes": 16446,
+      "sha256": "7f938e2128dc1ebc1ff30182d18f2bdf1629684639bb41a2cd7e090e740b7f56"
+    },
+    {
+      "file": "assets/v6_3/practice-9-reading.webp",
+      "bytes": 18056,
+      "sha256": "3326dc1a87109e57055cad67b1100ddff3e7d4d56e45cf3b5869e1ee341018c7"
+    },
+    {
+      "file": "assets/v6_3/school-badge.jpg",
+      "bytes": 36173,
+      "sha256": "f7401cae21788827fd5eac19a1efc8660f26f63f3c291183ba2fd56ad7f330e6"
+    },
+    {
+      "file": "assets/v6_3/thanh-ha-wheel-16x9-poster.webp",
+      "bytes": 34094,
+      "sha256": "8b4ab7a37a95fb9afa0e89b97135fecc53825c5020c18d1eaca8624ca5460e31"
+    },
+    {
+      "file": "assets/v6_3/thanh-ha-wheel-16x9.mp4",
+      "bytes": 554434,
+      "sha256": "bb80217f54e25306f4789dd4acbbda09151400bc9a42fc45446fe1b180fecd7c"
+    },
+    {
+      "file": "assets/v6_5/campus-only.js",
+      "bytes": 5785711,
+      "sha256": "d4c12f4f7659e6559c9053c74d06b7394c5c30910ebc6a2abcb84a2d8189f630"
+    },
+    {
+      "file": "assets/v6_5/club-since.mp3",
+      "bytes": 56934,
+      "sha256": "e2d948a64dcb4fff4e769927c9fda9a0f8c27b0fd3090ebdc1927170a7519934"
+    },
+    {
+      "file": "assets/v6_5/daylight.js",
+      "bytes": 4663,
+      "sha256": "e20c01daa5047cb478a3fcdc370e92f17e1b6f83cf34d25af619e904677425d1"
+    },
+    {
+      "file": "assets/v6_5/english-club.webp",
+      "bytes": 788672,
+      "sha256": "d5abaab037a615bed0343fbc1f85b338de998850db5ea183cb8c7665042a1b7a"
+    },
+    {
+      "file": "assets/v6_5/exhibition.css",
+      "bytes": 10148,
+      "sha256": "fb0a234a0f9c8f918dcfbc1122171deaab39680ffdeea20688f37f8da24b6e95"
+    },
+    {
+      "file": "assets/v6_5/exhibition.js",
+      "bytes": 2804,
+      "sha256": "e0bdcb3c1f21059ef6bb2fd298e0665f5c80bab87d04d981fa9238fdaac0efde"
+    },
+    {
+      "file": "assets/v6_5/fashion-show.webp",
+      "bytes": 528440,
+      "sha256": "d13d55664cddb2ebdae872b99dcf59c42a3e7e6c891d24340ec402037563bbec"
+    },
+    {
+      "file": "assets/v6_5/festival-01.webp",
+      "bytes": 474706,
+      "sha256": "f0b79ff30b1633e16f35885a1969d356074afcf1e1b3de57ff5580439caa5331"
+    },
+    {
+      "file": "assets/v6_5/festival-02.webp",
+      "bytes": 970656,
+      "sha256": "584df08e522a0155b3b07f8a57447488d57261b41c50dc711b67b2ffc3be3567"
+    },
+    {
+      "file": "assets/v6_5/festival-03.webp",
+      "bytes": 591274,
+      "sha256": "98c1d3bf6716f3ddfeeab28708a2ae2bba8dd3e948ab4383ed33c75541f9a3bc"
+    },
+    {
+      "file": "assets/v6_5/room-9-4-detail.webp",
+      "bytes": 135770,
+      "sha256": "58a0c7b6ef302d6705424e9fd497deb43f97695c6142673580aa24f7b78f63d8"
+    },
+    {
+      "file": "assets/v6_5/room-9-6-detail.webp",
+      "bytes": 134236,
+      "sha256": "21b9502c0f05e364fffd454104d5210046a147c0071c8fd12ff9c6fde00c664f"
+    },
+    {
+      "file": "assets/v6_5/story-media.css",
+      "bytes": 3831,
+      "sha256": "c37d348e1ae9706c6fffe00a6bdf382c5168b0aebb262fc1a6fd51f7901b81b1"
+    },
+    {
+      "file": "assets/v6_5/story-media.js",
+      "bytes": 3286,
+      "sha256": "79de9ea15dd72bce0e2cacf2b5d4e73daad36a3c733c8937f0776743979f157f"
+    },
+    {
+      "file": "assets/v6_5/story-q1.mp3",
+      "bytes": 49254,
+      "sha256": "70196d1d4246298d2f34c5249474de468002f2015a14fe7b27f07db4d5dcbdac"
+    },
+    {
+      "file": "assets/v6_5/story-q2.mp3",
+      "bytes": 49254,
+      "sha256": "0e225621010db06659346ea9a737fb0d0649aaec6e6975f7e1d6dab9e287bb60"
+    },
+    {
+      "file": "assets/v6_6/offline.js",
+      "bytes": 56,
+      "sha256": "8def63dedde3b62bbe298ee2834b81bbde6b6b8ae0139fba0e52b1f319d1f1ca"
+    },
+    {
+      "file": "assets/v6_6/river.js",
+      "bytes": 6637,
+      "sha256": "4b008fd3f5ae28fa9ebeb5d5a8b7beba84700d912cc21c64465a6e3625274d41"
+    },
+    {
+      "file": "assets/v6_6/river.webp",
+      "bytes": 114528,
+      "sha256": "71eacfad5f50c4ca29085d8a2e215c7ddb905b711c4a9e3792d43234877862a3"
+    },
+    {
+      "file": "assets/v6_6/room-9-4-clean.webp.js",
+      "bytes": 2139937,
+      "sha256": "cc5e98fc5d2b9bdc90b9adcd96acee2ff2919a1ac74190624e7cd6877ceb8d8f"
+    },
+    {
+      "file": "assets/v6_6/room-9-6-clean.webp.js",
+      "bytes": 1545453,
+      "sha256": "9cce75caaf912616dfeaca9a313d60a84c05a5d7d86812da2e01cc971f89e191"
+    },
+    {
+      "file": "assets/v6_6/studio.css",
+      "bytes": 173797,
+      "sha256": "ae2424c0d763e3d3662b993ab853842ce194b74f565530ba48ff2dcf0c0b4ffb"
+    },
+    {
+      "file": "assets/v6_6/tour.css",
+      "bytes": 1172,
+      "sha256": "191c1442afed3b1b1cc422618e0b47e1c4859068656e86fc53688a39e9ecd973"
+    },
+    {
+      "file": "assets/videos/unit5_g9_subtitles.js",
+      "bytes": 2897,
+      "sha256": "b0a506c97638612de1bdcca2e576cff0e08779b7fb558b2adae413b468e9c09e"
+    },
+    {
+      "file": "courtyard_360/lesson-engine.js",
+      "bytes": 15672,
+      "sha256": "fe038bc5d87d1227f700fe1f85739610fa86b3a9e3f7b0e33d4edee3f648bac9"
+    },
+    {
+      "file": "courtyard_360/restaurant-waveform.js",
+      "bytes": 2575,
+      "sha256": "e4a404d475ebb0bd03cf1c233ebad8f5e279c5577d3e733806d96ccd9cf7f161"
+    },
+    {
+      "file": "courtyard_360/spatial-tour.css",
+      "bytes": 32979,
+      "sha256": "8ead9ce00ef6a03654de8ce6161d6a876dd6cadbcf1a2918ebdd783ff5313b4f"
+    },
+    {
+      "file": "courtyard_360/station-activities.js",
+      "bytes": 13246,
+      "sha256": "68aaccd5be2414fc5411b10a6f73bbb2ac4ce8da061458d4831b94fb2ca0cce1"
+    },
+    {
+      "file": "courtyard_360/station-copy.js",
+      "bytes": 11875,
+      "sha256": "298750376cf5f6ab867c2e9b5e15f2d39bf4b07e3b79f270a97bed2867aa287e"
+    },
+    {
+      "file": "courtyard_360/station-studio.css",
+      "bytes": 20992,
+      "sha256": "01a0144bbe49a51900cf59994913ab5ae8662aba0586d5a4f3454adb207e7ec6"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/assets/pano/scenes.js",
+      "bytes": 1098,
+      "sha256": "5684b86070ae011e25fd23754df68f4f3ebb65505ee22dac290f6a5c9116fddd"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/assets/styles.css",
+      "bytes": 26341,
+      "sha256": "33ff45e1b8038d96272913667e5cfb63e389bf4fd7db2ca6a7b8c6764d689153"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/data/scenario.js",
+      "bytes": 9511,
+      "sha256": "b9f054a3fd931a4475ded177baab1097c4f0dc7bdf7d7cb8891fa46cc98ec3c9"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
+      "bytes": 15254,
+      "sha256": "3f3510b31d04e0d4f52b9f1789d1b7e8bf8d59a4d2f5e33a8b04b35a85975bc7"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/lesson-timer.js",
+      "bytes": 2811,
+      "sha256": "5be5b58d5ec63c80c78ece6569a9a6939910657051be886f25de610793f19848"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/pano-viewer.js",
+      "bytes": 26089,
+      "sha256": "b277adad88e3c26c52cd33680d2c68e615a594eaab2386360a3b0de06305cbca"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/scenario-engine.js",
+      "bytes": 65,
+      "sha256": "03f6c649be7a4982bd2939445b9768cd1a73d3279793d17dda31b0c2901e3392"
+    },
+    {
+      "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/video-player.js",
+      "bytes": 7904,
+      "sha256": "97c50b5e03dfbe1513231c0507ac76e990fdd24837be7e7f2d5562aa678eadf7"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/pano/scenes.js",
+      "bytes": 1511,
+      "sha256": "b9e47860b35377575e23e7e3e09fcab12c5d46ee6382684b6d99549f4cb0593a"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/styles.css",
+      "bytes": 26341,
+      "sha256": "33ff45e1b8038d96272913667e5cfb63e389bf4fd7db2ca6a7b8c6764d689153"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/data/scenario.js",
+      "bytes": 9275,
+      "sha256": "589927d4f8257baa78978ff6a1730d963d1e179c9b85227c33c3a6f9c3617c14"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/index.html",
+      "bytes": 20716,
+      "sha256": "bb9864cab8a41effd0930ebe0a4508fdf76a1ef2eb0f0c02eafd5710899b134f"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/js/lesson-timer.js",
+      "bytes": 2811,
+      "sha256": "5be5b58d5ec63c80c78ece6569a9a6939910657051be886f25de610793f19848"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/js/pano-viewer.js",
+      "bytes": 26089,
+      "sha256": "b277adad88e3c26c52cd33680d2c68e615a594eaab2386360a3b0de06305cbca"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/js/scenario-engine.js",
+      "bytes": 65,
+      "sha256": "03f6c649be7a4982bd2939445b9768cd1a73d3279793d17dda31b0c2901e3392"
+    },
+    {
+      "file": "courtyard_360/unit5_grade9_our_experiences_360/js/video-player.js",
+      "bytes": 8026,
+      "sha256": "f41ceb3f08e04f9830803dc172d46d27cae034153439252f8a8b0281b8497c24"
+    },
+    {
+      "file": "en_unit5_practice_lab.html",
+      "bytes": 62181,
+      "sha256": "bac8cfef8462a7ea9acfbd22987857a6598cbe26fa85c7c3c145f5cffdcc19e0"
+    },
+    {
+      "file": "index.html",
+      "bytes": 446,
+      "sha256": "57ad972c462f0bf8cffd58ac5935c0ce318e436696e7f35f1611287d5f22ed98"
+    },
+    {
+      "file": "portal_index.html",
+      "bytes": 96223,
+      "sha256": "2ba78b57de7ac16c59d22e47563a592e92ba6385d861030d65a285d9d279996c"
+    },
+    {
+      "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
+      "bytes": 6574,
+      "sha256": "2d204af2ab097478d6aeb6c0d8c4dfa57328939e387280fb7e238a9f6c73d622"
+    },
+    {
+      "file": "qr_share/QR_02_Khoi7_Unit5_Food_and_Drink_360.svg",
+      "bytes": 11950,
+      "sha256": "accd8348bd6e418abbe55858ed76d9b7e0251c255ffded86188334875fa7b645"
+    },
+    {
+      "file": "qr_share/QR_03_Khoi9_Unit5_Our_Experiences_360.svg",
+      "bytes": 11904,
+      "sha256": "512518809a33b904a218d303ec06737a6cc1268ff9e60bcdf3b372414475fdf6"
+    },
+    {
+      "file": "teacher_review.html",
+      "bytes": 22010,
+      "sha256": "01fbe004cce083dabc8d7c697aedb0a719188735a1deaeb1d63c9c1ebc7a58fe"
+    },
+    {
+      "file": "vendor/cinematic/gsap-3.12.7.min.js",
+      "bytes": 72304,
+      "sha256": "5468a19b889d234135baaad67b35ac892701f45fe3328b27eeab3aa4f4a479a7"
+    },
+    {
+      "file": "vendor/cinematic/lenis-1.3.17.min.js",
+      "bytes": 17020,
+      "sha256": "6cda2b1ace4a3d67798587936aaabb91e9232ca222168397da2a8dad5fc5614a"
+    },
+    {
+      "file": "vendor/cinematic/lenis-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "7d1896b31f2eed9f286b05faca067c4e35b2f109ae7c4ed5105220e2d2820228"
+    },
+    {
+      "file": "vendor/cinematic/ScrollTrigger-3.12.7.min.js",
+      "bytes": 43974,
+      "sha256": "d705d104381eeb97768ddc537f0f7a52fad6e3f168946b2400f0207298b22d8d"
+    },
+    {
+      "file": "vendor/three.min.js",
+      "bytes": 607784,
+      "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+    }
+  ],
+  "revision": "EN-VI",
+  "parent": "da56a57054252c87cb7c41c70e47a24ec4b66908"
+}

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F7F4EE">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>English Discovery Studio · THCS Phan Bội Châu</title>
-  <link rel="icon" href="data:,">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>English Discovery Studio · V6.6 · THCS Phan Bội Châu</title>
+  <link rel="icon" href="assets/school-mark.svg">
   <script>
     if (new URLSearchParams(location.search).get("teacher") === "1") location.replace("./teacher_review.html");
     document.documentElement.dataset.motion=matchMedia("(prefers-reduced-motion: reduce)").matches?"paused":"running";
@@ -362,6 +362,7 @@ footer .credit-part { white-space:nowrap }
   <script defer src="vendor/three.min.js"></script>
   <script defer src="assets/v6_5/daylight.js"></script>
   <script defer src="assets/v6_3/daylight-model.js"></script>
+  <script defer src="assets/v6_6/river.js"></script>
   <script defer src="assets/v6_3/daylight-stage.js"></script>
 <link rel="stylesheet" href="assets/v6_5/exhibition.css">
   <style id="daylight-lens">
@@ -561,7 +562,7 @@ header.mast {
   .mast :is(.dock,.qr-open):active {transform:scale(.97)}
 }
   </style>
-</head>
+<link href="assets/v6_6/studio.css" rel="stylesheet"></head>
 <body>
   <a class="skip" href="#showcase">Skip to lessons</a>
   <header class="mast">
@@ -613,28 +614,28 @@ header.mast {
           <path fill="url(#haze)" d="M0 0h1120v700H0z"/>
         </svg>
         <div class="hero-copy">
-          <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
+          <p class="eyebrow"><i aria-hidden="true"></i>Đà Nẵng · Unit 5 · Grades 7 &amp; 9</p>
           <h1 id="studio-title" aria-label="English Discovery Studio"><em>English</em><br><span class="keep-words">Discovery Studio</span></h1>
-          <p class="studio-lede">Explore Đà Nẵng in 3D. Practise English as you discover local food, pottery and school life.</p>
+          <p class="studio-lede">Order a bowl of phở, shape a clay vase and share a school memory in English.</p>
 
           <div class="hero-actions">
             <a class="primary" href="#showcase">Start exploring <span aria-hidden="true">↓</span></a>
-            <figure class="campus-strip"><div class="campus-window" tabindex="0" role="group" aria-label="School courtyard panorama. Drag or use the arrow keys to explore."><img draggable="false" src="assets/images/school-v4.webp" width="4096" height="933" fetchpriority="high" alt="Daylight panorama of the Phan Bội Châu school courtyard."></div><figcaption>School courtyard <span>Drag to explore</span></figcaption></figure>
+            <figure class="campus-strip"><div class="campus-window" tabindex="0" role="group" aria-label="School courtyard panorama. Drag or use the arrow keys to explore."><img draggable="false" src="assets/v6_3/courtyard-wide.webp" width="1920" height="437" fetchpriority="high" alt="Daylight panorama of the Phan Bội Châu school courtyard."></div><figcaption>School courtyard <span>Drag to explore</span></figcaption></figure>
           </div>
         </div>
         <figure class="riverfront">
           <div class="lens-arch" aria-hidden="true"></div>
           <div class="flight-stage" tabindex="0" role="group" aria-describedby="model-guide" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
-            <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
+            <img class="model-still" src="assets/v6_6/river.webp" data-poster-src="assets/v6_6/river.webp" width="848" height="652" alt="">
             <canvas id="daylight-canvas" aria-hidden="true"></canvas>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18c-1 5-4 8-9 8s-8-3-9-8ZM8 21h8M8 8Q5 6 8 3M13 8Q10 6 13 3M16 9l5-5"/></svg><span>Food<small lang="vi">Ẩm thực</small></span></button></div>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 4c0 3 5 3 5 8 0 3-2 5-4 6H8c-2-1-4-3-4-6 0-5 5-5 5-8L8 3ZM9 7h6M5 13q7 3 14 0"/></svg><span>Pottery<small lang="vi">Làng gốm</small></span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18c-1 5-4 8-9 8s-8-3-9-8ZM8 21h8M8 8Q5 6 8 3M13 8Q10 6 13 3M16 9l5-5"/></svg><span>Food &amp; Drink<small lang="vi">Đồ ăn &amp; Thức uống</small></span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 4c0 3 5 3 5 8 0 3-2 5-4 6H8c-2-1-4-3-4-6 0-5 5-5 5-8L8 3ZM9 7h6M5 13q7 3 14 0"/></svg><span>Pottery<small lang="vi">Đồ gốm</small></span></button></div>
             <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6-10 5L2 9Zm4 3v5q6 5 12 0v-5m4-3v8"/></svg><span>Classrooms<small lang="vi">Lớp học</small></span></button></div>
             <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg><span>Practice<small lang="vi">Luyện tập</small></span></button></div>
           </div>
-          <figcaption id="model-guide">
-            <span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span>
-            <span class="drag-hint" lang="vi"><span class="gesture">Kéo để xoay · </span>Chạm để khám phá</span>
+          <figcaption id="model-guide"><div>
+            <span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap to explore</span>
+            <span class="drag-hint" lang="vi"><span class="gesture">Kéo để xoay · </span>Chạm để khám phá</span></div><button class="motion-toggle" type="button" aria-label="Pause 3D animation · Tạm dừng chuyển động 3D" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
           </figcaption>
         </figure>
         <span class="hero-rule" aria-hidden="true"></span>
@@ -744,8 +745,8 @@ header.mast {
   </main>
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
   <dialog id="portal-qr" aria-labelledby="qr-title" data-lenis-prevent>
-    <div class="qr-heading"><h2 id="qr-title">Scan to open <span class="keep-words">the studio</span></h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
-    <img class="qr-large" src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="960" height="960" alt="QR code for the English Discovery Studio portal">
+    <div class="qr-heading"><h2 id="qr-title">QR · Internet required<br><span lang="vi">Mã QR · Cần có mạng</span></h2><button class="close" type="button" aria-label="Close QR code">×</button></div>
+    <img class="qr-large" src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="960" height="960" alt="QR for the published edition, separate from this offline copy">
   </dialog>
   <dialog id="station-card" aria-label="Learning station" data-lenis-prevent><div class="station-card-body">
     <button type="button" class="close" aria-label="Close learning station">×</button>
@@ -975,7 +976,7 @@ header.mast {
       yardSize.observe(yard); yardSize.observe(yardPhoto);
       new IntersectionObserver(([entry])=>{yardVisible=entry.isIntersecting;yardTime=null;}).observe(yard);
       function travelYard(time) {
-        if(!yardVisible||!yardLimit||yardDrag||dialogOpen()||performance.now()<yardHold){yardTime=null;return;}
+        if(motionButton.getAttribute("aria-pressed")==="true"||!yardVisible||!yardLimit||yardDrag||dialogOpen()||performance.now()<yardHold){yardTime=null;return;}
         if(yardTime!==null){
           const x=yardX+yardDirection*18*Math.min(.08,time-yardTime);
           if(x>=yardLimit||x<=0)yardDirection=x<=0?1:-1;
@@ -1028,10 +1029,10 @@ header.mast {
         const styles=getComputedStyle(titleBox);
         ruler.font=styles.fontWeight+" 100px "+styles.fontFamily;
         const line=titleBox.querySelector(".keep-words").textContent;
-        const width=ruler.measureText(line).width-(line.length-1)*4.7;
+        const width=ruler.measureText(line).width-(line.length-1)*3.2;
         const portrait=matchMedia("(max-width:760px) and (orientation:portrait)").matches;
-        const cap=portrait ? Math.min(innerHeight*.065,titleBox.clientWidth*.135) : innerHeight*.108;
-        titleBox.style.fontSize=Math.min(cap,titleBox.clientWidth*100/width).toFixed(2)+"px";
+        const cap=portrait ? Math.min(innerHeight*.065,titleBox.clientWidth*.137) : innerHeight*.108;
+        titleBox.style.fontSize=Math.min(cap,titleBox.clientWidth*98/width).toFixed(2)+"px";
         const gradeNine=document.getElementById("title-9");
         const gradeStyle=getComputedStyle(gradeNine);
         ruler.font=gradeStyle.fontWeight+" 100px "+gradeStyle.fontFamily;
@@ -1092,12 +1093,14 @@ header.mast {
 
       // Two independent depths, driven by the existing GSAP clock. Never move the hit plane.
       const sky=hero.querySelector(".estuary"),arch=hero.querySelector(".lens-arch");
+      const motionButton=hero.querySelector(".motion-toggle");
+      motionButton.onclick=()=>{const freeze=motionButton.getAttribute("aria-pressed")!=="true";stage.freeze(freeze);motionButton.setAttribute("aria-pressed",String(freeze));motionButton.setAttribute("aria-label",freeze?"Resume 3D animation · Tiếp tục chuyển động 3D":"Pause 3D animation · Tạm dừng chuyển động 3D");motionButton.querySelector("path").setAttribute("d",freeze?"M5 2L18 10L5 18Z":"M4 3h4v14H4zm8 0h4v14h-4z")};
       const fine=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)");
       let aimX=0,aimY=0,lensX=0,lensY=0,lensTime=0;
       function restLens(){aimX=aimY=0}
       function resetLens(){
         restLens();lensX=lensY=lensTime=0;
-        sky.style.translate=arch.style.translate="";
+        stage.parallax(0,0);
       }
       pin.addEventListener("pointermove",event=>{
         if(!fine.matches||reduced.matches||event.pointerType!=="mouse"||event.buttons||dialogOpen())return restLens();
@@ -1112,8 +1115,7 @@ header.mast {
         const mix=1-Math.exp(-8*Math.min(.05,time-lensTime));lensTime=time;
         lensX+=mix*(aimX-lensX);lensY+=mix*(aimY-lensY);
         if(Math.abs(aimX-lensX)+Math.abs(aimY-lensY)<.002){lensX=aimX;lensY=aimY}
-        sky.style.translate=(-lensX*19).toFixed(2)+"px "+(-lensY*10).toFixed(2)+"px";
-        arch.style.translate=(lensX*13).toFixed(2)+"px "+(lensY*7).toFixed(2)+"px";
+        stage.parallax(lensX,lensY);
       }
       function tick(time) {
         if (document.hidden) return;

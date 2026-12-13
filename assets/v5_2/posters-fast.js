@@ -4,7 +4,7 @@
  const base=new URL('.',document.currentScript.src),active=new Map();
  function show(el,grade){
    grade=Number(grade);active.set(el,grade);
-   const vi=grade===7||document.documentElement.dataset.vi!=='off',src=new URL('preview-'+grade+(vi?'-vi':'-en')+'.webp',base).href;
+   const vi=grade===7||document.documentElement.dataset.vi!=='off',src=new URL('../images/en'+grade+'_unit5_'+(grade===7?'courtyard360':'experiences360')+'_still.webp',base).href;
    const cover=el.classList.contains('cover-link');
    const image=el.querySelector(cover?'img':'.school-poster')||new Image();
    image.className='school-poster';image.decoding='async';

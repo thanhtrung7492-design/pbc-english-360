@@ -45,7 +45,7 @@ window.__SCENARIO__ = {
   ],
   "wallPrompt": "Chọn cụm từ phù hợp để hoàn thành câu hỏi.",
   "wallLabel": "GỌI MÓN",
-  "wallNext": "Đến Quầy gọi món",
+  "wallNext": "Đến quầy đồ ăn",
   "roleNext": "Đến Góc đóng vai",
   "videoPrompt": "Hãy nghe hoặc đọc hội thoại ở nhà hàng. Sau đó, tại hội chợ trường, bạn có 50.000 đồng để gọi một món ăn và một đồ uống. Quầy đã hết gà quay.",
   "videoLabel": "Hội thoại tại quầy ẩm thực",

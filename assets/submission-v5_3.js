@@ -5,7 +5,7 @@
   const maxImageBytes = 2 * 1024 * 1024;
   const messages = {
     INVALID_URL: 'URL Apps Script cần là địa chỉ Web App /exec của Google.',
-    NOT_CONFIGURED: 'Cổng nộp bài chưa có URL Apps Script.',
+    NOT_CONFIGURED: 'Đây là bản ngoại tuyến. Không có dữ liệu nào được gửi đi.',
     CONNECTION: 'Không đọc được phản hồi Apps Script. Hãy kiểm tra URL /exec, quyền truy cập và kết nối mạng.',
     FILE_CONNECTION: 'Chưa đọc được phản hồi Apps Script khi mở qua file://. Hãy thử lại qua http://localhost hoặc HTTPS.',
     TIMEOUT: 'Apps Script chưa trả lời đúng hạn. Hãy kiểm tra kết nối và thử lại.',
@@ -26,52 +26,8 @@
     return Object.assign(new Error(message), { code });
   }
 
-  function endpoint() {
-    const configured = window.SUBMISSION_CONFIG?.webAppUrl?.trim();
-    if (!configured) return '';
-    let url;
-    try {
-      url = new URL(configured);
-    } catch (_) {
-      throw error('INVALID_URL');
-    }
-    const webApp = /^\/(?:macros\/|a\/macros\/[^/]+\/)s\/[A-Za-z0-9_-]+\/exec\/?$/;
-    if (url.origin !== 'https://script.google.com' || !webApp.test(url.pathname) ||
-        url.search || url.hash || url.username || url.password) throw error('INVALID_URL');
-    return url.href;
-  }
-
-  async function request(body) {
-    const url = endpoint();
-    if (!url) throw error('NOT_CONFIGURED');
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body),
-        credentials: 'omit',
-        redirect: 'follow',
-        referrerPolicy: 'no-referrer',
-        signal: controller.signal,
-      }).catch(() => {
-        if (controller.signal.aborted) throw error('TIMEOUT');
-        throw error(window.location.protocol === 'file:' ? 'FILE_CONNECTION' : 'CONNECTION');
-      });
-      if (!response.ok) {
-        throw error('HTTP_ERROR', 'Apps Script trả HTTP ' + response.status + '. Hãy kiểm tra URL /exec và quyền truy cập.');
-      }
-      const result = await response.json().catch(() => {
-        throw error(controller.signal.aborted ? 'TIMEOUT' : 'INVALID_RESPONSE');
-      });
-      if (typeof result?.ok !== 'boolean') throw error('INVALID_RESPONSE');
-      if (!result.ok) throw error(result.code || 'SERVER_ERROR');
-      return result;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
+  function endpoint(){return ''}
+  async function request(){throw error('NOT_CONFIGURED')}
 
   function localRecord(id, record) {
     return new Promise((resolve, reject) => {

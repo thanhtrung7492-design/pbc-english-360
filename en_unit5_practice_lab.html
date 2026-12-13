@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-release="5.2">
-<head><link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: blob: data:; font-src file: data:; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; media-src file: blob: data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Unit 5 · Practice Lab · Phan Boi Chau Secondary School</title>
@@ -401,7 +401,7 @@
       </div>
 
       <div id="summary-view" hidden>
-        <h2 style="margin-top:0;"><span class="bi"><span class="en-line" lang="en">Your results</span> <span class="vi-line" lang="vi">Tổng kết chặng luyện tập</span></span></h2>
+        <h2 style="margin-top:0;"><span class="bi"><span class="en-line" lang="en">Your results</span> <span class="vi-line" lang="vi">Kết quả của bạn</span></span></h2>
         <p id="sum-line" style="font-weight:600;"></p>
         <button type="button" class="btn review-prev" id="review-last"><span class="bi"><span class="en-line" lang="en">← Previous</span> <span lang="vi" class="vi-line">Câu trước</span></span></button>
         <div id="practice-submission"></div>
@@ -415,7 +415,7 @@
   <script src="./assets/v5_2/audio.js"></script>
   <script src="./assets/v5_2/quiz-shuffle.js"></script>
 
-  <script src="./assets/config/submission_config.js"></script><script src="./assets/submission-v5_3.js"></script><script src="assets/v5_2/posters-fast.js"></script>
+  <script src="./assets/v6_6/offline.js"></script><script src="./assets/submission-v5_3.js"></script><script src="assets/v5_2/posters-fast.js"></script>
   <script>
     (function () {
       'use strict';
@@ -883,7 +883,7 @@
         if (!panel) return;
         const label = document.createElement('label');
         label.className = 'recording-picker';
-        label.innerHTML = EnglishUI.html('Use local recordings', 'Chọn tệp giọng mẫu trên máy');
+        label.innerHTML = EnglishUI.html('Choose recordings on this device', 'Chọn bản thu trên máy này');
         const input = document.createElement('input');
         input.id = 'practice-recordings'; input.type = 'file'; input.multiple = true; input.accept = '.wav,.mp3';
         const result = document.createElement('output'); result.setAttribute('aria-live', 'polite');
@@ -986,7 +986,7 @@
         $('play-view').hidden=false;$('summary-view').hidden=true;
         $('voice-msg').replaceChildren();$('pronounce-guide').replaceChildren();$('pronounce-guide').hidden=true;
         EnglishUI.text($('speak-lock'),'Model pronunciation unlocks after you choose an answer.','Câu mẫu Anh–Anh mở khóa sau khi bạn chọn đáp án.');
-        EnglishUI.text($('page-title'),state.grade==='7'?'Food and Drink':'Our Experiences','Luyện tập Unit 5 · Khối '+state.grade);
+        EnglishUI.text($('page-title'),state.grade==='7'?'Food and Drink':'Our Experiences',state.grade==='7'?'Đồ ăn và thức uống':'Những trải nghiệm của chúng ta');
         $('st-prog').textContent=(state.idx+1)+' / '+bank.items.length;
         $('st-streak').classList.remove('streak-pop');
         $('q-tag').textContent=q.tag;
@@ -1032,7 +1032,7 @@
         paintNav();
         if(!state.seenResults){state.seenResults=true;triggerCardFlip();playChime('finish');}
         const count=state.correctCount+'/'+state.picks.length,score=state.score+'/10',clock=$('st-timer').textContent;
-        EnglishUI.text($('sum-line'),count+' correct · '+score+' · '+clock,'Hoàn thành '+count+' câu — Điểm '+score+' · '+clock);
+        EnglishUI.text($('sum-line'),count+' correct · '+score+' · '+clock,'Đúng '+count+' câu — Điểm '+score+' · '+clock);
       }
       let timer;
       const submission=StudentSubmissions.mount($('practice-submission'), {
@@ -1099,7 +1099,7 @@
       if (params.get('mode') === 'projector') {
         state.mode = 'projector';
         document.body.setAttribute('data-mode', 'projector');
-        EnglishUI.text($('btn-mode'), 'Projector (P)', 'Máy chiếu bật');
+        EnglishUI.text($('btn-mode'), 'Projector on (P)', 'Máy chiếu bật (P)');
         $('btn-mode').setAttribute('aria-pressed', 'true');
       }
 
@@ -1107,7 +1107,7 @@
         state.mode = state.mode === 'projector' ? 'selfstudy' : 'projector';
         const isP = state.mode === 'projector';
         document.body.setAttribute('data-mode', state.mode);
-        EnglishUI.text($('btn-mode'), 'Projector (P)', isP ? 'Máy chiếu bật' : 'Máy chiếu tắt');
+        EnglishUI.text($('btn-mode'), isP ? 'Projector on (P)' : 'Projector off (P)', isP ? 'Máy chiếu bật (P)' : 'Máy chiếu tắt (P)');
         $('btn-mode').setAttribute('aria-pressed', String(isP));
       });
 

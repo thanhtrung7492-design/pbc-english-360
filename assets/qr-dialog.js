@@ -23,7 +23,7 @@
     '<button type="button" class="qr-close" aria-label="Đóng mã QR" title="Đóng (Esc)">×</button></header>' +
     '<div class="qr-tabs" role="tablist" aria-label="Chọn học liệu"></div>' +
     '<div id="qr-panel" role="tabpanel"><div class="qr-symbol"><img alt=""></div>' +
-    '<div class="qr-details"><h3></h3><p>Dùng camera điện thoại để quét mã.</p>' +
+    '<div class="qr-details"><h3></h3><p>Mã QR dành cho bản trực tuyến. Chọn “Mở học liệu trên máy này” để học ngoại tuyến.</p>' +
     '<a class="qr-link" target="_blank" rel="noopener noreferrer" dir="ltr"></a>' +
     '<button type="button" class="qr-copy">Sao chép link</button>' +
     '<p class="qr-status" role="status" aria-live="polite"></p></div></div>';
@@ -32,7 +32,7 @@
   const tablist = dialog.querySelector('.qr-tabs');
   const picture = dialog.querySelector('img');
   const link = dialog.querySelector('.qr-link');
-  const local = location.protocol === 'file:';
+  const local = true;
   const openLocal = document.createElement('a');
   if(local){
     openLocal.textContent='Mở học liệu trên máy này';openLocal.className='qr-local';

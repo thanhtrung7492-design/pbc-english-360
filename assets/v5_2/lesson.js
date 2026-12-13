@@ -103,7 +103,7 @@
       // The drawer keeps the examples selectable and legible at any zoom level.
       const section=document.createElement('details');section.className='unit-notes';
       const title=document.createElement('summary');
-      text(title,grade7?'Quantities and prices':'Experiences and apologies',grade7?'Hỏi lượng, số lượng và giá tiền':'Kể trải nghiệm, xin lỗi và đáp lời');
+      text(title,grade7?'Quantities and prices':'Experiences and apologies',grade7?'Số lượng và giá cả':'Trải nghiệm và lời xin lỗi');
       const list=document.createElement('ol');
       UnitBoards.info(data.grade).notes.forEach(([en,vi],i)=>{
         const item=document.createElement('li');
@@ -150,7 +150,7 @@
         stopExample();state.q=index;
         const q=data.menu[index],quiz=wallQuiz[index],full=q.question.replace(/_+/,quiz.correct.text);
         const file='tour'+data.grade+'-q'+(index+1);
-        section.innerHTML='<div class="quiz-main"><nav class="review-nav" aria-label="Question navigation / Chuyển câu"><span class="review-label">'+html('Question '+(index+1)+' / '+n,'Câu '+(index+1)+' / '+n)+'</span><div class="review-numbers" role="group" aria-label="Questions"></div></nav><h3 tabindex="-1" class="question-prompt">'+html(q.question,copy.questionVi[index])+'</h3><p class="bodyText">'+html(copy.wallPrompt,data.wallPrompt)+'</p><div class="choices"></div><div class="tour-model" hidden><span lang="en"></span></div><div class="response" role="status"></div><div class="advance review-actions"></div></div><aside class="clue learning-grammar"><h4>'+html('Language tip','Gợi ý ngôn ngữ')+'</h4><p>'+html(copy.hint[index],q.hint)+'</p></aside>';
+        section.innerHTML='<div class="quiz-main"><nav class="review-nav" aria-label="Question navigation / Chuyển câu hỏi"><span class="review-label">'+html('Question '+(index+1)+' / '+n,'Câu '+(index+1)+' / '+n)+'</span><div class="review-numbers" role="group" aria-label="Questions"></div></nav><h3 tabindex="-1" class="question-prompt">'+html(q.question,copy.questionVi[index])+'</h3><p class="bodyText">'+html(copy.wallPrompt,data.wallPrompt)+'</p><div class="choices"></div><div class="tour-model" hidden><span lang="en"></span></div><div class="response" role="status"></div><div class="advance review-actions"></div></div><aside class="clue learning-grammar"><h4>'+html('Language tip','Gợi ý ngôn ngữ')+'</h4><p>'+html(copy.hint[index],q.hint)+'</p></aside>';
         const find=sel=>section.querySelector(sel),choices=find('.choices'),advance=find('.advance'),numbers=find('.review-numbers'),example=find('.tour-model');
         const completedLine=example.querySelector('span');
         completedLine.textContent=full;
@@ -208,7 +208,7 @@
     }
     function branch(focus){
       const section=lesson.querySelector('.branch');section.hidden=false;
-      section.innerHTML='<span class="eyebrow">'+html('Your reply','Chọn lời đáp')+'</span><h3 tabindex="-1" class="question-prompt">'+html(copy.question,data.stall.question)+'</h3><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div>';
+      section.innerHTML='<span class="eyebrow">'+html('Choose your reply','Chọn lời đáp')+'</span><h3 tabindex="-1" class="question-prompt">'+html(copy.question,data.stall.question)+'</h3><div class="choices"></div><div class="response" role="status"></div><div class="advance"></div>';
       const choices=section.querySelector('.choices');
       function update(){
         const picked=state.order;if(picked===null)return;
@@ -272,7 +272,7 @@
         };row.append(c);row.insertAdjacentHTML('beforeend',html(label,old[i]));set.append(row);});block.append(set);return set;
       }
       const required=field('My self-check','Phiếu tự đánh giá',copy.checks,data.role.checks,state.checks,false);
-      if(!grade7)field('Optional details','Hai thông tin mở rộng',copy.extra,data.role.extra,state.extra,true);
+      if(!grade7)field('Two optional details','Hai thông tin không bắt buộc',copy.extra,data.role.extra,state.extra,true);
       button(block,'Finish self-check','Hoàn tất tự đánh giá',()=>{
         if(state.checks.includes(false)){text(notice,grade7?'Complete all three tasks first.':'Complete all five core tasks first.',grade7?'Hãy hoàn thành đủ ba việc trước.':'Hãy hoàn thành đủ năm việc bắt buộc trước.');required.querySelector('input:not(:checked)').focus();return;}
         // This station is a self-check. Only a complete submission earns the response.
@@ -303,7 +303,10 @@
       b?.focus({preventScroll:true});
       returnTo=null;
     });
-    function open(i,focus){
+    function open(i,focus,arrived=false){
+      if(grade7&&focus&&!arrived&&!drawer.open&&(i===wall||i===video)){
+        Pano.visitFood(()=>open(i,focus,true));return;
+      }
       if(focus&&!drawer.open)returnTo=document.activeElement;
       if(closing){closing.kill();closing=null;gsap.set(drawer,{clearProps:'transform,opacity'});}
       release();release=()=>{};state.index=i;const s=data.stops[i];

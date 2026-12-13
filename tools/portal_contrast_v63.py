@@ -51,7 +51,7 @@ def measure(request):
             if dark.size < 4:
                 if run["visible"] < .9:
                     continue
-                result.append(dict(key=run["key"], gap=True, threshold=4.5))
+                result.append({"key": run["key"], "gap": True, "threshold": 4.5})
                 continue
             ratio = float(contrast(np.percentile(dark, 10), paper))
             deviation = float(np.std(values[values >= paper * .85]))
@@ -62,7 +62,7 @@ def measure(request):
                 if run["visible"] < .85:
                     continue
                 # A missing, fully visible run may itself be near-invisible ink.
-                result.append(dict(key=run["key"], gap=True, threshold=run["threshold"]))
+                result.append({"key": run["key"], "gap": True, "threshold": run["threshold"]})
                 continue
             backdrop = bg[change]
             alpha = run["rgba"][3] * run["opacity"]
@@ -72,14 +72,31 @@ def measure(request):
             ratio = float(contrast(luma(paint), bg_luma).min())
             deviation = float(max(bg_luma.std(), luma(bg).std()))
             count = int(change.sum())
-        result.append(dict(key=run["key"], threshold=run["threshold"], ratio=round(ratio, 6),
-                           bgStd=round(deviation, 6), pixels=int(count),
-                           low=ratio < run["threshold"], variable=deviation > .20))
+        result.append({
+            "key": run["key"],
+            "threshold": run["threshold"],
+            "ratio": round(ratio, 6),
+            "bgStd": round(deviation, 6),
+            "pixels": int(count),
+            "low": ratio < run["threshold"],
+            "variable": deviation > .20,
+        })
     return result
 
 
 for line in sys.stdin:
     try:
         print(json.dumps({"rows": measure(json.loads(line))}), flush=True)
-    except Exception as exc:
+    # Reject malformed rows without dropping the next request on the JSONL stream.
+    except (
+        ArithmeticError,
+        AssertionError,
+        AttributeError,
+        Image.DecompressionBombError,
+        LookupError,
+        OSError,
+        SyntaxError,
+        TypeError,
+        ValueError,
+    ) as exc:
         print(json.dumps({"error": str(exc)}), flush=True)

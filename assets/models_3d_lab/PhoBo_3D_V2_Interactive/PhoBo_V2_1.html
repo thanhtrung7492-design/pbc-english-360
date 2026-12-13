@@ -682,7 +682,7 @@ html[data-craft=pottery] body #workshop .gallery #stage {
   @keyframes label-in {from{opacity:.48}to{opacity:1}}
 }
 </style>
-</head>
+<style>body main #stage, body main :is(.show,.studio,.gallery) #stage {background:radial-gradient(ellipse at 58% 98%,#ab7952 0%,#835435 22%,#1b444b 54%,#0b2839 85%)!important}body #stage :is(#stage-hint,.hint){background:#103548;color:#fff7e8}body main #stage > :is(#tag,#pin,#anchor,#chilli){box-shadow:0 0 0 1px #f8d197b0,0 3px 8px #050e1b44!important}body main #stage > :is(#tag,#pin,#anchor,#chilli)::before{background:#ffd48a!important;box-shadow:0 0 0 .8px #462515!important} #stage [lang=en]{letter-spacing:.005em}</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
@@ -923,7 +923,7 @@ const asset=await new Promise((ok,err)=>new GLTFLoader().parse(raw,'',ok,err));
 for(const u of [core,main,utils,gltf])URL.revokeObjectURL(u);
 
 const render=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
-render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.87;render.setClearColor(0x000000,0);render.outputColorSpace=T.SRGBColorSpace;
+render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.76;render.setClearColor(0x000000,0);render.outputColorSpace=T.SRGBColorSpace;
 const world=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.003,3),bowl=asset.scene;world.add(bowl);
 const mesh={},steps=[[],[],[],[],[],[],[]];let tris=0;
 bowl.traverse(o=>{if(!o.isMesh)return;const {ingredient,step}=o.userData;mesh[ingredient]=o;steps[step].push(o);tris+=o.geometry.index.count/3});
@@ -949,7 +949,7 @@ function surfaceAnchor(key, seed) {
 const tips=['pho','bo','nuoc','la','ngo','chanh'].map((key,i)=>surfaceAnchor(key,items[i][4]));
 const chilliTip=surfaceAnchor('ot',[-.064,.081,-.031]);
 // Studio lighting and reflection cards are generated entirely offline.
-world.add(new T.HemisphereLight(0xfff9ee,0xb5c9cb,.87));
+world.add(new T.HemisphereLight(0xfff9ee,0x99b3ca,.48));
 function light(color,intensity,x,y,z){
  const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);world.add(l);
  if(x<0){
@@ -958,11 +958,12 @@ function light(color,intensity,x,y,z){
   l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.00015;l.shadow.normalBias=.00038;
  }
 }
-light(0xfff0d9,1.89,-3.8,5.6,3.2);
+light(0xffefd5,2.26,-3.8,5.6,3.2);
 light(0xd9efff,.59,4,3,1.6);
-light(0xffe7b4,1.72,1.45,1.86,-4.8);
-const studio=DaylightStudio.lightMap(T,render,world,.91);
-DaylightStudio.floor(T,world,.218,-.0008,0xdac7a4,.65);
+light(0xffd292,2.61,1.45,1.86,-4.8);
+const studio=DaylightStudio.lightMap(T,render,world,.85);
+render.transmissionResolutionScale=.68;
+DaylightStudio.floor(T,world,.218,-.0008,0x916640,.45);
 render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;
 function surface(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 const shade=surface(384),ctx=shade.getContext('2d');
@@ -985,17 +986,18 @@ function phases(o,key){
  }
  return v
 }
-const brothTint=0xd7a460;
+const brothTint=0xdeb067;
 for(const [key,o] of Object.entries(mesh)){
  const s=o.userData.step,g=o.geometry,liquid=key==='nuoc',oil=key==='mo';
  const fall=s!==0&&!liquid&&!oil;
  if(liquid){
-   // Alpha blending keeps submerged food visible in the existing render pass.
+   // Light travels through a thin layer of amber broth. The noodles remain opaque.
    o.material=new T.MeshPhysicalMaterial({
      color:brothTint,metalness:0,ior:1.333,roughness:.08,
      clearcoat:1,clearcoatRoughness:.08,specularIntensity:.82,
-     transparent:true,opacity:.46,depthWrite:false,side:T.FrontSide,
-     envMapIntensity:.82
+     transmission:.74,thickness:.005,attenuationDistance:.046,attenuationColor:0xd88531,
+     transparent:false,depthWrite:true,side:T.FrontSide,
+     envMapIntensity:1.22
    });
    o.renderOrder=1;
  }
@@ -1004,9 +1006,9 @@ for(const [key,o] of Object.entries(mesh)){
    const physical=new T.MeshPhysicalMaterial();
    T.MeshStandardMaterial.prototype.copy.call(physical,prev);
    physical.defines={STANDARD:'',PHYSICAL:''};
-   physical.clearcoat=key==='su'?.85:key==='bo'?.12:.23;
-   physical.clearcoatRoughness=key==='su'?.11:.32;
-   if(key==='su')physical.roughness=.18;
+   physical.clearcoat=key==='su'?1:key==='bo'?.12:.23;
+   physical.clearcoatRoughness=key==='su'?.068:.32;
+   if(key==='su'){physical.roughness=.135;physical.ior=1.54;}
    o.material=physical;
  }
  o.castShadow=!liquid&&!oil;o.receiveShadow=true;
@@ -1055,7 +1057,7 @@ for(const [key,o] of Object.entries(mesh)){
    let effect=liquid?`
     vec2 q=localP.xz;
     float d=length(q-vec2(.2,.32));
-    vec2 sl=vec2(sin(q.x*41.+sin(23.*q.y)+uTime*.42),cos(q.y*34.+sin(q.x*27.)-uTime*.38))*.016;
+    vec2 sl=vec2(sin(q.x*41.+sin(23.*q.y)+uTime*.42),cos(q.y*34.+sin(q.x*27.)-uTime*.38))*.025;
     sl+=normalize(q-vec2(.2,.32)+.00001)*cos(d*28.-uSince*16.)*uWave*.107;
     vec3 brothTilt=mat3(viewMatrix)*vec3(sl.x,0.,sl.y);
     normal=normalize(normal+brothTilt);
@@ -1099,32 +1101,38 @@ pour.material.onBeforeCompile=sh=>{
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.91,.70),glint*.45);
  diffuseColor.a*=.73+.23*glint+.04*sin(spout.x*69.+flow*37.);`)
 };
-// Steam shares the camera, the bowl transform and the WebGL depth buffer.
+// Six thermal columns with independently varying speed and curl.
+// Depth-tested point sprites stay in the WebGL viewport above the liquid.
 const plumeGeometry=new T.BufferGeometry(),plumeSeeds=[];
-for(let i=0;i<8;i++){
- const a=i*2.39996,r=.018+.042*((i*17)%11)/11;
- for(let j=0;j<20;j++)plumeSeeds.push(Math.sin(a)*r,j/20,Math.cos(a)*r)
+for(let i=0;i<6;i++){
+  const a=i*2.39996,r=.021+.037*((i*17)%11)/11;
+  for(let j=0;j<30;j++)plumeSeeds.push(Math.sin(a)*r,j/30,Math.cos(a)*r)
 }
 plumeGeometry.setAttribute('position',new T.Float32BufferAttribute(plumeSeeds,3));
 const plume=new T.Points(plumeGeometry,new T.ShaderMaterial({
  transparent:true,depthTest:true,depthWrite:false,
  uniforms:{seconds:clock,pixelScale:{value:1},strength:{value:1}},
- vertexShader:`uniform float seconds,pixelScale;varying float density;
+ vertexShader:`uniform float seconds,pixelScale;varying float density,angle;
  void main(){
-  float seed=position.x*157.+position.z*81.;
-  float t=fract(position.y+seconds*(.257+.029*sin(seed))+seed);
-  float phi=seed+t*6.+seconds*.86;
-  vec3 point=vec3(position.x+.008*sin(phi)*t+.014*t*t,.078+t*.096,position.z+.008*cos(phi));
+  float seed=position.x*61.+position.z*107.;
+  float t=fract(position.y+seconds*(.277+.034*sin(seed))+seed);
+  float phi=.88*seconds+seed;
+  vec3 point=vec3(position.x,.073+.128*t,position.z);
+  point.x+=.013*sin(t*8.+phi)*t+.018*t*t+.003*sin(t*21.+seed+seconds);
+  point.z+=.014*cos(t*9.+phi)*t;
   vec4 eye=modelViewMatrix*vec4(point,1.);
   gl_Position=projectionMatrix*eye;
-  gl_PointSize=clamp(pixelScale*(.011+.044*t)/-eye.z,2.,118.);
-  density=.143*smoothstep(0.,.13,t)*pow(1.-t,1.33)*(.89+.11*sin(phi));
+  gl_PointSize=clamp(pixelScale*(.013+.038*t)/-eye.z,2.,116.);
+  angle=.44*sin(6.*t+phi);
+  density=.12*smoothstep(0.,.22,t)*(1.-smoothstep(.38,1.,t))*(.72+.28*sin(phi+t*11.));
+  density*=1.-smoothstep(.61,.955,gl_Position.y/gl_Position.w);
  }`,
- fragmentShader:`uniform float strength;varying float density;
+ fragmentShader:`uniform float strength;varying float density,angle;
  void main(){
-  vec2 p=gl_PointCoord*2.-1.;p.x*=1.27;
+  vec2 p=gl_PointCoord*2.-1.;
+  p.x=1.55*(p.x+angle*p.y);
   float alpha=max(0.,1.-dot(p,p));
-  gl_FragColor=vec4(1.,.98,.91,alpha*alpha*density*strength);
+  gl_FragColor=vec4(1.,.987,.946,alpha*alpha*density*strength);
  }`
 }));
 plume.frustumCulled=false;plume.renderOrder=4;plume.name='Broth steam';bowl.add(plume);
@@ -1428,9 +1436,9 @@ window.addEventListener('pagehide',()=>{stopEffect();stopVoice()});
 function draw(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
 function resize(){
  w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight);
- render.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt(2000000/(w*h))));
+ render.setPixelRatio(Math.min(devicePixelRatio||1,1.55,Math.sqrt(1000000/(w*h))));
  render.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
- const diameter=Math.min(w*.81,h*.89),rad=.1067;
+ const diameter=Math.min(w*.91,h*1.06),rad=.1067;
  base=Math.hypot(rad,rad*h/(diameter*Math.tan(cam.fov*Math.PI/360)));
  draw()
 }
@@ -1456,7 +1464,7 @@ function home(){if(mode==='full')stopVoice();grab();mark(-1);controls();goal.yaw
 function focus(i){
  // Use the original tap, before awaiting animation or asset work (including on iOS).
  home();mark(i);// Keep the native ingredient selection and voice response on the input frame.
- goal.pitch=[.81,.82,.88,.78,.85,.76][i];goal.zoom=1.044;
+ goal.pitch=[.81,.82,.88,.78,.85,.76][i];goal.zoom=1.012;
  goal.yaw+=[-.19,.12,-.08,.16,-.14,.22][i];
  controls();narrate(i+1);
  if(!soundEnabled)notice('Bật Âm thanh để nghe hướng dẫn.');
@@ -1558,7 +1566,7 @@ function projectTip(tip) {
 }
 function renderScene(){
  bowl.rotation.y=pose.yaw;const dist=base*(1+.57*Math.max(0,Math.sin(pose.pitch)-.598))/pose.zoom;
- cam.position.set(0,.054+dist*Math.sin(pose.pitch),dist*Math.cos(pose.pitch));cam.lookAt(0,.054,0);
+ cam.position.set(0,.054+dist*Math.sin(pose.pitch),dist*Math.cos(pose.pitch));cam.lookAt(0,.062,0);
  plume.visible=wet>.5&&!reduced.matches;
  if(plume.visible){
   plume.material.uniforms.pixelScale.value=canvas.height*.5*cam.projectionMatrix.elements[5];
@@ -1577,7 +1585,7 @@ function renderScene(){
 function tick(now){
  raf=0;const dt=last?clamp((now-last)/1000,0,.064):0;last=now;
  if(!reduced.matches)clock.value+=dt;
- if(intro){boot+=dt;const k=1-smooth(boot/2.3);pose.yaw=-.27*k;pose.pitch=.635+.115*k;pose.zoom=1-.073*k;if(!k)intro=false}
+ if(intro){boot+=dt;const k=1-smooth(boot/1.42);pose.yaw=-.27*k;pose.pitch=.635+.115*k;pose.zoom=1-.073*k;if(!k)intro=false}
  if(turn)goal.yaw+=dt*.303;
  const orbiting=tour.orbiting&&!reduced.matches;
  if(orbiting)goal.yaw+=dt*.205;

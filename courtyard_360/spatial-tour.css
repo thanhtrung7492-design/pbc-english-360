@@ -1,5 +1,5 @@
 .spatial-tour {margin:0;background:#e8ece0;color:var(--ink);overflow:hidden;--green:var(--forest);--serif:var(--display)}
-.campus-stage {position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;margin:0;padding:0;max-width:none;background:#7a8063 url("../assets/images/school-v4.webp") 27% center/cover}
+.campus-stage {position:relative;isolation:isolate;width:100%;height:100vh;height:100dvh;overflow:hidden;margin:0;padding:0;max-width:none;background:#7a8063 url("../assets/v6_3/courtyard-wide.webp") 27% center/cover}
 .pan-surface,.photo-stack,.daylight-glow,.scene-shade,.spatial-beacons,#panorama-canvas {position:absolute;inset:0;width:100%;height:100%}
 .pan-surface {overflow:hidden;touch-action:none;cursor:grab;isolation:isolate}.pan-surface.dragging {cursor:grabbing}
 .pan-surface:focus-visible{outline-offset:-4px}

@@ -34,7 +34,7 @@ window.__SCENARIO__ = {
   "wallPrompt": "Đọc thẻ trải nghiệm và chọn từ hoặc cụm từ để hoàn thành câu.",
   "wallLabel": "EXPERIENCE WALL",
   "wallNext": "Sang bàn phỏng vấn",
-  "roleNext": "Đến Góc trải nghiệm",
+  "roleNext": "Đến bức tường trải nghiệm",
   "videoPrompt": "Mười phút nữa nhóm sẽ thuyết trình. Bạn đã để quên ảnh in ở nhà. Hãy nghe hoặc đọc hội thoại rồi chọn lời đáp của bạn.",
   "videoLabel": "Quên ảnh thuyết trình",
   "continueLabel": "Chọn lời hồi đáp →",
@@ -133,12 +133,12 @@ window.__SCENARIO__ = {
     ],
     "cards": [
       {
-        "name": "Bắt buộc · Xin lỗi, khắc phục + 3 thông tin",
+        "name": "Phỏng vấn cơ bản · Xin lỗi, khắc phục + 3 thông tin",
         "text": "Nói lời xin lỗi và đưa ra cách khắc phục. Khi kể trải nghiệm, nêu đủ (1) trải nghiệm gì, (2) khi nào, (3) cảm xúc.",
         "en": "I’m really sorry I forgot the photos. I’ll add the digital copies now. I went to an English club meeting last week. I felt more confident."
       },
       {
-        "name": "Mở rộng · 5 thông tin tổng cộng",
+        "name": "Mở rộng cuộc phỏng vấn · 5 thông tin tổng cộng",
         "text": "Giữ 3 thông tin cốt lõi và thêm (4) địa điểm, (5) điều học được. Hai mục thêm là tự chọn.",
         "en": "We met at school. I learned how to introduce a friend in English."
       }

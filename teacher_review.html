@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file: blob: data:; font-src file: data:; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; media-src file: blob: data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="utf-8">
   <link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,7 +144,7 @@
     </div>
   </section>
 
-  <script src="./assets/config/submission_config.js"></script>
+  <script src="./assets/v6_6/offline.js"></script>
   <script src="./assets/submission-v5_3.js"></script>
   <script>
     (function () {
@@ -466,7 +466,7 @@
       });
       window.addEventListener('pageshow', event => { if (event.persisted) lock(); });
       try {
-        if (!api.endpoint()) text('auth-status', 'Cổng nộp bài đang ở chế độ thử nghiệm cục bộ. Hãy cấu hình URL Apps Script để duyệt bài.');
+        if (!api.endpoint()) text('auth-status', 'Bản ngoại tuyến không kết nối với kho bài nộp trực tuyến.');
       } catch (problem) {
         text('auth-status', problem.message, true);
       }

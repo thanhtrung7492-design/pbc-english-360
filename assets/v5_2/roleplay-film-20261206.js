@@ -42,9 +42,9 @@
   function mount(host) {
     let cues = pupilCues;
     const panel = el('section', 'role52 film52-edition'); panel.id = 'film52-player';
-    panel.dataset.mode = 'film'; panel.setAttribute('aria-label', 'At the school food fair · Phim hội thoại mẫu');
+    panel.dataset.mode = 'film'; panel.setAttribute('aria-label', 'At the school food fair · Tại hội chợ ẩm thực của trường');
     panel.innerHTML = '<div class="film52-mast"><div><span class="film52-kicker"><i></i> LISTEN &amp; SPEAK</span><h3>At the school food fair</h3></div><span class="film52-reel">3D <i></i> <span>SHORT FILM</span></span></div>'
-      + '<figure class="film52-figure"><div class="film52-picture"><video playsinline preload="auto" aria-label="At the school food fair · Phim hội thoại tại hội chợ ẩm thực"></video></div>'
+      + '<figure class="film52-figure"><div class="film52-picture"><video playsinline preload="auto" aria-label="Dialogue at the school food fair · Hội thoại tại hội chợ ẩm thực của trường"></video></div>'
       + '<figcaption class="film52-caption" aria-label="Phụ đề" aria-live="off"><span class="film52-gap"></span><div class="film52-lines"></div></figcaption></figure>'
       + '<div class="film52-console"><div class="film52-progress"><span class="film52-clock">0:00</span><input type="range" min="0" max="7.85" step="0.01" value="0" class="seek52 film52-seek" aria-label="Vị trí phát" disabled><span class="film52-total">0:08</span></div>'
       + '<div class="film52-controls"><button type="button" class="film52-play video52-play">▶ Phát</button><button type="button" class="film52-again replay52"><span aria-hidden="true">↺</span> Xem lại</button>'
