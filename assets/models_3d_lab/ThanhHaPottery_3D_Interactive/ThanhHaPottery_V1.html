@@ -513,6 +513,23 @@ html[data-craft=pottery] body #workshop .gallery #stage {
   @keyframes label-in {from{opacity:.48}to{opacity:1}}
 }
 </style>
+<style>body main #stage, body main :is(.show,.studio,.gallery) #stage {background:radial-gradient(ellipse at 41% 86%,#deb074 0%,#895136 33%,#482f30 56%,#10232f 90%)!important}body #stage :is(#stage-hint,.hint){background:#103548;color:#fff7e8}body main #stage > :is(#tag,#pin,#anchor,#chilli){box-shadow:0 0 0 1px #f8d197b0,0 3px 8px #050e1b44!important}body main #stage > :is(#tag,#pin,#anchor,#chilli)::before{background:#ffd48a!important;box-shadow:0 0 0 .8px #462515!important} #stage [lang=en]{letter-spacing:.005em}</style>
+<style>
+@media(max-width:768px){
+ html[data-craft=pottery]{scroll-padding-top:calc(var(--lab-top) + var(--lab-view) + var(--read-height,174px) + 12px)}
+ body #workshop .gallery .camera-tools {width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ body #workshop .camera-tools button{min-width:0;min-height:54px;height:auto;padding:3px 1px;gap:2px}
+ body #workshop .camera-tools button small{white-space:normal;font:650 11px/1.08 system-ui;text-wrap:balance}
+}
+</style>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+ const caption=document.getElementById('lesson');
+ if(caption && window.ResizeObserver)new ResizeObserver(()=>{
+   document.documentElement.style.setProperty('--read-height',Math.ceil(caption.getBoundingClientRect().height)+'px');
+ }).observe(caption);
+});
+</script>
 </head>
 <body>
 <header><div class="topline"><a id="leave" href="#workshop" title="Back · Quay lại">← <span lang="en">Back</span> · Quay lại</a><div class="wordmark"><span class="seal" aria-hidden="true">▥</span> <strong>Xưởng gốm</strong><span class="locale"> / Thanh Hà</span></div></div><span class="course" lang="en">GLOBAL SUCCESS 9 <b>·</b> UNIT 5</span></header>
@@ -1017,11 +1034,49 @@ const lessons=pack.lesson.stages, reflections=pack.lesson.reflection;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const canvas=$('model'), poster=$('poster'), stage=$('stage');
 const state={mode:'view',done:0,active:0,preview:0,auto:false,spin:false,soundEnabled:true,rate:.85,stepStart:0,transition:0};
+// Orthographic distance from the stone slab to the nearest real surface.
+// Looking up also captures the underside of a moving piece. The two kernels
+// keep a dark core and a soft penumbra without drawing a painted ellipse.
+function slabContact(){
+ const n=256,d=.344;
+ const buffer=new T.WebGLRenderTarget(n,n,{depthBuffer:true,stencilBuffer:false});
+ const eye=new T.OrthographicCamera(-d,d,d,-d,.0198,.15);
+ eye.up.set(0,0,1);eye.position.set(0,-.008,0);eye.lookAt(0,.012,0);
+ eye.layers.set(2);
+ const depth=new T.MeshDepthMaterial({depthPacking:T.BasicDepthPacking,side:T.DoubleSide});
+ for(const [i,o] of nodes.entries())if(o.name!=='work_surface'){
+   for(const part of o.children)if(part.isMesh)part.layers.enable(2)
+ }
+ const plane=new T.Mesh(new T.PlaneGeometry(2*d,2*d),new T.ShaderMaterial({
+   transparent:true,depthWrite:false,uniforms:{distances:{value:buffer.texture}},
+   vertexShader:'varying vec2 pt;void main(){pt=vec2(uv.x,1.-uv.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec2 pt;uniform sampler2D distances;
+   void main(){
+     float occlusion=0.;
+     vec2 v=vec2(.004,0.);
+     for(int j=0;j<14;j++){
+       v=mat2(-.73737,.67549,-.67549,-.73737)*v;
+       float d=texture2D(distances,pt+v*(.5+float(j)*.55)).x;
+       occlusion+=(.62*d*d*d+.38*d);
+     }
+     gl_FragColor=vec4(.072,.027,.012,occlusion*.061);
+   }`
+ }));
+ plane.name='Contact on the workshop slab';
+ plane.rotation.x=-Math.PI/2;plane.position.y=.0123;plane.renderOrder=1;S.add(plane);
+ return ()=>{
+   const old=R.getRenderTarget(),bg=new T.Color(),a=R.getClearAlpha(),prev=S.overrideMaterial;
+   R.getClearColor(bg);S.overrideMaterial=depth;
+   try{R.setRenderTarget(buffer);R.setClearColor(0,0);R.clear();R.render(S,eye)}
+   finally{S.overrideMaterial=prev;R.setRenderTarget(old);R.setClearColor(bg,a)}
+ };
+}
+let sampleContact;
 let T,R,S,C,world,shadow,holder,modelInfo,roots=[],nodes=[],digestOK=false,ready=false,frame=0,last=0,raf=0,dirty=true,shadowDirty=true;
 let inView=true,flight=null,baseFov=24,stepWake=0;
 let yaw=.20,elev=.29,zoom=1,targetY=.131,pose=0,anchorId=0,hasLabel=false,spinTime=0;
 const anchors=[[0,.21,0],[-.045,.077,.052],[.018,.112,.056],[.066,.235,.045],[.03,.349,.034],[.049,.236,.052],[.042,.206,.062]];
-const centerY=[.085,.04,.06,.10,.155,.095,.10];
+const centerY=[.093,.04,.06,.10,.155,.095,.10];
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unzip(s){return new Response(new Blob([b64(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 function message(text){$('notice').textContent=text}
@@ -1033,7 +1088,7 @@ function fit(){
  const low=document.documentElement.dataset.tier==='economy';
  R.setPixelRatio(Math.min(devicePixelRatio||1,low?1:matchMedia('(pointer:coarse)').matches||innerWidth<980?1.5:2));
  R.setSize(w,h,false);C.aspect=w/h;
- baseFov=2*Math.atan(Math.max(.38,.48/C.aspect)/(1.2*zoom*(pose===0?1.27:1)))*180/Math.PI;
+ baseFov=2*Math.atan(Math.max(.325,.412/C.aspect)/(1.2*zoom*(pose===0?1.295:pose===6?1.09:1)))*180/Math.PI;
  C.fov=baseFov;C.updateProjectionMatrix();requestDraw()
 }
 function setCamera(reset=false){
@@ -1476,6 +1531,7 @@ function draw(now){
  }
  if(ready&&(dirty||fireVisible)){
    if(dirty)positionCamera();
+   if(shadowDirty)sampleContact();
    R.shadowMap.needsUpdate=shadowDirty;R.render(S,C);frame++;
    if(dirty)labelPlace();
    shadowDirty=false;dirty=false;
@@ -1538,41 +1594,43 @@ async function startModel(){
  try{T=await import(entryURL)}finally{URL.revokeObjectURL(entryURL);URL.revokeObjectURL(coreURL)}
  const mobile = matchMedia('(pointer:coarse)').matches;
  R=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
- R.setClearColor(0,0);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.AgXToneMapping;R.toneMappingExposure=1.02;
+ R.setClearColor(0,0);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.94;
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
  S=new T.Scene();C=new T.PerspectiveCamera(24,1,.01,4);
- S.add(new T.HemisphereLight(0xfff5df,0x9eb7bc,1.19));
- const key=new T.DirectionalLight(0xffefda,2.68);key.position.set(-.45,.82,.48);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.radius=3.0;
+  S.add(new T.HemisphereLight(0xfff5df,0x9eb7bc,.49));
+ const key=new T.DirectionalLight(0xffefd8,3.12);key.position.set(-.65,.92,.38);key.castShadow=true;key.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);key.shadow.radius=3.0;
  Object.assign(key.shadow.camera,{left:-.45,right:.45,top:.44,bottom:-.44,near:.05,far:2});key.shadow.bias=-.00027;key.shadow.normalBias=.0005;key.shadow.camera.updateProjectionMatrix();S.add(key);
- const fill=new T.DirectionalLight(0xcce9ff,.96);fill.position.set(.6,.36,-.35);S.add(fill);
- const rim=new T.DirectionalLight(0xffc08a,2.45);rim.position.set(-.34,.23,-.57);S.add(rim);
- const studio=new T.Scene();studio.background=new T.Color(0x857168);
+ const fill=new T.DirectionalLight(0xbde1ff,.88);fill.position.set(.6,.36,.26);S.add(fill);
+ const rim=new T.DirectionalLight(0xffbb6d,3.82);rim.position.set(.21,.29,-.78);S.add(rim);
+ const studio=new T.Scene();studio.background=new T.Color(0x343640);
  for(const [x,y,z,w,h,color] of [[-2,3,2,3,2,0xffe9d6],[2,1,-2,1,2,0xffbf8c],[2,.7,.4,.36,2.8,0xc1edff]]){
-   const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}));panel.position.set(x,y,z);panel.lookAt(0,0,0);studio.add(panel)
+   const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}));panel.material.color.multiplyScalar(3.8);panel.position.set(x,y,z);panel.lookAt(0,0,0);studio.add(panel)
  }
  const pmrem=new T.PMREMGenerator(R),environment=pmrem.fromScene(studio,.045,.1,12,{size:64});
- S.environment=environment.texture;S.environmentIntensity=.62;pmrem.dispose();
+ S.environment=environment.texture;S.environmentIntensity=.81;pmrem.dispose();
  studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
- DaylightStudio.floor(T,S,.62,-.0006,0xb88d6e,.58);
- const ground=new T.Mesh(new T.PlaneGeometry(12,12),new T.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=-.0003;ground.receiveShadow=true;S.add(ground);
+ DaylightStudio.floor(T,S,.62,-.0006,0x775140,.57);
+ const ground=new T.Mesh(new T.PlaneGeometry(12,12),new T.ShadowMaterial({opacity:.32}));ground.rotation.x=-Math.PI/2;ground.position.y=-.0003;ground.receiveShadow=true;S.add(ground);
  const materials=modelInfo.materials.map(m=>{
    const p=m.pbrMetallicRoughness,mat=new T.MeshPhysicalMaterial({roughness:p.roughnessFactor,metalness:0});mat.name=m.name;mat.color.setRGB(...p.baseColorFactor.slice(0,3));mat.userData.base=mat.color.clone();
    const wood=/wood|grain|board/i.test(m.name),brick=/Kiln earth/.test(m.name),clay=/clay|terracotta/i.test(m.name);
-   if(clay)mat.roughness=Math.min(mat.roughness,.74);
-    mat.clearcoat=wood?.17:brick?.015:clay?.14:.3;
-   mat.clearcoatRoughness=clay?.44:wood?.42:.26;
-   mat.customProgramCacheKey=()=>wood?'timber':brick?'kiln':clay?'clay':'mineral';
+   const fired=/Fired terracotta/.test(m.name),wet=/Fresh|Worked/.test(m.name);
+   if(clay){mat.roughness=fired?.245:wet?.4:.68;mat.ior=1.51;mat.envMapIntensity=fired?1.42:.72}
+   mat.clearcoat=fired?.79:wet?.35:wood?.21:clay?.105:.09;
+   mat.clearcoatRoughness=fired?.165:wet?.25:wood?.43:.47;
+   mat.customProgramCacheKey=()=>m.name==='Stone work surface'?'stone':wood?'timber':brick?'kiln':clay?'clay':'mineral';
    mat.onBeforeCompile=s=>{
      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 studioPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nstudioPos=position;');
      let pattern='float p=0.0;';
      if(wood)pattern='float p=.035*sin(studioPos.x*380.0+4.0*sin(studioPos.z*32.0)+2.0*sin(studioPos.z*77.0));';
-     if(clay)pattern='float p=.018*sin(studioPos.y*1640.0+1.2*sin(studioPos.x*18.0))*(1.0-smoothstep(.0004,.002,fwidth(studioPos.y)));';
+     if(m.name==='Stone work surface')pattern='float p=.013*sin(60.*studioPos.z+sin(70.*studioPos.x)+sin(39.*studioPos.z));';
+     if(clay)pattern='float p=.042*sin(studioPos.y*1210.0+1.2*sin(studioPos.x*18.0))*(1.0-smoothstep(.0004,.002,fwidth(studioPos.y)));';
      if(brick)pattern='float row=(studioPos.y-.012)/.025;float col=atan(-studioPos.z-.007,studioPos.x)*8.4+.5*floor(row);vec2 b=abs(fract(vec2(col,row))-.5);float p=.15*smoothstep(.44,.50,max(b.x,b.y));';
      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 studioPos;').replace('#include <color_fragment>','#include <color_fragment>\n{'+pattern+'float n=fract(sin(dot(floor(studioPos*1450.0),vec3(12.1,37.7,69.8)))*4143.4)-.5;diffuseColor.rgb*=1.0+p+.033*n*(1.0-smoothstep(.0004,.002,length(fwidth(studioPos))));}');
    };return mat;
  });
- buildParts(bin,materials);
- ready=true;choosePose(pose,hasLabel);poster.hidden=true;new ResizeObserver(()=>fit()).observe(canvas);requestDraw();
+ buildParts(bin,materials);sampleContact=slabContact();
+ ready=true;choosePose(pose,hasLabel);if(!reduce.matches)flight={yaw:-.49,elev:.46,toYaw:yaw,toElev:elev,fov:baseFov*1.21,start:performance.now()};poster.hidden=true;new ResizeObserver(()=>fit()).observe(canvas);requestDraw();
  canvas.addEventListener('webglcontextlost',e=>{
    e.preventDefault();ready=false;flight=null;choosePose(pose,hasLabel);requestDraw();
    message('Đang hiển thị ảnh công đoạn.');
@@ -1734,6 +1792,7 @@ if(fromTour){
     returnURL.searchParams.set('room',classroom);
   }
   returnURL.searchParams.set('returned3d','1');
+  if(currentURL.searchParams.get('board')==='1')returnURL.searchParams.set('board','1');
   if(!reduce.matches)document.body.animate([{opacity:.16},{opacity:1}],{duration:460,easing:'cubic-bezier(.2,.8,.16,1)'});
 }
 leave.href=returnURL.href;

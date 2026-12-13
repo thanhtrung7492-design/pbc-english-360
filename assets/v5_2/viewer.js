@@ -18,7 +18,7 @@
   let atlas;
   const scenes = {}, overlays = ['left','middle','right'];
   const stationLabels = lesson.grade === 7
-    ? [['Menu', 'Thực đơn'], ['Food stall', 'Quầy ăn'], ['Role-play', 'Đóng vai']]
+    ? [['Food counter', 'Quầy ẩm thực'], ['Food stall', 'Quầy ăn'], ['Role-play', 'Đóng vai']]
     : [['Apology', 'Xin lỗi'], ['Stories', 'Trải nghiệm'], ['Interview', 'Phỏng vấn']];
   const subject=art.info(lesson.grade);
   const labels=['Phan Boi Chau Secondary School · English · Grade '+lesson.grade,
@@ -151,7 +151,7 @@
   function layoutRoomGuides(s){
     const {scale,boardSpan,boardMid}=s.platform;
     const boardHeight=boardSpan*scale;
-    const h=boardHeight*(250/195), half=.16*h;
+    const h=boardHeight*(249/195), half=.16*h;
     const base=stage.getBoundingClientRect();
     const dock=stage.querySelector('.spatial-dock').getBoundingClientRect();
     const line=project(s,s.info.start[0],boardMid/s.h)[1]+boardHeight*(362/195);
@@ -254,7 +254,7 @@
   }
 
   function updateGuidedTour() {
-    if (!guided || trip || drift || drag?.started) return;
+    if (!guided || waiting.size || trip || drift || drag?.started) return;
     if (guided.phase === 'enter') { showStop('board'); return; }
     if (guided.phase !== 'travel') return;
     guided.phase = 'hold';
@@ -332,19 +332,59 @@
   window.addEventListener('pagehide', stopGuidedTour);
 
   atlas=art.create(lesson.grade,withVI());
-  const pending=[];
-  for (const [key,info] of Object.entries(window.__PANORAMAS__)) {
-    const image = new Image();
-    image.alt = info.alt; image.draggable = false; image.className = 'tour-photo';
-    image.src = info.room ? (window.gradeNineWebP?.[info.file.split('/').pop()] || info.file) : window.__INLINE_TEXTURES__[info.file.split('/').pop()] || info.file;
-    const s = scenes[key] = {key:info.room?'lesson':key,info,image,arc:info.arcDeg*Math.PI/180,cx:info.start[0],cy:info.start[1],zoom:1};
-    pending.push(image.decode().catch(async()=>{ image.src=info.room?info.file:key==='lesson'?'../../assets/v5_2/classroom-lossless.webp':info.file; await image.decode(); }).then(()=>{
-      s.w=image.naturalWidth; s.h=image.naturalHeight;
-      s.roomPixels=info.room ? 4096*s.h/s.w : key==='lesson'?1:0; s.rise=s.arc*s.h/s.w;
-      s.viewRise=s.arc*(info.photoHeight||s.h)/s.w;
-      s.surface=info.room?image:SchoolSurfaces.prepare(image,key==='lesson');
-    }));
+  // A texture enters memory only when that room is requested. Classic scripts
+  // avoid the opaque-origin fetch restriction when opened directly from disk.
+  const inline=window.__INLINE_TEXTURES__ ||= {};
+  const initial=new URLSearchParams(location.search);
+  for(const [key,info] of Object.entries(window.__PANORAMAS__)){
+    const image=new Image();
+    image.alt=info.alt;image.draggable=false;image.className='tour-photo';
+    scenes[key]={key:info.room?'lesson':key,info,image,arc:info.arcDeg*Math.PI/180,cx:info.start[0],cy:info.start[1],zoom:1};
   }
+  const waiting=new Set();
+  function pull(path){
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=path;script.onload=resolve;script.onerror=()=>reject(Error('Missing local scene'));
+      document.head.appendChild(script);
+    })
+  }
+  function loadScene(s){
+    if(s.task)return s.task;
+    waiting.add(s);stage.setAttribute('aria-busy','true');
+    s.task=(async()=>{
+      const {info,image,key}=s, name=info.file.split('/').pop();
+      const script=key==='campus'?'v6_5/campus-only.js':info.room?'v6_6/'+name+'.js':'v5_2/room-texture.js';
+      if(!inline[name])await pull('../../assets/'+script);
+      image.src=inline[name];await image.decode();
+      s.w=image.naturalWidth;s.h=image.naturalHeight;
+      s.roomPixels=info.room?4096*s.h/s.w:key==='lesson'?1:0;
+      s.rise=s.arc*s.h/s.w;s.viewRise=s.arc*(info.photoHeight||s.h)/s.w;
+      s.surface=info.room?image:SchoolSurfaces.prepare(image,key==='lesson');
+      if(ready){
+        if(renderer){
+          s.tex=texture(s.surface);
+          if(info.room){
+            stage.dataset.roomAnisotropy=String(s.tex.anisotropy);
+            // Prepare all columns of the stage while the current panorama is still visible.
+            if(showCast()){s.framed=stageSurface(s);s.stageMap=texture(s.framed)}
+          }
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        }else startFlat()
+      }
+      return s;
+    })().catch(e=>{
+      s.task=null;$('sceneHint').textContent='Không mở được cảnh. Hãy kiểm tra bộ học liệu ngoại tuyến.';
+      throw e;
+    }).finally(()=>{
+      waiting.delete(s);if(!waiting.size)stage.removeAttribute('aria-busy');request()
+    });
+    return s.task;
+  }
+  const first=(initial.get('view')==='lesson'||initial.has('station'))?
+    (initial.get('room')==='9/6'&&scenes.annex?scenes.annex:scenes.lesson):scenes.campus;
+  const pending=[loadScene(first)];
+  let selection=0;
   const compact = () => width/height < .84;
   function home(s) {
     return compact() ? s.info.phoneStart : s.info.start;
@@ -361,7 +401,7 @@
     uniform sampler2D aMap,bMap,artMap;
     uniform vec4 aFrame,bFrame;
     uniform vec2 platformRise,eye;
-uniform float travel;
+    uniform float travel,flight,push;
     uniform vec3 ticks;
     uniform float aspect,blend,aRoom,bRoom,page,fade;
     uniform float seconds,motion;
@@ -466,7 +506,18 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     vec3 viewPhoto(sampler2D photo,vec4 lens,float room,float rise,vec2 coord){
       float pixels=room>1. ? room : mix(933.,883.,room);
       vec2 ray=coord*vec2(aspect,-1.)*lens.w;
-      vec2 uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
+      vec2 uv;
+      if(flight>0.){
+        float phase=sin(flight*3.14159265);
+        float drive=.275*phase+.44*push;
+        vec2 origin=vec2(-.113*travel*phase,drive);
+        vec2 dir=normalize(vec2(ray.x,1.));
+        float b=dot(dir,origin);
+        float hit=sqrt(max(.0,b*b+1.-dot(origin,origin)))-b;
+        vec2 p=origin+dir*hit;
+        uv=lens.xy+vec2(atan(p.x,p.y),ray.y*hit*dir.y*4096./pixels)/lens.z;
+        rise*=1.-drive;
+      }else uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
       if(rise>0.){
     uv.y=lens.y-coord.y*rise;
     return classroomSun(texture2D(photo,uv,-.35).rgb,uv,room,rise);
@@ -504,18 +555,26 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       return color*(1.-ink.a)+ink.rgb;
     }
     void main(){
-      // One continuous dolly or sideways handoff. Only the overlapping frames are cropped.
-  float enter=abs(travel)*(1.-blend), leave=abs(travel)*blend;
-  vec2 incoming=screenUV*(1.-.076*enter)+vec2(.061*travel*(1.-blend),0.);
-  vec2 outgoing=screenUV*(1.-.076*leave)-vec2(.061*travel*blend,0.);
-  vec3 color=viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming);
-      if(blend<1.){
-    color=mix(viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing),color,blend);
-    if(aRoom>1.||bRoom>1.){
-      float flare=blend*(1.-blend)*.46*(1.-.38*abs(screenUV.y));
-      color=mix(color,vec3(1.,.946,.82),flare);
-    }
-  }
+      // Intersect a displaced eye ray with a unit cylinder. The two images
+      // remain sharp as we pass the threshold, with a narrow lit bevel.
+      float e=sin(3.14159265*flight);
+      vec2 ray=screenUV;
+      float roll=.049*travel*e;
+      ray=mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*ray;
+      vec2 offset=vec2(travel*.079,.027)*e;
+      vec2 incoming=ray*(1.-.145*e)+offset;
+      vec2 outgoing=ray*(1.-.272*e)-offset;
+      vec3 color;
+      if(blend>.9999)color=viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming);
+      else if(blend<.0001)color=viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing);
+      else {
+        vec2 edge=abs(ray+offset)*vec2(1.05,1.);
+        float signedEdge=max(edge.x,edge.y)-mix(-.28,1.47,blend);
+        float aperture=1.-smoothstep(-.24,.24,signedEdge);
+        color=mix(viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing),viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming),aperture);
+        color+=vec3(.172,.115,.054)*exp(-6.*abs(signedEdge))*e;
+      }
+      color*=1.-.24*e*smoothstep(.56,1.37,length(screenUV));
       vec3 tint=mix(vec3(1.035,1.012,.97),vec3(.985,1.015,1.025),min(bRoom,1.));
       float edge=smoothstep(.25,1.35,length(screenUV*.88));
       if(bRoom<=1.)color=color*tint*(1.-.09*edge);
@@ -582,17 +641,17 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     u.time.value=worldTime;u.alpha.value=smooth((sceneMix-.86)/.14)*(1-smooth((Math.abs(cx)-.06)/.18));
   }
   function startRenderer(){
-    if(!window.THREE || !Object.values(scenes).every(s=>s.image.src.startsWith('data:') || (s.info.room && location.protocol!=='file:')))return;
-    const options={alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'};
+    if(!window.THREE||!first.image.src.startsWith("data:"))return;
+    const options={alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'};
     const context=canvas.getContext('webgl2',options);
     if(!context || context.getParameter(context.MAX_TEXTURE_SIZE)<4096)return;
     renderer=new THREE.WebGLRenderer({canvas,context,...options});
     const uniforms={eye:{value:new THREE.Vector2()},travel:{value:0},platformRise:{value:new THREE.Vector2()},artMap:{value:texture(atlas,true)},ticks:{value:new THREE.Vector3()}};
-    for(const id of ['aMap','bMap','aspect','blend','aRoom','bRoom','page','fade','seconds','motion'])uniforms[id]={value:0};
+    for(const id of ['flight','push','aMap','bMap','aspect','blend','aRoom','bRoom','page','fade','seconds','motion'])uniforms[id]={value:0};
     for(const id of ['aFrame','bFrame'])uniforms[id]={value:new THREE.Vector4()};
-    for(const s of Object.values(scenes))s.tex=texture(s.surface);
+    for(const s of Object.values(scenes))if(s.surface)s.tex=texture(s.surface);
     if(scenes.lesson.info.room){
-      stage.dataset.roomAnisotropy=String(scenes.lesson.tex.anisotropy);
+      stage.dataset.roomAnisotropy=String(Math.min(16,renderer.capabilities.getMaxAnisotropy()));
       stage.dataset.maxTextureSize=String(renderer.capabilities.maxTextureSize);
     }
     material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
@@ -602,13 +661,21 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
     screen.frustumCulled=false;world.add(screen);
     if(scenes.lesson.info.room)motes=createMotes();
+    // Compile the shared passage once. A tiny offscreen pass uploads its meshes
+    // before the first transition, without loading any other classroom.
+    if(moving()){
+      drawHall=passage(THREE,renderer);
+      const previous=renderer.getRenderTarget(),sample=new THREE.WebGLRenderTarget(8,8);
+      try{renderer.setRenderTarget(sample);drawHall(.36,1,1.6,false)}
+      finally{renderer.setRenderTarget(previous);sample.dispose()}
+    }
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault();renderer=null;startFlat();dirty=true;request();
     },{once:true});
   }
   // The fallback uses the same photographs, transparent overlays and coordinate system.
   function startFlat(){
-    for(const s of Object.values(scenes)){
+    for(const s of Object.values(scenes)){if(!s.surface||s.layer)continue;
       const layer=document.createElement('div'), screen=document.createElement('canvas');
       layer.className='flat-layer';layer.style.width=s.w+'px';layer.style.height=s.h+'px';
       const [x,y,w,h]=s.key==='campus'?[1012,596,256,154]:[2704,215,920,310];
@@ -771,13 +838,126 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     sync25D();
     pinDirty=false;
   }
+/* Real camera, not a CSS zoom. Units are metres in the covered walkway.
+   The cylinder pass below and the perspective set share one depth buffer. */
+function passage(T,renderer){
+  const hall=new T.Scene(), lens=new T.PerspectiveCamera(51,1,.045,29);
+  const warm=new T.MeshStandardMaterial({color:0xad8254,roughness:.69});
+  const blue=new T.MeshStandardMaterial({color:0x092c45,roughness:.43});
+  const brass=new T.MeshStandardMaterial({color:0xb56624,roughness:.24,metalness:.25});
+  const sun=new T.MeshBasicMaterial({color:0xffda87});
+  const blocks=new Map();
+  function box(mat,x,y,z,w,h,d){
+    if(!blocks.has(mat))blocks.set(mat,[]);
+    blocks.get(mat).push(new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
+  }
+  for(const z of [0,-3.5,-7]){
+    for(const side of [-1,1]){
+      box(warm,1.99*side,0,z,.43,4.1,.43);
+      box(blue,1.99*side,-1.38,z,.57,1.06,.5);
+      box(brass,side*1.99,1.32,z,.54,.18,.54);
+      box(sun,side*1.764,.15,z,.022,2.28,.067);
+      box(sun,side*1.99,-.91,z,.58,.046,.51);
+      box(blue,side*1.98,-1.17,z,.13,.14,3.45);
+      box(brass,side*1.98,-1.1,z,.15,.04,3.45);
+    }
+    box(blue,0,1.65,z,4.64,.51,.51);
+    box(sun,0,1.42,z+.26,3.64,.036,.028);
+    box(warm,0,-1.95,z,4.75,.32,3.515);
+    for(let j=-4;j<5;j++)box(brass,j*.43,-1.78,z,.014,.025,3.52);
+  }
+  for(const [mat,matrices] of blocks){
+    const set=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,matrices.length);
+    matrices.forEach((matrix,i)=>set.setMatrixAt(i,matrix));
+    set.frustumCulled=false;hall.add(set);mat.transparent=true;
+  }
+  // Timber brackets and inlaid lintels across the three spans.
+  const beam=new T.BoxGeometry(1,1,1);
+  for(const z of [0,-3.5,-7]){
+    for(const side of [-1,1]){
+      const strut=new T.Mesh(beam,blue);strut.position.set(side*1.52,1.155,z);
+      strut.rotation.z=side*.76;strut.scale.set(.165,.92,.17);hall.add(strut);
+      const trim=new T.Mesh(beam,brass);trim.position.set(side*1.52,1.155,z+.11);
+      trim.rotation.z=strut.rotation.z;trim.scale.set(.048,.92,.028);hall.add(trim);
+    }
+  }
+  hall.fog=new T.FogExp2(0xffdb9b,.049);
+  const key=new T.DirectionalLight(0xffe8ba,1.01);key.position.set(3,4,6);
+  hall.add(key,new T.HemisphereLight(0xfff6e3,0xadccd1,.46));
+  return (k,sign,aspect,focus)=>{
+    const energy=Math.sin(Math.PI*k);
+    const opacity=Math.min(1,Math.max(0,(energy-.21)*2.8));
+    if(opacity<=.001)return;
+    const ease=k*k*k*(10+k*(6*k-15)),offset=.58*sign*energy;
+    lens.aspect=aspect;lens.fov=48+14*energy;
+    lens.position.set(offset,.305*energy,6.4-16*ease);
+    lens.lookAt(-offset*.7,-.24*energy,lens.position.z-6.8);
+    lens.rotateZ(-.056*energy*sign);lens.updateProjectionMatrix();
+    hall.scale.x=Math.max(.42,Math.min(1.32,aspect*.72));
+    for(const mat of blocks.keys())mat.opacity=opacity*(focus?.63:.94);
+    renderer.autoClear=false;renderer.clearDepth();renderer.render(hall,lens);renderer.autoClear=true;
+  };
+}
+  let flying=null, drawHall, arrival=null;
+  // Departures into overlays and arrivals back in the same room keep the
+  // user's angle, room, lesson state and original speaker.
+  const skip=document.createElement('button');
+  skip.className='skip-flight';skip.textContent='Skip · Bỏ qua';skip.hidden=true;
+  stage.append(skip);
+  function focusFlight(back,done,sign=0){
+    if(!renderer||!moving()){done();return}
+    finishTrip();stopIntro();aim=null;
+    flying={back,done,sign,start:performance.now(),ms:back?580:720};
+    stage.classList.add('in-passage');pins.inert=true;skip.hidden=false;request();
+  }
+  function endFlight(commit){
+    if(!flying)return;
+    const old=flying;flying=null;stage.classList.remove('in-passage');skip.hidden=true;
+    pins.inert=false;pinDirty=true;request();
+    if(commit)old.done();
+  }
+  skip.onclick=()=>{if(flying)endFlight(true);else finishTrip();request()};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(trip||flying)){++selection;if(flying)endFlight(false);finishTrip();request()}
+  });
+  addEventListener('school:motion',()=>{if(!moving())endFlight(true)});
+  addEventListener('pageshow',e=>{if(e.persisted){endFlight(false);finishTrip();request()}});
+  const g9Link=stage.querySelector('.g9-tour-pottery-chip');
+  function goClay(e,board=false){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault(); const link=new URL(g9Link.href);
+    if(board){link.searchParams.set('board','1');$('board-detail').close()}
+    focusFlight(false,()=>location.assign(link.href),1);
+  }
+  if(g9Link)g9Link.addEventListener('click',e=>goClay(e));
+  let menuReturn=false;
+  function stationEntry(start){
+    if(!moving()||!renderer||$('activity').open){start();return}
+    menuReturn=true;focusFlight(false,start,-1);
+  }
+  $('activity').addEventListener('close',()=>{
+    if(menuReturn){menuReturn=false;focusFlight(true,()=>{},-1)}
+  });
+  async function visitFood(start){
+    const ticket=++selection;
+    if(!ready)await Promise.all(pending);
+    const target=scenes.lesson;
+    if(!target.surface)await loadScene(target);
+    if(ticket!==selection||$('activity').open)return;
+    if(current!=='lesson'){
+      activate('lesson');if(trip){const foodTurn=selection;trip.after=()=>{if(selection===foodTurn)stationEntry(start)};return}
+    }
+    stationEntry(start);
+  }
   function draw(){
     const s=scenes[current],a=trip?trip.from:s;
     optics(s);if(a!==s)optics(a);
     if(renderer){
       const u=material.uniforms;
       u.eye.value.set(depth.x,depth.y);
-      u.travel.value=trip?.travel||0;
+      u.travel.value=trip?.travel||flying?.sign||0;
+      u.flight.value=trip?.phase||flying?.phase||(arrival?1:0);
+      u.push.value=flying?.phase||(arrival?1:0);
       if(motes)lightDust(s);
       u.seconds.value=worldTime;u.motion.value=moving()?1:0;
       u.aMap.value=a.platform?a.stageMap:a.tex;
@@ -790,12 +970,13 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       u.ticks.value.set(+done[0],+done[1],+done[2]);u.page.value=slide;u.fade.value=fade;
       u.aspect.value=width/height;u.blend.value=sceneMix;
       renderer.render(world,camera);
+      if(trip||flying){drawHall ||= passage(THREE,renderer);drawHall(u.flight.value,u.travel.value,width/height,!!flying)}
     }else{
       if(a!==s)paintFlat(a,1);
-      for(const other of Object.values(scenes))if(other!==a && other!==s)other.layer.style.opacity=0;
+      for(const other of Object.values(scenes))if(other.layer&&other!==a&&other!==s)other.layer.style.opacity=0;
       paintFlat(s,sceneMix);
     }
-    if(pinDirty)layout(s);
+    if(pinDirty&&!trip&&!flying&&!arrival)layout(s);
   }
   function request(){
     if(ready&&!frame&&!document.hidden&&inView)frame=requestAnimationFrame(tick);
@@ -803,7 +984,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
   function size(){
     width=Math.max(1,surface.clientWidth);height=Math.max(1,surface.clientHeight);
     if(renderer){
-      const dpr=scenes.lesson.info.room ? 2
+      const dpr=scenes.lesson.info.room ? (width>1100?Math.min(1.35,devicePixelRatio||1):1.55)
         : Math.min(devicePixelRatio||1,root.dataset.tier==='economy'?1:((width<980||matchMedia('(pointer:coarse)').matches)?1.5:2),Math.sqrt(3600000/(width*height)));
       renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     }
@@ -855,16 +1036,17 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       stage.style.setProperty('--craft-dx',depth.x.toFixed(3));stage.style.setProperty('--craft-dy',depth.y.toFixed(3));pinDirty=true}
     fovLift=0;
     const s=scenes[current];
+    if(flying){const t=clamp((now-flying.start)/flying.ms,0,1);flying.phase=flying.back?1-t:t;if(t>=1)endFlight(true)}
     if(trip){
       const k=clamp((now-trip.start)/trip.ms,0,1), a=trip.from;
-      fovLift=5*Math.sin(Math.PI*k)**2;
+      trip.phase=k;fovLift=6.5*Math.sin(Math.PI*k)**2;
       if(trip.door){
         const ease=smooth(k/.83), point=a.info.points.entry;
         a.cx=trip.x+(point[0]-trip.x)*ease;a.cy=trip.y+(point[1]-trip.y)*ease;
-        a.zoom=1-.69*ease;
+        a.zoom=1-.51*ease;
         s.zoom=trip.zoom*(.77+.23*smooth((k-.44)/.56));
-        sceneMix=smooth((k-.48)/.43);
-      }else sceneMix=trip.travel?smooth(k)*.45+smooth((k-.1)/.8)*.55:smooth(k);
+        sceneMix=smooth((k-.28)/.45);
+      }else sceneMix=smooth((k-.24)/.52);
       pinDirty=true;
       if(k===1)finishTrip();
     }else if(drift){
@@ -882,7 +1064,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     updateGuidedTour();
     const animateLED=led(now);
     draw();
-    if(trip||drift||aim||shift>.001||(!inBackground()&&(animateLED||(renderer&&moving()&&root.dataset.tier!=='economy'))))request();
+    if(flying||trip||drift||aim||shift>.001||(!inBackground()&&(animateLED||(renderer&&moving()&&root.dataset.tier!=='economy'))))request();
   }
   function moveTo(x,y,ms,intro=false){
     const s=scenes[current];
@@ -1003,7 +1185,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     stage.setAttribute('aria-label',campus?'School courtyard':s.info.title||'Classroom');
     surface.setAttribute('aria-description',campus?labels.join('. '):'Drag to look around. Select the green chalkboard to open the lesson.');
     for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===current));
-    stage.querySelector('.sceneName').textContent=campus?'School courtyard':'The classroom';
+    stage.querySelector('.sceneName').textContent=campus?'School courtyard':lesson.grade===7?'Class 7/2':'The classroom';
     EnglishUI.text($('sceneHint'),campus?'Select the doorway to enter.':'Choose a station or tap the chalkboard.',
       campus?'Chọn cửa để vào lớp.':'Chọn một trạm hoặc bấm vào bảng xanh.');
     arrive();
@@ -1015,13 +1197,14 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
   }
   function finishTrip(){
     if(!trip)return;
-    const station=trip.station;scenes[current].zoom=trip.zoom;trip=null;sceneMix=1;pinDirty=true;fovLift=0;
+    const {station,after}=trip;scenes[current].zoom=trip.zoom;trip=null;sceneMix=1;pinDirty=true;fovLift=0;skip.hidden=true;
     if(Number.isInteger(station)&&current==="lesson")flyStation(station);
-    stage.classList.remove('in-passage');pins.inert=false;
+    stage.classList.remove('in-passage');pins.inert=false;if(after)after();
   }
   function activate(key,station=null){
-    if(!ready){Promise.all(pending).then(()=>activate(key,station));return}
-    finishTrip();stopIntro();aim=null;
+    const active=++selection;if(!ready){Promise.all(pending).then(()=>{if(active===selection)activate(key,station)});return}
+    if(!scenes[key]?.surface){loadScene(scenes[key]).then(()=>{if(selection===active)activate(key,station)});return}
+    endFlight(false);finishTrip();stopIntro();aim=null;
     const to=scenes[key], from=scenes[current];
     if(from===to){
       if(station===null)moveTo(...home(to),1600);else flyStation(station);
@@ -1030,8 +1213,8 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     clearTimeout(wake);wake=0;resetView(to);
     const door=key==='lesson' && station===null;
     if(moving()){
-      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1800:1500,travel:from.info.room?-1:0};
-      sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
+      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1240:1090,travel:current==='campus'?1:-1};
+      skip.hidden=false;sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
     }
     if(trip)trip.station=station;
     current=key;if(current==='campus')epoch=performance.now();
@@ -1059,6 +1242,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
   surface.addEventListener('pointerleave',()=>{depth.toX=depth.toY=0;request()},{passive:true});
   let suppressClick=false;
   surface.addEventListener('pointerdown',e=>{
+    if(flying)endFlight(false);
     if(!ready||e.button!==0||!e.isPrimary||e.target.closest('.spatial-beacon'))return;
     if(drift?.intro && e.target===surface)stopIntro();
     aim=null;suppressClick=false;
@@ -1098,6 +1282,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
   });
   $('turnLeft').onclick=()=>pan(-.045,0);$('turnRight').onclick=()=>pan(.045,0);
   tour.onclick=()=>drift?.intro?moveTo(...home(scenes.campus),160):intro();
+  let openDetail;
   const roomChoice=stage.querySelector('.room-choice');
   const goalsPanel=$('room-goals');
   if(roomChoice){
@@ -1107,17 +1292,20 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       detail.dataset.closeup=String(closeup);
       const info=scenes.lesson.info;
       picture.alt=closeup?'Bảng và tivi lớp '+info.room+' · English 9 – Unit 5: Our Experiences':info.alt;
-      picture.src=closeup?info.detail:info.file;
+      picture.src=closeup?info.detail:inline[info.file.split('/').pop()];
       $('board-size').textContent=closeup?'Toàn cảnh':'Cận bảng';
       $('board-size').setAttribute('aria-label',closeup?'Full photo · Toàn cảnh':'Board detail · Cận bảng');
     }
     $('board-size').onclick=()=>setBoardScale(detail.dataset.closeup!=='true');
-    $('board-photo').onclick=()=>{
+    $('board-photo').onclick=()=>openDetail(false);
+    openDetail=instant=>{
       const info=scenes.lesson.info;
       $('board-class').textContent='Class '+info.room+' · Bảng lớp '+info.room;
-      setBoardScale(true);detail.showModal();
+      setBoardScale(true);if(instant)detail.showModal();else focusFlight(false,()=>detail.showModal());
     };
     $('board-close').onclick=()=>detail.close();
+    $('board-pottery').onclick=e=>goClay(e,true);
+    detail.addEventListener('close',()=>{if(!flying)focusFlight(true,()=>{})});
     const close=goalsPanel.lastElementChild;
     close.onclick=()=>goalsPanel.close();
     goals.forEach((text,i)=>{
@@ -1126,16 +1314,18 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       button.onclick=()=>{goalsPanel.close();goalRows[i]?.caption.click()};
       goalsPanel.insertBefore(button,close);
     });
-    for(const btn of roomChoice.querySelectorAll("[data-room]"))btn.onclick=()=>{
-      if(!ready || current!=='lesson')return;
-      finishTrip();stopIntro();aim=null;
+    for(const btn of roomChoice.querySelectorAll('[data-room]'))btn.onclick=async()=>{
+      if(!ready||current!=='lesson')return;
+      const turn=++selection;endFlight(false);finishTrip();stopIntro();aim=null;
       const from=scenes.lesson;
       if(from.info.room===btn.dataset.room){moveTo(...home(from),500);return}
       const to=scenes.annex;
+      if(!to.surface)await loadScene(to);
+      if(turn!==selection||current!=='lesson')return;
       scenes.annex=from;scenes.lesson=to;resetView(to);
       if(moving()){
-        trip={from,zoom:to.zoom,start:performance.now(),ms:850,travel:to.info.room==='9/6'?1:-1};
-        sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
+        trip={from,zoom:to.zoom,start:performance.now(),ms:1100,travel:to.info.room==='9/6'?1:-1};
+        skip.hidden=false;sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
       }
       sceneUI();makePins();request();
     };
@@ -1232,7 +1422,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       ['.tour-back','Back','Quay lại'], ['.tour-header summary','Settings','Cài đặt'],
       ['button[data-open-qr]','QR code','Mã QR'], ['#turnLeft','Pan left','Xoay trái'],
       ['#turnRight','Pan right','Xoay phải'], ['button[data-view=campus]','Courtyard','Sân trường'],
-      ['button[data-view=lesson]','Classroom','Lớp học'], ['#close-activity,#closeHelp,.hud-close,.qr-close','Close','Đóng','craft-close'],
+      ['button[data-view=lesson]',lesson.grade===7?'Class 7/2':'Classroom',lesson.grade===7?'Lớp 7/2':'Lớp học'], ['#close-activity,#closeHelp,.hud-close,.qr-close','Close','Đóng','craft-close'],
       ['#class-toggle','Tools','Công cụ','craft-grid'], ['#vi-toggle','VI help','Tiếng Việt','craft-globe'],
       ['button[data-light=morning]','Morning','Buổi sáng'], ['button[data-light=noon]','Noon','Buổi trưa'],
       ['button[data-light=golden]','Sunset','Hoàng hôn'], ['#projectorBtn','Projector','Máy chiếu'],
@@ -1305,7 +1495,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
   }
 
   document.addEventListener('DOMContentLoaded', installControlLabels, {once:true});
-  window.Pano={select(index,focus){if(focus)activate('lesson',index)},setCompleted,collapse(){}};
+  window.Pano={visitFood,select(index,focus){if(focus)activate('lesson',index)},setCompleted,collapse(){}};
   Promise.all(pending).then(()=>{
     startRenderer();
     if(renderer)stage.dataset.renderer='webgl';else startFlat();
@@ -1332,6 +1522,18 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       autoButton.disabled=false;
       if(moving())intro();
       sync25D();request();
+    }
+    if(params.has('returned3d')){
+      const ticket=selection,complete=()=>{if(params.get('board')==='1'&&current==='lesson'&&openDetail&&!activity.open)openDetail(true)};
+      if(!renderer||!moving()||activity.open){if(!activity.open)complete();return}
+      // Paint the first pose and upload the cast before starting the returning camera clock.
+      arrival=true;stage.classList.add('arrival');
+      function enter(){
+        arrival=null;stage.classList.remove('arrival');pinDirty=true;
+        if(ticket!==selection||activity.open||trip||flying||inBackground()){request();return}
+        focusFlight(true,complete,1);
+      }
+      requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(enter)));
     }
   });
 })();

@@ -7,14 +7,14 @@
     const batches = new Map(), colors = new Map();
     let station = "";
     const finishes = {
-      masonry:[.94,.01], tile:[.64,.025], clay:[.84,.012], glaze:[.21,.07],
+      masonry:[.94,.01], tile:[.64,.025], clay:[.32,.035], glaze:[.21,.07],
       water:[.13,.08], broth:[.105,.015], wood:[.58,.016], brass:[.29,.62]
     };
-    const coating={glaze:.84,water:.72,broth:.96,brass:.28,tile:.13,wood:.065};
+    const coating={clay:.67,glaze:.84,water:.72,broth:.96,brass:.28,tile:.13,wood:.065};
     const vector = a => new T.Vector3(...a);
     const matrix = new T.Matrix4(), orientation = new T.Quaternion(), rotation = new T.Euler();
-    const palettes = { paper:0xf7f4ee, sand:0xe5b765, navy:0x0b3954, river:0x397c88,
-      clay:0xc85a32, tile:0xac472c, ochre:0xe5a93c, wood:0x61402c, jade:0x296464 };
+    const palettes = { paper:0xf7f4ee, sand:0xe5b765, navy:0x0b3954, river:0x09677e,
+      clay:0xb84920, tile:0x982909, ochre:0xe5a93c, wood:0x61402c, jade:0x296464 };
     const P = palettes;
 
     // Merge equally finished pieces. A tile, a shutter and a chopstick do not need separate draw calls.
@@ -68,7 +68,7 @@
     round(0,-.42,0,1,.96,.19,P.navy,72,[4.45,1,2.58]);
     round(0,-.29,0,1,1,.07,0xc99440,72,[4.46,1,2.59],"brass");
     round(0,-.14,0,1,1,.24,0xc28d56,72,[4.43,1,2.56]);
-    round(0,-.012,0,1,1,.055,0xe8c784,72,[4.41,1,2.54]);
+    round(0,-.012,0,1,1,.055,0xd9b46b,72,[4.41,1,2.54]);
     for(let i=0;i<15;i++) {
       const a=(.17+i*.048)*Math.PI;
       box(Math.cos(a)*4.42,-.284,Math.sin(a)*2.58,.033,.055,.018,0xf6dca4,[0,-a+Math.PI/2,0]);
@@ -229,6 +229,9 @@
     for(const [h,r] of [[.27,.495],[.34,.513],[.41,.524],[.49,.517]]){
       profile(vx,.265,vz,[[r-.022,h-.016],[r+.006,h],[r-.015,h+.016]],0xd17b4b,"clay");
     }
+    for(const [h,r] of [[.76,.425],[.80,.394],[1.16,.335]]){
+      profile(vx,.265,vz,[[r,h-.028],[r+.012,h],[r-.02,h+.028]],h===.76?0x0b3954:0xe9ad45,"glaze");
+    }
     const jx=2.97,jz=.24;
     profile(jx,.04,jz,[[.11,0],[.23,.04],[.32,.30],[.28,.46],[.15,.56],[.15,.69],[.21,.73],[.17,.77],[.12,.71]],0xc7804b,"clay");
     // An open exercise book and pencil at the riverfront study station.
@@ -242,6 +245,42 @@
     }
     beam([nx+.10,1.085,nz+.19],[nx+.57,1.165,nz-.25],.023,P.ochre);
     station="";
+    // Burnished brass and deep enamel on the plinth. Make the river read
+    // as a slice through the rim even when the camera is just above it.
+    round(0,-.166,0,1,1,.155,0x083553,128,[4.454,1,2.586],"glaze");
+    for(let h of [-.231,-.096,-.404])round(0,h,0,1,1,.023,0xf4b746,128,[4.465,1,2.592],"brass");
+    for(let i=0;i<84;i++){
+      const a=i*Math.PI/42;
+      box(4.46*Math.sin(a),-.161,2.596*Math.cos(a),.045,.045,.024,0xffcf69,[0,a,.785],"brass");
+    }
+    // Two lantern swags above the alley. Each cord is a little catenary.
+    for(const hand of [-1,1]){
+      const hook=u=>[.06+hand*(.68+u*2.47),2.06+.32*u-.39*Math.sin(Math.PI*u),-.91+u*.82];
+      const cord=Array.from({length:13},(_,i)=>hook(i/12));
+      line(cord,.01,0x733f29,24,"wood");
+      const tip=hook(1);
+      beam([tip[0],0,tip[2]],tip,.027,P.wood,"wood");
+      round(tip[0],tip[1],tip[2],.044,.062,.115,P.ochre,8,[1,1,1],"brass");
+      for(let k=1;k<=6;k++){
+        const [x,y,z]=hook(k/7);
+        lantern(x,y-.203,z,[0xdf4623,0xf49013,0x9f2231,0xf7a619,0x0b7380,0xed411c][k-1],.55);
+      }
+    }
+    // Garden, stone steps and yellow flowers along the bank.
+    for(let i=0;i<59;i++){
+      const a=i*2.39996,x=(i%2===0?-1:1)*(1.17+.36*Math.cos(a)),z=.54+.42*Math.sin(a);
+      const h=.082+.075*Math.cos(3.02*a);
+      oval(x,h,z,.087,.15,.076,i%3===0?0x164b39:0x438241);
+      if(i%3===0)oval(x,h+.138,z,.044,.054,.04,i%2===0?0xffaf10:0xe6411c);
+    }
+    for(let k=0;k<11;k++){
+      const a=-.68+k*.13;
+      box(4.07*Math.sin(a),.036,2.322*Math.cos(a),.46,.046,.16,0xb68049,[0,a*.6,0]);
+    }
+    for(let j=0;j<4;j++){
+      const a=j*1.6;
+      palm(Math.cos(a)*.3-3.30,-.73+Math.sin(a)*.20,1.46+j*.18,.43+j*.045);
+    }
     // A small sampan, its benches and paddle.
     oval(-.46,.085,1.43,.21,.104,.51,0x75472d,"wood");
     oval(-.46,.156,1.43,.177,.032,.425,0xb98751);

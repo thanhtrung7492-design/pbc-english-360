@@ -303,7 +303,10 @@
       b?.focus({preventScroll:true});
       returnTo=null;
     });
-    function open(i,focus){
+    function open(i,focus,arrived=false){
+      if(grade7&&focus&&!arrived&&!drawer.open&&(i===wall||i===video)){
+        Pano.visitFood(()=>open(i,focus,true));return;
+      }
       if(focus&&!drawer.open)returnTo=document.activeElement;
       if(closing){closing.kill();closing=null;gsap.set(drawer,{clearProps:'transform,opacity'});}
       release();release=()=>{};state.index=i;const s=data.stops[i];

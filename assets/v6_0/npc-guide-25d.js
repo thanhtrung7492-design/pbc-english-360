@@ -170,7 +170,7 @@
   }
 
   function guidePosterSrc(char, pose) {
-    return poseSrc(char, pose) || (videoBase ? videoBase + char + '_intro_en_poster.png' : '');
+    return poseSrc(char,pose)||poseSrc(char,'wave')||'';
   }
 
   function makeBubble(en, vi) {
@@ -362,7 +362,7 @@
     if (guideVideo && guideImg) {
       if (!compactGuide && supportsWebmAlpha()) {
         const nextWebm = videoBase + gradeChar + '_intro_en.webm';
-        const nextPoster = videoBase + gradeChar + '_intro_en_poster.png';
+        const nextPoster = fallbackSrc;
         if (guideVideo.dataset.src !== nextWebm) {
           showGuideImage();
           guideVideo.dataset.src = nextWebm;

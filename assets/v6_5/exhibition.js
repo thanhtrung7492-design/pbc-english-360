@@ -25,21 +25,6 @@
   focusWatch.observe(viewer,{attributeFilter:['data-scene','data-room','class']});
   focusStation();
 
-  // Match the direction of the optical push with the board close-up.
-  const surface=document.getElementById('viewSurface');
-  let lens;
-  function glide(inside){
-    if(still())return;
-    lens?.cancel();
-    lens=surface.animate([{scale:inside?'1':'1.052'},{scale:inside?'1.052':'1'}],
-      {duration:460,easing:ease,fill:inside?'forwards':'none'});
-  }
-  new MutationObserver(()=>glide(detail.open)).observe(detail,{attributeFilter:['open']});
-  document.getElementById('board-size').addEventListener('click',()=>{
-    if(!still())detail.querySelector('img').animate([{opacity:.48,scale:.97},{opacity:1,scale:1}],{duration:330,easing:ease});
-  });
-  window.addEventListener('school:motion',()=>{if(still())lens?.cancel()});
-
   const panel=document.getElementById('activity');
   let photo,frame=0,x=0,y=0,release=0;
   function clearPhoto(){
@@ -71,22 +56,5 @@
   for(const key of ['pointerleave','pointercancel','close'])panel.addEventListener(key,clearPhoto);
   window.addEventListener('school:motion',clearPhoto);
 
-  // Same warm veil on both sides of the local HTML document boundary.
-  const link=viewer.querySelector('.g9-tour-pottery-chip');
-  let departure;
-  link.addEventListener('click',e=>{
-    if(still()||e.defaultPrevented||e.button||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
-    e.preventDefault();
-    if(departure)return;
-    const href=link.href;
-    departure=viewer.animate([{opacity:1,scale:1},{opacity:0,scale:1.055}],
-      {duration:290,easing:'cubic-bezier(.5,0,.88,.52)',fill:'forwards'});
-    departure.onfinish=()=>location.assign(href);
-  });
-  window.addEventListener('pageshow',e=>{
-    departure?.cancel();departure=null;
-    if(!still()&&(e.persisted||new URLSearchParams(location.search).has('returned3d'))){
-      viewer.animate([{opacity:.2,scale:1.04},{opacity:1,scale:1}],{duration:530,easing:ease});
-    }
-  });
+
 })();
