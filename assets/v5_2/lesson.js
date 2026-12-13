@@ -121,7 +121,7 @@
       lesson.replaceChildren();
       if(grade7)release=StationActivities.menu(lesson,data,copy,state);else{StationActivities.memories(lesson,data,copy,state);const g9Release=window.PBCG9Experiences?window.PBCG9Experiences.mount(lesson):null;if(g9Release)release=g9Release;}
       lessonNotes();
-      const tourRecordings={"tour7-q1": "How much rice would you like?", "tour7-q2": "How many bottles of water would you like?", "tour9-q1": "Have you ever attended an English summer course?", "tour9-q2": "Yesterday, I attended the course."};
+      const tourRecordings={"tour7-q1": "How much rice would you like?", "tour7-q2": "How many bottles of water would you like?", "tour9-q1": "Have you ever been to an English club meeting?", "tour9-q2": "Yesterday, I took part in the fashion show."};
       // Keep the activity and its completed examples in place while navigating its real questions.
       const n=wallQuiz.length;
       const section=document.createElement('div');

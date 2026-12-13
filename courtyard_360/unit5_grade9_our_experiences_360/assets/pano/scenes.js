@@ -29,20 +29,18 @@ window.__PANORAMAS__ = {
 
 };
 
-// The two photographs face different walls. Coordinates refer to their original pixels.
+// Pixel bounds in the clean exports, after trimming the white rows from 9/6.
 function gradeNineRooms() {
-  function room(name, file, x, top, bottom, height) {
-    const centre = x / 1024;
-    const start = [centre, .5];
-    return { projection:'cylinder3d', room:name, file:'../../assets/v6_5/'+file,
+  function room(classNo,w,h,left,top,right,bottom) {
+    const name='9/'+classNo, centre=(left+right)/(2*w), start=[centre,(top+bottom)/(2*h)];
+    const row=(bottom+.57*(h-bottom))/h, spread=.135;
+    const source='../../assets/v6_5/room-9-'+classNo;
+    return {projection:'cylinder3d',room:name,file:source+'-clean.webp',detail:source+'-detail.webp',
       title:'Lớp '+name+' · Our Experiences',
-      alt:'Toàn cảnh lớp '+name+' với bảng xanh và màn hình Unit 5, Trường THCS Phan Bội Châu.',
-      arcDeg:180, start, phoneStart:start,
-      points:{apology:[centre-.115,.69],wall:[centre,.70],desk:[centre+.115,.69]},
-      board:[[x-92,top],[x+92,top],[x+92,bottom],[x-92,bottom]], height };
+      alt:'Toàn cảnh phòng học lớp '+name+', Trường THCS Phan Bội Châu.',
+      arcDeg:180,start,phoneStart:start,
+      points:{apology:[centre-spread,row],wall:[centre,row],desk:[centre+spread,row]},
+      board:[[left,top],[right,top],[right,bottom],[left,bottom]]};
   }
-  return {
-    lesson:room('9/4','Lop_9-4_panorama_polished_web.jpg',209,76,139,241),
-    annex:room('9/6','Lop_9-6_panorama_polished_web_v2.jpg',730,80,140,226)
-  };
+  return {lesson:room(4,2171,724,220,275,668,418),annex:room(6,2172,519,1375,184,1836,327)};
 }

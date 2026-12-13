@@ -1,0 +1,44 @@
+/* A memory card and its open media share a single responsive column. */
+#activity .memory-picks:has(.story-cover) { gap:clamp(5px,1vw,12px); grid-template-columns:repeat(3,minmax(0,1fr)) }
+#activity .memory-card:has(.story-cover) { display:flex; flex-direction:column; align-items:center; min-width:0;
+  overflow-wrap:anywhere; white-space:normal; gap:5px; padding:5px 5px 10px; font-size:clamp(.86rem,1.4vw,1rem); line-height:1.25 }
+#activity .story-cover { width:100%; aspect-ratio:16/10; overflow:hidden; position:relative; display:block; border-radius:6px }
+#activity .story-cover .memory-photo {
+  display:block; width:100%; height:100%; object-fit:cover; margin:0; background:#e2efeb }
+#activity .story-stamp { position:absolute; bottom:4px; right:4px; padding:3px 6px; background:#0b3954; color:white; border-radius:5px; font:700 12px system-ui }
+#activity .memory-detail:has(.story-photo,.story-gallery){min-width:0;padding:clamp(7px,2vw,16px)}
+#activity :is(.story-photo,.story-gallery) { display:block; margin:0 auto 14px; width:min(100%,680px);
+  overflow:hidden; border-radius:12px; background:#0c3346; color:white; text-align:center }
+#activity .story-photo img {display:block;width:100%;height:auto}
+#activity .story-track {position:relative;margin:0;width:100%;background:#082939;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:4/3}
+#activity .story-track img { flex:none; width:100%; height:100%; object-fit:contain; scroll-snap-align:start }
+#activity .story-bar {display:flex;align-items:center;justify-content:space-between;padding:5px 9px;gap:4px;color:#fff}
+#activity .story-bar button {border:1px solid #95cac9;color:#fff;background:#164c5a;min-width:46px;min-height:46px;line-height:1;font-size:1.7rem;border-radius:50%;padding:0}
+#activity .story-count { color:#fff; font:650 15px/1.25 system-ui }
+#activity .story-gallery button:focus-visible {outline:3px solid #ffcd60; outline-offset:-4px}
+/* Tilting a long card overlaps the next row or extends beyond the grid. */
+#activity .memory-picks .memory-card:has(.story-cover):is(:hover,:focus,:active){transform:none;box-shadow:inset 0 0 0 2px #296c63}
+@media(max-width:480px){
+ #activity .memory-picks:has(.story-cover){grid-template-columns:minmax(0,1fr)}
+ #activity .memory-card:has(.story-cover){display:grid;grid-template-columns:74px minmax(0,1fr);gap:3px 10px; padding:6px;text-align:left; font-size:1rem}
+ #activity .memory-card .story-cover{grid-column:1;grid-row:1/3;align-self:center}
+ #activity .memory-card:has(.story-cover) > :not(.story-cover){grid-column:2}
+}
+
+/* Grade 9 language reference inside the station drawer. */
+html[data-craft] body #activity .unit-notes {
+  border-radius:16px;border-color:#c3d8cf;color:#123740;
+  background:var(--glass-light,#f7fbf8);box-shadow:inset 0 1px white,0 7px 20px -12px #0a334552;
+  -webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none);
+}
+html[data-craft] body #activity .unit-notes summary {color:#083e43;cursor:pointer}
+html[data-craft] body #activity .unit-notes li::marker {color:#175d58}
+html[data-craft] body #activity .unit-notes li.form {color:#164e48}
+html[data-craft] body #activity .unit-notes .vi-line {color:#35516a}
+html[data-craft] body #activity .role-task {border-radius:10px;border-inline-start:3px solid var(--role-accent,#2e635a)}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-still]) #activity .unit-notes[open] li {animation:reference-in .32s var(--ease-glide,ease-out) backwards}
+  html:not([data-still]) #activity .unit-notes[open] li:nth-child(n+2) {animation-delay:.045s}
+  html:not([data-still]) #activity .unit-notes[open] li:nth-child(n+4) {animation-delay:.09s}
+  @keyframes reference-in {from{opacity:.1;translate:0 5px}to{opacity:1;translate:0 0}}
+}

@@ -1,0 +1,151 @@
+/* Local glass surfaces. UI movement never rewrites transforms owned by the 3D projections. */
+:root {
+  --ease-glide:cubic-bezier(.2,.78,.18,1);
+  --ink-pool:#0b3239;
+  --glass-light:linear-gradient(146deg,#ffffff62 0%,#ffffff10 46%,#ffedca1f),rgba(245,252,248,.89);
+  --glass-sea:linear-gradient(150deg,#74c4b71f,#0a25321a 54%,#7eb9bf1f),rgba(6,37,48,.89);
+  --edge-light:inset 0 1px 0 #fff, inset 0 -1px 0 #24575a32, 0 2px 4px #0725281a,0 9px 22px -6px #07252846;
+  --edge-sea:inset 0 1px 0 #eaffff69,inset 0 -1px 0 #001826ad,0 2px 4px #08263330,0 14px 36px -8px #041d2a70;
+  --frost:blur(16px) saturate(136%);
+}
+#viewer :is(.camera-tools,.scene-caption,.spatial-dock,.tour-identity),
+#viewer #pins :is(.spatial-beacon,.board-caption),
+#activity :is(.speech-panel,.role-task,.activityHead,.turn-picks),#board-detail,
+.hero-run .station-pin,.mast .menu-button {
+  -webkit-backdrop-filter:var(--frost)!important;backdrop-filter:var(--frost)!important;
+}
+html body.spatial-tour #viewer :is(.spatial-dock,.scene-caption,.tour-identity),body #board-detail {
+  color:#fff!important;background:var(--glass-sea)!important;
+  border-color:#b9ded7ab!important;box-shadow:var(--edge-sea)!important;
+}
+#viewer .tour-header .tour-identity {border-radius:16px}
+html body.spatial-tour #viewer .scene-caption {border-radius:17px!important}
+html body.spatial-tour #viewer .spatial-dock {border-radius:26px!important}
+#viewer .spatial-dock :is(.dock-route,.dock-utility,.sceneSwitch,#stops) {background:transparent!important}
+html body.spatial-tour #viewer .spatial-dock :is(button,a):not(.real-qr) {
+  background:#d1fff508!important;color:#f5fffc!important;border-color:#ddffff1a!important;
+  box-shadow:inset 0 1px #ffffff20!important;border-radius:15px!important;
+}
+html body.spatial-tour #viewer .spatial-dock :is(button,a):not(.real-qr) :is(span,strong,b,svg,small),
+html body.spatial-tour #viewer .room-choice button span,
+html body.spatial-tour #viewer #pins .beacon-label span {color:inherit!important;opacity:1}
+html body.spatial-tour #viewer .spatial-dock #stops button[aria-current=step],
+html body.spatial-tour #viewer .spatial-dock #station-scenes button[aria-pressed=true],
+html body.spatial-tour #viewer .room-choice button[aria-pressed=true] {
+  background:linear-gradient(150deg,#fff4d6,#ffda92)!important;color:#252e29!important;
+  border-color:#fff2c1!important;box-shadow:inset 0 1px 0 #fff,0 2px 9px #021b2b57!important;
+}
+html body.spatial-tour #viewer .spatial-dock #station-scenes button[aria-pressed=true] {
+  background:linear-gradient(135deg,#d2fff0,#8ad9c6)!important;border-color:#bff5e7!important;
+}
+html body.spatial-tour #viewer .room-choice button {color:white;background:#24536194;border-color:#caf5ef57;border-radius:12px}
+html body.spatial-tour #viewer .camera-tools,html body.spatial-tour #viewer #pins :is(.spatial-beacon,button.board-caption),
+.hero-run .flight-stage button.station-pin {
+  background:var(--glass-light)!important;color:var(--ink-pool)!important;
+  border-color:#ffffffd9!important;box-shadow:var(--edge-light)!important;border-radius:16px!important;
+}
+html body.spatial-tour #viewer #pins button.board-caption {border-radius:11px!important}
+html body.spatial-tour #viewer .camera-tools :is(button,.tour-label,span,a) {color:#103942!important}
+html body.spatial-tour #viewer .camera-tools :is(button,a)[aria-pressed=true] {background:#b6ebdd!important}
+html body.spatial-tour #viewer #pins .spatial-beacon .beacon-core {
+  background:linear-gradient(138deg,#236961,#0c4142)!important;color:white!important;
+  box-shadow:inset 0 1px #fff6,0 2px 4px #082a2529!important;
+}
+html body.spatial-tour #viewer #pins .spatial-beacon[data-lit] {
+  background:linear-gradient(125deg,#fff9e6,#ffdf9ded)!important;
+  border-color:#ffe39d!important;
+}
+#viewer[data-scene=lesson] .npc25d-shadow::after {
+  content:"";position:absolute;inset:-17% -12%;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 1.5px #fffce6,0 0 0 3px #9e682597,0 0 11px 3px #ffce657d,inset 0 0 7px #ffe188c4;
+  opacity:0;transform:scale(.78);
+}
+#viewer[data-scene=lesson] .npc25d-actor:is([data-lit],[data-tour-active]) .npc25d-shadow::after {
+  opacity:1;transform:scale(1);
+}
+#viewer[data-scene=lesson] .npc25d-breath {translate:none!important}
+#viewer :is(button,a):focus-visible, .flight-stage button:focus-visible {
+  outline:3px solid #ffda80!important;outline-offset:2px;box-shadow:0 0 0 2px #052e39!important;
+}
+html body #activity.study-drawer {
+  background:#f3f7f5f7;border:1px solid #fff;box-shadow:var(--edge-sea);
+}
+html body #activity.study-drawer :is(.speech-panel,.role-task,.activityHead,.turn-picks) {
+  background:var(--glass-light);color:#123740;border-color:#fff;
+  box-shadow:inset 0 1px #fff,0 5px 18px -8px #092e3738;
+}
+#activity .language-key {color:#174b49}
+#activity :is(.memory-card,.memory-detail) {box-shadow:inset 0 1px #ffffff9c,0 5px 18px -8px #082b313b}
+#activity .memory-detail :is(.story-photo,.story-track),#activity .story-cover {
+  position:relative;isolation:isolate;transform-origin:50% 54%;
+}
+#activity .story-gallery {position:relative;isolation:isolate}
+#activity :is(.story-cover,.story-photo,.story-gallery)::after,.hero-actions .campus-window::after {
+  content:"";position:absolute;inset:-35% auto -35% 0;width:38%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff3 45%,#fff1 53%,transparent);
+  transform:translate3d(-180%,0,0) skewX(-19deg);opacity:0;
+}
+#activity .story-gallery::after {bottom:0}
+.hero-run .hero-pin {background:radial-gradient(ellipse at 86% 29%,#f9dfad4f,transparent 47%),linear-gradient(126deg,#fcfbf4,#f7f4ee 52%,#d9ede95c)}
+.hero-run .hero-actions .campus-window {
+  border-radius:16px;box-shadow:0 12px 23px -14px #0c343d88,0 0 0 1px #fff,inset 0 1px #fff;
+}
+.hero-run .hero-actions .primary {
+  background:linear-gradient(114deg,#0b3447,#155554);color:white;
+  box-shadow:inset 0 1px #ffffff75,0 7px 19px -7px #113e5499;
+}
+.hero-run .station-spot .anchor-dot {background:#fbe0a5;border-color:#70402c;box-shadow:0 0 0 4px #fffc,0 1px 9px #76371280}
+.hero-run .flight-stage button.station-pin {border-radius:13px!important;border-color:#24504d66!important}
+.hero-run .estuary circle {fill:url(#morning-disc)}
+.hero-run .estuary g {transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-still]) :is(#viewer .spatial-dock,#viewer #pins,#viewer .room-choice,#viewer .camera-tools,#activity,.hero-run) :is(button:not(.npc25d-actor),a),
+  html:not([data-still]) #viewer .npc25d-shadow::after {
+    transition:translate .34s var(--ease-glide),scale .28s var(--ease-glide),opacity .32s var(--ease-glide),box-shadow .32s var(--ease-glide);
+  }
+  html:not([data-still]) #viewer .npc25d-shadow::after {transition:opacity .35s,transform .52s var(--ease-glide)}
+  html:not([data-still]) :is(#viewer .spatial-dock,#viewer #pins,#viewer .room-choice,#viewer .camera-tools,#activity,.hero-run) :is(button:not(.npc25d-actor),a):active {scale:.966}
+  html:not([data-still]) #board-detail {
+    transition:opacity .29s,transform .39s var(--ease-glide),display .39s allow-discrete,overlay .39s allow-discrete;
+    transform:translateY(10px) scale(.93);opacity:0;
+  }
+  html:not([data-still]) #board-detail[open] {transform:none;opacity:1}
+  html:not([data-still]) #board-detail::backdrop {
+    transition:background-color .32s,display .39s allow-discrete,overlay .39s allow-discrete;
+    background-color:transparent;
+  }
+  html:not([data-still]) #board-detail[open]::backdrop {background-color:#072431b3}
+  @starting-style {
+    html:not([data-still]) #board-detail[open] {transform:translateY(18px) scale(.9);opacity:0}
+    html:not([data-still]) #board-detail[open]::backdrop {background-color:transparent}
+  }
+  html:not([data-still]) #board-detail:not([open]) {pointer-events:none}
+  html:not([data-still]) #board-detail:not([open])::backdrop {pointer-events:none}
+  html:not([data-still]) #activity .memory-detail :is(.story-photo,.story-track),
+  html:not([data-still]) #activity .story-cover {transition:transform .46s var(--ease-glide)}
+  html:not([data-still]) #activity :is(.story-photo,.story-track,.story-cover)[data-glint] {
+    transform:perspective(1050px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.985);
+  }
+  html:not([data-still]) #activity :is(.story-cover,.story-photo)[data-glint]::after,
+  html:not([data-still]) #activity .story-gallery:has([data-glint])::after,
+  .hero-run .campus-window:hover::after {animation:glass-sweep 1.05s var(--ease-glide)}
+  html:not([data-still]) #activity .station-panel :is(.speech-panel,.memory-picks,.role-assignments,.language-key) {animation:film-rise .36s var(--ease-glide) both}
+  .hero-run .hero-copy > :is(.eyebrow,h1),.hero-run .hero-actions>* {animation:film-rise .88s var(--ease-glide) backwards}
+  .hero-run .hero-copy h1 {animation-delay:.08s}
+  .hero-run .hero-actions .primary {animation-delay:.19s}
+  .hero-run .hero-actions figure {animation-delay:.27s}
+  html[data-motion=running] .estuary g[stroke="#285561"] {animation:breeze-in 6s var(--ease-glide) both}
+  html[data-motion=running] .estuary g[stroke="#fff7de"] {animation:river-light 11s ease-in-out infinite alternate}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-still]) :is(#viewer .spatial-dock,#viewer #pins,#viewer .room-choice,#viewer .camera-tools,.hero-run) :is(button,a):hover {translate:0 -2px}
+  html:not([data-still]) body #viewer .spatial-dock button:hover {box-shadow:inset 0 0 0 1px #e2fff99c!important}
+  .hero-run .flight-stage button.station-pin:hover {background:#fff2ce!important}
+}
+@keyframes film-rise {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes glass-sweep {0%{opacity:0}22%,67%{opacity:1}100%{transform:translate3d(370%,0,0) skewX(-19deg);opacity:0}}
+@keyframes river-light {from{transform:translateX(-12px);opacity:.69}to{transform:translateX(17px);opacity:1}}
+@keyframes breeze-in {from{transform:translate(-40px,12px);opacity:.15}to{transform:translate(0);opacity:1}}
+@media(prefers-reduced-transparency:reduce) {
+  :root{--frost:none;--glass-light:#f8fcfb;--glass-sea:#0c3039}
+}

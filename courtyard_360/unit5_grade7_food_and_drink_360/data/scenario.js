@@ -191,43 +191,43 @@ window.__SCENARIO__ = {
     // Cue boundaries in the six-pupil restaurant recording, in native media seconds.
     "cues": [
       {
-        "start": 0,
-        "end": 5.245,
+        "start": 0.0,
+        "end": 5.49,
         "who": "Waiter",
         "en": "Good afternoon. Welcome to our Vietnamese restaurant. What would you like to order today?",
         "vi": "Chào buổi chiều. Chào mừng bạn đến với nhà hàng Việt Nam của chúng tôi. Hôm nay bạn muốn gọi món gì?"
       },
       {
-        "start": 5.365,
-        "end": 9.3,
+        "start": 5.77,
+        "end": 10.539,
         "who": "Customer",
         "en": "Hello, could I have a bowl of beef noodle soup and some spring rolls, please?",
         "vi": "Xin chào, cho mình một bát phở bò và một ít nem rán nhé?"
       },
       {
-        "start": 9.42,
-        "end": 17.205,
+        "start": 10.819,
+        "end": 20.06,
         "who": "Waiter",
         "en": "Certainly. Our beef broth is stewed fresh every morning, and the spring rolls are nice and crispy. Would you like anything to drink?",
         "vi": "Vâng ạ. Nhà hàng ninh nước dùng phở bò mỗi sáng, còn nem rán thì giòn rụm. Bạn có muốn uống gì không?"
       },
       {
-        "start": 17.325,
-        "end": 20.58,
+        "start": 20.34,
+        "end": 24.013,
         "who": "Customer",
         "en": "Yes, please. How much is a glass of fresh lemonade?",
         "vi": "Có chứ. Một ly nước chanh tươi giá bao nhiêu vậy?"
       },
       {
-        "start": 20.7,
-        "end": 25.815,
+        "start": 24.293,
+        "end": 29.854,
         "who": "Waiter",
         "en": "It's twenty thousand dong. Would you like it with a little sugar or lots of ice?",
         "vi": "20.000 đồng một ly ạ. Bạn muốn cho một ít đường hay nhiều đá?"
       },
       {
-        "start": 25.935,
-        "end": 29.25,
+        "start": 30.134,
+        "end": 33.966,
         "who": "Customer",
         "en": "Just a little sugar and a little ice, please. Thank you.",
         "vi": "Cho mình một ít đường và một ít đá thôi nhé. Cảm ơn bạn."

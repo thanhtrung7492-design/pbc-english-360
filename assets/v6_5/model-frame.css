@@ -1,7 +1,7 @@
 /* A label occupies its own rail. The WebGL drawing surface cannot extend into it,
    even while a piece is falling, a camera is zoomed or the pottery wheel spins. */
-body main #stage { --rail-x:0px; --rail-y:0px; container-type:inline-size;
-  background:radial-gradient(ellipse at 48% 27%,#fffdf6 8%,#f7eed9 57%,#e0ddcd 98%) }
+body main #stage,body main :is(.show,.studio,.gallery) #stage { --rail-x:0px; --rail-y:0px; container-type:inline-size;
+  background:radial-gradient(ellipse at 43% 32%,#fffef6 6%,#fbebcb99 45%,transparent 69%),radial-gradient(ellipse at 50% 105%,#a8c4bd,#ddd6bd 61%,#cfddcf) }
 body main #stage:has(:is(#tag,#anchor,#pin):not([hidden])) { --rail-y:61px }
 @container (min-width: 520px) {
   body main #stage :is(#tag,#anchor,#pin,#chilli) { font-size:14px }
@@ -24,7 +24,7 @@ body main #stage :is(#tag,#chilli,#pin,#anchor) [lang=en] { color:#ffdf90 }
 body main #stage :is(#tag,#chilli,#pin,#anchor)::before {
   height:1.5px; background:#863719; box-shadow:0 0 0 1px #fffc; pointer-events:none }
 body main #stage :is(#tag,#chilli,#pin,#anchor)::after { background:#ae411f; pointer-events:none }
-html[data-craft=pottery] body main #stage { background:radial-gradient(ellipse at 46% 25%,#ffe0ae,#e2b584 44%,#704331 100%) }
+html[data-craft=pottery] body main .gallery #stage { background:radial-gradient(ellipse at 46% 25%,#ffe0ae,#e2b584 44%,#704331 100%) }
 body main #stage:has(#anchor:not([hidden])) #stage-hint { display:none }
 
 /* Let the selector use its full wording when space is tight. */
@@ -75,3 +75,8 @@ body main .audio-controls #rate,body .mast-actions #speed { min-height:44px; min
   body #workshop .gallery .stage-bar {min-height:44px;padding:2px 8px}
   body #workshop .gallery .model-reading {padding:6px 9px;gap:4px}
 }
+
+/* The perimeter is always clear of the render target, even at maximum zoom. */
+body main #stage :is(#tag,#pin,#anchor,#chilli) { overflow-wrap:anywhere }
+body main #stage :is(#tag,#pin,#anchor,#chilli)::before { transform-origin:0 50% }
+body main #stage :is(#tag,#pin,#anchor,#chilli)::after { box-shadow:0 0 0 2px #fff9e7,0 0 0 3px #6f311eaa }

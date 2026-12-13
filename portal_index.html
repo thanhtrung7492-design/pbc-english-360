@@ -98,11 +98,19 @@ h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
 .station-spot { position: absolute; inset: 0; pointer-events: none }
 .station-pin { position: absolute; z-index: 3; top: 0; left: 0; display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 0; min-width: 46px; height: 46px; color: var(--sea); font: 700 clamp(12px,.99vw,15px)/1 var(--sans); background: transparent; pointer-events: auto }
 .station-pin span { display:inline-flex; align-items:center; min-height:36px; justify-content:center; padding:6px 11px; background:#fffcf4; border:1px solid #5f634e; border-radius:2px 12px; box-shadow:0 3px 6px #0b395421; transition:background .16s,color .16s }
+.station-pin span { flex-direction:column; gap:2px; line-height:1.08; padding-block:5px; min-height:42px }
+.station-pin small { font:550 clamp(11.5px,.9vw,13px)/1.1 var(--sans); white-space:nowrap }
+.flight-stage::before { content:""; position:absolute; inset:3% -1%; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 52% 36%,#fffdf4de 0%,#ffefc38c 28%,transparent 63%),radial-gradient(ellipse at 48% 68%,#4c858049,transparent 64%) }
 .station-pin:hover span, .station-pin:focus-visible span, .station-pin[aria-expanded="true"] span { color: #fffaf0; background: var(--sea); border-color: var(--sea) }
 .anchor-dot,.anchor-line { position: absolute; left: 0; top: 0; pointer-events: none }
 .anchor-line { width: 1px; height: 1px; transform-origin: 0 0; background: #532c14; box-shadow: 0 1px #fff9df,0 -1px #fff9df }
 .anchor-dot { z-index: 2; width: 48px; height: 48px; margin: -24px 0 0 -24px; cursor: pointer; pointer-events: auto }
-.anchor-dot::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px solid #fff9df; background: #9d3617; box-shadow: 0 0 0 1px #602609 }
+/* The 48px click area remains transparent. Only the dot catches the light. */
+    .hero-run .flight-stage .station-spot .anchor-dot {background:none;box-shadow:none}
+    .hero-run .flight-stage .station-pin span {border:0;box-shadow:none;border-radius:11px}
+    .hero-run .flight-stage .station-pin:not(:is(:hover,:focus-visible,[aria-expanded=true])) span {background:none}
+    .hero-run .flight-stage .station-spot .anchor-dot::before {box-shadow:0 0 0 1px #703b28,0 0 0 5px #fff7e557,0 3px 7px #54291070}
+    .anchor-dot::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; border: 2px solid #fff9df; background: #9d3617; box-shadow: 0 0 0 1px #602609 }
 .flight-stage[data-surface] .station-spot { visibility: visible }
 .flight-stage:not([data-surface]) .station-spot { visibility: hidden }
 #station-card { width: min(426px,calc(100% - 24px)); inset: auto max(12px,var(--gut)) max(13px,calc(var(--safe-bottom) + 12px)) auto; border-radius: 14px; background: rgba(247,244,238,.985); border-top: 4px solid var(--clay) }
@@ -355,6 +363,204 @@ footer .credit-part { white-space:nowrap }
   <script defer src="assets/v6_5/daylight.js"></script>
   <script defer src="assets/v6_3/daylight-model.js"></script>
   <script defer src="assets/v6_3/daylight-stage.js"></script>
+<link rel="stylesheet" href="assets/v6_5/exhibition.css">
+  <style id="daylight-lens">
+/* Đà Nẵng · daylight lens. The projected layer stays in canvas coordinates. */
+:root {
+  --lagoon:#086464; --deep:#0a3245;
+  --lens:linear-gradient(145deg,#ffffffdc,#f4ffff85 54%,#fff8e7b8),#e9f8f888;
+  --lip:inset 0 1px 1px white,inset 0 -1px 1px #1d63712b,0 0 0 1px #ffffffcc,0 4px 14px #15465422;
+  --enter:cubic-bezier(.22,1,.36,1);
+}
+::selection { background:#b8e6dd;color:var(--deep) }
+header.mast {
+  background:linear-gradient(115deg,#fffcf4e5,#f0fcffcc);
+  border-color:#ffffffca;box-shadow:0 3px 18px #244c5a0c;
+  backdrop-filter:blur(18px) saturate(132%);
+}
+.mast .wordmark small {color:#385d65}
+.mast .dock,.mast .qr-open,.hero-run .flight-stage button.station-pin {
+  --glass-light:var(--lens);--edge-light:var(--lip);
+  background:var(--lens);border:0;box-shadow:var(--lip);color:var(--deep);
+}
+.mast .dock {border-radius:28px}
+.mast .qr-open {border-radius:16px}
+#top .hero-pin {
+  background:linear-gradient(90deg,#faf9f3 0%,#faf9f3f2 25%,#faf9f300 63%),
+    linear-gradient(170deg,#b1dfef 0%,#d8f1f7 25%,#fff1d5 52%,#c6e8e8 69%,#f7f4ee 94%);
+}
+.hero-pin .estuary {
+  mask-image:linear-gradient(90deg,transparent 10%,#000 35%),linear-gradient(0deg,transparent 0%,black 30%,black);
+  mask-composite:intersect;
+}
+.estuary circle {fill:url(#morning-disc)}
+.estuary path[fill="url(#haze)"] {opacity:0}
+.hero-rule {display:none}
+.hero-pin .eyebrow {font:650 clamp(11px,.87vw,14px)/1.3 var(--sans);letter-spacing:.17em;color:#275c64}
+.hero-pin .eyebrow i {width:32px;height:2px;background:#cc692f}
+.hero-copy #studio-title {
+  font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.047em;
+  line-height:.99;text-shadow:none;color:var(--deep);margin:.19em 0 .21em;
+}
+#studio-title em {color:var(--lagoon);font-weight:400}
+#studio-title .keep-words {word-spacing:.055em}
+.hero-run .campus-window img {min-width:112%}
+.studio-lede {max-width:43ch;text-wrap:balance;font:400 clamp(16px,1.25vw,20px)/1.52 var(--sans);color:#304e5c}
+.hero-copy .hero-actions {gap:clamp(17px,3svh,32px)}
+.hero-copy .primary {
+  padding:7px 8px 7px 22px;gap:22px;color:white;background:var(--deep);
+  box-shadow:inset 0 1px 2px #ffffff50,0 5px 12px #0a364922;
+  font:600 clamp(15px,1.15vw,18px)/1.3 var(--sans);
+}
+.hero-copy .primary span {display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:#d5f4f1;color:var(--deep);font:22px/1 'Segoe UI',sans-serif}
+.hero-run .campus-strip {
+  border:0;border-radius:23px;padding:6px;background:var(--lens);box-shadow:var(--lip);
+  max-width:490px;width:min(96%,54vh)
+}
+.hero-run .campus-window {border-radius:18px;height:clamp(104px,16svh,180px);box-shadow:none}
+.hero-run .campus-strip figcaption {color:#21485a;padding:6px 9px 2px;font-size:13px}
+.hero-run .campus-strip figcaption span {display:flex;gap:7px;align-items:center}
+.hero-run .campus-strip figcaption span::before {content:"↔";font:18px/1 Arial}
+.riverfront {position:relative}
+.flight-stage::before {background:none}
+/* A fluted glass arch catches the sun in front of the distant hills. */
+.lens-arch {
+  position:absolute;inset:0 -1% 4%;pointer-events:none;z-index:-1;
+  mask-image:linear-gradient(#000 35%,transparent 82%);
+}
+.lens-arch::before,.lens-arch::after {
+  content:"";position:absolute;left:50%;top:4%;width:92%;aspect-ratio:1;border-radius:50%;
+  transform:translateX(-50%);border:1px solid #ffffffdb;
+}
+.lens-arch::before {
+  background:linear-gradient(115deg,#ffffffe8 5%,#ffffff18 31%,transparent 49%,#97e4fa38 67%,#fff9da82);
+  box-shadow:inset 2px 2px 6px white,inset -8px 4px 25px #3facc727,0 4px 17px #29667f20;
+}
+.lens-arch::after {
+  background:repeating-conic-gradient(from 12deg,#ffffffbd 0deg,#fff2 .45deg,#448eaa30 .84deg,#fff0 1.2deg),
+    linear-gradient(112deg,#fff6d3,#faffff4a 25%,#a3d6e640 40%,#fffefa 56%,#a6dbeb9c);
+  mask-image:radial-gradient(closest-side,transparent 89%,#000 89.4%,#000 90%,transparent 90.4%,#000 91%,#000 100%);
+}
+.hero-run .flight-stage button.station-pin {
+  padding-inline:9px 12px;gap:7px;border-radius:28px!important;justify-content:center;
+}
+.hero-run .flight-stage button.station-pin span {padding:0;background:none;align-items:start;color:inherit}
+.station-pin small {color:#345562;font-weight:500}
+.place-mark {width:29px;height:29px;padding:5px;color:#07595d;background:#bee5e585;border-radius:50%;flex:none}
+.hero-run .flight-stage button.station-pin:is(:hover,:focus-visible,[aria-expanded=true]){
+  background:var(--deep)!important;color:white!important;
+}
+.station-pin:is(:hover,:focus-visible,[aria-expanded=true]) :is(small,.place-mark){color:#eafffa}
+.station-pin:is(:hover,:focus-visible,[aria-expanded=true]) .place-mark {background:#ffffff23}
+.station-spot:has(.station-pin:is(:hover,:focus-visible,[aria-expanded=true])) .anchor-dot::before {background:#ff762d;scale:1.24}
+.station-spot .anchor-line {background:#15465b;box-shadow:0 1px #fff9}
+#model-guide {color:#163e4d;font:600 clamp(13px,1vw,16px)/1.38 var(--sans);padding-top:12px}
+#model-guide [lang=vi] {font-size:.95em;color:#31535e}
+#station-card {background:var(--lens);backdrop-filter:var(--frost);border:1px solid #fff;border-radius:24px;color:var(--deep)}
+#station-card .station-card-body {background:#f9fffcba}
+@media (min-width:761px) and (min-height:521px) {
+  .hero-pin {padding-left:clamp(40px,5.2vw,92px);padding-right:3vw;padding-bottom:24px}
+  .hero-pin .riverfront {height:min(78dvh,64vw,880px)}
+  .hero-pin .estuary {top:49%;width:77%}
+  .hero-pin .estuary g[stroke="#285561"] {transform-origin:center;translate:4% 5%}
+}
+@media (max-width:980px) {
+  .hero-run .flight-stage button.station-pin {padding-inline:7px 10px;gap:5px}
+  .place-mark {width:25px;height:25px;padding:4px}
+  .mast .dock {border-radius:16px}
+  .hero-run .campus-strip figcaption {font-size:12px}
+}
+@media (min-width:481px) and (max-width:580px) {
+  .mast .wordmark b {font-size:12px}
+  .mast .wordmark small {font:650 10px/1.2 var(--display);letter-spacing:.01em}
+  .mast .badge-face {width:36px;height:36px}
+  .mast .qr-open {font-size:11px;gap:3px;padding-inline:3px 6px}
+}
+@media (max-width:760px) and (min-height:521px) and (orientation:landscape) {
+  .hero-pin {grid-template-columns:minmax(0,.43fr) minmax(0,.57fr);grid-template-rows:minmax(0,1fr);padding-inline:3vw}
+  .hero-copy {display:block}
+  .hero-copy h1 {text-align:left}
+  .hero-pin .riverfront {margin:0;height:min(100%,64vw)}
+  .hero-pin .estuary {right:-2%;width:74%;transform:translateY(-50%)}
+  .hero-copy .hero-actions {display:flex;flex-direction:column;align-items:start}
+  .hero-pin .hero-actions .primary {order:0;min-height:44px;gap:12px;padding-inline:14px 6px}
+  .hero-pin .hero-actions .campus-strip {width:100%}
+  .hero-copy .hero-actions .primary {margin-top:0}
+  .hero-run .campus-strip {width:100%}
+  .studio-lede {display:none}
+}
+@media (max-width:720px) and (orientation:landscape) {
+  .hero-run .campus-strip figcaption {padding-inline:3px;font-size:11px}
+  .hero-run .campus-strip figcaption span::before {display:none}
+}
+@media (max-width:355px) {
+  .mast .identity .badge-face {width:29px;height:29px}
+  header.mast {padding-inline:4px}
+  .mast .wordmark b {font-size:10px}
+  .mast .wordmark small {font-size:8px}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  #top .hero-pin {background:linear-gradient(#eff9fa 6%,#d1eefa 30%,#fff4de 49%,#d8efed 65%,#fbf9f2 87%)}
+  .hero-copy #studio-title {margin:.08em auto .18em;font-size:min(12.3cqi,6.5svh)}
+  .hero-pin .estuary {mask-image:linear-gradient(0deg,transparent,#000 28%)}
+  .studio-lede {display:none}
+  .hero-pin .riverfront {max-height:none}
+  .hero-run .campus-strip {width:100%;max-width:520px;padding:4px;border-radius:19px}
+  .hero-run .campus-window {height:clamp(70px,12.6svh,154px);border-radius:16px}
+  .hero-run .campus-strip figcaption {padding:3px 8px 1px}
+  .hero-copy .primary {width:min(100%,520px);justify-self:center;padding:6px 8px 6px 19px;gap:12px;min-height:46px;margin-top:12px}
+  .hero-copy .primary span {width:30px;height:30px;font-size:20px}
+  #model-guide {padding:7px 0 10px;font-size:13px}
+}
+@media (max-height:710px) and (orientation:landscape) {
+  .hero-run .campus-window {height:15vh}
+  .hero-copy .hero-actions {gap:12px;margin-top:12px}
+  .hero-copy #studio-title {margin:.1em auto}
+  .studio-lede {font-size:15px;line-height:1.35}
+  .hero-run .campus-strip figcaption {padding-block:2px 0}
+  #model-guide {padding-top:5px}
+}
+@media (max-height:595px) and (orientation:landscape) {
+  .studio-lede {display:none}
+  .hero-copy .hero-actions {gap:6px;margin-top:5px}
+  .hero-copy .primary {min-height:44px;padding:4px 6px 4px 16px}
+  .hero-pin .campus-strip {padding:3px;width:min(100%,70vh)}
+  .hero-pin .campus-strip .campus-window {height:18vh}
+  #model-guide {font-size:12px;line-height:1.15}
+  .hero-pin .riverfront {height:calc(100% - 8px);margin-top:8px;max-height:calc(100dvh - var(--head) - 20px)}
+}
+@media (max-width:560px) and (orientation:landscape) {
+  .place-mark {display:none}
+  .hero-run .campus-strip figcaption {font-size:10px}
+}
+@media (max-width:355px),(max-height:650px) and (orientation:portrait) {
+  .place-mark {display:none}
+  .hero-run .flight-stage button.station-pin {padding-inline:9px}
+  .hero-run .flight-stage button.station-pin span {align-items:center}
+  .hero-pin .campus-strip .campus-window {height:10vh}
+  .hero-pin .estuary {top:51%}
+  #model-guide {padding:3px 0;font-size:12px}
+}
+@media (prefers-reduced-transparency:reduce) { :root {--lens:#f5fcfc} header.mast {background:#f8fcfc} }
+@keyframes shore-in {from{opacity:0;translate:0 21px}}
+@keyframes tide-in {from{opacity:0;translate:0 -12px}}
+@keyframes word-in {from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(.34em)}to{clip-path:inset(-20%)}}
+@media (prefers-reduced-motion:no-preference) {
+  header.mast {animation:tide-in .66s var(--enter) backwards}
+  .hero-run .hero-copy .eyebrow {animation:shore-in .72s .1s var(--enter) backwards}
+  .hero-run .hero-copy #studio-title {animation:none}
+  #studio-title :is(em,.keep-words) {display:inline-block;animation:word-in .82s .2s var(--enter) backwards}
+  #studio-title .keep-words {animation-delay:.31s}
+  .studio-lede {animation:shore-in .74s .41s var(--enter) backwards}
+  .hero-run .hero-actions .primary {animation:shore-in .74s .51s var(--enter) backwards}
+  .hero-run .hero-actions .campus-strip {animation:shore-in .78s .62s var(--enter) backwards}
+  .hero-copy .primary span,.place-mark,.anchor-dot::before,.mast .dock,.mast .qr-open {transition:transform .26s var(--enter),scale .24s var(--enter),background-color .2s}
+  .hero-copy .primary:is(:hover,:focus-visible) span {transform:translateY(2px)}
+  .station-pin:is(:hover,:focus-visible) .place-mark {transform:rotate(-7deg)}
+  .mast :is(.dock,.qr-open):hover {transform:translateY(-2px)}
+  .mast :is(.dock,.qr-open):active {transform:scale(.97)}
+}
+  </style>
 </head>
 <body>
   <a class="skip" href="#showcase">Skip to lessons</a>
@@ -378,7 +584,10 @@ footer .credit-part { white-space:nowrap }
       <div class="hero-pin sticky-pane">
         <svg class="estuary" aria-hidden="true" viewBox="0 0 1120 700" fill="none">
           <defs>
-            <linearGradient id="tide" x2="0" y2="1">
+            <radialGradient id="morning-disc" cx="37%" cy="28%" r="80%">
+          <stop stop-color="#fff1b4"/><stop offset=".66" stop-color="#f6c770"/><stop offset="1" stop-color="#e69a54"/>
+        </radialGradient>
+        <linearGradient id="tide" x2="0" y2="1">
               <stop stop-color="#96c6c5"/><stop offset=".67" stop-color="#d2e2d8"/><stop offset="1" stop-color="#f7f4ee"/>
             </linearGradient>
             <linearGradient id="haze">
@@ -405,7 +614,8 @@ footer .credit-part { white-space:nowrap }
         </svg>
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i>Unit 5 · Grades 7 &amp; 9</p>
-          <h1 id="studio-title" aria-label="English Discovery Studio">English <br><span class="keep-words">Discovery Studio</span></h1>
+          <h1 id="studio-title" aria-label="English Discovery Studio"><em>English</em><br><span class="keep-words">Discovery Studio</span></h1>
+          <p class="studio-lede">Explore Đà Nẵng in 3D. Practise English as you discover local food, pottery and school life.</p>
 
           <div class="hero-actions">
             <a class="primary" href="#showcase">Start exploring <span aria-hidden="true">↓</span></a>
@@ -413,13 +623,14 @@ footer .credit-part { white-space:nowrap }
           </div>
         </div>
         <figure class="riverfront">
+          <div class="lens-arch" aria-hidden="true"></div>
           <div class="flight-stage" tabindex="0" role="group" aria-describedby="model-guide" aria-label="Interactive riverfront model. Drag horizontally or use the arrow keys to rotate. Choose a labelled place to open its learning station.">
             <img class="model-still" data-poster-src="assets/v6_3/daylight-still.webp" width="960" height="540" alt="">
             <canvas id="daylight-canvas" aria-hidden="true"></canvas>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Food</span></button></div>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Pottery</span></button></div>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Classrooms</span></button></div>
-            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><span>Practice</span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="food" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18c-1 5-4 8-9 8s-8-3-9-8ZM8 21h8M8 8Q5 6 8 3M13 8Q10 6 13 3M16 9l5-5"/></svg><span>Food<small lang="vi">Ẩm thực</small></span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="pottery" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 4c0 3 5 3 5 8 0 3-2 5-4 6H8c-2-1-4-3-4-6 0-5 5-5 5-8L8 3ZM9 7h6M5 13q7 3 14 0"/></svg><span>Pottery<small lang="vi">Làng gốm</small></span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="classrooms" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6-10 5L2 9Zm4 3v5q6 5 12 0v-5m4-3v8"/></svg><span>Classrooms<small lang="vi">Lớp học</small></span></button></div>
+            <div class="station-spot"><i class="anchor-line" aria-hidden="true"></i><i class="anchor-dot" aria-hidden="true"></i><button class="station-pin" type="button" data-station="practice" aria-controls="station-card" aria-haspopup="dialog" aria-expanded="false"><svg class="place-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg><span>Practice<small lang="vi">Luyện tập</small></span></button></div>
           </div>
           <figcaption id="model-guide">
             <span class="drag-hint"><span class="gesture">Drag to rotate · </span>Tap a place</span>
@@ -819,9 +1030,11 @@ footer .credit-part { white-space:nowrap }
         const line=titleBox.querySelector(".keep-words").textContent;
         const width=ruler.measureText(line).width-(line.length-1)*4.7;
         const portrait=matchMedia("(max-width:760px) and (orientation:portrait)").matches;
-        const cap=innerHeight*(portrait ? .08 : .108);
+        const cap=portrait ? Math.min(innerHeight*.065,titleBox.clientWidth*.135) : innerHeight*.108;
         titleBox.style.fontSize=Math.min(cap,titleBox.clientWidth*100/width).toFixed(2)+"px";
         const gradeNine=document.getElementById("title-9");
+        const gradeStyle=getComputedStyle(gradeNine);
+        ruler.font=gradeStyle.fontWeight+" 100px "+gradeStyle.fontFamily;
         const gradeWidth=ruler.measureText(gradeNine.textContent).width-(gradeNine.textContent.length-1)*5.5;
         gradeNine.style.fontSize=Math.min(109,gradeNine.clientWidth*98/gradeWidth).toFixed(2)+"px";
         const release=hero.offsetHeight-pin.offsetHeight;
@@ -877,10 +1090,35 @@ footer .credit-part { white-space:nowrap }
         layer.style.opacity=Math.min(.91,Math.sin(Math.PI*u)*1.8);
       }
 
+      // Two independent depths, driven by the existing GSAP clock. Never move the hit plane.
+      const sky=hero.querySelector(".estuary"),arch=hero.querySelector(".lens-arch");
+      const fine=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)");
+      let aimX=0,aimY=0,lensX=0,lensY=0,lensTime=0;
+      function restLens(){aimX=aimY=0}
+      function resetLens(){
+        restLens();lensX=lensY=lensTime=0;
+        sky.style.translate=arch.style.translate="";
+      }
+      pin.addEventListener("pointermove",event=>{
+        if(!fine.matches||reduced.matches||event.pointerType!=="mouse"||event.buttons||dialogOpen())return restLens();
+        aimX=event.clientX/innerWidth-.5;aimY=event.clientY/innerHeight-.5;
+      },{passive:true});
+      pin.addEventListener("pointerleave",restLens);
+      pin.addEventListener("pointerdown",restLens,{passive:true});
+      fine.addEventListener("change",resetLens);
+      reduced.addEventListener("change",resetLens);
+      function moveLens(time){
+        if(lensX===aimX&&lensY===aimY)return;
+        const mix=1-Math.exp(-8*Math.min(.05,time-lensTime));lensTime=time;
+        lensX+=mix*(aimX-lensX);lensY+=mix*(aimY-lensY);
+        if(Math.abs(aimX-lensX)+Math.abs(aimY-lensY)<.002){lensX=aimX;lensY=aimY}
+        sky.style.translate=(-lensX*19).toFixed(2)+"px "+(-lensY*10).toFixed(2)+"px";
+        arch.style.translate=(lensX*13).toFixed(2)+"px "+(lensY*7).toFixed(2)+"px";
+      }
       function tick(time) {
         if (document.hidden) return;
         lenis?.raf(time * 1000);
-        stage.advance(time);travelYard(time);drawRim(scrollY);
+        stage.advance(time);travelYard(time);drawRim(scrollY);moveLens(time);
         if (!railVisible || railHeld || railHover || railFocused || dialogOpen() || !railSpan || performance.now() < railWait) {
           lastRailTime = null; return;
         }

@@ -87,6 +87,143 @@
       onEnterClass: () => activate('lesson'),
       onOpenStation: i => window.CourtyardLesson?.open(i, true)
     });
+    layoutRoomControls(s);
+  }
+
+  // Desktop uses one shared elevation for both classroom panoramas. Units are
+  // pixels of the source board; the contact line and cutouts scale with it.
+  const platforms={
+    '9/4':{extra:144,left:206,right:676,stations:[257,446,633],side:[349,369,401,439],wall:[422,448]},
+    '9/6':{extra:148,left:1364,right:1838,stations:[1453,1615,1720],side:[196,270,283,334],wall:[338,357]}
+  };
+  const showCast=()=>width>1100&&width/height>=1.52&&height>=560;
+  // Open up the space between the board and the first row for the standing guides.
+  // Resample the blank wall and the visible strip of floor, never the board or desk tops.
+  // The source, the compact layout and the close-up continue to use the original photos.
+  function stageSurface(s){
+    const {w,h,image,info}=s, four=info.room==='9/4';
+    const {left,right,extra,wall,side}=platforms[info.room];
+    const surface=document.createElement('canvas');
+    surface.width=w;surface.height=h+extra;
+    const ctx=surface.getContext('2d');
+    function strip(x,y,end,top,bottom){
+      if(end>y)ctx.drawImage(image,x,y,1,end-y,x,top,1,bottom-top);
+    }
+    for(let x=0;x<w;x++){
+      const t=clamp(Math.min((x-left)/10,(right+16-x)/16),0,1);
+      const i=x<left+10?0:2;
+      const a=Math.round(t*wall[0]+(1-t)*side[i]);
+      const b=Math.round(t*wall[1]+(1-t)*side[i+1]);
+      // Follow the curved skirting. Only widen floor where it is clear of the desks.
+      const d=x-(four?445:1604);
+      const floor=Math.round(four?482-.00019*d*d:390-.000205*d*d-.009*d);
+      const span=four?12:1;
+      const weight=clamp(four?Math.min((x-205)/56,(717-x)/65):Math.min((x-1386)/57,(1752-x)/27),0,1);
+      const lift=Math.round(smooth(weight)*24);
+      const step=extra-lift;
+      strip(x,0,a,0,a);
+      strip(x,a,b,a,b+step);
+      if(lift){
+        strip(x,b,floor,b+step,floor+step);
+        strip(x,floor,floor+span,floor+step,floor+span+extra);
+        strip(x,floor+span,h,floor+span+extra,h+extra);
+      }else strip(x,b,h,b+extra,h+extra);
+    }
+    return surface;
+  }
+  function framePlatform(s){
+    const {info,w,h}=s;
+    const boardSpan=info.board[2][1]-info.board[0][1];
+    const scale=height*(195/900)/boardSpan;
+    const centre=info.start[0], boardMid=info.start[1]*h;
+    const focus=height*780/900;
+    const arc=scale*w/focus;
+    const minSide=Math.min(centre,1-centre);
+    const half=Math.atan(width/(2*focus));
+    const lensArc=Math.max(arc,half/minSide);
+    const margin=half/lensArc;
+    s.cx=clamp(s.cx,margin,1-margin);
+    s.lensX=clamp(s.cx+depth.x*.00094,margin,1-margin);
+    s.lensY=(boardMid+height*(.5-326/900)/scale)/s.framed.height+depth.y*.00135;
+    s.platform={scale,focus,arc:lensArc,boardMid,boardSpan};
+    s.tan=height/(2*focus);
+  }
+  function layoutRoomGuides(s){
+    const {scale,boardSpan,boardMid}=s.platform;
+    const boardHeight=boardSpan*scale;
+    const h=boardHeight*(250/195), half=.16*h;
+    const base=stage.getBoundingClientRect();
+    const dock=stage.querySelector('.spatial-dock').getBoundingClientRect();
+    const line=project(s,s.info.start[0],boardMid/s.h)[1]+boardHeight*(362/195);
+    const row=dock.top-base.top-33;
+    const anchors=platforms[s.info.room].stations;
+    const actors=stage.querySelectorAll('.npc25d-actor');
+    const occupied=[], feet=[];
+    for(const el of actors){
+      if(el.dataset.character==='girl'&&!el.style.getPropertyValue('--point-pose'))
+        el.style.setProperty('--point-pose','url("'+window.StudentGuide25D.poses.girl_point+'")');
+      const i=markers.findIndex(pin=>pin.dataset.point===el.dataset.npcId);
+      if(i<0)continue;
+      // A reduced-motion jump can create the actors after the pin observer has run.
+      el.toggleAttribute('data-lit',$('stops').children[i]?.getAttribute('aria-current')==='step');
+      const [x,,front]=project(s,anchors[i]/s.w,boardMid/s.h);
+      el.hidden=!front||x+half<0||x-half>width;
+      if(el.hidden)continue;
+      el.style.width=2*half+'px';el.style.height=h+'px';
+      el.style.transform='translate3d('+(x-half)+'px,'+(line-h)+'px,0)';
+      occupied.push([x-.37*h,x+.37*h]);
+      feet.push(x);
+    }
+    // The board button sits beside the group, never on a face or extended hand.
+    if(!board.hidden){
+      const cap=board.lastElementChild;
+      const edge=board.children[1].getBoundingClientRect().right-base.left;
+      const choices=[edge+50,...occupied.flatMap(([l,r])=>[r+50,l-50]),58,width-58];
+      const x=choices.find(x=>x>50&&x<width-50&&occupied.every(([l,r])=>x<l-44||x>r+44));
+      cap.hidden=x===undefined;
+      if(!cap.hidden)cap.style.transform='translate3d('+x+'px,'+(line-.83*h)+'px,0) translate(-50%,-50%)';
+    }
+    markers.forEach((pin,i)=>{
+      pin.hidden=false;
+      let x=width*[.18,.5,.82][i];
+      if(row-25<line+8){
+        const clearance=half+75;
+        const slots=[x,...feet.flatMap(p=>[p-clearance,p+clearance]),78,width-78];
+        const free=slots.filter(a=>a>=76&&a<=width-76&&feet.every(p=>Math.abs(a-p)>=clearance-1));
+        x=free.sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0]??x;
+      }
+      pin.style.transform='translate3d('+(x-66)+'px,'+(row-25)+'px,0)';
+    });
+  }
+
+  // Keep all four targets usable when the actor layout cannot fit below the board.
+  function layoutRoomControls(s){
+    if(!s.info.room||!board||markers.length!==3){delete stage.dataset.pinLayout;return}
+    const short=height<560 && width>=640 && width/height>=1.72;
+    if(s.platform){delete stage.dataset.pinLayout;layoutRoomGuides(s);return}
+    stage.dataset.pinLayout=short?'sides':'stack';
+    const cap=board.lastElementChild;
+    const place=(btn,x,y)=>{
+      btn.hidden=false;
+      btn.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-50%)';
+    };
+    if(short){
+      const mid=height/2, inset=width<=760?65:83;
+      if(!board.hidden)place(cap,inset,mid-28);
+      place(markers[0],inset,mid+32);
+      place(markers[1],width-inset,mid-28);
+      place(markers[2],width-inset,mid+32);
+    }else{
+      const base=stage.getBoundingClientRect();
+      const dock=stage.querySelector('.spatial-dock').getBoundingClientRect();
+      const y=Math.min(height-38,dock.top-base.top-42);
+      if(!board.hidden){
+        const r=board.children[1].getBoundingClientRect();
+        const below=r.bottom-base.top+30, above=r.top-base.top-30;
+        place(cap,width/2,below>y-58?above:Math.min(y-58,Math.max(height*.64,below)));
+      }
+      markers.forEach((pin,i)=>place(pin,width/2+(i-1)*Math.min(150,(width-10)/3),y));
+    }
   }
 
   function showStop(step) {
@@ -111,7 +248,7 @@
     const count = index >= 0 ? (index + 1) + '/' + stops.length + ' · ' : 'Auto · ';
     tourStatus.replaceChildren(makeCaption(count + en, vi));
     // Match the projection limits so the camera never spends a hold easing past an edge.
-    const edge = Math.min(.5, Math.atan(.482 * scene.rise * scene.zoom * width / height) / scene.arc);
+    const edge = Math.min(.5, Math.atan(.482 * scene.viewRise * scene.zoom * width / height) / scene.arc);
     const top = Math.min(.5, .482 * scene.zoom);
     moveTo(clamp(point[0], edge, 1 - edge), clamp(point[1], top, 1 - top), campus ? 1500 : (isBoard ? 1850 : 2100));
   }
@@ -199,11 +336,12 @@
   for (const [key,info] of Object.entries(window.__PANORAMAS__)) {
     const image = new Image();
     image.alt = info.alt; image.draggable = false; image.className = 'tour-photo';
-    image.src = info.room ? (window.gradeNineJPEG?.[info.file.split('/').pop()] || info.file) : window.__INLINE_TEXTURES__[info.file.split('/').pop()] || info.file;
+    image.src = info.room ? (window.gradeNineWebP?.[info.file.split('/').pop()] || info.file) : window.__INLINE_TEXTURES__[info.file.split('/').pop()] || info.file;
     const s = scenes[key] = {key:info.room?'lesson':key,info,image,arc:info.arcDeg*Math.PI/180,cx:info.start[0],cy:info.start[1],zoom:1};
     pending.push(image.decode().catch(async()=>{ image.src=info.room?info.file:key==='lesson'?'../../assets/v5_2/classroom-lossless.webp':info.file; await image.decode(); }).then(()=>{
       s.w=image.naturalWidth; s.h=image.naturalHeight;
       s.roomPixels=info.room ? 4096*s.h/s.w : key==='lesson'?1:0; s.rise=s.arc*s.h/s.w;
+      s.viewRise=s.arc*(info.photoHeight||s.h)/s.w;
       s.surface=info.room?image:SchoolSurfaces.prepare(image,key==='lesson');
     }));
   }
@@ -213,7 +351,7 @@
   }
   function resetView(s) {
     [s.cx,s.cy]=home(s);
-    s.zoom=s.key==='lesson' && !compact() ? 1.022 : 1;
+    s.zoom=s.info.room ? .91 : s.key==='lesson' && !compact() ? 1.022 : 1;
   }
 
   // Top-left photo coordinates are shared by the cylinder, its displays and all input targets.
@@ -222,6 +360,8 @@
     varying vec2 screenUV;
     uniform sampler2D aMap,bMap,artMap;
     uniform vec4 aFrame,bFrame;
+    uniform vec2 platformRise,eye;
+uniform float travel;
     uniform vec3 ticks;
     uniform float aspect,blend,aRoom,bRoom,page,fade;
     uniform float seconds,motion;
@@ -301,19 +441,44 @@
       float spot=(1.-smoothstep(.0,1.25,r2))+.19*(1.-smoothstep(.3,7.,r2));
       return col+spot*amount*(.137+.111*sin(t*1.37+6.28*r.x))*vec3(1.,.91,.61);
     }
-    vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
-    vec3 viewPhoto(sampler2D photo,vec4 lens,float room){
+    // Window coordinates are relative to the photographed board, in half-board widths.
+// Exclude the whole board column above its lower edge, including during an orbit.
+vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
+  bool four=room>1100.;
+  vec2 center=four ? vec2(444./2171.,346.5) : vec2(1605.5/2172.,255.5);
+  float rows=four ? 724. : 519.;
+  if(rise>0.)rows+=four ? 144. : 148.;
+  float dx=(uv.x-center.x)*(four ? 2171./224. : 2172./230.5);
+  float dy=(uv.y*rows-center.y)/143.;
+  float side=abs(dx);
+  float mask=max(smoothstep(1.02,1.24,side),smoothstep(.58,1.5,dy));
+  if(mask<.001||side>3.9)return base;
+  float t=seconds*.32;
+  float v=side+.51*dy+.018*sin(t)+eye.x*.017;
+  float pool=(1.-smoothstep(.16,.89,abs(v-1.88)))*smoothstep(-1.75,-.48,dy);
+  float slats=.6+.3*smoothstep(-.6,.8,sin(v*19.+.6))+.1*sin(v*46.);
+  float weight=mask*pool*slats*(dx<0.?1.:.70);
+  float floorGlow=oval(vec2(dx,dy),vec2(-.66,1.99),vec2(1.54,.44));
+  vec3 sun=vec3(1.,.838,.54)*(.235*weight+.105*floorGlow);
+  return base+sun*(1.-base*.78);
+}
+vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
+    vec3 viewPhoto(sampler2D photo,vec4 lens,float room,float rise,vec2 coord){
       float pixels=room>1. ? room : mix(933.,883.,room);
-      vec2 ray=screenUV*vec2(aspect,-1.)*lens.w;
+      vec2 ray=coord*vec2(aspect,-1.)*lens.w;
       vec2 uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
+      if(rise>0.){
+    uv.y=lens.y-coord.y*rise;
+    return classroomSun(texture2D(photo,uv,-.35).rgb,uv,room,rise);
+  }
       vec2 p=uv*vec2(4096.,pixels);
       if(room<.5 && motion>.5)uv+=breeze(p)/vec2(4096.,pixels);
       vec3 color=texture2D(photo,uv,-.35).rgb;
       if(room>1.){
-        // Carry the tones of the photograph into the margins without stretching the room.
-        float feather=smoothstep(.47,.51,abs(uv.y-.5));
-        vec3 haze=texture2D(photo,clamp(uv,vec2(.04),vec2(.96)),5.).rgb;
-        return mix(color,haze*.68+vec3(.03,.07,.085),feather);
+        // Frame the complete board on narrow screens without stretching the ceiling or floor.
+        float row=lens.y+ray.y*4096./(pixels*lens.z);
+        float margin=min(row,1.-row);
+        return mix(vec3(.055,.19,.25),classroomSun(color,uv,room,rise),smoothstep(.0,.026,margin));
       }
       if(motion>.5){
         if(room<.5)color=yardLight(color,p);
@@ -339,20 +504,82 @@
       return color*(1.-ink.a)+ink.rgb;
     }
     void main(){
-      vec3 color=viewPhoto(bMap,bFrame,bRoom);
-      if(blend<1.)color=mix(viewPhoto(aMap,aFrame,aRoom),color,blend);
+      // One continuous dolly or sideways handoff. Only the overlapping frames are cropped.
+  float enter=abs(travel)*(1.-blend), leave=abs(travel)*blend;
+  vec2 incoming=screenUV*(1.-.076*enter)+vec2(.061*travel*(1.-blend),0.);
+  vec2 outgoing=screenUV*(1.-.076*leave)-vec2(.061*travel*blend,0.);
+  vec3 color=viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming);
+      if(blend<1.){
+    color=mix(viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing),color,blend);
+    if(aRoom>1.||bRoom>1.){
+      float flare=blend*(1.-blend)*.46*(1.-.38*abs(screenUV.y));
+      color=mix(color,vec3(1.,.946,.82),flare);
+    }
+  }
       vec3 tint=mix(vec3(1.035,1.012,.97),vec3(.985,1.015,1.025),min(bRoom,1.));
       float edge=smoothstep(.25,1.35,length(screenUV*.88));
-      color=color*tint*(1.-.09*edge);
+      if(bRoom<=1.)color=color*tint*(1.-.09*edge);
       gl_FragColor=vec4(color,1.);
     }`;
   function texture(image,transparent=false) {
     const tex=new THREE.Texture(image);
     tex.flipY=false; tex.premultiplyAlpha=transparent;
-    tex.magFilter=THREE.LinearFilter; tex.minFilter=THREE.LinearMipmapLinearFilter;
-    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    tex.generateMipmaps=true; tex.magFilter=THREE.LinearFilter; tex.minFilter=THREE.LinearMipmapLinearFilter;
+    const max=renderer.capabilities.getMaxAnisotropy();
+    tex.anisotropy=Object.values(scenes).some(s=>s.info.room && (s.image===image||s.framed===image))?Math.min(16,max):Math.min(4,max);
     tex.needsUpdate=true; renderer.initTexture(tex);
     return tex;
+  }
+  // One transparent points pass shares the panorama context, frame clock and camera.
+  // Clip in board space so letters, chalk illustrations and the TV stay untouched.
+  let motes;
+  function createMotes(){
+    const positions=[];
+    for(let i=1;i<=74;i++){
+      const z=(i*.754877666)%1;
+      positions.push((i%2?1:-1)*(1.24+1.05*((i*.618034)%1)),(i*.414214)%1,z);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    const dust=new THREE.Points(geometry,new THREE.ShaderMaterial({
+      depthTest:false,depthWrite:false,transparent:true,
+      uniforms:{time:{value:0},eye:material.uniforms.eye,board:{value:new THREE.Vector4()},alpha:{value:0}},
+      vertexShader:`
+        uniform float time,alpha;
+        uniform vec2 eye;
+        uniform vec4 board;
+        varying float light;
+        void main(){
+          float z=position.z,t=time*(.042+.045*z);
+          float y=fract(position.y+t*.172);
+          float p=position.x*13.+t*2.4;
+          vec2 local=vec2(position.x+sin(p)*.058-sign(position.x)*y*.74, y*3.1-1.01);
+          local+=eye*vec2(.036,.045)*(.25+z);
+          float visible=max(smoothstep(1.05,1.18,abs(local.x)),smoothstep(.62,.9,local.y));
+          float envelope=smoothstep(.0,.19,y)*(1.-smoothstep(.77,1.,y));
+          light=alpha*visible*envelope*(.38+.21*sin(p+4.*z));
+          gl_Position=vec4(board.xy+local*board.zw,0.,1.);
+          gl_PointSize=2.7+5.2*z*z;
+        }`,
+      fragmentShader:`
+        varying float light;
+        void main(){
+          vec2 d=gl_PointCoord*2.-1.;
+          float r=dot(d,d);
+          gl_FragColor=vec4(1.,.926,.68,light*(1.-smoothstep(.0,.97,r)));
+        }`
+    }));
+    dust.renderOrder=1;dust.frustumCulled=false;world.add(dust);
+    return dust;
+  }
+  function lightDust(s){
+    motes.visible=!!(s.info.room&&moving()&&root.dataset.tier!=='economy'&&sceneMix>.86);
+    if(!motes.visible)return;
+    const u=motes.material.uniforms,[l,,r]=s.info.board;
+    const a=project(s,l[0]/s.w,l[1]/s.h),b=project(s,r[0]/s.w,r[1]/s.h);
+    const cx=(a[0]+b[0])/width-1;
+    u.board.value.set(cx,1-(a[1]+b[1])/height,(b[0]-a[0])/width,-2*(b[1]-a[1])/height);
+    u.time.value=worldTime;u.alpha.value=smooth((sceneMix-.86)/.14)*(1-smooth((Math.abs(cx)-.06)/.18));
   }
   function startRenderer(){
     if(!window.THREE || !Object.values(scenes).every(s=>s.image.src.startsWith('data:') || (s.info.room && location.protocol!=='file:')))return;
@@ -360,16 +587,21 @@
     const context=canvas.getContext('webgl2',options);
     if(!context || context.getParameter(context.MAX_TEXTURE_SIZE)<4096)return;
     renderer=new THREE.WebGLRenderer({canvas,context,...options});
-    const uniforms={artMap:{value:texture(atlas,true)},ticks:{value:new THREE.Vector3()}};
+    const uniforms={eye:{value:new THREE.Vector2()},travel:{value:0},platformRise:{value:new THREE.Vector2()},artMap:{value:texture(atlas,true)},ticks:{value:new THREE.Vector3()}};
     for(const id of ['aMap','bMap','aspect','blend','aRoom','bRoom','page','fade','seconds','motion'])uniforms[id]={value:0};
     for(const id of ['aFrame','bFrame'])uniforms[id]={value:new THREE.Vector4()};
-    for (const s of Object.values(scenes))s.tex=texture(s.surface);
+    for(const s of Object.values(scenes))s.tex=texture(s.surface);
+    if(scenes.lesson.info.room){
+      stage.dataset.roomAnisotropy=String(scenes.lesson.tex.anisotropy);
+      stage.dataset.maxTextureSize=String(renderer.capabilities.maxTextureSize);
+    }
     material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 screenUV; void main(){screenUV=uv*2.-1.;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:shader});
     world=new THREE.Scene(); camera=new THREE.Camera();
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
     screen.frustumCulled=false;world.add(screen);
+    if(scenes.lesson.info.room)motes=createMotes();
     canvas.addEventListener('webglcontextlost',e=>{
       e.preventDefault();renderer=null;startFlat();dirty=true;request();
     },{once:true});
@@ -390,9 +622,31 @@
     canvas.hidden=true;stage.dataset.renderer='photograph';
   }
   function paintFlat(s,alpha){
-    const ratio=Math.max(width/s.w,height/s.h)/Math.min(s.zoom,1);
+    if(s.framed){
+      if(!s.framed.isConnected){
+        s.framed.style.cssText='position:absolute;inset:0;max-width:none';
+        s.layer.append(s.framed);
+      }
+      s.framed.hidden=!s.platform;
+      s.surface.hidden=!!s.platform;
+      if(s.platform){
+        const {scale}=s.platform;
+        const sx=Math.max(scale,width/(2*s.w*Math.min(s.info.start[0],1-s.info.start[0])));
+        const w=s.w*sx,h=s.framed.height*scale;
+        const x=clamp(width/2-w*s.cx,width-w,0),y=height/2-h*s.lensY;
+        s.flat={w,h:s.h*scale,x,y};
+        s.layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+sx+','+scale+')';
+        s.layer.style.opacity=alpha;s.layer.style.zIndex=s===scenes[current]?'2':'1';
+        return;
+      }
+    }
+    // The flat fallback must cover the shorter horizontal margin to the board centre.
+    const centre=s.info.start[0];
+    const ratio=s.info.room
+      ? Math.max(width/(2*s.w*Math.min(centre,1-centre)), Math.min(height/(s.h*s.zoom),width*.92/(s.info.board[1][0]-s.info.board[0][0])))
+      : Math.max(width/s.w,height/(s.info.photoHeight||s.h))/Math.min(s.zoom,1);
     const w=s.w*ratio,h=s.h*ratio;
-    const x=clamp(width/2-w*s.cx,width-w,0),y=clamp(height/2-h*s.cy,height-h,0);
+    const x=clamp(width/2-w*s.cx,width-w,0),y=h<height?height/2-h*s.cy:clamp(height/2-h*s.cy,height-h,0);
     s.flat={w,h,x,y};
     s.layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+ratio+')';
     s.layer.style.opacity=alpha; s.layer.style.zIndex=s===scenes[current]?'2':'1';
@@ -415,17 +669,42 @@
     }
   }
   function optics(s){
-    const baseTan=s.rise*.482*s.zoom;
-    // Frame the blackboard even when the phone is upright.
-    const distance=s.info.room?clamp(height/(width*1.03),1.14,2.3):1;
-    s.tan=Math.tan(Math.atan(baseTan*distance)+fovLift*Math.PI/360);
+    if(s.info.room && showCast()){
+      if(!s.framed){
+        s.framed=stageSurface(s);
+        if(renderer)s.stageMap=texture(s.framed);
+      }
+      framePlatform(s);
+      return;
+    }
+    s.platform=null;
+    const baseTan=s.viewRise*.482*s.zoom;
+    // Keep every sampled ray inside the actual classroom photograph.
+    s.tan=Math.tan(Math.atan(baseTan)+fovLift*Math.PI/360);
+    if(s.info.room){
+      const aspect=width/height, centre=s.info.start[0];
+      const half=(s.info.board[1][0]-s.info.board[0][0])/(2*s.w);
+      const fit=Math.tan(half*s.arc)/(.92*aspect);
+      const limit=Math.tan(Math.min(centre,1-centre)*s.arc)/aspect;
+      s.tan=Math.max(fit,Math.min(limit,s.tan));
+    }
     s.lensX=s.cx+depth.x*.0025;s.lensY=s.cy+depth.y*.002;
     stage.dataset.fovLift=fovLift.toFixed(2);
     const mx=Math.min(.5,Math.atan(s.tan*width/height)/s.arc),my=Math.min(.5,.482*s.zoom);
     s.cx=clamp(s.cx,mx,1-mx);s.cy=clamp(s.cy,my,1-my);
+    if(s.info.room){
+      const edge=Math.min(.5,s.tan/s.rise);
+      const fixedPitch=edge>=Math.min(s.info.start[1],1-s.info.start[1]);
+      s.lensX=clamp(s.lensX,mx,1-mx);
+      s.lensY=fixedPitch?s.info.start[1]:clamp(s.lensY,edge,1-edge);
+    }
   }
   function project(s,u,v){
     if(!renderer)return [s.flat.x+u*s.flat.w,s.flat.y+v*s.flat.h,true];
+    if(s.platform){
+      const {arc,focus,scale}=s.platform,angle=(u-s.lensX)*arc;
+      return [width/2+focus*Math.tan(angle),height/2+(v*s.h-s.lensY*s.framed.height)*scale,Math.cos(angle)>.05];
+    }
     const angle=(u-s.lensX)*s.arc,cos=Math.cos(angle);
     return [width/2+height*.5*Math.tan(angle)/s.tan,
       height/2+(v-s.lensY)*s.rise*height*.5/(s.tan*cos),cos>.05];
@@ -497,9 +776,15 @@
     optics(s);if(a!==s)optics(a);
     if(renderer){
       const u=material.uniforms;
+      u.eye.value.set(depth.x,depth.y);
+      u.travel.value=trip?.travel||0;
+      if(motes)lightDust(s);
       u.seconds.value=worldTime;u.motion.value=moving()?1:0;
-      u.aMap.value=a.tex;u.bMap.value=s.tex;
-      u.aFrame.value.set(a.lensX,a.lensY,a.arc,a.tan);u.bFrame.value.set(s.lensX,s.lensY,s.arc,s.tan);
+      u.aMap.value=a.platform?a.stageMap:a.tex;
+      u.bMap.value=s.platform?s.stageMap:s.tex;
+      u.platformRise.value.set(a.platform?height/(2*a.platform.scale*a.framed.height):0,
+        s.platform?height/(2*s.platform.scale*s.framed.height):0);
+      u.aFrame.value.set(a.lensX,a.lensY,a.platform?.arc??a.arc,a.tan);u.bFrame.value.set(s.lensX,s.lensY,s.platform?.arc??s.arc,s.tan);
       // Use the photograph's aspect ratio and bypass the old board atlas on Grade 9.
       u.aRoom.value=a.roomPixels;u.bRoom.value=s.roomPixels;
       u.ticks.value.set(+done[0],+done[1],+done[2]);u.page.value=slide;u.fade.value=fade;
@@ -518,7 +803,8 @@
   function size(){
     width=Math.max(1,surface.clientWidth);height=Math.max(1,surface.clientHeight);
     if(renderer){
-      const dpr=Math.min(devicePixelRatio||1,root.dataset.tier==='economy'?1:((width<980||matchMedia('(pointer:coarse)').matches)?1.5:2),Math.sqrt(3600000/(width*height)));
+      const dpr=scenes.lesson.info.room ? 2
+        : Math.min(devicePixelRatio||1,root.dataset.tier==='economy'?1:((width<980||matchMedia('(pointer:coarse)').matches)?1.5:2),Math.sqrt(3600000/(width*height)));
       renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     }
     dirty=false;pinDirty=true;
@@ -541,9 +827,9 @@
   }
   let worldTime=0;
   const activity=$('activity');
-  const inBackground=()=>activity.open||$('helpDialog').open||document.getElementById('qr-dialog')?.open;
+  const inBackground=()=>$('board-detail')?.open||$('room-goals')?.open||activity.open||$('helpDialog').open||document.getElementById('qr-dialog')?.open;
   const resume=new MutationObserver(()=>{if(inBackground())stopGuidedTour();else{lastDraw=0;request()}});
-  for(const el of [activity,$('helpDialog')])resume.observe(el,{attributes:true,attributeFilter:['open']});
+  for(const el of [activity,$('helpDialog'),$('board-detail'),$('room-goals')].filter(Boolean))resume.observe(el,{attributes:true,attributeFilter:['open']});
   document.addEventListener('DOMContentLoaded',()=>{
     if($('qr-dialog'))resume.observe($('qr-dialog'),{attributes:true,attributeFilter:['open']});
   });
@@ -578,7 +864,7 @@
         a.zoom=1-.69*ease;
         s.zoom=trip.zoom*(.77+.23*smooth((k-.44)/.56));
         sceneMix=smooth((k-.48)/.43);
-      }else sceneMix=smooth(k);
+      }else sceneMix=trip.travel?smooth(k)*.45+smooth((k-.1)/.8)*.55:smooth(k);
       pinDirty=true;
       if(k===1)finishTrip();
     }else if(drift){
@@ -698,11 +984,20 @@
   }
   function sceneUI(){
     const campus=current==='campus',s=scenes[current];
+    const pottery=stage.querySelector('.g9-tour-pottery-chip');
+    if(pottery){
+      const url=new URL(pottery.href);
+      if(s.info.room)url.searchParams.set('room',s.info.room);
+      else url.searchParams.delete('room');
+      pottery.href=url.href;
+    }
     root.dataset.palette=theme();
     if(roomChoice){
       roomChoice.hidden=campus;
       stage.dataset.room=s.info.room||'';
-      for(const btn of roomChoice.children)btn.setAttribute('aria-pressed',String(btn.dataset.room===s.info.room));
+      const info=scenes.lesson.info;
+      lesson.video.poster=info.detail;lesson.panorama.file=info.file;
+      for(const btn of roomChoice.querySelectorAll("[data-room]"))btn.setAttribute('aria-pressed',String(btn.dataset.room===s.info.room));
     }
     stage.dataset.scene=current;stage.dataset.textureSize=s.w+'x'+s.h;
     stage.setAttribute('aria-label',campus?'School courtyard':s.info.title||'Classroom');
@@ -735,7 +1030,7 @@
     clearTimeout(wake);wake=0;resetView(to);
     const door=key==='lesson' && station===null;
     if(moving()){
-      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1800:1500};
+      trip={from,door,x:from.cx,y:from.cy,zoom:to.zoom,start:performance.now(),ms:door?1800:1500,travel:from.info.room?-1:0};
       sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
     }
     if(trip)trip.station=station;
@@ -746,7 +1041,7 @@
     if(!ready)return;
     finishTrip();stopIntro();
     const s=scenes[current];
-    const edge=clamp(Math.atan(.482*s.rise*s.zoom*width/height)/s.arc,0,.5),top=Math.min(.5,.482*s.zoom);
+    const edge=clamp(Math.atan(.482*s.viewRise*s.zoom*width/height)/s.arc,0,.5),top=Math.min(.5,.482*s.zoom);
     const x=clamp((aim?.x??s.cx)+dx,edge,1-edge), y=clamp((aim?.y??s.cy)+dy,top,1-top);
     if(moving())aim={x,y};else{aim=null;s.cx=x;s.cy=y;pinDirty=true}
     request();
@@ -807,6 +1102,22 @@
   const goalsPanel=$('room-goals');
   if(roomChoice){
     paintControl(goalsBtn,'Goals','Mục tiêu','craft-layers');
+    const detail=$('board-detail'),picture=detail.querySelector('img');
+    function setBoardScale(closeup){
+      detail.dataset.closeup=String(closeup);
+      const info=scenes.lesson.info;
+      picture.alt=closeup?'Bảng và tivi lớp '+info.room+' · English 9 – Unit 5: Our Experiences':info.alt;
+      picture.src=closeup?info.detail:info.file;
+      $('board-size').textContent=closeup?'Toàn cảnh':'Cận bảng';
+      $('board-size').setAttribute('aria-label',closeup?'Full photo · Toàn cảnh':'Board detail · Cận bảng');
+    }
+    $('board-size').onclick=()=>setBoardScale(detail.dataset.closeup!=='true');
+    $('board-photo').onclick=()=>{
+      const info=scenes.lesson.info;
+      $('board-class').textContent='Class '+info.room+' · Bảng lớp '+info.room;
+      setBoardScale(true);detail.showModal();
+    };
+    $('board-close').onclick=()=>detail.close();
     const close=goalsPanel.lastElementChild;
     close.onclick=()=>goalsPanel.close();
     goals.forEach((text,i)=>{
@@ -815,7 +1126,7 @@
       button.onclick=()=>{goalsPanel.close();goalRows[i]?.caption.click()};
       goalsPanel.insertBefore(button,close);
     });
-    for(const btn of roomChoice.children)btn.onclick=()=>{
+    for(const btn of roomChoice.querySelectorAll("[data-room]"))btn.onclick=()=>{
       if(!ready || current!=='lesson')return;
       finishTrip();stopIntro();aim=null;
       const from=scenes.lesson;
@@ -823,7 +1134,7 @@
       const to=scenes.annex;
       scenes.annex=from;scenes.lesson=to;resetView(to);
       if(moving()){
-        trip={from,zoom:to.zoom,start:performance.now(),ms:620};
+        trip={from,zoom:to.zoom,start:performance.now(),ms:850,travel:to.info.room==='9/6'?1:-1};
         sceneMix=0;stage.classList.add('in-passage');pins.inert=true;
       }
       sceneUI();makePins();request();
@@ -849,7 +1160,7 @@
   window.addEventListener('school:motion',()=>{
     if(!ready)return;
     stopGuidedTour();
-    if(SchoolRoom.reduced){if(drift?.intro)resetView(scenes.campus);stopIntro();aim=null;finishTrip();pinDirty=true}
+    if(SchoolRoom.reduced){depth.x=depth.y=depth.toX=depth.toY=0;if(drift?.intro)resetView(scenes.campus);stopIntro();aim=null;finishTrip();pinDirty=true}
     clearTimeout(wake);wake=0;sceneUI();request();
   });
   new ResizeObserver(()=>{
@@ -1000,6 +1311,9 @@
     if(renderer)stage.dataset.renderer='webgl';else startFlat();
     ready=true;
     const params=new URLSearchParams(location.search);
+    if(roomChoice&&params.get('room')==='9/6'&&scenes.annex?.info.room==='9/6'){
+      [scenes.lesson,scenes.annex]=[scenes.annex,scenes.lesson];
+    }
     if(params.get('returned3d')==='1')window.dispatchEvent(new CustomEvent('edu:v6-bonus',{detail:{source:'dish3d'}}));
     const stParam=params.get('station');
     let stIdx=stParam!==null?(/^\d+$/.test(stParam)?Number(stParam):stops.findIndex(s=>s.id===stParam)):-1;

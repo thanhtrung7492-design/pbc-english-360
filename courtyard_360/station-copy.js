@@ -139,7 +139,7 @@ window.StationCopy = {
       "Pair or group interview"
     ],
     "hint": [
-      "Ask “Have you ever …?” with a past participle to find out about someone’s experience.",
+      "Use “Have you ever …?” with a past participle to ask about an experience.",
       "Yesterday is a finished time. Use the past simple."
     ],
     "wallPrompt": "Read a memory card. Choose the form that completes the sentence.",
@@ -149,26 +149,26 @@ window.StationCopy = {
     "question": "You forgot the photos. Which reply helps your group get ready in the next ten minutes?",
     "good": [
       [
-        "You are asking about an English summer course.",
-        "Attended is the past participle of attend.",
-        "If the answer is yes, ask “When did you attend it?”"
+        "You are asking about an English club meeting.",
+        "Been is the past participle of be.",
+        "If the answer is yes, ask “When did you go?”"
       ],
       [
-        "You are reporting what happened yesterday.",
-        "“Yesterday, I attended the course” is in the past simple.",
-        "Follow up with “How did you feel?”"
+        "You are talking about yesterday’s fashion show.",
+        "Took part is the past simple of take part.",
+        "Ask “What did you wear?”"
       ]
     ],
     "retry": [
       [
         "The question asks about experience.",
-        "Use the past participle attended after Have you ever.",
-        "Ask about a specific occasion once your partner answers. "
+        "Use been after Have you ever.",
+        "Then ask about a particular meeting."
       ],
       [
-        "Yesterday gives a finished time.",
-        "Use the past simple form attended.",
-        "Ask about the place or the speaker’s feelings."
+        "Yesterday refers to a finished time.",
+        "Use took part with yesterday.",
+        "Describe your outfit or how you felt on stage."
       ]
     ],
     "branchFeedback": [
@@ -220,24 +220,24 @@ window.StationCopy = {
       "I explained what I learned."
     ],
     "storyVi": [
-      "Khóa học hè tiếng Anh",
-      "Chuyến cắm trại",
+      "Sinh hoạt Câu lạc bộ Tiếng Anh",
+      "Trình diễn thời trang chào mừng Ngày Văn hóa Việt Nam",
       "Lễ hội văn hóa dân gian ở trường"
     ],
     "stories": [
       [
-        "Mình tham gia khóa tiếng Anh hè vào tháng Bảy năm ngoái. Mình tự tin hơn sau lần đầu nói trước lớp.",
-        "Bạn đã từng học một khóa tiếng Anh hè chưa?",
-        "Bạn học khi nào? Bạn cảm thấy thế nào sau lần đầu nói trước lớp?",
-        "attend a course",
-        "tham gia khóa học"
+        "Tuần trước, mình đến sinh hoạt câu lạc bộ. Mình nói tiếng Anh với một bạn và thấy tự tin hơn.",
+        "Bạn đã bao giờ tham gia một buổi sinh hoạt câu lạc bộ tiếng Anh chưa?",
+        "Hai bạn đã nói về chủ đề gì? Bạn cảm thấy thế nào?",
+        "go to an English club meeting",
+        "tham gia một buổi sinh hoạt câu lạc bộ tiếng Anh"
       ],
       [
-        "Mình đi cắm trại cùng lớp vào mùa xuân năm ngoái. Chúng mình dựng lều và mình thấy tự hào.",
-        "Bạn đã từng đi cắm trại chưa?",
-        "Bạn cắm trại ở đâu? Bạn làm gì ở đó?",
-        "put up a tent",
-        "dựng lều"
+        "Mình tham gia buổi trình diễn thời trang của trường nhân Ngày Văn hóa Việt Nam. Mình mặc trang phục truyền thống và cảm thấy tự hào.",
+        "Bạn đã bao giờ tham gia trình diễn thời trang chưa?",
+        "Bạn đã mặc gì? Bạn cảm thấy thế nào khi lên sân khấu?",
+        "take part in a fashion show",
+        "tham gia trình diễn thời trang"
       ],
       [
         "Mình tham gia lễ hội văn hóa dân gian của trường tháng trước. Mình chơi trò chơi dân gian và thấy hào hứng.",
@@ -252,14 +252,14 @@ window.StationCopy = {
       "Mình thật sự xin lỗi vì quên mang ảnh. Ngày mai mình sẽ mang ảnh đến trường.",
       "Đâu phải lỗi của mình. Bạn có nhắc mình đâu."
     ],
-    "modelVi": "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. — Không sao đâu. Bạn đã từng đi cắm trại chưa? — Mình đi rồi. — Bạn đi khi nào? — Mùa xuân năm ngoái.",
+    "modelVi": "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. — Không sao đâu. Bạn đã bao giờ tham gia trình diễn thời trang chưa? — Mình tham gia rồi. — Bạn tham gia khi nào? — Vào Ngày Văn hóa Việt Nam. Mình mặc trang phục truyền thống và cảm thấy tự hào.",
     "cardsVi": [
-      "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. Mùa xuân năm ngoái mình đi cắm trại. Mình thấy tự hào.",
-      "Chúng mình cắm trại gần một hồ nước. Mình đã học được cách dựng lều."
+      "Mình thật sự xin lỗi vì quên mang ảnh. Mình sẽ chèn ảnh số ngay. Tuần trước, mình đến sinh hoạt câu lạc bộ tiếng Anh. Mình thấy tự tin hơn.",
+      "Chúng mình gặp nhau ở trường. Mình học được cách giới thiệu một người bạn bằng tiếng Anh."
     ],
     "questionVi": [
-      "Bạn đã từng tham gia một khóa tiếng Anh hè chưa?",
-      "Hôm qua mình đã tham gia khóa học đó."
+      "Bạn đã bao giờ tham gia một buổi sinh hoạt câu lạc bộ tiếng Anh chưa?",
+      "Hôm qua mình đã tham gia trình diễn thời trang."
     ]
   }
 };

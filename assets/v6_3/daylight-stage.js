@@ -12,13 +12,14 @@
     });
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.12,75);
     const model=window.createDaylightModel(T), pivot=model.group;
-    scene.add(pivot,new T.HemisphereLight(0xfff5e3,0x93bcc7,.68));
-    const sun=new T.DirectionalLight(0xffe8be,1.64); sun.position.set(-5.6,7,4.1); scene.add(sun);
+    scene.add(pivot,new T.HemisphereLight(0xfff5e3,0x81b2be,.56));
+    const sun=new T.DirectionalLight(0xffebca,1.57); sun.position.set(-5.6,7,4.1); scene.add(sun);
     const fill=new T.DirectionalLight(0xd7f2ff,.43);fill.position.set(4,3,5);scene.add(fill);
-    const rim=new T.DirectionalLight(0xffdf9c,.81);rim.position.set(2,3,-5.2);scene.add(rim);
+    const rim=new T.DirectionalLight(0xffdc97,1.33);rim.position.set(3.4,2.7,-5.2);scene.add(rim);
     sun.shadow.mapSize.set(768,768);
     Object.assign(sun.shadow.camera,{left:-5.4,right:5.4,top:4,bottom:-4,near:.1,far:22});
-    sun.shadow.normalBias=.035; sun.shadow.bias=-.0003;
+    sun.shadow.normalBias=.022; sun.shadow.bias=-.00025;
+    sun.shadow.camera.updateProjectionMatrix();
 
     // Positions are deterministic, with a wrap on Z. One Points draw renders the entire field.
     const total=38,coords=new Float32Array(total*3),seeds=[];
@@ -60,7 +61,7 @@
         if(!gl) {useStill();return;}
         renderer=new T.WebGLRenderer({...attrs,canvas,context:gl});
         renderer.outputEncoding=T.sRGBEncoding;
-        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.76;
+        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.73;
         renderer.setClearColor(0x000000,0);renderer.shadowMap.type=T.PCFSoftShadowMap;
         environment=DaylightStudio.lightMap(T,renderer,scene);
         DaylightStudio.floor(T,scene,6.25,-.526,0x81b2ad,.52);
@@ -102,9 +103,15 @@
     const smooth=n=>n*n*(3-2*n);
     let opening=locked?0:1,manual=locked;
     function pose(aspect,t,scroll,userYaw,userPitch) {
-      if(!manual && !locked)opening=1-smooth(limit(t/2.48,0,1));
+      if(!manual && !locked){
+        const u=limit(t/2.48,0,1);
+        opening=1-u*u*u*(10+u*(6*u-15));
+      };
       // On early input retain the exact current pose; don't jump to the end of the shot.
       const orbit=manual ? 0 : -.58*opening;
+      // The rim follows the opening arc without moving the shadow-casting key.
+      rim.position.x=3.4-1.6*opening-.85*scroll;
+      rim.intensity=1.33-.16*opening+.09*scroll;
       pivot.rotation.set(0,userYaw+orbit-.095+.041*t+.028*Math.sin(t*.24),0,"YXZ");
       const a=.19-.50*scroll,local=a-pivot.rotation.y;
       const side=Math.acos(Math.cos(local));
@@ -114,7 +121,7 @@
       const target=.54+.07*scroll, tan=Math.tan(camera.fov*Math.PI/360);
       // Reserve two independent 46px annotation rows outside the projected solids.
       const band=labelBand();
-      const fx=1/(tan*aspect*.955),fy=1/(tan*Math.max(.22,1-2*band/height));
+      const fx=1/(tan*aspect*.955),fy=1/(tan*Math.max(.01,1-2*band/height));
       const padX=step*Math.SQRT1_2*Math.hypot(fx,1),padY=step*Math.SQRT1_2*Math.hypot(fy,1);
       let distance=0;
       for(let i=0;i<hull.length;i+=3){
@@ -123,7 +130,7 @@
         distance=Math.max(distance,se*y+ce*depth+
           Math.max(Math.abs(c*x-s*z)*fx+padX,Math.abs(ce*y-se*depth)*fy+padY));
       }
-      distance*=1+.12*opening;
+      distance*=1+.15*opening;
       look.set(0,target,0);
       camera.aspect=aspect;camera.position.set(Math.sin(a)*ce*distance,
         target+se*distance,Math.cos(a)*ce*distance);

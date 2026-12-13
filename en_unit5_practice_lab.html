@@ -187,6 +187,14 @@
     .speaking-tools #btn-record[aria-pressed=true] { background:#951f28; border-color:#951f28 }
     #btn-record .en-line::before { content:""; display:inline-block; width:.7em; height:.7em; margin-right:.45em; background:currentColor; border-radius:50% }
     #btn-record[aria-pressed=true] .en-line::before { border-radius:1px }
+    #take-gain:not([hidden]) { flex:1 0 100%; display:grid; grid-template-columns:minmax(0,auto) minmax(70px,1fr) auto;
+      align-items:center; gap:10px; color:#103f55; background:#eef6ef; border-radius:10px; padding:4px 10px;
+      box-sizing:border-box; min-width:0; font:650 .95rem/1.3 system-ui,sans-serif }
+    #take-gain .vi-line { display:block; color:#24505a }
+    #take-volume { width:100%; min-width:44px; height:44px; accent-color:#196059; cursor:pointer; margin:0 }
+    #take-level { font-weight:750; font-variant-numeric:tabular-nums }
+    @media(max-width:460px){ #take-gain:not([hidden]) { grid-template-columns:1fr auto; gap:0 8px; padding-top:8px }
+      #take-gain > span { grid-column:1/-1 } #take-gain .vi-line { display:inline } }
     #record-status { width:100%; margin:0; font-size:.94rem; line-height:1.4; color:#173655 }
     #record-status:empty { display:none }
     .speak-lock {
@@ -372,6 +380,11 @@
             <button type="button" class="btn" id="btn-record" aria-pressed="false" aria-describedby="record-status"></button>
             <button type="button" class="btn" id="btn-take" hidden>Play my voice <span class="vi-line" lang="vi">Nghe bản thu</span></button>
             <input id="take-file" type="file" accept="audio/*" capture="user" hidden>
+            <label id="take-gain" hidden>
+              <span>Playback volume <span class="vi-line" lang="vi">Âm lượng bản thu</span></span>
+              <input id="take-volume" type="range" min="1" max="2.5" step="0.1" value="2.2">
+              <output for="take-volume" id="take-level">2.2×</output>
+            </label>
             <p id="record-status" role="status"></p>
           </div>
           <audio id="model-audio" preload="none"></audio>
@@ -447,9 +460,9 @@
       "Lần đầu đi qua cầu kính thật ___."
     ],
     [
-      "Give the starting point for a repeated activity.",
-      "Since marks the start of a period, here the year 2022.",
-      "Câu lạc bộ tổ chức cắm trại ___ năm 2022."
+      "Give the starting point of your club membership.",
+      "Since marks a starting point, in this case September.",
+      "Mình là thành viên câu lạc bộ tiếng Anh ___ tháng Chín."
     ],
     [
       "Describe watching wildlife on a trip.",
@@ -544,12 +557,13 @@
             },
             {
               tag: 'Grammar • Since / For',
-              prompt: 'Our school club has organised outdoor camping trips _____ 2022.',
-              context: 'Mốc thời gian bắt đầu của một chuỗi hoạt động.',
-              speak: "Our school club has organised outdoor camping trips since twenty twenty-two.",
+              prompt: 'I have been a member of the English club _____ September.',
+              context: 'Thời điểm bắt đầu tham gia câu lạc bộ.',
+              recording: './assets/v6_5/club-since.mp3',
+              speak: "I have been a member of the English club since September.",
               opts: ['for', 'since', 'during', 'ago'],
               ans: 1,
-              fb: 'Đáp án: since. Đứng trước mốc thời gian cụ thể (2022) trong thì Hiện tại hoàn thành ta dùng "since".'
+              fb: 'Chọn since vì September là thời điểm bắt đầu. Dùng for nếu nói về khoảng thời gian.'
             },
             {
               tag: 'Vocabulary • Collocations',
@@ -687,7 +701,79 @@
 
       // A take belongs to a single question of this attempt. It never enters the submission draft.
       const recordButton=$('btn-record'),takeButton=$('btn-take'),recordStatus=$('record-status');
-      const takeOwner={};
+      // Keep the learner's gain off the shared en-GB narration and the microphone.
+      const gainUI=$('take-gain'),volume=$('take-volume'),level=$('take-level');
+      const Context=window.AudioContext||window.webkitAudioContext;
+      let playback=null,graph=null,boostDisabled=!Context;
+      function adjustVolume(){
+        const x=Number(volume.value);
+        level.value=x.toFixed(1)+'×';
+        volume.setAttribute('aria-valuetext',level.value);
+        if(graph)graph.gain.gain.setTargetAtTime(x,graph.ctx.currentTime,.012);
+      }
+      volume.addEventListener('input',adjustVolume);
+      adjustVolume();
+      function stopTake(){
+        if(!playback)return;
+        const old=playback;
+        playback=null;
+        old.el.onended=old.el.onpause=old.el.onerror=null;
+        LessonVoice.stop(old.el);
+        old.el.pause();old.el.removeAttribute('src');old.el.load();
+        URL.revokeObjectURL(old.src);
+        takeButton.classList.remove('is-playing');
+      }
+      function player(){
+        if(boostDisabled)return new Audio();
+        if(!graph){
+          const ctx=new Context(),el=new Audio();
+          const gain=ctx.createGain(),comp=ctx.createDynamicsCompressor(),ceiling=ctx.createWaveShaper();
+          gain.gain.value=Number(volume.value);
+          comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=12;
+          comp.attack.value=.003;comp.release.value=.17;
+          // Limit even the short transients that arrive during compressor attack.
+          ceiling.curve=Float32Array.from({length:4097},(_,i)=>{
+            const x=i/2048-1,mag=Math.abs(x);
+            return mag<.78?x:Math.sign(x)*(.78+.19*Math.tanh((mag-.78)/.19));
+          });
+          // The compressor adds make-up gain even below threshold. Keep the slider
+          // close to its stated multiplier on quiet voices, then limit transients.
+          const trim=ctx.createGain();
+          trim.gain.value=.64;
+          ctx.createMediaElementSource(el).connect(gain).connect(comp).connect(trim).connect(ceiling).connect(ctx.destination);
+          graph={ctx,el,gain};
+        }
+        return graph.el;
+      }
+      function playTake(take){
+        let el;
+        try{el=player()}catch{boostDisabled=true;el=new Audio()}
+        const turn=playback={el,src:URL.createObjectURL(take)};
+        const failed=()=>{
+          if(playback!==turn)return;
+          stopTake();
+          EnglishUI.text(recordStatus,'This browser could not play the recording. Try another audio format.',
+            'Trình duyệt không phát được bản thu. Hãy thử định dạng âm thanh khác.');
+        };
+        const fallback=()=>{
+          if(playback!==turn)return;
+          stopTake();boostDisabled=true;gainUI.hidden=true;playTake(take);
+        };
+        el.setAttribute('playsinline','');
+        el.onended=el.onpause=()=>{if(playback===turn && (el.paused||el.ended))stopTake()};
+        el.onerror=failed;
+        el.src=turn.src;
+        // Both calls must begin inside the activation event on mobile Safari.
+        if(!boostDisabled && graph.ctx.state!=='running'){
+          try{graph.ctx.resume().catch(fallback)}catch{fallback();return}
+        }
+        if(boostDisabled){
+          gainUI.hidden=true;
+          EnglishUI.text(recordStatus,'Playing at original volume.','Đang phát ở âm lượng gốc.');
+        }
+        takeButton.classList.add('is-playing');
+        LessonVoice.playMedia(el).catch(failed);
+      }
       const takeFile=$('take-file');
       let pickerTarget;
       takeFile.onchange=()=>{
@@ -710,6 +796,7 @@
         EnglishUI.text(recordButton,recording?'Stop recording':capture?'Cancel':retry?'Record again':'Record my voice',
           recording?'Dừng ghi âm':capture?'Huỷ':retry?'Ghi lại':'Ghi âm');
         takeButton.hidden=Boolean(capture)||!state.takes[state.idx];
+        gainUI.hidden=takeButton.hidden||boostDisabled;
       }
       function stopCapture(){
         const current=capture;
@@ -725,7 +812,7 @@
         pickerTarget=null;
         PBCListening.stopPraise();
         stopCapture();
-        LessonVoice.stop(takeOwner);
+        stopTake();
         stopModelAudio();
       }
       async function record(){
@@ -782,14 +869,7 @@
         stopPracticeAudio();
         if(!state.sound){EnglishUI.text(recordStatus,'Turn on audio in Settings.','Bật âm thanh trong Cài đặt.');return;}
         recordStatus.replaceChildren();
-        const src=URL.createObjectURL(take);
-        const playing=LessonVoice.play(takeOwner,'',src,{
-          stopped:()=>{takeButton.classList.remove('is-playing');URL.revokeObjectURL(src);},
-          error:()=>EnglishUI.text(recordStatus,'This browser could not play the recording. Try another audio format.',
-            'Trình duyệt không phát được bản thu. Hãy thử định dạng âm thanh khác.')
-        });
-        takeButton.classList.toggle('is-playing',Boolean(playing));
-        if(!playing)URL.revokeObjectURL(src);
+        playTake(take);
       });
 
       const chosenRecordings = new Map();
@@ -840,7 +920,7 @@
         const q=BANKS[state.grade].items[state.idx];
         const slot='g'+state.grade+'_q'+(state.idx+1),model=modelFor(q,state.quiz[state.idx].correct.text);
         if(!model.parts.length || model.parts.some(x=>!x || /[_<>]/.test(x)))return;
-        const current='./assets/audio/unit5-lab-en-GB-20261206/'+slot.replace('_','-')+'.mp3';
+        const current=q.recording || './assets/audio/unit5-lab-en-GB-20261206/'+slot.replace('_','-')+'.mp3';
         $('pronounce-guide').hidden=true;
         const local = filesForSlot(slot);
         const packaged = model.verified ? [current] : [];

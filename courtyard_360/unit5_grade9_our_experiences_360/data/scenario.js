@@ -74,41 +74,41 @@ window.__SCENARIO__ = {
   },
   "menu": [
     {
-      "question": "Have you ever _____ an English summer course?",
+      "question": "Have you ever _____ to an English club meeting?",
       "answers": [
-        "attended",
-        "attend"
+        "been",
+        "be"
       ],
       "correct": 0,
-      "hint": "Have you ever + quá khứ phân từ dùng để hỏi về trải nghiệm tính đến hiện tại.",
+      "hint": "Dùng Have you ever + quá khứ phân từ để hỏi về trải nghiệm tính đến hiện tại.",
       "good": [
-        "Bạn hỏi bạn mình đã từng học khóa hè tiếng Anh chưa.",
-        "Attended là quá khứ phân từ của attend.",
-        "Nếu bạn đáp Yes, tiếp tục với When did you attend it?"
+        "Bạn đang hỏi về trải nghiệm sinh hoạt câu lạc bộ tiếng Anh.",
+        "Been là quá khứ phân từ của be.",
+        "Nếu bạn trả lời “Yes, I have”, hãy hỏi tiếp “When did you go?”"
       ],
       "retry": [
-        "Đây là câu hỏi về trải nghiệm.",
-        "Sau Have you ever dùng quá khứ phân từ attended.",
-        "Hỏi tiếp về lần cụ thể sau khi bạn trả lời."
+        "Câu này hỏi về một trải nghiệm.",
+        "Sau Have you ever, dùng been thay cho be.",
+        "Sau đó, hỏi về một lần tham gia cụ thể."
       ]
     },
     {
-      "question": "Yesterday, I _____ the course.",
+      "question": "Yesterday, I _____ in the fashion show.",
       "answers": [
-        "have attended",
-        "attended"
+        "have taken part",
+        "took part"
       ],
       "correct": 1,
-      "hint": "Yesterday là mốc đã kết thúc. Hãy dùng Past Simple.",
+      "hint": "Yesterday chỉ một thời điểm đã qua. Hãy dùng thì quá khứ đơn.",
       "good": [
-        "Bạn kể việc tham gia khóa học hôm qua.",
-        "Yesterday, I attended the course dùng Past Simple.",
-        "Có thể hỏi tiếp How did you feel?"
+        "Bạn đang kể về buổi trình diễn thời trang hôm qua.",
+        "Took part là dạng quá khứ đơn của take part.",
+        "Có thể hỏi tiếp “What did you wear?”"
       ],
       "retry": [
-        "Câu nói về sự việc ngày hôm qua.",
-        "Yesterday đi với Past Simple: attended.",
-        "Hỏi thêm về địa điểm hoặc cảm xúc khi kể một lần cụ thể."
+        "Sự việc đã diễn ra hôm qua.",
+        "Dùng took part với yesterday.",
+        "Hãy kể thêm về trang phục hoặc cảm xúc khi lên sân khấu."
       ]
     }
   ],
@@ -116,7 +116,7 @@ window.__SCENARIO__ = {
     "time": "2–3 phút + 30 giây",
     "heading": "Xin lỗi, khắc phục và phỏng vấn",
     "instruction": "Chọn 2 hoặc 3 phút. Mở đầu bằng lời xin lỗi vì quên ảnh và một hành động khắc phục. Sau đó hỏi đáp về một thẻ trải nghiệm. Hết giờ, dùng 30 giây để sửa một câu và nói lại.",
-    "model": "I’m really sorry I forgot the photos. I’ll add the digital copies now. — That’s okay. Have you ever been camping? — Yes, I have. — When did you go? — I went last spring.",
+    "model": "I’m really sorry I forgot the photos. I’ll add the digital copies now. — That’s okay. Have you ever taken part in a fashion show? — Yes, I have. — When did you take part? — On Vietnamese Culture Day. I wore a traditional outfit and felt proud.",
     "roles": [
       {
         "name": "Interviewee",
@@ -135,12 +135,12 @@ window.__SCENARIO__ = {
       {
         "name": "Bắt buộc · Xin lỗi, khắc phục + 3 thông tin",
         "text": "Nói lời xin lỗi và đưa ra cách khắc phục. Khi kể trải nghiệm, nêu đủ (1) trải nghiệm gì, (2) khi nào, (3) cảm xúc.",
-        "en": "I’m really sorry I forgot the photos. I’ll add the digital copies now. I went camping last spring. I felt proud."
+        "en": "I’m really sorry I forgot the photos. I’ll add the digital copies now. I went to an English club meeting last week. I felt more confident."
       },
       {
         "name": "Mở rộng · 5 thông tin tổng cộng",
         "text": "Giữ 3 thông tin cốt lõi và thêm (4) địa điểm, (5) điều học được. Hai mục thêm là tự chọn.",
-        "en": "We camped near a lake. I learned how to put up a tent."
+        "en": "We met at school. I learned how to introduce a friend in English."
       }
     ],
     "checks": [
@@ -191,16 +191,16 @@ window.__SCENARIO__ = {
   },
   "stories": [
     {
-      "name": "English Summer Course",
-      "text": "I attended an English summer course last July. I felt more confident after my first talk in class.",
-      "ever": "Have you ever attended an English summer course?",
-      "when": "When did you attend it? How did you feel after your first talk in class?"
+      "name": "School English Club",
+      "text": "I went to a meeting last week. I spoke English with a partner and felt more confident.",
+      "ever": "Have you ever been to an English club meeting?",
+      "when": "What did you talk about? How did you feel?"
     },
     {
-      "name": "Camping Trip",
-      "text": "I went camping with my class last spring. We put up a tent and I felt proud.",
-      "ever": "Have you ever been on a camping trip?",
-      "when": "Where did you camp? What did you do there?"
+      "name": "Vietnamese Culture Day Fashion Show",
+      "text": "I took part in our school’s fashion show on Vietnamese Culture Day. I wore a traditional outfit and felt proud.",
+      "ever": "Have you ever taken part in a fashion show?",
+      "when": "What did you wear? How did you feel on stage?"
     },
     {
       "name": "Our School Folk Culture Festival",

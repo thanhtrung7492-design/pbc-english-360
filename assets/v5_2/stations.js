@@ -16,9 +16,9 @@
   const money = value => new Intl.NumberFormat('vi-VN').format(value)+' ₫';
   const menu=window.FoodCounter52;
   function resolveStationVisual(baseName, fallbackKey) {
-    const inlineImage = window.__INLINE_TEXTURES__?.[fallbackKey];
+    const inlineImage = baseName==='g9_apology_corner' ? window.__SCENARIO__.video.poster : window.__INLINE_TEXTURES__?.[fallbackKey];
     const fallbackSrc = inlineImage || 'assets/images/' + fallbackKey;
-    const candidates = location.protocol === 'file:' && inlineImage ? [] :
+    const candidates = inlineImage && (location.protocol === 'file:' || baseName==='g9_apology_corner') ? [] :
       ['webp', 'gif', 'png', 'jpg'].map(ext => '../../assets/stations/' + baseName + '.' + ext);
     return { candidates, fallbackSrc };
   }
@@ -62,7 +62,7 @@
       const badges =
         '<span class="station-role-chip' + (!right ? ' is-active' : '') + '">Partner</span>' +
         '<span class="station-role-chip' + (right ? ' is-active' : '') + '">You</span>';
-      mountStationSlot(picture, 'g9_apology_corner', 'Lop_hoc_1_clean.jpg', escape(who) + ' · ' + html(form, meaning), badges);
+      mountStationSlot(picture, 'g9_apology_corner', '', escape(who) + ' · ' + html(form, meaning), badges);
       speech.innerHTML='<span class="eyebrow">'+escape(who)+'</span><p class="language-key">'+html(form,meaning)+'</p>';
       const utterance=document.createElement('button');
       utterance.type='button';
@@ -78,24 +78,20 @@
     [['Ask','Hỏi'],['Apologise','Xin lỗi'],['Offer a solution','Đề xuất cách khắc phục'],['Respond','Đáp lời']].forEach(([en,vi],i)=>button(line,en,vi,()=>show(i,true)));
     show(state.turn??0,false);
   }
-  function memoryArt(i) {
-    const pictures=[
-      '<path d="m56 77 20-35q24-4 45 10 23-13 44-9l19 34q-32-3-62 12-30-14-66-12z" fill="#fff8df" stroke="#36786d" stroke-width="4"/><path d="m121 52 1 35m-42-31q17 0 31 8m19 2q13-7 26-9" fill="none" stroke="#c49452" stroke-width="3"/>',
-      '<circle cx="171" cy="35" r="12" fill="#e6b463"/><path d="m33 89 38-41 23 24 23-35 47 54" fill="#8daf96"/><path d="m85 95 40-54 50 54z" fill="#cd8b52" stroke="#6e5340" stroke-width="2"/><path d="m122 95 7-30 16 30z" fill="#265d59"/><path d="M35 98h168" stroke="#41766a" stroke-width="3"/>',
-      '<path d="M31 28q85 29 177-4" stroke="#457368" fill="none" stroke-width="3"/><path d="m57 35 17 4-10 17z" fill="#b9684b"/><path d="m103 41 17 0-9 19z" fill="#dbaa50"/><path d="m150 38 18-4-6 20z" fill="#5e9589"/><ellipse cx="122" cy="71" rx="29" ry="10" fill="#ebc789" stroke="#915735" stroke-width="3"/><path d="M93 71v22q28 15 58-1V71q-30 15-58 0" fill="#b76e45"/><path d="m101 78 7 14 8-11 8 14 9-14 8 9" fill="none" stroke="#f2cc86" stroke-width="2"/>'
-    ];return art(pictures[i]);
-  }
   function memories(parent,data,copy,state) {
     const box=panel(parent,'Open a memory','Mở một thẻ kỷ niệm');
     const grid=document.createElement('div');grid.className='memory-picks';box.append(grid);
     const detail=document.createElement('article');detail.className='memory-detail';detail.setAttribute('aria-live','polite');box.append(detail);
+    let release=()=>{};
     function choose(i,animate) {
+      release();
       state.story=i;const story=data.stories[i],vi=copy.stories[i];
       [...grid.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      detail.innerHTML='<p class="language-key">'+html(vi[3],vi[4])+'</p><p class="model-line">'+html(story.ever,vi[1])+'</p><p>'+html('Yes, I have. '+story.text,(i===1?'Mình đi rồi. ':'Mình từng tham gia rồi. ')+vi[0])+'</p><p>'+html(story.when,vi[2])+'</p>';
+      detail.innerHTML='<p class="language-key">'+html(vi[3],vi[4])+'</p><p class="model-line">'+html(story.ever,vi[1])+'</p><p>'+html('Yes, I have. '+story.text,'Có, mình từng tham gia rồi. '+vi[0])+'</p><p>'+html(story.when,vi[2])+'</p>';
+      if(window.GradeNineMedia)release=GradeNineMedia.mount(detail,i);
       if(animate)motion(detail,[{transform:'translateY(6px)',opacity:.6},{transform:'none',opacity:1}]);
     }
-    data.stories.forEach((story,i)=>{const b=button(grid,story.name,copy.storyVi[i],()=>choose(i,true),'memory-card');b.insertAdjacentHTML('afterbegin',memoryArt(i));});
+    data.stories.forEach((story,i)=>{const b=button(grid,story.name,copy.storyVi[i],()=>choose(i,true),'memory-card');if(window.GradeNineMedia)b.prepend(GradeNineMedia.cover(i));});
     choose(state.story??0,false);
   }
   function roles(parent,data,copy,state) {

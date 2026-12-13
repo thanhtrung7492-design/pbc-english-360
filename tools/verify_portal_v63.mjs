@@ -84,7 +84,7 @@ class Tab {
   event(method, p) {
     if (method === "Network.requestWillBeSent") {
       this.requests.set(p.requestId, { url: p.request.url, bytes: null, offset:p.wallTime-p.timestamp });
-      if (/^(https?|wss?):/i.test(p.request.url)) this.external.add(p.request.url);
+      if (/^(https?|wss?):/i.test(p.request.url) && !p.request.url.startsWith(this.previewOrigin || "file:")) this.external.add(p.request.url);
     }
     if (method === "Network.loadingFinished") {
       const req = this.requests.get(p.requestId); if (req) {req.bytes=p.encodedDataLength;req.finishedMs=(req.offset+p.timestamp)*1000;}
@@ -96,6 +96,9 @@ class Tab {
       this.errors.push(p.args.map(a => a.description || a.value || a.type).join(" "));
     if (method === "Log.entryAdded" && p.entry.level === "error") this.errors.push(p.entry.text);
     if (method === "Fetch.requestPaused") {
+      if (this.previewOrigin && p.request.url.startsWith(this.previewOrigin)) {
+        this.call("Fetch.continueRequest", {requestId:p.requestId}).catch(()=>{}); return;
+      }
       this.external.add(p.request.url);
       this.call("Fetch.failRequest", { requestId: p.requestId, errorReason: "BlockedByClient" }).catch(() => {});
     }
@@ -147,11 +150,12 @@ class Tab {
   async close() { await this.cdp.call("Target.closeTarget", { targetId: this.targetId }); this.cdp.sessions.delete(this.sessionId); if(this.contextId) await this.cdp.call("Target.disposeBrowserContext",{browserContextId:this.contextId}); }
 }
 
-async function newTab(cdp,sharedContext) {
+async function newTab(cdp,sharedContext,previewOrigin) {
+  if (previewOrigin) assert(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(previewOrigin));
   const browserContextId=sharedContext || (await cdp.call("Target.createBrowserContext")).browserContextId;
   const { targetId } = await cdp.call("Target.createTarget", { url: "about:blank",browserContextId });
   const { sessionId } = await cdp.call("Target.attachToTarget", { targetId, flatten: true });
-  const t = new Tab(cdp, targetId, sessionId); t.contextId=sharedContext ? null : browserContextId;
+  const t = new Tab(cdp, targetId, sessionId); t.previewOrigin=previewOrigin; t.contextId=sharedContext ? null : browserContextId;
   await Promise.all(["Page.enable", "Network.enable", "Runtime.enable", "Log.enable"].map(m => t.call(m)));
   await t.call("Network.setCacheDisabled", { cacheDisabled: true });
   // Record and stop any attempted outbound request before it can leave the machine.
@@ -395,7 +399,7 @@ async function checkViewport(cdp,w,h) {
       usableBytes:localPayload(t.requests,times.origin+usable).bytes};
     row.firstScreen=localPayload(t.requests);
     assert(row.milestones.paintBytes>0 && row.milestones.paintBytes<=row.milestones.usableBytes && row.milestones.usableBytes<=row.firstScreen.bytes);
-    assert(row.firstScreen.bytes>=1500000 && row.firstScreen.bytes<=15000000);
+    assert(row.firstScreen.bytes>=1500000 && row.firstScreen.bytes<=15 * report.bytesPerMB);
     assert(row.firstScreen.files.some(f=>f.file.endsWith("three.min.js")) && row.firstScreen.files.every(f=>!f.file.endsWith("daylight-still.webp")));
     assert(row.firstScreen.files.every(f=>!/(practice-[79]|class-9-|panorama-9-|pho-still|pottery-still|object-|\.mp4$)/.test(f.file)),"Later chapters loaded at the start");
     assert.equal(await t.js("document.querySelectorAll('.room-shot img[data-src]').length"),6);
@@ -733,7 +737,7 @@ async function checkLinks(cdp, reduced=false) {
       }
       if(relative.includes("grade9_our")) {
         await t.interact("[data-view=lesson]");
-        for(const [room,size] of [["9/4","1024x241"],["9/6","1024x226"],["9/4","1024x241"]]){
+        for(const [room,size] of [["9/4","4096x2048"],["9/6","4096x2048"],["9/4","4096x2048"]]){
           const selector="button[data-room="+JSON.stringify(room)+"]";
           await until(()=>t.js("document.querySelector('#viewer:not(.in-passage)')?.dataset.scene==='lesson'"),"Arrive at the classroom");
           if(!await t.js("document.querySelector("+JSON.stringify(selector)+").getAttribute('aria-pressed')==='true'"))
@@ -767,14 +771,19 @@ async function checkLinks(cdp, reduced=false) {
   } finally { await t.close(); }
 }
 
-let cdp;
-try {
+export async function startBrowser() {
   const active=path.join(userData,"DevToolsActivePort");
   await until(()=>fs.existsSync(active),"Isolated browser startup",20000);
   const [port,endpoint]=fs.readFileSync(active,"utf8").trim().split(/\r?\n/);
   const socket=new WebSocket("ws://127.0.0.1:"+port+endpoint);
   await new Promise((resolve,reject)=>{socket.addEventListener("open",resolve,{once:true});socket.addEventListener("error",reject,{once:true});});
-  cdp=new Protocol(socket);
+  return new Protocol(socket);
+}
+export { root, run, newTab, until, checkLessonBundles, observeScene, sceneState, checkSweep, destinations, modelStepOnScreen, noOverflow, localPayload, checkLinks, report };
+if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+let cdp;
+try {
+  cdp=await startBrowser();
   const version=await cdp.call("Browser.getVersion");
   report.browser=version.product;
   checkLessonBundles();
@@ -836,4 +845,5 @@ try {
   if(cdp) { await cdp.call("Browser.close").catch(()=>{}); cdp.socket.close(); }
   else if(child.exitCode===null) child.kill();
   if(report.failures.length) process.exitCode=1;
+}
 }

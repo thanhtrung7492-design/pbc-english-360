@@ -58,6 +58,26 @@ window.DaylightStudio = (() => {
     const spot=new T.SpotLight(0xfff0cc, .54,0,.48,.96,0);
     spot.position.set(-.14*radius,y+1.55*radius,.24*radius);
     spot.target.position.y=y;scene.add(spot,spot.target);
+    if(document.getElementById('stage')){
+      // One draw call. Depth-tested glints stay behind solid porcelain, clay and glass.
+      const motion=matchMedia('(prefers-reduced-motion: reduce)');
+      const xyz=[], rand=x=>x-Math.floor(x);
+      for(let i=1;i<=32;i++){
+        const theta=i*2.399963, r=radius*(.43+.36*rand(.41421*i));
+        xyz.push(Math.sin(theta)*r,y+radius*(.06+.73*rand(.618*i)),Math.cos(theta)*r);
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+      const sparkle=new T.Points(geo,new T.ShaderMaterial({
+        transparent:true,depthWrite:false,depthTest:true,
+        uniforms:{elapsed:{value:0},size:{value:radius}},
+        vertexShader:'uniform float elapsed,size; varying float strength; void main(){ vec3 point=position; float a=elapsed*.36+point.x*9./size; point.y+=.032*size*sin(a); point.z+=.046*size*cos(a); vec4 mv=modelViewMatrix*vec4(point,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(7.5*size/-mv.z,1.6,5.5); strength=.31+.15*sin(a*1.4); }',
+        fragmentShader:'varying float strength; void main(){vec2 d=gl_PointCoord*2.-1.;float a=1.-smoothstep(.03,.95,dot(d,d)); gl_FragColor=vec4(1.,.84,.51,a*strength);}'
+      }));
+      sparkle.name='Studio motes';
+      sparkle.onBeforeRender=()=>{sparkle.material.uniforms.elapsed.value=motion.matches?0:performance.now()*.001};
+      scene.add(sparkle);
+    }
     return mesh;
   }
   return {lightMap,floor};
