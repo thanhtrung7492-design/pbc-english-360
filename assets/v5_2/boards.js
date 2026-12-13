@@ -18,9 +18,9 @@
     title:'Our Experiences',vn:'Những trải nghiệm của chúng ta',
     goals:[['Apologise and reply','Xin lỗi và đáp lời'],['Share an experience','Kể một trải nghiệm'],['Interview a partner','Phỏng vấn bạn học']],
     notes:[
-      ['Present perfect: Have you ever + V3/ed …?', 'Dùng thì hiện tại hoàn thành để hỏi về trải nghiệm tính đến nay. V3/ed là quá khứ phân từ, chẳng hạn như been hoặc attended.'],
-      ['Have you ever been camping? — Yes, I have. / No, I haven’t.', 'Bạn đã từng đi cắm trại chưa? — Mình đi rồi. / Mình chưa đi bao giờ.'],
-      ['When did you go? — I went last spring.', 'Bạn đi khi nào? — Mình đi vào mùa xuân năm ngoái. Khi kể về một lần cụ thể đã kết thúc, dùng thì quá khứ đơn.'],
+      ['Present perfect: Have you ever + V3/ed …?', 'Dùng thì hiện tại hoàn thành để hỏi về trải nghiệm tính đến nay. V3/ed là quá khứ phân từ, chẳng hạn như been hoặc taken.'],
+      ['Have you ever been to an English club meeting? — Yes, I have. / No, I haven’t.', 'Bạn đã từng đến CLB tiếng Anh chưa? — Mình đi rồi. / Mình chưa đi bao giờ.'],
+      ['When did you go? — I went last week.', 'Bạn đi khi nào? — Mình đi tuần trước. Khi kể về một lần cụ thể đã kết thúc, dùng thì quá khứ đơn.'],
       ['I’m really sorry I forgot the photos.', 'Mình thật sự xin lỗi vì đã quên mang ảnh.'],
       ['That’s okay. / No problem.', 'Không sao đâu. / Không có gì đâu.'],
       ['I’ll put the digital copies on the slides now.', 'Mình sẽ chèn ảnh lưu trong điện thoại vào bài trình chiếu ngay.']
@@ -135,12 +135,12 @@
     }else if(part==='middle'){
       title('Present perfect',21,19);
       put('Have you ever + V3/ed …?',57,15.6,sky);
-      put('Have you ever',86,18);put('been camping?',107,18);
+      put('Have you ever',86,18);put('been to the English club?',107,15);
       put('Yes, I have. / No, I haven’t.',135,15.7,mint);
-      if(vi)put('Bạn đã từng đi cắm trại chưa?',158,13.7,sky);
+      if(vi)put('Bạn đã từng đến CLB tiếng Anh chưa?',158,11.6,sky);
       pen('M25 176Q106 172 185 175',peach,1.35);
       put('Past simple',195,18,gold,mid,185,chalk);
-      put('When did you go?',221,16.4);put('I went last spring.',244,16.8,mint);
+      put('When did you go?',221,16.4);put('I went last week.',244,16.8,mint);
     }else{
       title('Apologising',21,20);
       put('I’m really sorry',63,18);put('I forgot the photos.',85,17.5);

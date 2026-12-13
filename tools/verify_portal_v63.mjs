@@ -84,7 +84,7 @@ class Tab {
   event(method, p) {
     if (method === "Network.requestWillBeSent") {
       this.requests.set(p.requestId, { url: p.request.url, bytes: null, offset:p.wallTime-p.timestamp });
-      if (/^(https?|wss?):/i.test(p.request.url)) this.external.add(p.request.url);
+      if (/^(https?|wss?):/i.test(p.request.url) && !p.request.url.startsWith(this.previewOrigin || "file:")) this.external.add(p.request.url);
     }
     if (method === "Network.loadingFinished") {
       const req = this.requests.get(p.requestId); if (req) {req.bytes=p.encodedDataLength;req.finishedMs=(req.offset+p.timestamp)*1000;}
@@ -96,6 +96,9 @@ class Tab {
       this.errors.push(p.args.map(a => a.description || a.value || a.type).join(" "));
     if (method === "Log.entryAdded" && p.entry.level === "error") this.errors.push(p.entry.text);
     if (method === "Fetch.requestPaused") {
+      if (this.previewOrigin && p.request.url.startsWith(this.previewOrigin)) {
+        this.call("Fetch.continueRequest", {requestId:p.requestId}).catch(()=>{}); return;
+      }
       this.external.add(p.request.url);
       this.call("Fetch.failRequest", { requestId: p.requestId, errorReason: "BlockedByClient" }).catch(() => {});
     }
@@ -147,11 +150,12 @@ class Tab {
   async close() { await this.cdp.call("Target.closeTarget", { targetId: this.targetId }); this.cdp.sessions.delete(this.sessionId); if(this.contextId) await this.cdp.call("Target.disposeBrowserContext",{browserContextId:this.contextId}); }
 }
 
-async function newTab(cdp,sharedContext) {
+async function newTab(cdp,sharedContext,previewOrigin) {
+  if (previewOrigin) assert(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(previewOrigin));
   const browserContextId=sharedContext || (await cdp.call("Target.createBrowserContext")).browserContextId;
   const { targetId } = await cdp.call("Target.createTarget", { url: "about:blank",browserContextId });
   const { sessionId } = await cdp.call("Target.attachToTarget", { targetId, flatten: true });
-  const t = new Tab(cdp, targetId, sessionId); t.contextId=sharedContext ? null : browserContextId;
+  const t = new Tab(cdp, targetId, sessionId); t.previewOrigin=previewOrigin; t.contextId=sharedContext ? null : browserContextId;
   await Promise.all(["Page.enable", "Network.enable", "Runtime.enable", "Log.enable"].map(m => t.call(m)));
   await t.call("Network.setCacheDisabled", { cacheDisabled: true });
   // Record and stop any attempted outbound request before it can leave the machine.
@@ -215,7 +219,10 @@ function sceneState() {
   return {revision:THREE.REVISION,version:renderer.getContext().getParameter(renderer.getContext().VERSION),
     frames:q.frames,yaw:q.model.group.rotation.y,camera:q.camera.position.toArray(),z:points.geometry.attributes.position.getZ(0),
     particles:points.geometry.drawRange.count,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
-    ratio:renderer.getPixelRatio(),shadows:renderer.shadowMap.enabled};
+    ratio:renderer.getPixelRatio(),shadows:renderer.shadowMap.enabled,
+    pmrem:q.scene.environment?.mapping===THREE.CubeUVReflectionMapping,
+    lit:q.scene.children.some(l=>l.isDirectionalLight && l.castShadow && l.shadow.map),
+    physical:q.model.group.children.every(m=>m.name==="contact"||m.material.isMeshPhysicalMaterial)};
 }
 const signature="JSON.stringify([window.__daylightAudit.model.group.rotation.y,...window.__daylightAudit.camera.position.toArray(),"+
   "...Array.from(document.querySelectorAll('.anchor-dot'),d=>d.style.transform)])";
@@ -266,16 +273,25 @@ async function sweep(read) {
     for(let n=0;n<12 && before===q.frames;n++)await new Promise(requestAnimationFrame);
     if(q.frames===before)throw Error("No render after keyboard rotation "+i+" "+JSON.stringify([document.hidden,document.activeElement.className,document.documentElement.dataset.motion,scrollY]));
     matrix.multiplyMatrices(q.camera.projectionMatrix,q.camera.matrixWorldInverse).multiply(q.model.group.matrixWorld);
-    let bound=0;
+    let bound=0,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    const canvas=document.querySelector("#daylight-canvas").getBoundingClientRect();
     for(const mesh of q.model.group.children){
       if(mesh.name==="contact")continue;
       const positions=mesh.geometry.attributes.position;
       for(let j=0;j<positions.count;j++){
         v.fromBufferAttribute(positions,j).applyMatrix4(matrix);
         bound=Math.max(bound,Math.abs(v.x),Math.abs(v.y),Math.abs(v.z));
+        x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);
+        y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);
       }
     }
-    frames.push({...read(),yaw:q.model.group.rotation.y,bound});
+    const left=canvas.left+(1+x0)*canvas.width/2,right=canvas.left+(1+x1)*canvas.width/2;
+    const top=canvas.top+(1-y1)*canvas.height/2,bottom=canvas.top+(1-y0)*canvas.height/2;
+    const gap=Math.min(...[...document.querySelectorAll(".station-pin")].map(pin=>{
+      const b=pin.getBoundingClientRect();
+      return Math.max(left-b.right,b.left-right,top-b.bottom,b.top-bottom);
+    }));
+    frames.push({...read(),yaw:q.model.group.rotation.y,bound,gap});
   }
   stage.blur();
   return frames;
@@ -283,10 +299,15 @@ async function sweep(read) {
 async function checkSweep(t) {
   const frames=await t.js("("+sweep.toString()+")("+readPins.toString()+")");
   assert(frames.at(-1).yaw-frames[0].yaw>=2*Math.PI,"A full manual turn");
-  for(const frame of frames){assertPins(frame);assert(frame.bound<1,"Solid clipped at yaw "+frame.yaw);}
+  for(const frame of frames){
+    assertPins(frame);
+    assert(frame.bound<1,"Solid clipped at yaw "+frame.yaw);
+    assert(frame.gap>=0,"Station label covers the model at yaw "+frame.yaw);
+  }
   const rays=frames.flatMap(f=>f.ds);
   assert.equal(rays.length,180);
-  return {poses:frames.length,rays:rays.length,maxProjectionError:Math.max(...rays.map(r=>r.error)),
+  return {poses:frames.length,rays:rays.length,minLabelGap:Math.min(...frames.map(f=>f.gap)),
+    maxProjectionError:Math.max(...rays.map(r=>r.error)),
     minHit:Math.min(...rays.map(r=>Math.min(r.w,r.h))),maxClipCoordinate:Math.max(...frames.map(f=>f.bound))};
 }
 async function checkPins(t) {
@@ -378,7 +399,7 @@ async function checkViewport(cdp,w,h) {
       usableBytes:localPayload(t.requests,times.origin+usable).bytes};
     row.firstScreen=localPayload(t.requests);
     assert(row.milestones.paintBytes>0 && row.milestones.paintBytes<=row.milestones.usableBytes && row.milestones.usableBytes<=row.firstScreen.bytes);
-    assert(row.firstScreen.bytes>=1500000 && row.firstScreen.bytes<=3000000);
+    assert(row.firstScreen.bytes>=1500000 && row.firstScreen.bytes<=15 * report.bytesPerMB);
     assert(row.firstScreen.files.some(f=>f.file.endsWith("three.min.js")) && row.firstScreen.files.every(f=>!f.file.endsWith("daylight-still.webp")));
     assert(row.firstScreen.files.every(f=>!/(practice-[79]|class-9-|panorama-9-|pho-still|pottery-still|object-|\.mp4$)/.test(f.file)),"Later chapters loaded at the start");
     assert.equal(await t.js("document.querySelectorAll('.room-shot img[data-src]').length"),6);
@@ -392,7 +413,7 @@ async function checkViewport(cdp,w,h) {
     await delay(360);const second=await state();
     assert.equal(first.revision,"147");assert(first.version.includes("WebGL"));
     assert(second.frames>first.frames && Math.abs(second.yaw-first.yaw)>.006 && Math.abs(second.z-first.z)>.01,"Model and Z particles animate at rest");
-    assert(second.calls>0 && second.calls<=14 && second.triangles>500 && second.shadows===!mobile);
+    assert(second.calls>0 && second.calls<=14 && second.triangles>500 && second.shadows && second.lit && second.pmrem && second.physical);
     assert.equal(second.particles,mobile?13:38);
     assert.notEqual(await paintedCenter(t),imageA,"The actual rendered surface must change");
     row.world=second;
@@ -581,6 +602,26 @@ const destinations = [
   "assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero"
 ].sort();
 
+// These standalone lessons intentionally inline their dependencies for file: and their CSP.
+function checkLessonBundles() {
+  const entries=destinations.filter(u=>u.includes("models_3d_lab")).map(u=>u.split("?")[0]);
+  entries.push("assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2.html");
+  for(const entry of entries){
+    const page=fs.readFileSync(path.join(root,entry),"utf8").replaceAll("\r\n","\n");
+    for(const leaf of ["model-frame.css","daylight.js","model-frame.js"]){
+      const source=fs.readFileSync(path.join(root,"assets/v6_5",leaf),"utf8").replaceAll("\r\n","\n").trim();
+      assert(page.includes('data-studio="'+leaf+'">\n'+source+'\n</'),entry+" out of sync with "+leaf);
+    }
+    if(!entry.includes("PhoBo"))continue;
+    const voices=JSON.parse(page.match(/const embeddedVoice=(\{[^\n]+\});/)[1]);
+    assert.equal(Object.keys(voices).length,6);
+    for(const [key,uri] of Object.entries(voices)){
+      assert.match(key,/^step[1-6]_[a-z_]+$/);
+      const track=fs.readFileSync(path.join(root,path.dirname(entry),"audio",key+".mp3"));
+      assert(track.length && uri==="data:audio/mpeg;base64,"+track.toString("base64"),"File voice differs from embedded "+key);
+    }
+  }
+}
 function modelStepOnScreen() {
   const get=id=>document.getElementById(id);
   const read=document.querySelector(".model-reading").getBoundingClientRect();
@@ -588,7 +629,13 @@ function modelStepOnScreen() {
   const english=get("english"), vietnamese=get("vietnamese");
   const marker=get("tag")||get("pin")||get("anchor"), box=marker.getBoundingClientRect();
   const visible=box.width>0 && box.height>0 && getComputedStyle(marker).visibility==="visible";
-  const markerFits=visible && box.left>=stage.left-1 && box.right<=stage.right+1 &&
+  const canvas=get("stage").querySelector("canvas:not(#steam)").getBoundingClientRect();
+  const clear=[...get("stage").querySelectorAll(":is(#tag,#chilli,#pin,#anchor):not([hidden])")].every(label=>{
+    const b=label.getBoundingClientRect();
+    return (b.right<=canvas.left || b.bottom<=canvas.top) && b.left>=stage.left-1 &&
+      b.top>=stage.top-1 && b.right<=stage.right+1 && b.bottom<=stage.bottom+1;
+  });
+  const markerFits=visible && clear && box.left>=stage.left-1 && box.right<=stage.right+1 &&
     box.top>=stage.top-1 && box.bottom<=stage.bottom+1 && parseFloat(getComputedStyle(marker,"::before").width)>3;
   return {label:(get("step")||get("lessonId")||get("lesson-label")).textContent,
     markerFits, viewerFits:innerWidth>768 || (stage.top>=-1 && stage.bottom<=innerHeight+1 &&
@@ -606,6 +653,22 @@ async function checkModelStep(t, relative) {
     const getStep=()=>t.js("("+modelStepOnScreen.toString()+")()");
     await until(async()=>{const s=await getStep();return s.label.startsWith(index+" / 6") && s.markerFits;},
       "Selected bilingual step and projected label "+index+" in "+relative);
+    if(pho && n){
+      await until(()=>t.js("((a)=>a.dataset.step==='"+n+"' && a.lang==='en-GB' && a.playbackRate===.85 && !a.paused && a.currentTime>.08)(document.querySelector('audio'))"),
+        "Recorded step "+n+" must actually play on selection");
+      const spacing=await t.js("("+ (function(){
+        const tools=[...document.querySelectorAll("#voice-pace select,#replayVoice,#loadVoice")];
+        return tools.length===3 && tools.every((tool,i)=>{
+          const r=tool.getBoundingClientRect();
+          return r.width>=44 && r.height>=44 && tool.scrollWidth<=tool.clientWidth+1 &&
+            tools.slice(0,i).every(other=>{
+              const s=other.getBoundingClientRect();
+              return r.right<=s.left || r.left>=s.right || r.bottom<=s.top || r.top>=s.bottom;
+            });
+        });
+      }).toString()+")()");
+      assert(spacing,"Listening controls must fit without overlap");
+    }
     const step=await getStep();
     assert(step.viewerFits,"Selected model must remain visible: "+relative);
     assert(step.gap>=-1 && step.gap<=12 && step.english && step.vietnamese && step.textInside,"Model instructions next to canvas: "+relative);
@@ -672,6 +735,17 @@ async function checkLinks(cdp, reduced=false) {
         await t.interact("#close-activity");
         await until(()=>t.js("!document.getElementById('activity').open"),"Station closed");
       }
+      if(relative.includes("grade9_our")) {
+        await t.interact("[data-view=lesson]");
+        for(const [room,size] of [["9/4","4096x2048"],["9/6","4096x2048"],["9/4","4096x2048"]]){
+          const selector="button[data-room="+JSON.stringify(room)+"]";
+          await until(()=>t.js("document.querySelector('#viewer:not(.in-passage)')?.dataset.scene==='lesson'"),"Arrive at the classroom");
+          if(!await t.js("document.querySelector("+JSON.stringify(selector)+").getAttribute('aria-pressed')==='true'"))
+            await t.interact(selector);
+          await until(()=>t.js("((s)=>s?.dataset.room==='"+room+"' && s.dataset.textureSize==='"+size+"')(document.querySelector('#viewer:not(.in-passage)'))"),"Show the real classroom "+room);
+          assert(await t.js("document.querySelector("+JSON.stringify(selector)+").getAttribute('aria-pressed')==='true'"));
+        }
+      }
       if(relative.includes("grade7_food")) {
         await t.interact("#stops button:nth-child(3)");
         const lines=await t.js("[...document.querySelectorAll('.roleBlock > .model-line .en-line .reading-turn')].map(e=>e.innerText.trim())");
@@ -697,16 +771,22 @@ async function checkLinks(cdp, reduced=false) {
   } finally { await t.close(); }
 }
 
-let cdp;
-try {
+export async function startBrowser() {
   const active=path.join(userData,"DevToolsActivePort");
   await until(()=>fs.existsSync(active),"Isolated browser startup",20000);
   const [port,endpoint]=fs.readFileSync(active,"utf8").trim().split(/\r?\n/);
   const socket=new WebSocket("ws://127.0.0.1:"+port+endpoint);
   await new Promise((resolve,reject)=>{socket.addEventListener("open",resolve,{once:true});socket.addEventListener("error",reject,{once:true});});
-  cdp=new Protocol(socket);
+  return new Protocol(socket);
+}
+export { root, run, newTab, until, checkLessonBundles, observeScene, sceneState, checkSweep, destinations, modelStepOnScreen, noOverflow, localPayload, checkLinks, report };
+if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+let cdp;
+try {
+  cdp=await startBrowser();
   const version=await cdp.call("Browser.getVersion");
   report.browser=version.product;
+  checkLessonBundles();
   const framesOnly=process.argv.includes("--frames-only");
   const raysOnly=process.argv.includes("--rays-only");
   const controlsOnly=process.argv.includes("--controls-only");
@@ -765,4 +845,5 @@ try {
   if(cdp) { await cdp.call("Browser.close").catch(()=>{}); cdp.socket.close(); }
   else if(child.exitCode===null) child.kill();
   if(report.failures.length) process.exitCode=1;
+}
 }

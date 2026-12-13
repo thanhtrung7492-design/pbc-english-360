@@ -6,8 +6,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
   "unit5_g9_exp_ecotour.mp4": {
     "cues": [
       {
-        "start": 1.6,
-        "end": 4.4,
+        "start": 1.0,
+        "end": 3.731,
         "en": "Wow, this eco-tour is amazing!",
         "vi": "Ôi, chuyến du lịch sinh thái này tuyệt vời quá!",
         "highlights": [
@@ -16,8 +16,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
         ]
       },
       {
-        "start": 4.41,
-        "end": 6.42,
+        "start": 4.1,
+        "end": 6.491,
         "en": "Look at that clear forest stream!",
         "vi": "Nhìn dòng suối trong rừng trong vắt kia kìa!",
         "highlights": [
@@ -38,8 +38,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
   "unit5_g9_exp_coral_reef.mp4": {
     "cues": [
       {
-        "start": 0.72,
-        "end": 4,
+        "start": 0.12,
+        "end": 4.138,
         "en": "Have you ever seen a colourful coral reef under the sea?",
         "vi": "Bạn đã bao giờ ngắm rạn san hô đầy màu sắc dưới đáy biển chưa?",
         "highlights": [
@@ -48,8 +48,8 @@ globalThis.UNIT5_G9_SUBTITLES = {
         ]
       },
       {
-        "start": 4.95,
-        "end": 7.56,
+        "start": 4.318,
+        "end": 7.486,
         "en": "It is an unforgettable experience.",
         "vi": "Đó là một trải nghiệm khó quên.",
         "highlights": [
@@ -71,16 +71,16 @@ globalThis.UNIT5_G9_SUBTITLES = {
     "cues": [
       {
         "start": 0.15,
-        "end": 3.607,
-        "en": "Visiting Thanh Ha Pottery Village in Da Nang",
-        "vi": "Chuyến tham quan Làng gốm Thanh Hà ở Đà Nẵng",
+        "end": 3.48,
+        "en": "Visiting Thanh Ha Pottery Village in Hoi An",
+        "vi": "Chuyến tham quan Làng gốm Thanh Hà ở Hội An",
         "highlights": [
           "Thanh Ha Pottery Village"
         ]
       },
       {
-        "start": 3.685,
-        "end": 6.937,
+        "start": 3.5,
+        "end": 9.399,
         "en": "was an unforgettable hands-on experience for our class!",
         "vi": "là một trải nghiệm thực hành khó quên đối với lớp chúng mình!",
         "highlights": [

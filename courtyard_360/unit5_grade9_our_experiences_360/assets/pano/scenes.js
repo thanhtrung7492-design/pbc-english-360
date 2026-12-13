@@ -25,33 +25,22 @@ window.__PANORAMAS__ = {
       0.515
     ]
   },
-  "lesson": {
-    "projection": "cylinder3d",
-    "file": "assets/images/Lop_hoc_1_clean.jpg",
-    "title": "Phòng học · Our Experiences",
-    "alt": "Phòng học thật với bảng xanh, cửa sổ và các dãy bàn gỗ.",
-    "arcDeg": 215,
-    "start": [
-      0.7375,
-      0.505
-    ],
-    "points": {
-      "apology": [
-        0.622,
-        0.597
-      ],
-      "wall": [
-        0.741,
-        0.616
-      ],
-      "desk": [
-        0.843,
-        0.608
-      ]
-    },
-    "phoneStart": [
-      0.741,
-      0.505
-    ]
-  }
+  ...gradeNineRooms()
+
 };
+
+// Pixel bounds in the clean exports, after trimming the white rows from 9/6.
+function gradeNineRooms() {
+  function room(classNo,w,h,left,top,right,bottom) {
+    const name='9/'+classNo, centre=(left+right)/(2*w), start=[centre,(top+bottom)/(2*h)];
+    const row=(bottom+.57*(h-bottom))/h, spread=.135;
+    const source='../../assets/v6_5/room-9-'+classNo;
+    return {projection:'cylinder3d',room:name,file:source+'-clean.webp',detail:source+'-detail.webp',
+      title:'Lớp '+name+' · Our Experiences',
+      alt:'Toàn cảnh phòng học lớp '+name+', Trường THCS Phan Bội Châu.',
+      arcDeg:180,start,phoneStart:start,
+      points:{apology:[centre-spread,row],wall:[centre,row],desk:[centre+spread,row]},
+      board:[[left,top],[right,top],[right,bottom],[left,bottom]]};
+  }
+  return {lesson:room(4,2171,724,220,275,668,418),annex:room(6,2172,519,1375,184,1836,327)};
+}

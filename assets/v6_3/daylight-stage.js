@@ -12,13 +12,14 @@
     });
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.12,75);
     const model=window.createDaylightModel(T), pivot=model.group;
-    scene.add(pivot,new T.HemisphereLight(0xfff5e3,0x93bcc7,.68));
-    const sun=new T.DirectionalLight(0xffe8be,1.64); sun.position.set(-5.6,7,4.1); scene.add(sun);
+    scene.add(pivot,new T.HemisphereLight(0xfff5e3,0x81b2be,.56));
+    const sun=new T.DirectionalLight(0xffebca,1.57); sun.position.set(-5.6,7,4.1); scene.add(sun);
     const fill=new T.DirectionalLight(0xd7f2ff,.43);fill.position.set(4,3,5);scene.add(fill);
-    const rim=new T.DirectionalLight(0xffdf9c,.81);rim.position.set(2,3,-5.2);scene.add(rim);
-    sun.shadow.mapSize.set(512,512);
+    const rim=new T.DirectionalLight(0xffdc97,1.33);rim.position.set(3.4,2.7,-5.2);scene.add(rim);
+    sun.shadow.mapSize.set(768,768);
     Object.assign(sun.shadow.camera,{left:-5.4,right:5.4,top:4,bottom:-4,near:.1,far:22});
-    sun.shadow.normalBias=.035; sun.shadow.bias=-.0003;
+    sun.shadow.normalBias=.022; sun.shadow.bias=-.00025;
+    sun.shadow.camera.updateProjectionMatrix();
 
     // Positions are deterministic, with a wrap on Z. One Points draw renders the entire field.
     const total=38,coords=new Float32Array(total*3),seeds=[];
@@ -43,15 +44,27 @@
       stage.dataset.surface="still";
       if(!still.getAttribute("src")) still.src=still.dataset.posterSrc;
     }
+    let environment;
+    // Transparent wisps live at the Pho station, so the roofs occlude them in rear views.
+    const steamPositions=new Float32Array(18*3),steamGeometry=new T.BufferGeometry();
+    steamGeometry.setAttribute("position",new T.BufferAttribute(steamPositions,3).setUsage(T.DynamicDrawUsage));
+    const steam=new T.Points(steamGeometry,new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms:{scale:{value:1}},
+      vertexShader:"uniform float scale;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(scale/-v.z,4.,58.);}",
+      fragmentShader:"void main(){vec2 q=gl_PointCoord*2.-1.;float f=max(0.,1.-dot(q,q));gl_FragColor=vec4(1.,.97,.87,.17*f*f);}"
+    }));
+    steam.frustumCulled=false;scene.add(steam);
     function createRenderer() {
-      const attrs={alpha:true,antialias:true,depth:true,stencil:false,powerPreference:coarse.matches?"low-power":"default"};
+      const attrs={alpha:true,antialias:true,depth:true,stencil:false,powerPreference:"high-performance"};
       try {
         const gl=canvas.getContext("webgl2",attrs)||canvas.getContext("webgl",attrs);
         if(!gl) {useStill();return;}
         renderer=new T.WebGLRenderer({...attrs,canvas,context:gl});
         renderer.outputEncoding=T.sRGBEncoding;
-        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
-        renderer.setClearColor(0x000000,0);renderer.shadowMap.type=T.PCFShadowMap;
+        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.73;
+        renderer.setClearColor(0x000000,0);renderer.shadowMap.type=T.PCFSoftShadowMap;
+        environment=DaylightStudio.lightMap(T,renderer,scene);
+        DaylightStudio.floor(T,scene,6.25,-.526,0x81b2ad,.52);
         stage.dataset.surface="webgl";
       } catch { renderer=null;useStill(); }
     }
@@ -63,6 +76,13 @@
         coords[3*i]=x+.10*Math.sin(clock*.18+i);coords[3*i+1]=y+.055*Math.sin(clock*.27+i);
         coords[3*i+2]=(z+clock*speed)%6.5-3.25;
       }
+      steam.position.copy(model.bowlRim).applyMatrix4(pivot.matrixWorld);
+      for(let i=0;i<18;i++){
+        const u=(i/18+clock*.32)%1;
+        steamPositions.set([.17*(i%3-1)+.10*Math.sin(u*6+i%3),.03+u*.87,.1*Math.cos(i+u*4)],3*i);
+      }
+      steam.material.uniforms.scale.value=height*cap*.62;
+      steamGeometry.attributes.position.needsUpdate=true;
       dustGeometry.setDrawRange(0,n);dustGeometry.attributes.position.needsUpdate=true;
     }
     // Bin the silhouette once. For each XY cell, extrema in Z suffice for all four
@@ -83,9 +103,15 @@
     const smooth=n=>n*n*(3-2*n);
     let opening=locked?0:1,manual=locked;
     function pose(aspect,t,scroll,userYaw,userPitch) {
-      if(!manual && !locked)opening=1-smooth(limit(t/2.48,0,1));
+      if(!manual && !locked){
+        const u=limit(t/2.48,0,1);
+        opening=1-u*u*u*(10+u*(6*u-15));
+      };
       // On early input retain the exact current pose; don't jump to the end of the shot.
       const orbit=manual ? 0 : -.58*opening;
+      // The rim follows the opening arc without moving the shadow-casting key.
+      rim.position.x=3.4-1.6*opening-.85*scroll;
+      rim.intensity=1.33-.16*opening+.09*scroll;
       pivot.rotation.set(0,userYaw+orbit-.095+.041*t+.028*Math.sin(t*.24),0,"YXZ");
       const a=.19-.50*scroll,local=a-pivot.rotation.y;
       const side=Math.acos(Math.cos(local));
@@ -93,7 +119,9 @@
       const elevation=Math.max(.56+userPitch+.09*scroll+opening*.14,.49+.55*rear);
       const c=Math.cos(local),s=Math.sin(local),ce=Math.cos(elevation),se=Math.sin(elevation);
       const target=.54+.07*scroll, tan=Math.tan(camera.fov*Math.PI/360);
-      const fx=1/(tan*aspect*.955),fy=1/(tan*.865);
+      // Reserve two independent 46px annotation rows outside the projected solids.
+      const band=labelBand();
+      const fx=1/(tan*aspect*.955),fy=1/(tan*Math.max(.01,1-2*band/height));
       const padX=step*Math.SQRT1_2*Math.hypot(fx,1),padY=step*Math.SQRT1_2*Math.hypot(fy,1);
       let distance=0;
       for(let i=0;i<hull.length;i+=3){
@@ -102,7 +130,7 @@
         distance=Math.max(distance,se*y+ce*depth+
           Math.max(Math.abs(c*x-s*z)*fx+padX,Math.abs(ce*y-se*depth)*fy+padY));
       }
-      distance*=1+.12*opening;
+      distance*=1+.15*opening;
       look.set(0,target,0);
       camera.aspect=aspect;camera.position.set(Math.sin(a)*ce*distance,
         target+se*distance,Math.cos(a)*ce*distance);
@@ -122,31 +150,13 @@
     }
     // The offline fallback is a fixed 960 × 540 photograph of the original layout.
     const posterPoints={classrooms:[324,92], food:[230,246], pottery:[663,295], practice:[780,252]};
-    const slots=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+    function labelBand(){return Math.max(...pins.map(p=>p.height))+9}
     function placeLabel(pin,index) {
       const {x,y,width:bw,height:bh}=pin;
-      const edge=4, gap=width<500?27:Math.min(86,width*.10);
-      let best=Infinity;
-      // Prefer a short outward leader. Keep its current side until another fits materially better.
-      const previous=pin.slot;
-      for(let i=0;i<slots.length;i++){
-        const [sx,sy]=slots[i];
-        const left=limit(x-bw/2+sx*(bw/2+gap),edge,width-bw-edge);
-        const top=limit(y-bh/2+sy*(bh/2+gap),edge,height-bh-edge);
-        const cx=left+bw/2,cy=top+bh/2;
-        const outward=(cx-x)*(x/width-.5)+(cy-y)*(y/height-.5);
-        let cost=Math.hypot(cx-x,cy-y)-1.5*outward-(i===previous?10:0);
-        // Keep food and clay labels clear of the rim and the wheel in the opening view.
-        if((pin.key==="food"||pin.key==="pottery") && y>height*.45 && sy!==1)cost+=55;
-        for(let j=0;j<pins.length;j++){
-          const p=pins[j];
-          if(j<index && left<p.left+p.width+3 && left+bw+3>p.left &&
-              top<p.top+p.height+3 && top+bh+3>p.top) cost+=10000;
-          const dx=Math.max(0,Math.abs(p.x-cx)-bw/2),dy=Math.max(0,Math.abs(p.y-cy)-bh/2);
-          cost+=Math.max(0,18-Math.hypot(dx,dy))*100;
-        }
-        if(cost<best){best=cost;pin.left=left;pin.top=top;pin.slot=i;}
-      }
+      const column=index%2;
+      const centre=limit(x,(column+.23)*width/2,(column+.77)*width/2);
+      pin.left=limit(centre-bw/2,column*width/2+4,(column+1)*width/2-bw-4);
+      pin.top=index<2?3:height-bh-3;
       const dx=pin.left+bw/2-x,dy=pin.top+bh/2-y;
       pin.dot.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0)";
       pin.button.style.transform="translate3d("+Math.round(pin.left)+"px,"+Math.round(pin.top)+"px,0)";
@@ -159,12 +169,17 @@
           pin.x=(point.x*.5+.5)*width;
           pin.y=(.5-point.y*.5)*height;
         } else {
-          const ratio=Math.min(width/960,height/540),[x,y]=posterPoints[pin.key];
+          const ratio=Math.min(width/960,Math.max(1,height-2*labelBand())/540),[x,y]=posterPoints[pin.key];
           pin.x=width/2+(x-480)*ratio;
           pin.y=height/2+(y-270)*ratio;
         }
       }
-      pins.forEach(placeLabel);
+      // Assign rows by depth on screen, then preserve left-to-right order within each.
+      const ordered=pins.slice().sort((a,b)=>a.y-b.y);
+      for(let i=0;i<4;i+=2){
+        if(ordered[i].x>ordered[i+1].x)[ordered[i],ordered[i+1]]=[ordered[i+1],ordered[i]];
+      }
+      ordered.forEach(placeLabel);
     }
     function render() {
       if(width<2||height<2||!visible||document.hidden) return;
@@ -185,7 +200,12 @@
       cap=density;
       if(renderer&&!lost){
         renderer.setPixelRatio(cap);renderer.setSize(width,height,false);
-        renderer.shadowMap.enabled=!coarse.matches;sun.castShadow=!coarse.matches;
+        renderer.shadowMap.enabled=true;sun.castShadow=true;
+        const shadowSize=coarse.matches?512:768;
+        if(sun.shadow.mapSize.x!==shadowSize){
+          sun.shadow.mapSize.set(shadowSize,shadowSize);
+          sun.shadow.map?.dispose();sun.shadow.map=null;
+        }
         dustMaterial.uniforms.pointSize.value=cap*(coarse.matches?2.8:3.4);
       }
       dirty=true;render();
@@ -251,18 +271,37 @@
       p.button.addEventListener("blur",()=>{keyboardPin=false;});
     }
     canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();lost=true;lastTime=null;useStill();release();render();});
-    canvas.addEventListener("webglcontextrestored",()=>{lost=false;stage.dataset.surface="webgl";resize(true);});
+    canvas.addEventListener("webglcontextrestored",()=>{
+      environment?.dispose();
+      environment=DaylightStudio.lightMap(T,renderer,scene);
+      lost=false;stage.dataset.surface="webgl";resize(true);
+    });
     const viewport=new IntersectionObserver(entries=>{
       visible=entries[entries.length-1].isIntersecting;lastTime=null;
       if(visible && dirty && !document.hidden)render();
     });
     viewport.observe(stage);
     const observer=new ResizeObserver(()=>resize());observer.observe(stage);
-    createRenderer();resize();
+    // Paint navigation and the courtyard before the GPU compiles the studio lights.
+    // Keep the readiness signal tied to the first real frame, including reduced motion.
+    const ready=new Promise(resolve=>{
+      let paint,deadline,started=false;
+      const start=()=>{
+        if(started)return;
+        started=true;
+        clearTimeout(deadline);paint?.disconnect();
+        createRenderer();resize(true);resolve();
+      };
+      if(window.PerformanceObserver?.supportedEntryTypes?.includes("paint")){
+        paint=new PerformanceObserver(start);
+        paint.observe({type:"paint",buffered:true});
+        deadline=setTimeout(start,1600);
+      } else requestAnimationFrame(()=>requestAnimationFrame(start));
+    });
     coarse.addEventListener("change",()=>resize(true));
     document.addEventListener("visibilitychange",()=>{lastTime=null;if(!document.hidden&&dirty)render();});
     return {
-      advance,bowl,resize,
+      advance,bowl,resize,ready,
       travel(value){if(locked||progress===value)return;progress=value;dirty=true;},
       pause(value){locked=value;lastTime=null;release();if(visible&&dirty)render();},
       cover(value){covered=value;lastTime=null;if(value)hoverKey=false;release();}
