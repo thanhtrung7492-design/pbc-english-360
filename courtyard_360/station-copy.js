@@ -3,7 +3,7 @@ window.StationCopy = {
     "intro": "Plan a food fair order, listen to a waiter and take turns serving a customer.",
     "names": [
       "Bảng thực đơn",
-      "Quầy gọi món",
+      "Quầy đồ ăn",
       "Góc đóng vai"
     ],
     "kinds": [
@@ -17,7 +17,7 @@ window.StationCopy = {
     ],
     "wallPrompt": "Choose the phrase that completes the question.",
     "wallNext": "Go to the food stall",
-    "roleNext": "Go to role-play",
+    "roleNext": "Go to the role-play corner",
     "videoPrompt": "Listen to or read the restaurant dialogue. Then order one dish and one drink at the school food fair. You have 50,000 dong. The roast chicken has sold out.",
     "question": "Which polite order includes one available dish and one drink and costs no more than 50,000 dong?",
     "good": [
@@ -130,13 +130,13 @@ window.StationCopy = {
     "intro": "Make an apology, share an experience and interview a classmate.",
     "names": [
       "Góc xin lỗi",
-      "Góc trải nghiệm",
+      "Bức tường trải nghiệm",
       "Bàn phỏng vấn và tự đánh giá"
     ],
     "kinds": [
       "Listen & respond",
       "Sharing experiences",
-      "Pair or group interview"
+      "Interview in pairs or groups of three"
     ],
     "hint": [
       "Use “Have you ever …?” with a past participle to ask about an experience.",
@@ -220,7 +220,7 @@ window.StationCopy = {
       "I explained what I learned."
     ],
     "storyVi": [
-      "Sinh hoạt Câu lạc bộ Tiếng Anh",
+      "Câu lạc bộ tiếng Anh của trường",
       "Trình diễn thời trang chào mừng Ngày Văn hóa Việt Nam",
       "Lễ hội văn hóa dân gian ở trường"
     ],

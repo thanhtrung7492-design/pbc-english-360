@@ -18,8 +18,8 @@
   let atlas;
   const scenes = {}, overlays = ['left','middle','right'];
   const stationLabels = lesson.grade === 7
-    ? [['Food counter', 'Quầy ẩm thực'], ['Food stall', 'Quầy ăn'], ['Role-play', 'Đóng vai']]
-    : [['Apology', 'Xin lỗi'], ['Stories', 'Trải nghiệm'], ['Interview', 'Phỏng vấn']];
+    ? [['Food counter', 'Quầy ẩm thực'], ['Food stall', 'Quầy đồ ăn'], ['Role-play', 'Đóng vai']]
+    : [['Apology', 'Xin lỗi'], ['Stories', 'Câu chuyện'], ['Interview', 'Phỏng vấn']];
   const subject=art.info(lesson.grade);
   const labels=['Phan Boi Chau Secondary School · English · Grade '+lesson.grade,
     'Unit 5. '+subject.title+' · '+subject.vn,'Three stations. Select the door to enter.'];
@@ -52,7 +52,7 @@
   let dwellTimer = 0;
 
   function setIntroCaption(playing) {
-    paintControl(tour, playing ? 'Skip intro' : 'Replay intro', playing ? 'Bỏ mở đầu' : 'Xem mở đầu', 'i-route');
+    paintControl(tour, playing ? 'Skip intro' : 'Replay intro', playing ? 'Bỏ qua mở đầu' : 'Xem lại mở đầu', 'i-route');
   }
 
   function guidedMeta() {
@@ -236,7 +236,7 @@
     const vi = campus ? 'Cửa lớp học' : (isBoard ? 'Bảng xanh & mục tiêu' : copy.names[index]);
     guided.key = isBoard ? 'board' : (campus ? 'entry' : stops[index].id);
     guided.index = index;
-    guided.en = campus ? 'Welcome! Entering classroom...' : (isBoard ? 'Check the board & '+goals.length+' goals.' : en);
+    guided.en = campus ? 'Welcome! Let’s enter the classroom.' : (isBoard ? 'Check the board & '+goals.length+' goals.' : en);
     guided.vi = campus ? 'Chào bạn! Cùng vào lớp học nhé.' : (isBoard ? 'Xem bảng xanh & '+goals.length+' mục tiêu bài học.' : vi);
     guided.phase = 'travel';
     stage.dataset.tourPhase = 'travel';
@@ -1294,13 +1294,13 @@ function passage(T,renderer){
       picture.alt=closeup?'Bảng và tivi lớp '+info.room+' · English 9 – Unit 5: Our Experiences':info.alt;
       picture.src=closeup?info.detail:inline[info.file.split('/').pop()];
       $('board-size').textContent=closeup?'Toàn cảnh':'Cận bảng';
-      $('board-size').setAttribute('aria-label',closeup?'Full photo · Toàn cảnh':'Board detail · Cận bảng');
+      $('board-size').setAttribute('aria-label',closeup?'Full view · Toàn cảnh':'Board close-up · Cận bảng');
     }
     $('board-size').onclick=()=>setBoardScale(detail.dataset.closeup!=='true');
     $('board-photo').onclick=()=>openDetail(false);
     openDetail=instant=>{
       const info=scenes.lesson.info;
-      $('board-class').textContent='Class '+info.room+' · Bảng lớp '+info.room;
+      $('board-class').textContent='Class '+info.room+' board · Bảng lớp '+info.room;
       setBoardScale(true);if(instant)detail.showModal();else focusFlight(false,()=>detail.showModal());
     };
     $('board-close').onclick=()=>detail.close();
@@ -1423,7 +1423,7 @@ function passage(T,renderer){
       ['button[data-open-qr]','QR code','Mã QR'], ['#turnLeft','Pan left','Xoay trái'],
       ['#turnRight','Pan right','Xoay phải'], ['button[data-view=campus]','Courtyard','Sân trường'],
       ['button[data-view=lesson]',lesson.grade===7?'Class 7/2':'Classroom',lesson.grade===7?'Lớp 7/2':'Lớp học'], ['#close-activity,#closeHelp,.hud-close,.qr-close','Close','Đóng','craft-close'],
-      ['#class-toggle','Tools','Công cụ','craft-grid'], ['#vi-toggle','VI help','Tiếng Việt','craft-globe'],
+      ['#class-toggle','Tools','Công cụ','craft-grid'], ['#vi-toggle','VI','Tiếng Việt','craft-globe'],
       ['button[data-light=morning]','Morning','Buổi sáng'], ['button[data-light=noon]','Noon','Buổi trưa'],
       ['button[data-light=golden]','Sunset','Hoàng hôn'], ['#projectorBtn','Projector','Máy chiếu'],
       ['#help','Guide','Hướng dẫn'], ['#expand','Fullscreen','Toàn màn hình'],
@@ -1439,7 +1439,7 @@ function passage(T,renderer){
     // Observe only their control containers; camera transforms never trigger this work.
     function labelButton(b) {
       if (b.matches('#vi-toggle')) {
-        if (!b.querySelector('.tour-label')) paintControl(b, 'VI help', 'Tiếng Việt', 'craft-globe');
+        if (!b.querySelector('.tour-label')) paintControl(b, 'VI', 'Tiếng Việt', 'craft-globe');
         return;
       }
       if (b.matches('#stops .stop')) {

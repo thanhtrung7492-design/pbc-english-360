@@ -24,7 +24,7 @@
     {
       file: 'unit5_g9_exp_pottery.mp4',
       source: 'unit5_g9_exp_pottery_clean_v61a.mp4',
-      labelEn: 'Thanh Hà Pottery',
+      labelEn: 'Thanh Hà Pottery Village',
       labelVi: 'Làng gốm Thanh Hà',
       badge: 'CLIP 03'
     }
@@ -73,12 +73,12 @@
     const head = el('div', 'g9-exp-head');
     const titleWrap = el('div', 'g9-exp-titlewrap');
     titleWrap.append(
-      el('span', 'eyebrow', 'EXPERIENCE CLIPS · 3 VIDEO TRẢI NGHIỆM'),
+      el('span', 'eyebrow', '3 EXPERIENCE CLIPS · 3 VIDEO TRẢI NGHIỆM'),
       el('h3', '', 'Watch, read highlighted subtitles & answer A/B/C')
     );
     const potteryBtn = el('a', 'g9-pottery-btn');
     potteryBtn.href = potteryHref;
-    potteryBtn.innerHTML = '<span aria-hidden="true">🏺</span><span><strong>Bình gốm Thanh Hà 3D</strong> <small>Thanh Hà Pottery 3D</small></span>';
+    potteryBtn.innerHTML = '<span aria-hidden="true">🏺</span><span><strong>Gốm Thanh Hà 3D</strong> <small>Thanh Hà Pottery 3D</small></span>';
     head.append(titleWrap, potteryBtn);
 
     const tabs = el('div', 'g9-exp-tabs');
@@ -167,7 +167,7 @@
         subBox.append(enP, viP);
       } else {
         const hint = el('p', 'g9-sub-idle', video.ended
-          ? 'Clip finished · Chọn câu trả lời A/B/C bên dưới hoặc xem lại.'
+          ? 'Clip finished. Choose A, B or C below or replay the clip. · Hết phim. Chọn A, B hoặc C bên dưới hoặc xem lại.'
           : 'Press Play to watch with highlighted bilingual subtitles (0.85×).');
         subBox.append(hint);
       }
@@ -198,7 +198,7 @@
           fb.className = 'g9-quiz-fb ' + (ok ? 'is-ok' : 'is-retry');
           fb.textContent = ok
             ? 'Correct! Chính xác (' + key + ': ' + text + ').'
-            : 'Try again · Thử lại nhé (' + key + ' chưa đúng).';
+            : 'Try again · Thử lại nhé (' + key + ' ✗)';
           if (ok) {
             solved.add(clip.file);
             window.dispatchEvent(new Event('edu:v6-bonus'));

@@ -12,7 +12,7 @@
   function image(index) {
     const photo=el('img','memory-photo');
     photo.src=new URL(photos[index],base).href;
-    photo.alt='School folk culture festival · Ngày hội văn hóa dân gian, ảnh '+(index+1);
+    photo.alt='School folk culture festival, photo '+(index+1)+' · Ngày hội văn hóa dân gian ở trường, ảnh '+(index+1);
     photo.draggable=false;
     return photo;
   }
@@ -20,7 +20,7 @@
     const img=el('img','memory-photo');
     img.src=new URL(i===0?'english-club.webp':'fashion-show.webp',base).href;
     img.alt=i===0?'Students at an English club meeting · Học sinh sinh hoạt câu lạc bộ tiếng Anh':
-      'Students in traditional outfits · Học sinh trình diễn trang phục truyền thống';
+      'Students in traditional outfits · Học sinh mặc trang phục truyền thống';
     return img;
   }
   function cover(i) {
@@ -34,7 +34,7 @@
   }
   function gallery(box) {
     const group=el('section','story-gallery');
-    group.setAttribute('aria-label','School folk culture festival · Ngày hội văn hóa dân gian');
+    group.setAttribute('aria-label','School folk culture festival · Ngày hội văn hóa dân gian ở trường');
     group.setAttribute('aria-roledescription','carousel');
     const track=el('div','story-track'),bar=el('div','story-bar');
     for(let i=0;i<photos.length;i++)track.append(image(i));

@@ -14,7 +14,7 @@
           v: 0.798,
           spanV: 0.22,
           en: 'Welcome! Tap the door to enter.',
-          vi: 'Chào bạn! Chọn cửa để vào lớp nhé.',
+          vi: 'Chào bạn! Chạm vào cửa để vào lớp nhé.',
           action: 'enter',
         },
       ],
@@ -26,8 +26,8 @@
           u: 0.587,
           v: 0.840,
           spanV: 0.270,
-          en: 'Food Stall · Order in 50,000đ',
-          vi: 'Quầy ăn · Gọi món trong 50.000đ',
+          en: 'Food Stall · Spend up to 50,000₫',
+          vi: 'Quầy đồ ăn · Chi tối đa 50.000₫',
           action: 'station',
         },
         {
@@ -37,7 +37,7 @@
           u: 0.775,
           v: 0.826,
           spanV: 0.258,
-          en: 'Menu Board · Count & prices',
+          en: 'Menu Board · Ask about quantities & prices',
           vi: 'Bảng thực đơn · Hỏi lượng & giá',
           action: 'station',
         },
@@ -49,7 +49,7 @@
           v: 0.812,
           spanV: 0.235,
           en: 'Role-play · Customer & Waiter',
-          vi: 'Đóng vai · Khách & người bán',
+          vi: 'Đóng vai · Khách & nhân viên phục vụ',
           action: 'station',
         },
       ],
@@ -64,7 +64,7 @@
           v: 0.798,
           spanV: 0.22,
           en: 'Welcome! Step inside our classroom.',
-          vi: 'Chào bạn! Cùng vào lớp khám phá nhé.',
+          vi: 'Chào bạn! Mời bạn vào lớp chúng mình.',
           action: 'enter',
         },
       ],
@@ -76,7 +76,7 @@
           u: 0.587,
           v: 0.840,
           spanV: 0.270,
-          en: 'Apology Corner · Fix the slides',
+          en: 'Apology Corner · Offer a solution',
           vi: 'Góc xin lỗi · Đề xuất cách khắc phục',
           action: 'station',
         },
@@ -88,7 +88,7 @@
           v: 0.826,
           spanV: 0.258,
           en: 'Experience Wall · Share a memory',
-          vi: 'Tường kỷ niệm · Kể trải nghiệm đáng nhớ',
+          vi: 'Bức tường trải nghiệm · Kể một kỷ niệm',
           action: 'station',
         },
         {
@@ -214,7 +214,7 @@
     const fig = document.createElement('button');
     fig.type = 'button';
     fig.className = 'guide25d-figure';
-    fig.setAttribute('aria-label', 'Guide character · Nhân vật dẫn đường (bấm để dừng Tự động)');
+    fig.setAttribute('aria-label', 'Click the guide to stop the tour · Bấm vào nhân vật để dừng chuyến tham quan');
     const gBreath = document.createElement('span');
     gBreath.className = 'guide25d-breath';
     guideImg = document.createElement('img');
@@ -238,7 +238,7 @@
     guideChip.type = 'button';
     guideChip.className = 'guide25d-chip';
     guideChip.hidden = true;
-    guideChip.setAttribute('aria-label', 'Guide character · Nhân vật dẫn đường (chạm để dừng Tự động)');
+    guideChip.setAttribute('aria-label', 'Tap the guide to stop the tour · Chạm vào nhân vật để dừng chuyến tham quan');
     guideChipImg = document.createElement('img');
     guideChipImg.alt = '';
     guideChip.dataset.character = guideStage.dataset.character = guideCharacter(grade);
@@ -383,7 +383,7 @@
       const vi = document.createElement('span');
       vi.className = 'vi-line';
       vi.lang = 'vi';
-      vi.textContent = g.vi || 'Tự động dẫn khám phá lớp học';
+      vi.textContent = g.vi || 'Chuyến tham quan tự động';
       guideBubble.append(en, vi);
     }
 

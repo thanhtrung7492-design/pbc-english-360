@@ -3,7 +3,7 @@
   'use strict';
   const seven={
     title:'Food and Drink', vn:'Đồ ăn và thức uống',
-    goals:[['Read a menu','Đọc thực đơn'],['Order a meal','Gọi món'],['Act out a dialogue','Đóng vai gọi món']],
+    goals:[['Read a menu','Đọc thực đơn'],['Order a meal','Gọi món'],['Act out a dialogue','Diễn lại hội thoại']],
     notes:[
       ['How much + uncountable noun + …?', 'Hỏi lượng với danh từ không đếm được.'],
       ['How much beef noodle soup would you like? — Just a little, please.', 'Bạn muốn ăn bao nhiêu phở bò? — Cho mình một ít thôi.'],

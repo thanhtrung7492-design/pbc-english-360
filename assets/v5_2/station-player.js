@@ -73,7 +73,7 @@
       }
       const cap = document.createElement('div');
       cap.className = 'station-media-caption';
-      cap.innerHTML = html('At the restaurant', 'Hội thoại tại nhà hàng');
+      cap.innerHTML = html('At the restaurant', 'Tại nhà hàng');
       hud.append(badges, cap);
       slot.append(slotImg, hud);
       const wave = document.createElement('div');

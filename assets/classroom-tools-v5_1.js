@@ -12,7 +12,7 @@
   const lightNames = {
     clear: ['Clear morning', 'Sáng trong trẻo'],
     soft: ['Soft sunlight', 'Nắng dịu'],
-    gold: ['Golden afternoon', 'Chiều vàng sân trường']
+    gold: ['Golden afternoon', 'Chiều nắng vàng']
   };
   const passed = new URLSearchParams(location.search);
   let light = passed.get('light') || read('light');
@@ -218,7 +218,7 @@
         text(lightCaption, 'Light', lightNames[light][1]); cue('tap');
       };
     }
-    text(still, 'Less motion', 'Giảm hiệu ứng');
+    text(still, 'Less motion', 'Giảm chuyển động');
     text(tilt, 'Tilt view', 'Nghiêng máy');
     function motionUI() {
       still.setAttribute('aria-pressed', String(reduced()));
@@ -246,7 +246,7 @@
     hud.setAttribute('aria-label', 'Classroom tools');
     hud.innerHTML =
       '<section id="class-panel" aria-labelledby="class-title" hidden>' +
-        '<header><h2 id="class-title">' + html('Classroom tools', 'Công cụ giáo viên') + '</h2>' +
+        '<header><h2 id="class-title">' + html('Classroom tools', 'Công cụ lớp học') + '</h2>' +
         '<button type="button" class="hud-close" aria-label="Close classroom tools">×</button></header>' +
         '<div class="class-clock"><div><strong id="class-phase" role="status"></strong><output id="class-time" role="timer"></output></div>' +
         '<div class="v6-clock-pills" role="group" aria-label="Quick countdown">' +
@@ -264,12 +264,12 @@
           '<button type="button" class="v6-pill" data-group-preset="6">1–6</button>' +
           '<button type="button" class="v6-pill" data-group-preset="8" aria-pressed="true">1–8</button>' +
         '</div>' +
-        '<div class="hud-row"><button type="button" id="class-pick">' + html('Pick one', 'Bốc nhóm ngẫu nhiên') + '</button>' +
+        '<div class="hud-row"><button type="button" id="class-pick">' + html('Pick at random', 'Chọn ngẫu nhiên') + '</button>' +
         '<button type="button" id="class-star"><span aria-hidden="true">★</span> ' + html('Give a star', 'Tặng sao') + '</button></div>' +
         '<output id="class-result" aria-live="polite"></output>' +
         '<div class="v6-proj-row"><button type="button" id="v6-dock-projector" class="v6-pill" aria-pressed="false">' + html('Projector (P)', 'Chế độ Máy chiếu · P') + '</button></div></div></section>' +
       '<button type="button" id="class-toggle" aria-controls="class-panel" aria-expanded="false">' +
-        '<span class="tool-glyph" aria-hidden="true">☷</span><span>' + html('Class tools', 'Giáo viên') + '</span></button>';
+        '<span class="tool-glyph" aria-hidden="true">☷</span><span>' + html('Class tools', 'Công cụ lớp học') + '</span></button>';
     (document.querySelector('[data-class-tools-host]') || document.body).append(hud);
     const panel = $('class-panel'), toggle = $('class-toggle');
     function open(show, returnFocus) {

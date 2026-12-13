@@ -56,8 +56,8 @@
     },
     {
       "file": "assets/classroom-tools-v5_1.js",
-      "bytes": 21321,
-      "sha256": "9e0dc199664e3dbbe953c612e1fc16f99003639835363edb292a666e4643bff4"
+      "bytes": 21329,
+      "sha256": "7d16c0ea9778a0c031addb412a1bd6fb85d242efb9f9052bd318e69a4f623c9e"
     },
     {
       "file": "assets/classroom-tools.css",
@@ -96,13 +96,13 @@
     },
     {
       "file": "assets/models_3d_lab/Lemonade_3D_Interactive/Lemonade_V1_1.html",
-      "bytes": 1438171,
-      "sha256": "f183b49cc68bea494310eb1805332f14940efd723841ff3c165cfc560a1d844d"
+      "bytes": 1438180,
+      "sha256": "e6e2dec7f3895a38904378f4e912fa36642643fcc95c4061028c618ec52444b0"
     },
     {
       "file": "assets/models_3d_lab/OrangeJuice_3D_Interactive/OrangeJuice_V1_1.html",
-      "bytes": 1307916,
-      "sha256": "6e0f760ff5052edeb6c03a9d16da8280a26af560102faf1c436cad83416d9065"
+      "bytes": 1307914,
+      "sha256": "c57f5459fc43ca1e61e2896f61e41f0aba8fd24a75833420b77fc3312deb6948"
     },
     {
       "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step1_rice_noodles.mp3",
@@ -161,8 +161,8 @@
     },
     {
       "file": "assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html",
-      "bytes": 3604750,
-      "sha256": "7547593c2a8c440657e701fe9b365faaa4c19c22f9ed45b40270ade91fafef50"
+      "bytes": 3604819,
+      "sha256": "d2e9bd66ac345900a1a56935e2f6c9762b739ae844bf1455b1ca87ba07114af3"
     },
     {
       "file": "assets/portal-daylight.css",
@@ -216,8 +216,8 @@
     },
     {
       "file": "assets/v5_2/boards.js",
-      "bytes": 10890,
-      "sha256": "eeeff820207e55be07897ad18911dd7c54c2f23aa4f5a44bf5d4656e1b32a66d"
+      "bytes": 10895,
+      "sha256": "7dbc635ac1e3d8d2c62b168c3589f75a93af1f7b767c80041345cbc6f5d39aac"
     },
     {
       "file": "assets/v5_2/finishes.css",
@@ -246,8 +246,8 @@
     },
     {
       "file": "assets/v5_2/lesson.js",
-      "bytes": 22813,
-      "sha256": "246773b828cdbaed29fcf6d82f16b9d33ddb76a72f3dafc60f78fa62c0c25b0e"
+      "bytes": 22808,
+      "sha256": "5163c89e260866b31dce026704d7b2c0f832f48a35ce02a1dc6903c02f36dead"
     },
     {
       "file": "assets/v5_2/motion-final.js",
@@ -271,8 +271,8 @@
     },
     {
       "file": "assets/v5_2/roleplay-film-20261206.js",
-      "bytes": 12913,
-      "sha256": "33f2bb85bded4e34853365903df7d588b05e2cfded4258f1f156394f2ce688c6"
+      "bytes": 12954,
+      "sha256": "eac9f4540bae1d62aee4e70726c0dc15ebec7c8d4eecb176a188f95de1acd54f"
     },
     {
       "file": "assets/v5_2/roleplay-final.js",
@@ -291,8 +291,8 @@
     },
     {
       "file": "assets/v5_2/station-player.js",
-      "bytes": 13670,
-      "sha256": "12e7a739652d101be27625d095fa768ed78b94b12ced7c922be1aeb2b5632f92"
+      "bytes": 13656,
+      "sha256": "0054873eedd1c8ecf5c045c3642773a326b959b34d4f54dc26fb1772c24a235b"
     },
     {
       "file": "assets/v5_2/stations.js",
@@ -306,18 +306,18 @@
     },
     {
       "file": "assets/v5_2/viewer.js",
-      "bytes": 77054,
-      "sha256": "ca2b061431e5b3329ea23c53d70beb27355919a95ca9a11aba74da15efcb8626"
+      "bytes": 77072,
+      "sha256": "197c5a58f00e797442328b19022dd4aba95f544cca5ca66a341a3101b5a03c1a"
     },
     {
       "file": "assets/v6_0/g9-experience-clips.js",
-      "bytes": 10223,
-      "sha256": "816cb9fb16f02bab77ca3a22c01120037673d431418670e3e4295e018a040034"
+      "bytes": 10264,
+      "sha256": "f7a414b245f0d4b5364792eecfa0a744b9c70a4ae4099de8698313c644a098be"
     },
     {
       "file": "assets/v6_0/npc-guide-25d.js",
-      "bytes": 290877,
-      "sha256": "9bcde2406aa5169a40200f011319340ff0174427d9de7b875e0d0344de4834b2"
+      "bytes": 290927,
+      "sha256": "ce8b96940afde0c12ec2dfb3f4b6a8f912ad3f03d8b9e88c893f9daeda181631"
     },
     {
       "file": "assets/v6_0/student-guide-25d.js",
@@ -706,8 +706,8 @@
     },
     {
       "file": "assets/v6_5/story-media.js",
-      "bytes": 3245,
-      "sha256": "70b6fc95fb566e03e2d5d600eb717111b81964407097b71aa8d795540a525eff"
+      "bytes": 3286,
+      "sha256": "79de9ea15dd72bce0e2cacf2b5d4e73daad36a3c733c8937f0776743979f157f"
     },
     {
       "file": "assets/v6_5/story-q1.mp3",
@@ -781,8 +781,8 @@
     },
     {
       "file": "courtyard_360/station-copy.js",
-      "bytes": 11837,
-      "sha256": "7113f28b465556be597426b9d24154a802e935d14711d45e60322f8d38ff8cec"
+      "bytes": 11875,
+      "sha256": "298750376cf5f6ab867c2e9b5e15f2d39bf4b07e3b79f270a97bed2867aa287e"
     },
     {
       "file": "courtyard_360/station-studio.css",
@@ -801,8 +801,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/data/scenario.js",
-      "bytes": 9512,
-      "sha256": "ccbdf5a7af9a8dffd1e79677e5f6de546a4b15dfae67f89a76001bdec78a83d1"
+      "bytes": 9511,
+      "sha256": "b9f054a3fd931a4475ded177baab1097c4f0dc7bdf7d7cb8891fa46cc98ec3c9"
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
@@ -841,13 +841,13 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/data/scenario.js",
-      "bytes": 9233,
-      "sha256": "d00c8ce7de8e888c5c9fa6daaae7f2359ade187fca77a4b0fcad55865c9b8bf3"
+      "bytes": 9275,
+      "sha256": "589927d4f8257baa78978ff6a1730d963d1e179c9b85227c33c3a6f9c3617c14"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/index.html",
-      "bytes": 20715,
-      "sha256": "b9c9cb5ede834bf5ec67563b8f540abc8329c89ed6cd02a12dc6ebdb838e4ca9"
+      "bytes": 20716,
+      "sha256": "bb9864cab8a41effd0930ebe0a4508fdf76a1ef2eb0f0c02eafd5710899b134f"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/js/lesson-timer.js",
@@ -871,8 +871,8 @@
     },
     {
       "file": "en_unit5_practice_lab.html",
-      "bytes": 62101,
-      "sha256": "8e598dfe873479ec3746be9dbd7f6f69c04fda170d2410121962a1d401f14bc9"
+      "bytes": 62181,
+      "sha256": "bac8cfef8462a7ea9acfbd22987857a6598cbe26fa85c7c3c145f5cffdcc19e0"
     },
     {
       "file": "index.html",
@@ -881,8 +881,8 @@
     },
     {
       "file": "portal_index.html",
-      "bytes": 96113,
-      "sha256": "694dad7465cd64f5204e64762536134f2fe42b692e2904c45dba25f84e4c3b63"
+      "bytes": 96223,
+      "sha256": "2ba78b57de7ac16c59d22e47563a592e92ba6385d861030d65a285d9d279996c"
     },
     {
       "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
@@ -929,5 +929,7 @@
       "bytes": 607784,
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
-  ]
+  ],
+  "revision": "EN-VI",
+  "parent": "da56a57054252c87cb7c41c70e47a24ec4b66908"
 }
