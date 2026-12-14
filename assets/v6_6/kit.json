@@ -731,23 +731,23 @@
     },
     {
       "file": "assets/v6_6/Lop_9-4_panorama_hd_clean.jpg",
-      "bytes": 3490878,
-      "sha256": "94ab64d078442bb8179816a6f9684ee437af64dce948b0ce11ca3461a1ed42fe"
+      "bytes": 3540402,
+      "sha256": "baece6fc6427baa4e7c06cdca6815a0be95e4f652ab04fddc6f8cf059b9fb5fd"
     },
     {
       "file": "assets/v6_6/Lop_9-4_panorama_hd_clean.jpg.js",
-      "bytes": 4654591,
-      "sha256": "97050d83dc305918399371d2c589c8bb002f6abe7f0a1f426329eeef26de0aae"
+      "bytes": 4720623,
+      "sha256": "f632a55972b6c2f01f1a119c5e0b8416b91198fa21298d82e73e971ccb7d7802"
     },
     {
       "file": "assets/v6_6/Lop_9-6_panorama_hd_clean.jpg",
-      "bytes": 3615187,
-      "sha256": "3e63175fbd7d15e337aa05b8ddaf362fd7e7cc85966bc0d672c9a286dfc92e47"
+      "bytes": 3407059,
+      "sha256": "89672b35afa18d51ce2b31284c3a263c5728c89e8c95f65a1d0aa633ef803e21"
     },
     {
       "file": "assets/v6_6/Lop_9-6_panorama_hd_clean.jpg.js",
-      "bytes": 4820339,
-      "sha256": "22bb6de01e736a6212aa330a7860391abb03b0b3c0778be2f7eeaa614ac6bdc2"
+      "bytes": 4542835,
+      "sha256": "acf66f94fa4cc82e2989a61097a5cecdac2793112bcbe4650a53b0d6ace0497b"
     },
     {
       "file": "assets/v6_6/classroom-unit5.js",
@@ -995,8 +995,8 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 ASUS R5",
-  "parent": "7240954666ac9cbbd275fd87f05b5091b0ba1c3c",
+  "revision": "SPS-V2.1 ASUS R6",
+  "parent": "aa1c015606d9b12c36fc994c43042d904954332c",
   "studio": {
     "online": {
       "entry": "studio/index.html",
