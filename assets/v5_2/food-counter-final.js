@@ -18,7 +18,7 @@ function food(parent,data,copy,state={}){
  const q=s=>section.querySelector(s),picks=q('.food52-picks'),picture=q('.food52-photo'),card=q('article'),listen=q('.listen52'),link=q('.food52-link'),strip=q('.dishes3d-strip'),status=q('.voice52');
  const audio=window.LessonVoice?null:node('audio');
  if(audio){audio.preload='none';card.append(audio)}else{LessonVoice.portrait(q('.food52-head'),'boy')}
- pair(q('.listen52-label'),'Listen to the model','Nghe câu mẫu Anh–Anh');
+ pair(q('.listen52-label'),'Listen to the model','Nghe câu mẫu');
  link.classList.add('pho-action52');
  const tour=!!document.getElementById('viewer');
  function dishHref(entry){
@@ -48,10 +48,10 @@ function food(parent,data,copy,state={}){
    a.addEventListener('click',()=>{a.href=dishHref(m);mark3DBonus();});
    strip.append(a);
  });
- pair(q('summary'),'Use a recording for this dish','Chọn bản thu cho món này');const picker=q('input');picker.setAttribute('aria-label','Local British English recording for the selected dish');
+ pair(q('summary'),'Use a recording for this dish','Dùng bản ghi âm cho món này');const picker=q('input');picker.setAttribute('aria-label','Local British English recording for the selected dish');
  const fileMap=new Map();
  const playLocal=node('button','play-local52');playLocal.type='button';
- pair(playLocal,'Play my recording','Nghe bản thu đã chọn');picker.after(playLocal);
+ pair(playLocal,'Play my recording','Nghe bản ghi âm của em');picker.after(playLocal);
  let idx=-1,alive=true,model=[];
  const thousands={10:'ten',15:'fifteen',20:'twenty',25:'twenty-five',30:'thirty',35:'thirty-five',40:'forty'};
  const controller=PBCListening.controller(audio,(s,detail)=>{

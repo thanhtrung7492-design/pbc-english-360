@@ -226,8 +226,8 @@
     },
     {
       "file": "assets/v5_2/food-counter-final.js",
-      "bytes": 46388,
-      "sha256": "b3ecea1576fa5f21ca32c506fddc3ccda50f903f445025793f4bf7f09a398d38"
+      "bytes": 46382,
+      "sha256": "036f08c499f8ed4f20348597a1665f38781fbcf413af2e90392bb57afb3b638e"
     },
     {
       "file": "assets/v5_2/food-photos.js",
@@ -246,8 +246,8 @@
     },
     {
       "file": "assets/v5_2/lesson.js",
-      "bytes": 22808,
-      "sha256": "5163c89e260866b31dce026704d7b2c0f832f48a35ce02a1dc6903c02f36dead"
+      "bytes": 22798,
+      "sha256": "9da56c530a0585a0b2ad5302867c25284970df7de9f14b3cdfe23d5e9fd72ff6"
     },
     {
       "file": "assets/v5_2/motion-final.js",
@@ -306,8 +306,8 @@
     },
     {
       "file": "assets/v5_2/viewer.js",
-      "bytes": 82056,
-      "sha256": "7b41d561c6c94f2a2072510e0c82feaf39add1c2a0094f8fb04c6e6dcb274cf7"
+      "bytes": 85099,
+      "sha256": "4861f93e32b3ae93ef5767a450ee45452ea3364c3ac6589a0411014386f7003c"
     },
     {
       "file": "assets/v6_0/g9-experience-clips.js",
@@ -316,8 +316,8 @@
     },
     {
       "file": "assets/v6_0/npc-guide-25d.js",
-      "bytes": 292918,
-      "sha256": "acf3c9125e5d6e44fd4669294ca8fe25b814bab1d6ea46fb25a5b23e0c380c3d"
+      "bytes": 292937,
+      "sha256": "189b34f4308a2edab6fec46a233de1b3868cd43358792dd9abdca6bf4ec3452c"
     },
     {
       "file": "assets/v6_0/student-guide-25d.js",
@@ -766,8 +766,8 @@
     },
     {
       "file": "assets/v6_6/tour.css",
-      "bytes": 7767,
-      "sha256": "dd831b71524db825b787c0a7a9c0db86eb13c9a28a9ff06109978b9300adec72"
+      "bytes": 6642,
+      "sha256": "e59661267ca0a5d4d53b3fd9486996680003b70f09021ea00a699fe610c7ea73"
     },
     {
       "file": "assets/videos/unit5_g9_subtitles.js",
@@ -796,8 +796,8 @@
     },
     {
       "file": "courtyard_360/station-copy.js",
-      "bytes": 11875,
-      "sha256": "298750376cf5f6ab867c2e9b5e15f2d39bf4b07e3b79f270a97bed2867aa287e"
+      "bytes": 11881,
+      "sha256": "83c6fbac4faf5a7c7949809a63c09c91fdd900cf8d2e240270ca555f167e0a0b"
     },
     {
       "file": "courtyard_360/station-studio.css",
@@ -821,8 +821,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
-      "bytes": 15871,
-      "sha256": "ca30ff989a017f00abd6281b12b5ab8b0ffdca9c3bfe858d7f65dd346b9b98ef"
+      "bytes": 15969,
+      "sha256": "959eaae0d45a35f1d300ef0dbf006e75b4d3969dfd70c1af2ddb9129c5a7fd85"
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/lesson-timer.js",
@@ -861,8 +861,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/index.html",
-      "bytes": 22218,
-      "sha256": "c5bde33c40f1c06f234d7b9aa6807a6e47d147e7e4e3acc2c1a31748a80cd7dd"
+      "bytes": 21431,
+      "sha256": "7368bfad0314dff54bc7dbe6e86d66e94912224d68531ce654b7695660381727"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/js/lesson-timer.js",
@@ -896,8 +896,8 @@
     },
     {
       "file": "portal_index.html",
-      "bytes": 96735,
-      "sha256": "93357554a63711e63788a0adb879b815acbf94ba6f2f3f6fbf0249b8bb914af3"
+      "bytes": 96727,
+      "sha256": "7624f1f47f30a47c3de3d0a587fa6d5faf9e0a6d859eb73923ffdf2ab033d053"
     },
     {
       "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
@@ -945,18 +945,18 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 ASUS",
-  "parent": "ab32b7f015f311916f1d906dddab0b4c9bddd871",
+  "revision": "SPS-V2.1 ASUS R2",
+  "parent": "626ef83e55149fc7dc18dfff5a1283d366527f13",
   "studio": {
     "online": {
       "entry": "studio/index.html",
       "files": 153,
-      "bytes": 41802278
+      "bytes": 41819206
     },
     "offline": {
       "entry": "studio-offline/index.html",
-      "bytes": 40720986,
-      "sha256": "2a7f8beeb0f1ae5854b4dc1e976b62d314f13e1dbb54cdc512cfe7bcf3bafc20"
+      "bytes": 40737914,
+      "sha256": "f4e2ee59228ea71084e3405f5e7638d3aae64e03165320cb022e5d31adfad85b"
     }
   },
   "budgetScope": "EduPortal including this manifest plus one Studio distribution (online or offline)"

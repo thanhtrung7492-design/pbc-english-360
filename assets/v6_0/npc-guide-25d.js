@@ -27,7 +27,7 @@
           v: 0.840,
           spanV: 0.270,
           en: 'Food Stall · Spend up to 50,000₫',
-          vi: 'Quầy đồ ăn · Chi tối đa 50.000₫',
+          vi: 'Gian hàng ẩm thực · Chi tối đa 50.000₫',
           action: 'station',
         },
         {
@@ -38,7 +38,7 @@
           v: 0.826,
           spanV: 0.258,
           en: 'Menu Board · Ask about quantities & prices',
-          vi: 'Bảng thực đơn · Hỏi lượng & giá',
+          vi: 'Bảng thực đơn · Hỏi về số lượng và giá cả',
           action: 'station',
         },
         {
@@ -99,7 +99,7 @@
           v: 0.812,
           spanV: 0.235,
           en: 'Interview Desk · Groups of 2–3',
-          vi: 'Bàn phỏng vấn · Cặp hoặc nhóm ba',
+          vi: 'Bàn phỏng vấn · Nhóm 2–3 bạn',
           action: 'station',
         },
       ],

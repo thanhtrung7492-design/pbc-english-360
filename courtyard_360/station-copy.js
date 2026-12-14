@@ -3,7 +3,7 @@ window.StationCopy = {
     "intro": "Plan a food fair order, listen to a waiter and take turns serving a customer.",
     "names": [
       "Bảng thực đơn",
-      "Quầy đồ ăn",
+      "Gian hàng ẩm thực",
       "Góc đóng vai"
     ],
     "kinds": [

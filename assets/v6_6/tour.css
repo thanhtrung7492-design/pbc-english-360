@@ -43,24 +43,11 @@ html[data-craft] body.spatial-tour #viewer[data-scene=campus] #pins button.spati
 }
 html[data-craft] #viewer #pins button[data-point=entry] :is(.en-line,.vi-line){color:#0b3954!important}
 #viewer :is(.spatial-beacon,.npc25d-actor,.board-caption,.room-choice button,#stops button)>*{pointer-events:none}
-html[data-craft] #viewer .room-choice #photo8k{min-width:46px;background:#ffdb8d;color:#10384b;padding:4px 8px}
 @media(max-width:430px){
   html[data-craft] #viewer .room-choice button{font-size:12px!important;min-width:51px!important;padding-inline:7px!important}
-  html[data-craft] #viewer .room-choice #photo8k{min-width:44px!important}
 }
-#viewer :is(button,a):focus-visible,#activity :is(button,a):focus-visible,#room-original :focus-visible{outline:3px solid #e5a93c;outline-offset:2px}
+#viewer :is(button,a):focus-visible,#activity :is(button,a):focus-visible{outline:3px solid #e5a93c;outline-offset:2px}
 #board-detail header button,#board-pottery{min-height:44px;min-width:44px}
-#room-original[open]{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);width:100vw;height:100dvh;max-width:none;max-height:none;background:#102f42;color:#fff;border:0;padding:0;margin:0}
-#room-original::backdrop{background:#102f42}
-.original-bar{display:flex;align-items:center;gap:6px;padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 5px max(8px,env(safe-area-inset-left))}
-.original-bar strong{margin-right:auto;font-size:clamp(13px,2vw,18px)}
-#room-original button{height:44px;min-width:44px;padding:0 9px;border-radius:12px;border:1px solid #abc3c7;background:#f7f4ee;color:#0b3954;font:700 21px system-ui;cursor:pointer}
-#room-original button:disabled{opacity:.55}
-#room-original #original-fit{font-size:14px;min-width:60px}
-#room-original #original-close{background:#ffc666;font-size:24px}
-#original-rail{overflow:auto;touch-action:none;overscroll-behavior:contain;cursor:grab;min-width:0;min-height:0}
-#original-rail:active{cursor:grabbing}
-#room-original #original-image{display:block;max-width:none;max-height:none;height:auto;user-select:none;pointer-events:none}
 #activity :is(a,button) svg:not(.station-art):not(.clock-ring svg),
 #viewer :is(.room-choice,.spatial-dock,.camera-tools,.tour-header) :is(a,button) svg{
   width:22px;height:22px;max-width:24px;max-height:24px;flex:0 0 auto
@@ -95,3 +82,7 @@ html[data-craft] #viewer .camera-tools a.g9-tour-pottery-chip,
 #viewer[data-scene=campus] .npc25d-actor .npc25d-img{transform:none;filter:drop-shadow(0 4px 5px #172b353b)}
 #activity .food52-link.pho-action52 svg:first-child{width:24px;height:24px}
 #activity .food52-link.pho-action52 svg:last-child{width:20px;height:20px}
+
+/* The microphone remains a direct link on narrow screens. */
+.speech-entry .speak-vi{display:block;font:600 11px/1.2 "Segoe UI",sans-serif;color:#174253}
+@media(max-width:760px){.speech-entry .speak-vi{display:none}}

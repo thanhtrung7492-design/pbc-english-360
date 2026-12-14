@@ -155,7 +155,7 @@
         const completedLine=example.querySelector('span');
         completedLine.textContent=full;
         completedLine.classList.toggle('learning-question',full.includes('?'));
-        button(example,'Listen to the model','Nghe câu mẫu Anh–Anh',()=>{
+        button(example,'Listen to the model','Nghe câu mẫu',()=>{
 
           if(tourRecordings[file]===full)model.play([full],[],file);
         },'tour-listen');

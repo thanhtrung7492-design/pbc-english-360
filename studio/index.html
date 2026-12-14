@@ -336,7 +336,7 @@ body.stage #question h3{font-size:28px}
  #grades{top:136px}
  #units{bottom:calc(var(--foot) + 85px)}
  body[data-place=plan] #gallery{right:0;top:calc(-100dvh + 162px);bottom:auto}
- body[data-place=plan] #plans:after{content:"Choose a unit";font-size:14px;font-weight:600;color:var(--hint);position:absolute;bottom:calc(var(--foot) + 185px);left:50%;transform:translateX(-50%)}
+ body[data-place=plan] #plans:after{content:"Choose a unit · Chọn bài học";white-space:nowrap;font-size:14px;font-weight:600;color:var(--hint);position:absolute;bottom:calc(var(--foot) + 185px);left:50%;transform:translateX(-50%)}
  body[data-place=plan] #grades{gap:2px}
  body[data-place=plan] #grades button{padding:3px}
  body[data-place=plan] #units button{font-variant-numeric:tabular-nums}
@@ -767,22 +767,88 @@ body header,body[data-place=room] header{
  body:not(.practising) #views button{min-width:44px;padding-inline:4px;font-size:11px}
  #views small[lang]{font-size:10px}
 }
+
+/* Learning map. Leave a gutter for the four projected floor signs. */
+#plans{--sign-space:clamp(152px,14vw,212px)}
+#grade-signs{position:fixed;inset:0;pointer-events:none}
+.grade-tag{position:absolute;display:grid;align-content:center;justify-items:start;gap:2px;top:0;left:0;
+ width:calc(var(--sign-space) - 10px);min-height:56px;padding:9px 10px 10px 15px;
+ border:1px solid var(--trim);border-left:6px solid var(--tone);border-radius:11px 4px 4px 11px;
+ color:var(--tone);background:var(--wash);font:700 clamp(15px,1.22vw,20px)/1.15 "Segoe UI",sans-serif;
+ box-shadow:0 3px 6px #17304612;white-space:nowrap}
+.grade-tag span{font-size:.82em;font-weight:600}
+.grade-tag:after{content:'';position:absolute;top:49%;height:3px;width:13px;right:-13px;background:var(--tone)}
+.grade-tag.current,#plans #grades button[aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:#fff}
+.grade-tag.current:before{content:'';width:8px;height:8px;border-radius:50%;position:absolute;right:9px;background:#fff;top:calc(50% - 4px)}
+#plans #grades{gap:7px}
+#plans #grades button{box-shadow:inset 0 -4px var(--tone);border:1px solid var(--trim);background:var(--wash);color:var(--tone);font-weight:700;border-radius:12px;min-height:44px}
+#plans #grades button[aria-pressed=true]{outline:2px solid var(--tone);outline-offset:1px}
+#plans #units button.live{border:2px solid #925215;background:#ffe199;color:#102f46;font-weight:800;box-shadow:inset 0 -3px #e69c25}
+#plans #focusFloor{color:#244758}
+#door:disabled{background:#e8e1d4;color:#324654;opacity:1}
+#door:disabled small{color:#324654}
+@media(max-width:1100px),(max-height:620px){
+ #plans{--sign-space:144px}
+ .grade-tag{display:flex;gap:3px;align-items:center;justify-content:center;min-height:24px;padding:4px;font-size:13px;border-left-width:4px;border-radius:6px}
+ .grade-tag span{font-size:12px}
+ .grade-tag.current:before{display:none}
+}
+@media(max-width:759px) and (orientation:portrait),(max-width:559px){
+ #plans{--sign-space:100px}
+ .grade-tag{display:grid;justify-items:start;justify-content:start;min-height:35px;font-size:12px;line-height:1.06;gap:2px;padding:4px 3px 4px 5px}
+ .grade-tag span{font-size:11px}
+ #plans #grades{gap:5px}
+ #plans #grades button{font-size:11px;padding-inline:4px}
+ body[data-place=plan] .controls{top:58px!important;right:7px!important;transform:none!important}
+ body[data-place=plan] #heading{top:62px!important;left:8px!important;text-align:left!important;transform:none!important;width:min(158px,calc(100% - 211px));padding:0!important}
+ body[data-place=plan] #heading h1{font-size:17px;line-height:1.2}
+ body[data-place=plan] #headingVi{font-size:13px}
+ body[data-place=plan] #kicker{font-size:9px;letter-spacing:.04em}
+ body[data-place=plan] #plans #grades{top:132px}
+ body[data-place=plan] #focusFloor{top:calc(50% + 82px)}
+ body[data-place=plan] #focusFloor strong{font-size:17px;margin:0}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #plans .grade-tag{font-size:12px;min-height:21px;padding:3px}
+}
+
+body.vi #sampleVI{font-size:14px;line-height:1.35;color:#235069;margin:5px 0 7px}
+body.vi #sampleVI:empty{display:none!important}
+
+#focusFloor small{font-size:12px;line-height:1.3;margin-top:3px;color:#244758}
+@media(max-height:440px) and (orientation:landscape){
+ body[data-place=plan] #heading{display:block!important;position:absolute;top:62px;left:13px;width:192px;transform:none;padding:0;text-align:left}
+ body[data-place=plan] #heading h1{font-size:17px;line-height:1.1}
+ body[data-place=plan] #headingVi{font-size:12px}
+ body[data-place=plan] #kicker{display:none}
+}
+@media(max-width:759px) and (orientation:portrait){
+ body[data-place=plan] #kicker{text-align:left;display:block}
+}
+
+@media(max-width:520px) and (orientation:portrait){
+ body.vi[data-place=yard] #walktip{max-width:calc(100% - 16px);white-space:normal;text-wrap:balance;padding-inline:7px}
+ body.vi[data-place=yard] #walktip small{font-size:12px}
+ body.vi #practice #levels button:first-child{flex:1.2}
+ body.vi #practice :is(#levels,#modes) small{white-space:normal;line-height:1.16}
+}
+body.vi #micStatus small{font-size:12px;color:#335363;line-height:1.3}
 </style></head><body data-place="intro" class="vi">
 <canvas id="view" aria-label="Interactive 3D campus. Drag to look around."></canvas>
 <header>
  <div class="school-home"><div class="crest"><img id="school" alt=""><span>PHAN BOI CHAU <br>SECONDARY SCHOOL</span></div>
- <a id="portalBack" href="../">← EduPortal<span lang="vi">Về Cổng học liệu</span></a></div>
+ <a id="portalBack" href="../">← Back to EduPortal<span lang="vi">Về Cổng học tập</span></a></div>
  <nav id="views" aria-label="Camera">
- <button data-view="first"><i data-i="eye"></i><span>First person<small lang="vi">Góc thứ nhất</small></span></button>
- <button data-view="third"><i data-i="person"></i><span>Third person<small lang="vi">Góc thứ ba</small></span></button>
- <button data-view="top"><i data-i="plan"></i><span>Floor plan<small lang="vi">Nhìn từ trên</small></span></button>
+ <button data-view="first"><i data-i="eye"></i><span>First person<small lang="vi">Góc nhìn thứ nhất</small></span></button>
+ <button data-view="third"><i data-i="person"></i><span>Third person<small lang="vi">Góc nhìn thứ ba</small></span></button>
+ <button data-view="top"><i data-i="plan"></i><span>Floor plan<small lang="vi">Sơ đồ mặt bằng</small></span></button>
  </nav>
  <div class="controls">
-  <button id="campus" title="Learning map" aria-label="Learning map"><i data-i="school"></i></button>
-  <button id="hint" aria-pressed="true" title="Vietnamese hints"><i data-i="language"></i>VI Hint</button>
-  <button id="stage" aria-pressed="false" aria-label="Teacher Stage Mode" title="Teacher Stage Mode"><i data-i="stage"></i></button>
-  <button id="sfx" aria-pressed="true" aria-label="Sound" title="Sound · Âm thanh"><i data-i="sound"></i></button>
-  <button id="reset" aria-label="Reset" title="Reset"><i data-i="reset"></i></button>
+  <button id="campus" title="Learning map · Bản đồ bài học" aria-label="Learning map · Bản đồ bài học"><i data-i="school"></i></button>
+  <button id="hint" aria-pressed="true" title="VI Hint · Gợi ý tiếng Việt" aria-label="VI Hint · Gợi ý tiếng Việt"><i data-i="language"></i>VI Hint</button>
+  <button id="stage" aria-pressed="false" aria-label="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên" title="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên"><i data-i="stage"></i></button>
+  <button id="sfx" aria-pressed="true" aria-label="Sound · Âm thanh" title="Sound · Âm thanh"><i data-i="sound"></i></button>
+  <button id="reset" aria-label="Reset · Đặt lại" title="Reset · Đặt lại"><i data-i="reset"></i></button>
  </div>
  <div class="crest ward"><span>AN HAI WARD - <br>DA NANG CITY</span><img id="ward" alt=""></div>
  
@@ -790,79 +856,79 @@ body header,body[data-place=room] header{
 <main>
  <button id="guideTip" type="button" hidden><span>Click to practise<small lang="vi">Bấm để luyện nói</small></span></button>
  <div id="heading"><div class="eyebrow" id="kicker"></div><h1></h1><small id="headingVi" lang="vi"></small></div>
- <button id="skip" class="primary"><span>Skip Intro<small lang="vi">Bỏ qua</small></span><i data-i="next"></i></button>
+ <button id="skip" class="primary"><span>Skip Intro<small lang="vi">Bỏ qua phần mở đầu</small></span><i data-i="next"></i></button>
  <div id="caption" hidden><strong></strong><span></span><small lang="vi"></small></div>
  <div id="map" hidden><div id="terrain"><div id="arrow"></div></div><b></b></div>
- <div id="walktip" hidden>WASD / Tap floor to move · Drag to look<small lang="vi">WASD hoặc chạm sàn để đi · Kéo để nhìn</small></div>
+ <div id="walktip" hidden>WASD / Tap floor to move · Drag to look<small lang="vi">WASD hoặc chạm sàn để đi · Kéo để nhìn quanh</small></div>
  <div id="pad" hidden><i></i></div>
- <div id="plans" hidden><div id="focusFloor"></div><div id="grades"></div><div id="units"></div></div>
+ <div id="plans" hidden><div id="grade-signs" role="group" aria-label="Floors by grade · Các tầng theo khối lớp"></div><div id="focusFloor"></div><div id="grades"></div><div id="units"></div></div>
  <button id="start" class="primary" hidden><i data-i="mic"></i><span>Speak<small lang="vi">Luyện nói</small></span></button>
  <aside id="practice" aria-label="Speaking practice" hidden>
   <div class="practiceTitle">
    <div><div class="eyebrow">Grade 7 <b></b> Unit 5</div><h2>Food Corner</h2></div>
-   <button id="rubric">Rubric</button><button class="round" id="close" title="Close practice" aria-label="Close practice"><i data-i="close"></i></button>
+   <button id="rubric">Rubric</button><button class="round" id="close" title="Close practice · Đóng phần luyện nói" aria-label="Close practice · Đóng phần luyện nói"><i data-i="close"></i></button>
   </div>
-  <div class="segments" id="modes" aria-label="Practice mode"></div>
-  <div class="segments" id="levels" aria-label="Support level"></div>
+  <div class="segments" id="modes" aria-label="Practice mode · Chế độ luyện nói"></div>
+  <div class="segments" id="levels" aria-label="Support level · Mức hỗ trợ"></div>
   <div id="task">
    <div class="between">
     <span id="turn"></span>
     <button id="switch"><i data-i="swap"></i><span>Switch Roles<small lang="vi">Đổi vai</small></span></button>
    </div>
    <div id="meter"></div>
-   <button id="noExperience" hidden><span>No, I haven't. · Use a role card<small lang="vi">Mình chưa từng. Dùng thẻ tình huống</small></span></button>
+   <button id="noExperience" hidden><span>No, I haven't. · Use a role card<small lang="vi">Mình chưa từng. Dùng thẻ vai để trả lời.</small></span></button>
    <details id="card" hidden><summary>Partner card</summary><p></p></details>
    <div aria-live="polite" id="question">
     <h3 id="prompt"></h3>
     <small id="translation" lang="vi"></small>
-    <div id="sample"></div>
+    <div id="sample"></div><small id="sampleVI" lang="vi"></small>
    </div>
    <div class="between tools">
     <button id="record"><i data-i="mic"></i><span>Record<small lang="vi">Ghi âm</small></span></button>
-    <div id="speeds" aria-label="Playback speed"></div>
+    <div id="speeds" aria-label="Playback speed · Tốc độ phát"></div>
    </div>
    <div id="take" hidden><canvas id="wave" width="640" height="52" aria-label="Your voice waveform"></canvas><p id="pace"></p><div id="feedback"></div></div>
    <div id="micStatus" role="status"></div>
    <div class="actions compare">
     <button id="play"><i data-i="play"></i><span>Listen to Model<small lang="vi">Nghe mẫu</small></span></button>
-    <button id="mine" disabled><i data-i="sound"></i><span>Play My Voice<small lang="vi">Nghe giọng mình</small></span></button>
+    <button id="mine" disabled><i data-i="sound"></i><span>Play My Voice<small lang="vi">Nghe lại giọng mình</small></span></button>
    </div>
    <div class="actions">
-    <button id="prev"><i data-i="prev"></i><span>Previous<small lang="vi">Quay lại</small></span></button>
-    <button id="next" class="primary"><span>I Spoke · Next<small lang="vi">Đã nói · Tiếp</small></span><i data-i="next"></i></button>
+    <button id="prev"><i data-i="prev"></i><span>Previous<small lang="vi">Câu trước</small></span></button>
+    <button id="next" class="primary"><span>I Spoke · Next<small lang="vi">Nói xong · Tiếp</small></span><i data-i="next"></i></button>
    </div>
   </div>
   <div id="review" hidden></div>
  </aside>
  <div id="context" hidden>
-  <button id="enter" class="primary" hidden><span>Enter Grade 7 · Unit 5<small lang="vi">Vào lớp 7 · Bài 5</small></span><i data-i="next"></i></button>
+  <button id="enter" class="primary" hidden><span>Enter Grade 7 · Unit 5<small lang="vi">Vào Khối 7 · Bài 5</small></span><i data-i="next"></i></button>
   <button id="greet"><i data-i="sound"></i>Hear Mai</button>
   <button id="detail"><i data-i="lens"></i><span></span></button>
-  <div id="classPair" class="pair" hidden><button data-class="0">Photo 1</button><button data-class="1">Photo 2</button></div>
+  <div id="classPair" class="pair" hidden><button data-class="0" title="Photo 1 · Ảnh 1">Photo 1</button><button data-class="1" title="Photo 2 · Ảnh 2">Photo 2</button></div>
   <button data-face="mai">Mai</button><button data-face="minh">Minh</button>
  </div>
  <div id="dock">
   <nav id="schoolNav" aria-label="Campus">
-   <button id="replay"><i data-i="reset"></i><span>Replay Intro<small lang="vi">Xem lại</small></span></button>
-   <button data-go="gate"><span>Gate<small lang="vi">Cổng</small></span></button>
+   <button id="replay"><i data-i="reset"></i><span>Replay Intro<small lang="vi">Xem lại phần mở đầu</small></span></button>
+   <button data-go="gate"><span>Gate<small lang="vi">Cổng trường</small></span></button>
    <button data-go="yard"><span>Courtyard<small lang="vi">Sân trường</small></span></button>
-   <button data-go="screen"><span>LED stage<small lang="vi">Sân khấu</small></span></button>
+   <button data-go="screen"><span>LED stage<small lang="vi">Sân khấu LED</small></span></button>
    <button data-go="notice"><span>Noticeboard<small lang="vi">Bảng tin</small></span></button>
    <button data-go="welcome"><span>Meet Mai<small lang="vi">Gặp Mai</small></span></button>
-   <button id="gallery" title="School photos" aria-label="School photos"><i data-i="lens"></i></button>
-   <button data-go="plan" class="primary"><span>Learning map<small lang="vi">Sơ đồ học tập</small></span><i data-i="next"></i></button>
-   <button id="door" class="primary"><span>Grade 7 · Unit 5<small lang="vi">Lớp 7 · Bài 5</small></span><i data-i="next"></i></button>
+   <button id="gallery" title="School photos · Ảnh trường" aria-label="School photos · Ảnh trường"><i data-i="lens"></i></button>
+   <button data-go="plan" class="primary"><span>Learning map<small lang="vi">Bản đồ bài học</small></span><i data-i="next"></i></button>
+   <button id="door" class="primary"><span>Grade 7 · Unit 5<small lang="vi">Khối 7 · Bài 5</small></span><i data-i="next"></i></button>
    
   </nav>
-  <nav id="stations" aria-label="Quick stations" hidden>
-   <button id="classroom" title="Whole classroom" aria-label="Whole classroom"><i data-i="room"></i></button>
+  <nav id="stations" aria-label="Quick stations · Chọn nhanh trạm học" hidden>
+   <button id="classroom" title="Whole classroom · Toàn cảnh lớp học" aria-label="Whole classroom · Toàn cảnh lớp học"><i data-i="room"></i></button>
    <button data-station="food"><i data-i="bowl"></i><span>Food Corner<small lang="vi">Góc món ăn</small></span></button>
-   <button data-station="drink"><i data-i="cup"></i><span>Drink Bar<small lang="vi">Quầy nước</small></span></button>
+   <button data-station="drink"><i data-i="cup"></i><span>Drink Bar<small lang="vi">Quầy đồ uống</small></span></button>
    <button data-station="order"><i data-i="order"></i><span>Order Counter<small lang="vi">Quầy gọi món</small></span></button>
   </nav>
  </div>
  <dialog id="schoolInfo" aria-labelledby="infoHead">
-   <div class="between"><div class="eyebrow">PHAN BOI CHAU &nbsp; / &nbsp; DA NANG</div><button class="exit" aria-label="Close notice board" autofocus>×</button></div>
+   <div class="between"><div class="eyebrow">PHAN BOI CHAU &nbsp; / &nbsp; DA NANG</div><button class="exit" aria-label="Close notice board · Đóng bảng tin" autofocus>×</button></div>
    <h2 id="infoHead">School Notice Board</h2><small lang="vi">Bảng tin Trường THCS Phan Bội Châu</small>
    <div class="destinations">
     <a href="https://thcsphanboichaudanang.edu.vn/" target="_blank" rel="noopener noreferrer"><i data-i="school"></i><span>Visit Our Website ↗</span></a>
@@ -871,13 +937,13 @@ body header,body[data-place=room] header{
    <p>External links require an internet connection.<small lang="vi">Các liên kết ngoài cần kết nối Internet.</small></p>
  </dialog>
  <dialog id="exhibit" aria-labelledby="photoTitle">
-  <div class="showTop"><div><h2 id="photoTitle"></h2><small lang="vi" id="photoVi"></small></div><button class="exit" aria-label="Close photo" autofocus>×</button></div>
+  <div class="showTop"><div><h2 id="photoTitle"></h2><small lang="vi" id="photoVi"></small></div><button class="exit" aria-label="Close photo · Đóng ảnh" autofocus>×</button></div>
   <div id="viewer"><img alt="" draggable="false" decoding="async"></div>
-  <div class="tools"><div id="classSwitch" class="pair"><button data-class="0">Photo 1</button><button data-class="1">Photo 2</button></div>
-    <div class="pair"><button id="out" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit to screen">100%</button><button id="in" aria-label="Zoom in">+</button></div>
+  <div class="tools"><div id="classSwitch" class="pair"><button data-class="0" title="Photo 1 · Ảnh 1">Photo 1</button><button data-class="1" title="Photo 2 · Ảnh 2">Photo 2</button></div>
+    <div class="pair"><button id="out" aria-label="Zoom out · Thu nhỏ">−</button><button id="fit" aria-label="Fit to screen · Vừa màn hình">100%</button><button id="in" aria-label="Zoom in · Phóng to">+</button></div>
   </div>
  </dialog>
- <dialog id="photos"><div class="between"><h2>Phan Boi Chau</h2><button id="dismiss" aria-label="Close photos"><i data-i="close"></i></button></div><img alt="School reference"><div class="between"><button id="before" aria-label="Previous photo"><i data-i="prev"></i></button><b></b><button id="after" aria-label="Next photo"><i data-i="next"></i></button></div></dialog>
+ <dialog id="photos"><div class="between"><h2>Phan Boi Chau</h2><button id="dismiss" aria-label="Close photos · Đóng bộ ảnh"><i data-i="close"></i></button></div><img alt="School reference"><div class="between"><button id="before" aria-label="Previous photo"><i data-i="prev"></i></button><b></b><button id="after" aria-label="Next photo"><i data-i="next"></i></button></div></dialog>
 </main>
 <button hidden id="roomExit"><span></span></button>
 <footer lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
@@ -7492,12 +7558,31 @@ function yardArt(root){
   }
   for(let i=0;i<arr.count;i++)arr.setZ(i,.14*(1+arr.getX(i)*.85)*Math.sin(5*arr.getX(i)-3.1*t));arr.needsUpdate=true}
 }
+const schoolFloors=[
+ {tone:'#176045',trim:'#78b99a',wash:'#e2f3e7',rail:0x319469},
+ {tone:'#07547b',trim:'#67abbf',wash:'#ddf3fa',rail:0x168bbb},
+ {tone:'#55428a',trim:'#a99acf',wash:'#efeafa',rail:0x8970c4},
+ {tone:'#824607',trim:'#d29a49',wash:'#fff0d2',rail:0xc78426}
+]
+function floorColor(el,index){
+ const {tone,trim,wash}=schoolFloors[index]
+ el.style.setProperty('--tone',tone)
+ el.style.setProperty('--trim',trim)
+ el.style.setProperty('--wash',wash)
+}
+const floorTags=schoolFloors.map((_,i)=>{
+ const tag=document.createElement('div')
+ tag.className='grade-tag'
+ tag.innerHTML='F'+(i+1)+' · Grade '+(i+6)+' <span lang="vi">(Khối '+(i+6)+')</span>'
+ floorColor(tag,i);$('#grade-signs').prepend(tag)
+ return tag
+})
 function mapArt(root){
  const points=[],uv=[],idx=[],cells=[]
  const atlas=texture(canvas(2048,1024,(g,w,h)=>{
   for(let i=0;i<48;i++){
    const x=(i%8)*256,y=Math.floor(i/8)*128,live=i===16||i===40
-   g.fillStyle=live?'#ffdc7d':'#204762';g.fillRect(x,y,256,128)
+   g.fillStyle=live?'#ffdb71':schoolFloors[Math.floor(i/12)].tone;g.fillRect(x,y,256,128)
    const cell={w:256,h:128,left:x,top:y,cap:51}
    ctr(g,'UNIT '+(i%12+1),x+128,y+36,'bold 46px Arial',live?'#11374a':'#ffffff',214,cell)
    ctr(g,live?(i===40?'Our Experiences':'Food and Drink'):'Coming Soon',x+128,y+91,'bold 32px Arial',live?'#11374a':'#e8efe8',214,cell)
@@ -7520,13 +7605,13 @@ function mapArt(root){
 // Two texture buffers. Only repaint the retired slide once per transition.
 // Image data comes from the same Grade 9 previews as the exhibition.
 const screenDeck=[
- ['pottery-frame.jpg','Làng gốm Thanh Hà','POTTERY WORKSHOP','01'],
- ['english-frame.jpg','Câu lạc bộ Tiếng Anh','DA NANG – OUR HOMETOWN','02'],
- ['fashion-frame.jpg','Tự hào bản sắc Việt Nam','VIETNAMESE CULTURE DAY','03'],
- ['dance94-frame.jpg','Ngày hội Văn hóa Dân gian','BAMBOO DANCE  •  FOLK FESTIVAL','04'],
- ['dance96-frame.jpg','Múa sạp cùng bạn bè','BAMBOO DANCE  •  FOLK FESTIVAL','05'],
- ['gate.jpg','Cổng trường thân quen','SCHOOL GATE','06'],
- ['yard.jpg','Sân trường Phan Bội Châu','OUR COURTYARD','07']
+ ['pottery-frame.jpg','Xưởng gốm','POTTERY WORKSHOP','01'],
+ ['english-frame.jpg','Đà Nẵng – Quê hương chúng em','DA NANG – OUR HOMETOWN','02'],
+ ['fashion-frame.jpg','Ngày hội văn hóa Việt Nam','VIETNAMESE CULTURE DAY','03'],
+ ['dance94-frame.jpg','Múa sạp · Lễ hội dân gian','BAMBOO DANCE  •  FOLK FESTIVAL','04'],
+ ['dance96-frame.jpg','Múa sạp · Lễ hội dân gian','BAMBOO DANCE  •  FOLK FESTIVAL','05'],
+ ['gate.jpg','Cổng trường','SCHOOL GATE','06'],
+ ['yard.jpg','Sân trường của chúng em','OUR COURTYARD','07']
 ]
 const sharedImages=new Map()
 function loadPreview(k){
@@ -8090,6 +8175,12 @@ const locations7={
  order:{x:2.738,z:3.293,sign:-1,mai:[3.938,3.313],minh:[1.538,3.313],stop:[2.745,2.148],name:'Order Counter',greet:'NPC_ORDER_COUNTER'}
 }
 const locations9=lesson9.stations
+const stationVI={food:'Góc món ăn',drink:'Quầy đồ uống',order:'Quầy gọi món',plan:'Bản đồ bài học',welcome:'Gặp Mai',notice:'Bảng tin'}
+const fullVI={}
+for(const [i,[key,x]] of Object.entries(locations9).entries()){
+ stationVI[key]=["Làng gốm","Câu lạc bộ tiếng Anh","Trình diễn thời trang","Lễ hội dân gian"][i]
+ fullVI[key]=["Làng gốm Thanh Hà","Câu lạc bộ tiếng Anh của trường","Buổi trình diễn thời trang trong Ngày hội văn hóa Việt Nam","Ngày hội văn hóa dân gian của trường"][i]
+}
 const modalOpen=()=>!!document.querySelector('dialog[open]')
 let danceIndex=0
 let unitGrade=7,locations=locations7
@@ -8127,6 +8218,35 @@ async function createStudio(){
  world.add(campus,section)
  const wind=yardArt(campus),labels=mapArt(section)
  const ribbon=planeAt(section,40.444,.211,0,0,1.26,new T.MeshBasicMaterial({color:0x13766e,toneMapped:false}))
+ // Use the same positions as the 48 original door signs and the picking plane.
+ const rails=schoolFloors.map(({rail},i)=>planeAt(section,40.45,.205,0,i*3.446+.43,1.31,
+   new T.MeshBasicMaterial({color:rail,toneMapped:false})))
+ const labelAtlas=labels.material.map
+ // At phone widths the long room names fit in the selected-unit summary.
+ // Keep the numbers legible on the building, with gold signs on both open rooms.
+ let numberAtlas
+ function smallSigns(){
+  if(!numberAtlas)numberAtlas=texture(canvas(1024,512,(g)=>{
+   for(let i=0;i<48;i++){
+    const x=i%8*128,y=(i>>3)*64,live=rooms[i].live
+    g.fillStyle=live?'#ffcd4b':schoolFloors[i/12|0].tone;g.fillRect(x,y,128,64)
+    g.font='bold 58px Arial';g.textAlign='center';g.fillStyle=live?'#102a3e':'white'
+    g.fillText(String(rooms[i].unit).padStart(2,'0'),x+64,y+53)
+   }
+  }))
+  return numberAtlas
+ }
+ const signPoints=schoolFloors.map((_,i)=>vec(-20.84,i*3.446+1.9,1.31))
+ const projected=vec()
+ function projectSigns(){
+  // Project after Three updates the camera matrix, including on rotation.
+  for(let i=0;i<4;i++){
+   const tag=floorTags[i],p=projected.copy(signPoints[i]).applyMatrix4(section.matrixWorld).project(camera)
+   const x=Math.round((p.x+1)*innerWidth/2)-6,y=Math.round((1-p.y)*innerHeight/2)
+   const shift='translate3d('+x+'px,'+y+'px,0) translate(-100%,-50%)'
+   if(tag.style.transform!==shift)tag.style.transform=shift
+  }
+ }
  const gate=campus.getObjectByName('SlidingGate')
  const mai=pupil(students,'Mai'),minh=pupil(students,'Minh'),avatar=pupil(students,'Minh',true)
  const guides=[mai,minh]
@@ -8225,7 +8345,10 @@ async function createStudio(){
   if(place==='plan'){
    const a=$('#grades').getBoundingClientRect(),b=$('#units').getBoundingClientRect()
    const margin=lowPortrait()?5:Math.max(6,Math.min(40,$('#heading').getBoundingClientRect().bottom-a.bottom+4))
-   return [0,a.bottom+margin,w,Math.max(72,b.top-a.bottom-margin-(lowPortrait()?32:5))]
+   const gutter=parseInt(getComputedStyle($('#plans')).getPropertyValue('--sign-space'))||Math.min(212,Math.max(152,w*.14))
+   const footnote=$('#focusFloor').getBoundingClientRect()
+   const bottom=footnote.height?Math.min(footnote.top-4,b.top-30):b.top-(lowPortrait()?36:5)
+   return [gutter,a.bottom+margin,w-gutter,Math.max(70,bottom-a.bottom-margin)]
   }
   if(place==='intro')return [0,0,w,h]
   if(viewMode==='overview')return [0,lowPortrait()?183:76,w,h-(lowPortrait()?303:180)]
@@ -8264,6 +8387,9 @@ async function createStudio(){
   campus.visible=['gate','yard','intro'].includes(place)
   section.visible=['plan','door'].includes(place)
   labels.position.z=place==='plan'?2.44:0
+  section.scale.y=1
+  for(const rail of rails)rail.visible=place==='plan'
+  labels.material.map=labelAtlas
   if(room)room.visible=inside()
   if(place==='intro')tour=performance.now()
   if(inside()&&!roaming()&&viewMode!=='overview'){
@@ -8311,10 +8437,17 @@ async function createStudio(){
   }else if(place==='gate'){
    fov=41;pose([-1.72,2.667,12+vertical(Math.max(4.853,13.161/ratio))*zoom],[-1.872,2.969,12])
   }else if(place==='plan'){
-   ribbon.visible=true;ribbon.position.y=(grade-6)*3.446+.422
+   // Fit the facade in the available viewport. Give the four rows enough
+   // height on narrow phones, restoring the normal scale for the door view.
+   ribbon.visible=true;ribbon.position.y=(grade-6)*3.446+.43
+   ribbon.position.z=1.32;ribbon.scale.y=1.75
+   ribbon.material.color.set(schoolFloors[grade-6].tone)
    fov=25
-   const dist=vertical(Math.max(7.747,22.52/ratio))
-   pose([0,7.68+dist*.087,dist+1.157],[0,6.876,0])
+   const tall=clamp(44.8/ratio/15.8,1,3.05)
+   const dist=vertical(Math.max(7.85*tall,22.52/ratio))
+   section.scale.y=tall
+   labels.material.map=(w<955||h<470)?smallSigns():labelAtlas
+   pose([0,7.5*tall+dist*.055,dist+1.157],[0,6.876*tall,0])
   }else if(place==='door'){
    ribbon.visible=false
    const up=ninth()?6.892:0
@@ -8534,8 +8667,8 @@ async function createStudio(){
   if(photo){if(photo===news)openNews();else if(photo===led)explore('screen');else openExhibit(photo.userData.stop);return}
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const hit=vec()
-  if(place==='plan'&&ray.ray.intersectPlane(new T.Plane(vec(0,0,1),-1.1),hit)){
-   const u=Math.round(hit.x/3.35+5.5),f=Math.floor(hit.y/3.48)
+  if(place==='plan'&&ray.ray.intersectPlane(new T.Plane(vec(0,0,1),-1.266),hit)){
+   const u=Math.round(hit.x/3.353+5.5),f=Math.floor(hit.y/section.scale.y/3.446)
    if(f>=0&&f<4&&u>=0&&u<12)slot(f+1,u+1)
    return
   }
@@ -8653,6 +8786,7 @@ async function createStudio(){
    else if(coarse.matches)touchPrompt()
   }
   renderer.render(world,camera)
+  if(place==='plan')projectSigns()
   if(now-posted>70){
    posted=now
    if(canWalk()){
@@ -8676,6 +8810,24 @@ async function createStudio(){
 // The only copy of a take is owned by the active exercise. Never persist it or send it anywhere.
 function recording(){
  const btn=$('#record'),mine=$('#mine'),status=$('#micStatus'),take=$('#take'),feedback=$('#feedback')
+ const micHints={
+  "Private · One take in memory, cleared on the next turn.": "Bản ghi chỉ lưu tạm trên máy và tự xóa khi sang lượt mới.",
+  "This turn only · Compare, then use the rubric.": "Lượt này thôi · Nghe so sánh rồi đánh giá theo tiêu chí.",
+  "Preparing playback…": "Đang chuẩn bị phát lại…",
+  "Allow the microphone to record this turn.": "Cho phép dùng micro để ghi âm lượt này.",
+  "Recording in memory · Tap Stop when done (30 s max).": "Đang ghi âm tạm thời · Nhấn Dừng khi nói xong (tối đa 30 giây).",
+  "No recording yet. Try a longer take.": "Chưa có bản ghi. Em hãy thử ghi âm lâu hơn.",
+  "Recording is unavailable here.": "Không thể ghi âm ở đây.",
+  "Recording stopped.": "Đã dừng ghi âm.",
+  "Microphone unavailable.": "Không dùng được micro.",
+  "You can still use I Spoke · Next.": "Em vẫn có thể bấm Nói xong · Tiếp."
+}
+ function micMessage(message,next=''){
+  status.textContent=message+(next?' '+next:'')
+  const vi=document.createElement('small')
+  vi.lang='vi';vi.textContent=micHints[message]+(next?' '+micHints[next]:'')
+  status.append(vi)
+ }
  let current=null,playing=null,voice=null
  const busy=()=>!!current&&current.phase!=='ready'
  const ready=()=>{btn.disabled=false;press(btn,false);$('#record small').textContent='Ghi âm';btn.querySelector('i').innerHTML=icon('mic');btn.querySelector('span').firstChild.textContent='Record';$('#play').disabled=!active()?.key}
@@ -8699,11 +8851,11 @@ function recording(){
   ready();mine.disabled=true;take.hidden=true;feedback.replaceChildren()
   $('#wave').getContext('2d').clearRect(0,0,640,52)
   $('#pace').textContent=''
-  status.textContent='Private · One take in memory, cleared on the next turn.'
+  micMessage('Private · One take in memory, cleared on the next turn.')
  }
  function failed(s,msg){
   if(s!==current)return
-  clear();status.textContent=msg+' You can still use I Spoke · Next.'
+  clear();micMessage(msg,'You can still use I Spoke · Next.')
  }
  const tokens=t=>t.toLowerCase().replaceAll('’',"'").match(/[a-z]+(?:'[a-z]+)?/g)||[]
  function coach(s){
@@ -8771,13 +8923,13 @@ function recording(){
    $('#pace').textContent=!s.model?'Your recording · '+voice.duration.toFixed(1)+' s':(peak<.002?'Try speaking a little louder':advice)+' · '+voice.duration.toFixed(1)+' s / '+s.model.toFixed(1)+' s'
    take.hidden=false;mine.disabled=false;ready();s.phase='ready'
    coach(s)
-   status.textContent='This turn only · Compare, then use the rubric.'
+   micMessage('This turn only · Compare, then use the rubric.')
    $('#mine').scrollIntoView({block:'nearest'})
   }catch{failed(s,'No recording yet. Try a longer take.')}
  }
  function end(s){
   if(s!==current||s.phase!=='capturing')return
-  btn.disabled=true;s.phase='stopping';status.textContent='Preparing playback…'
+  btn.disabled=true;s.phase='stopping';micMessage('Preparing playback…')
   release(s,false)
  }
  btn.onclick=async()=>{
@@ -8786,7 +8938,7 @@ function recording(){
   stop();clear()
   const s=current={phase:'waiting',parts:[],heard:'',cues:tasks[mode][line][2],model:active().duration?active().duration/rates[speed]:null}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){failed(s,'Recording is unavailable here.');return}
-  btn.disabled=true;$('#play').disabled=true;status.textContent='Allow the microphone to record this turn.'
+  btn.disabled=true;$('#play').disabled=true;micMessage('Allow the microphone to record this turn.')
   try{
    unlock()
    const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})
@@ -8800,7 +8952,7 @@ function recording(){
    btn.disabled=false;press(btn,true)
    $('#record span').firstChild.textContent='Stop';$('#record small').textContent='Dừng'
    $('#record i').innerHTML=icon('stop')
-   status.textContent='Recording in memory · Tap Stop when done (30 s max).'
+   micMessage('Recording in memory · Tap Stop when done (30 s max).')
    s.timer=setTimeout(()=>end(s),30000)
    localOnly(s)
   }catch{failed(s,'Microphone unavailable.')}
@@ -8847,8 +8999,8 @@ $$('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i))
 $('#school').src=imageURL('school.jpg')
 $('#ward').src=imageURL('ward.jpg')
 const press=(b,v)=>b.setAttribute('aria-pressed',String(v))
-const modes=[['Listen & Repeat','Nghe & Đọc theo'],['Q&A Practice','Hỏi – Đáp'],['Role-play','Đóng vai']]
-const levels=[['Full Script','Đủ câu'],['Keywords','Từ khóa'],['Free Speak','Tự nói']]
+const modes=[['Listen & Repeat','Nghe và nhắc lại'],['Q&A Practice','Luyện hỏi đáp'],['Role-play','Đóng vai']]
+const levels=[['Full Script','Lời thoại đầy đủ'],['Keywords','Từ khóa'],['Free Speak','Nói tự do']]
 const speeds=['0.75','0.85','1.0'],rates=speeds.map(s=>Number(s)/.85) // Every MP3 is already voiced at 0.85x.
 const dictionary={food:[
  [
@@ -8860,7 +9012,7 @@ const dictionary={food:[
   ['Ask about a popular local dish.','Hỏi về một món ăn phổ biến ở địa phương.','what food · popular · your area'],
   ['Name a popular dish in your area.','Nêu một món ăn phổ biến ở nơi em sống.','beef noodle soup · my area'],
   ['Ask about the main ingredients.','Hỏi về nguyên liệu chính.','what · main ingredients'],
-  ['Tell your partner what goes into it.','Nói với bạn món ăn gồm những gì.','rice noodles · beef · broth'],
+  ['Tell your partner what goes into it.','Cho bạn biết món đó gồm những nguyên liệu gì.','rice noodles · beef · broth'],
   ['Ask how often your partner eats it.','Hỏi xem bạn ăn món này bao lâu một lần.','how often · have it'],
   ['Say how often you eat it.','Nói em ăn món này bao lâu một lần.','twice · a week'],
   ['Ask when your partner usually eats it.','Hỏi xem bạn thường ăn món này khi nào.','when · usually'],
@@ -8879,21 +9031,21 @@ const dictionary={food:[
   ['Ask about the amount of water.','Hỏi cần bao nhiêu nước.','how much · water'],
   ['Give the amount of water.','Nêu lượng nước.','half · litre · water']
  ],[
-  ['Ask about a popular local drink.','Hỏi về một thức uống phổ biến ở địa phương.','what drink · popular · area'],
+  ['Ask about a popular local drink.','Hỏi về một loại đồ uống phổ biến ở địa phương.','what drink · popular · area'],
   ['Name the drink.','Nêu tên thức uống.','lime juice · popular'],
   ['Ask what goes into the drink.','Hỏi về nguyên liệu pha chế.','what · use · make'],
   ['List the ingredients.','Kể các nguyên liệu.','fresh limes · water · some sugar'],
-  ['Ask how often your friend drinks it.','Hỏi bạn uống bao lâu một lần.','how often · drink'],
-  ['Give the frequency.','Nói em uống bao lâu một lần.','three times · a week'],
-  ['Ask when your friend drinks it.','Hỏi bạn thường uống vào lúc nào.','when · usually · drink'],
+  ['Ask how often your friend drinks it.','Hỏi xem bao lâu bạn uống loại đồ uống này một lần.','how often · drink'],
+  ['Give the frequency.','Nói rõ bao lâu em uống một lần.','three times · a week'],
+  ['Ask when your friend drinks it.','Hỏi xem bạn thường uống loại đồ uống này khi nào.','when · usually · drink'],
   ['Say when you usually drink it.','Nêu thời điểm em thường uống.','usually · after school']
  ],[
-  ['Suggest making a drink.','Rủ bạn pha nước chanh.','make · some lime juice'],
+  ['Suggest making a drink.','Rủ bạn cùng pha đồ uống.','make · some lime juice'],
   ['Ask about the number of glasses.','Hỏi cần pha bao nhiêu ly.','how many · glasses'],
   ['Suggest a number.','Gợi ý số lượng.','make · two glasses'],
   ['Ask how much sugar to add.','Hỏi cần cho bao nhiêu đường.','how much · sugar'],
   ['Ask for a small amount.','Đề nghị cho một ít.','a little · please'],
-  ['Serve the drink.','Mời bạn uống nước.','all right · your drink']
+  ['Serve the drink.','Đưa đồ uống cho bạn.','all right · your drink']
  ]],
  order:[
  [
@@ -8909,11 +9061,25 @@ const dictionary={food:[
  ],[
   ['Ask the price of the soup.','Hỏi giá một tô phở bò.','how much · bowl · beef noodle soup'],
   ['Give the price of one bowl.','Báo giá một tô.','thirty thousand · dong'],
-  ['Order a bowl politely.','Lịch sự gọi một tô.','one bowl · please'],
-  ['Offer the customer a drink.','Mời khách chọn đồ uống.','would you like · anything · drink'],
+  ['Order a bowl politely.','Gọi một tô sao cho lịch sự.','one bowl · please'],
+  ['Offer the customer a drink.','Mời khách dùng đồ uống.','would you like · anything · drink'],
   ['Order a hot drink.','Gọi một thức uống nóng.','cup · green tea · please'],
   ['Give the customer the total.','Nói tổng số tiền cho khách.','thirty-five thousand · dong · altogether']
  ]]
+}
+const cardsVI={
+ "food": [
+  "Tìm hiểu món ăn địa phương, nguyên liệu, bạn ăn món đó bao lâu một lần và thường ăn khi nào.",
+  "Phở bò · Bánh phở, thịt bò, nước dùng · Hai lần mỗi tuần · Bữa sáng."
+ ],
+ "drink": [
+  "Tìm hiểu đồ uống địa phương, nguyên liệu, bạn uống loại đồ uống đó bao lâu một lần và thường uống khi nào.",
+  "Nước chanh · Chanh, nước, đường · Ba lần mỗi tuần · Sau giờ học."
+ ],
+ "order": [
+  "Tìm hiểu hai mức giá. Hỏi giá trà xanh và nước khoáng.",
+  "Trà xanh · 5.000 đồng. Nước khoáng · 8.000 đồng. Chỉ cho bạn biết khi bạn hỏi."
+ ]
 }
 const cards={
  food:['Find out the local dish, the ingredients, how often your partner eats it and when.','Beef noodle soup · rice noodles, beef, broth · twice a week · breakfast.'],
@@ -8945,10 +9111,10 @@ function selectUnit(n){
  for(const [i,[id,r]] of Object.entries(locations).entries()){
   const b=document.createElement('button')
   b.dataset.station=id
-  b.innerHTML=ninth()?'<i class="stationNo" style="background:#'+r.color+'">'+r.num+'</i><span>'+r.name+'<small lang="vi">'+['Làng gốm','CLB tiếng Anh','Thời trang','Múa sạp'][i]+'</small></span>':oldDock[i]
-  b.title=r.title||r.name;b.onclick=()=>jump(id);dock.append(b)
+  b.innerHTML=ninth()?'<i class="stationNo" style="background:#'+r.color+'">'+r.num+'</i><span>'+r.name+'<small lang="vi">'+['Làng gốm','CLB tiếng Anh','Trình diễn thời trang','Lễ hội dân gian'][i]+'</small></span>':oldDock[i]
+  b.title=(r.title||r.name)+' · '+(fullVI[id]||stationVI[id]);b.onclick=()=>jump(id);dock.append(b)
  }
- $('#enter span').innerHTML='Enter Grade '+n+' · Unit 5<small lang="vi">Vào lớp '+n+' · Bài 5</small>'
+ $('#enter span').innerHTML='Enter Grade '+n+' · Unit 5<small lang="vi">Vào Khối '+n+' · Bài 5</small>'
  $('.practiceTitle .eyebrow').innerHTML='Grade '+n+' <b></b> Unit 5'
 }
 let station='food',viewMode='intro',grade=7,scripts,tasks,greetLine,entering=0
@@ -9087,7 +9253,7 @@ function render(){
  rec.clear()
  $('#practice').scrollTop=0
  $('#practice h2').textContent=locations[station].name
- $('#rubric').innerHTML=review?'<span>Back<small lang="vi">Quay lại</small></span>':'<span>Rubric<small lang="vi">Tự chấm</small></span>'
+ $('#rubric').innerHTML=review?'<span>Back<small lang="vi">Quay lại</small></span>':'<span>Rubric<small lang="vi">Tiêu chí</small></span>'
  selected('#modes',mode);selected('#levels',level);selected('#speeds',speed)
  $('#review').hidden=!review;$('#task').hidden=review;$('#levels').hidden=review
  if(review){scorecard();return}
@@ -9095,8 +9261,8 @@ function render(){
  const mine=line%2===role
  $('#speeds').hidden=false;$('#play').disabled=false;replayLabel()
  $('#play i').innerHTML=icon('play')
- $('#modes button span').innerHTML='Listen & Repeat<small lang="vi">Nghe & Đọc theo</small>'
- $('#practice h2').title=locations[station].title||locations[station].name
+ $('#modes button span').innerHTML='Listen & Repeat<small lang="vi">Nghe và nhắc lại</small>'
+ $('#practice h2').title=(locations[station].title||locations[station].name)+' · '+(fullVI[station]||stationVI[station])
  const card=$('#card')
  const turn=ninth()?Number(l.id.slice(-2)):0
  $('#noExperience').hidden=!ninth()||![3,4].includes(turn)
@@ -9106,15 +9272,19 @@ function render(){
   const side=roleCard?1:role
   card.querySelector('summary').textContent=roleCard?'Role Card · Imagine this experience':role?'Student B · Private notes':'Student A · Interview card'
   card.querySelector('p').textContent=cards[station][side]
-  if(ninth()){
-   const vi=document.createElement('small')
-   vi.lang='vi';vi.textContent=lesson9.stations[station].cardsVI[side];card.querySelector('p').append(vi)
-  }
+  const vi=document.createElement('small')
+  vi.lang='vi';vi.textContent=(ninth()?lesson9.stations[station].cardsVI:cardsVI[station])[side]
+  card.querySelector('p').append(vi)
+  const summaryVI=document.createElement('small')
+  summaryVI.lang='vi'
+  summaryVI.textContent=roleCard?'Thẻ vai · Hãy tưởng tượng em đã có trải nghiệm này':role?'Học sinh B · Ghi chú riêng':'Học sinh A · Thẻ phỏng vấn'
+  card.querySelector('summary').append(summaryVI)
  }
  $('#turn').textContent=(ninth()?actorOf(l)+' · ':'')+l.role+'  ·  '+(line+1)+' / '+seq.length+(mode===0?'':mine?'  ·  You':'  ·  Partner')
  $('#meter').innerHTML=seq.map((_,i)=>'<i class="'+(i<line?'done':i===line?'now':'')+'"></i>').join('')
  $('#prompt').textContent=mode===0&&level===0?'Listen, then say it aloud.':cue
- $('#translation').textContent='Gợi ý: '+(mode===0&&level===0&&!ninth()?'Nghe rồi đọc to theo mẫu.':vi)
+ $('#translation').textContent='Gợi ý: '+(mode===0&&level===0?'Nghe rồi nói to theo mẫu.':ninth()?hintVI[cue]:vi)
+ $('#sampleVI').textContent=level===0?(ninth()?vi:lineVI[l.id]):''
  sample(level===2?'':level===1?keywords:l.text)
  $('#prev').disabled=line===0&&mode===0
  $('#switch').hidden=mode===0
@@ -9122,8 +9292,8 @@ function render(){
 }
 function scorecard(){
  const panel=$('#review'),p=sheets[station][perspective]
- panel.innerHTML='<h3>How did it go?</h3><small lang="vi">Em đã làm được những gì?</small><p>0 · Try again &nbsp; 1 · With help &nbsp; 2 · On my own</p><div class="segments" id="assess"></div>'
- choices('#assess',[['Self','Tự chấm'],['Peer','Chấm chéo']],i=>{perspective=i;scorecard()})
+ panel.innerHTML='<h3>How did it go?</h3><small lang="vi">Em luyện tập thế nào?</small><p>0 · Try again &nbsp; 1 · With help &nbsp; 2 · On my own<small lang="vi">0 · Thử lại &nbsp; 1 · Có trợ giúp &nbsp; 2 · Tự làm được</small></p><div class="segments" id="assess"></div>'
+ choices('#assess',[['Self','Tự đánh giá'],['Peer','Bạn đánh giá']],i=>{perspective=i;scorecard()})
  selected('#assess',perspective)
  ;['Pronunciation & Keywords','Fluency & Pace','Task Completion'].forEach((c,j)=>{
   const row=document.createElement('div');row.className='between'
@@ -9138,7 +9308,7 @@ function scorecard(){
  result.textContent=p.includes(-1)?'Rate each skill.':'Total  '+total+' / 6 · '+(total===6?'Well done! '+nextTip:skill)
  panel.append(result)
  const end=document.createElement('div');end.className='actions'
- end.innerHTML='<button>Try again</button><button class="primary">Classroom</button>'
+ end.innerHTML='<button><span>Try again<small lang="vi">Thử lại</small></span></button><button class="primary"><span>Classroom<small lang="vi">Lớp học</small></span></button>'
  end.firstChild.onclick=()=>{line=0;review=false;render()}
  end.lastChild.onclick=()=>navigate('room','third')
  panel.append(end)
@@ -9164,32 +9334,108 @@ $('#next').onclick=()=>{
  render()
  if($('#practice').scrollHeight>$('#practice').clientHeight&&review)$('#practice').scrollTop=0
 }
+const lineVI={
+ "U5_FOOD_SHADOW_1": "Để nấu phở bò, chúng mình cần những gì?",
+ "U5_FOOD_SHADOW_2": "Chúng mình cần một ít thịt bò và bánh phở.",
+ "U5_FOOD_SHADOW_3": "Chúng mình có cần nhiều nước dùng không?",
+ "U5_FOOD_SHADOW_4": "Có, và chúng mình còn cần nhiều rau thơm tươi nữa.",
+ "U5_FOOD_GAP_1": "Ở nơi bạn sống, món ăn nào phổ biến?",
+ "U5_FOOD_GAP_2": "Ở nơi mình sống, phở bò rất phổ biến.",
+ "U5_FOOD_GAP_3": "Nguyên liệu chính của món đó là gì?",
+ "U5_FOOD_GAP_4": "Nguyên liệu chính là bánh phở, thịt bò và nước dùng.",
+ "U5_FOOD_GAP_5": "Bao lâu bạn ăn món đó một lần?",
+ "U5_FOOD_GAP_6": "Mình ăn hai lần một tuần.",
+ "U5_FOOD_GAP_7": "Bạn thường ăn món đó khi nào?",
+ "U5_FOOD_GAP_8": "Mình thường ăn vào bữa sáng.",
+ "U5_FOOD_ROLE_1": "Bạn muốn ăn gì vào bữa sáng?",
+ "U5_FOOD_ROLE_2": "Cho mình một tô phở bò nhé.",
+ "U5_FOOD_ROLE_3": "Bạn có muốn ăn kèm rau thơm không?",
+ "U5_FOOD_ROLE_4": "Có, cho mình xin nhé. Mình rất thích rau thơm tươi.",
+ "U5_DRINK_SHADOW_1": "Chúng mình cần bao nhiêu quả chanh?",
+ "U5_DRINK_SHADOW_2": "Chúng mình cần hai quả chanh.",
+ "U5_DRINK_SHADOW_3": "Chúng mình cần bao nhiêu nước?",
+ "U5_DRINK_SHADOW_4": "Chúng mình cần nửa lít nước.",
+ "U5_DRINK_GAP_1": "Ở nơi bạn sống, đồ uống nào phổ biến?",
+ "U5_DRINK_GAP_2": "Ở đây, nước chanh rất phổ biến.",
+ "U5_DRINK_GAP_3": "Bạn dùng gì để pha nước chanh?",
+ "U5_DRINK_GAP_4": "Mình dùng chanh tươi, nước và một ít đường.",
+ "U5_DRINK_GAP_5": "Bao lâu bạn uống nước chanh một lần?",
+ "U5_DRINK_GAP_6": "Mình uống ba lần một tuần.",
+ "U5_DRINK_GAP_7": "Bạn thường uống nước chanh khi nào?",
+ "U5_DRINK_GAP_8": "Mình thường uống sau giờ học.",
+ "U5_DRINK_ROLE_1": "Chúng mình cùng pha nước chanh nhé.",
+ "U5_DRINK_ROLE_2": "Chúng mình pha mấy ly nhỉ?",
+ "U5_DRINK_ROLE_3": "Pha hai ly nhé.",
+ "U5_DRINK_ROLE_4": "Chúng mình nên cho bao nhiêu đường?",
+ "U5_DRINK_ROLE_5": "Cho một ít thôi nhé.",
+ "U5_DRINK_ROLE_6": "Được rồi. Nước của bạn đây.",
+ "U5_ORDER_SHADOW_1": "Một tô phở bò giá bao nhiêu?",
+ "U5_ORDER_SHADOW_2": "Ba mươi nghìn đồng.",
+ "U5_ORDER_SHADOW_3": "Một ly sữa giá bao nhiêu?",
+ "U5_ORDER_SHADOW_4": "Chín nghìn đồng.",
+ "U5_ORDER_GAP_1": "Một tách trà xanh giá bao nhiêu?",
+ "U5_ORDER_GAP_2": "Năm nghìn đồng.",
+ "U5_ORDER_GAP_3": "Một chai nước khoáng giá bao nhiêu?",
+ "U5_ORDER_GAP_4": "Tám nghìn đồng.",
+ "U5_ORDER_ROLE_1": "Một tô phở bò giá bao nhiêu?",
+ "U5_ORDER_ROLE_2": "Ba mươi nghìn đồng.",
+ "U5_ORDER_ROLE_3": "Cho mình một tô nhé.",
+ "U5_ORDER_ROLE_4": "Bạn có muốn uống gì không?",
+ "U5_ORDER_ROLE_5": "Cho mình một tách trà xanh nhé.",
+ "U5_ORDER_ROLE_6": "Tổng cộng là ba mươi lăm nghìn đồng."
+},hintVI={
+ "Welcome your partner.": "Chào bạn cùng luyện tập.",
+ "Introduce the task.": "Giới thiệu nhiệm vụ.",
+ "Ask about a life experience.": "Hỏi bạn về một trải nghiệm trong cuộc sống.",
+ "Answer honestly or use a role card.": "Trả lời đúng với trải nghiệm của em hoặc dùng thẻ vai.",
+ "Find out about the activity.": "Tìm hiểu hoạt động bạn đã tham gia.",
+ "Describe the activity.": "Mô tả hoạt động đó.",
+ "Ask when it happened.": "Hỏi sự việc diễn ra khi nào.",
+ "Give a time in the past.": "Nêu một thời điểm trong quá khứ.",
+ "Ask for a detail.": "Hỏi thêm một chi tiết.",
+ "Say what you did.": "Kể lại việc em đã làm.",
+ "Ask about a particular memory.": "Hỏi về một kỷ niệm cụ thể.",
+ "Share one vivid detail.": "Kể một chi tiết thật sinh động.",
+ "Ask about feelings.": "Hỏi về cảm xúc của bạn.",
+ "Describe a feeling and explain it.": "Nêu cảm xúc của em và giải thích vì sao.",
+ "Apologise for a mistake.": "Xin lỗi vì một lỗi em đã mắc.",
+ "Accept the apology.": "Chấp nhận lời xin lỗi.",
+ "Offer a way to fix it.": "Đề xuất cách khắc phục.",
+ "Respond to the offer.": "Đáp lại đề nghị của bạn.",
+ "Report what your partner told you.": "Thuật lại điều bạn vừa kể.",
+ "Confirm the report.": "Xác nhận nội dung bạn vừa thuật lại."
+}
 const translations={
  ...lesson9.translations,
- G9_U5_DOOR_01:"Chào mừng bạn đến với Bài 5 lớp 9 – Trải nghiệm của chúng ta! Hãy vào lớp và chọn một trạm để luyện nói.",
- NPC_COURTYARD_WELCOME:'Chào mừng các bạn đến với phòng luyện nói!',
- NPC_DOOR_G7U5:'Cùng khám phá món ăn và đồ uống nhé!',
- NPC_FOOD_CORNER:'Một tô phở có những nguyên liệu gì?',
+ G9_U5_DOOR_01:"Chào mừng bạn đến với Bài 5 Khối 9 – Những trải nghiệm của chúng ta! Hãy vào lớp và chọn một trạm bất kỳ để luyện nói.",
+ NPC_COURTYARD_WELCOME:'Chào mừng các bạn đến với Phòng Luyện nói 3D của chúng mình!',
+ NPC_DOOR_G7U5:'Chúng mình cùng khám phá đồ ăn và thức uống nhé!',
+ NPC_FOOD_CORNER:'Bạn có thể kể tên các nguyên liệu trong một tô phở không?',
  NPC_DRINK_BAR:'Bạn muốn uống gì?',
- NPC_ORDER_COUNTER:'Cùng luyện gọi món ăn và đồ uống nhé!'
+ NPC_ORDER_COUNTER:'Chúng mình cùng luyện cách gọi món ăn và đồ uống nhé!'
 }
 function slot(f,u){
  grade=f+5
  if(titles[grade]&&u===5){selectUnit(grade);navigate('door','door');if(!ninth())play(greetLine,true)}
- else{drawPlan();status('Grade '+grade+' · Unit '+u+' · Coming Soon')}
+ else{drawPlan();studio.resize();status('Grade '+grade+' · Unit '+u+' · Coming Soon'+(hints?' · Sắp mở':''))}
 }
 function drawPlan(){
- const linkGrade=grade===9?9:7
- $('#door span').innerHTML='Grade '+linkGrade+' · Unit 5<small lang="vi">Lớp '+linkGrade+' · Bài 5</small>'
- $('#focusFloor').innerHTML='<strong>Grade '+grade+' · Floor '+(grade-5)+'</strong>'+(titles[grade]?'Unit 5 · '+titles[grade]:'12 units · Coming Soon')
+ const linkGrade=grade
+ $('#door').disabled=!titles[grade]
+ $('#door span').innerHTML='Grade '+linkGrade+' · Unit 5<small lang="vi">Khối '+linkGrade+' · Bài 5</small>'
+ if(!titles[grade])$('#door span').innerHTML='Grade '+grade+' · Coming soon<small lang="vi">Khối '+grade+' · Sắp mở</small>'
+ $('#focusFloor').innerHTML='<strong>Grade '+grade+' · Floor '+(grade-5)+'</strong>'+(titles[grade]?'Unit 5 · '+titles[grade]:'12 units · Coming Soon')+'<small lang="vi">'+(titles[grade]?'Bài 5 · '+(grade===7?'Đồ ăn và thức uống':'Những trải nghiệm của chúng ta'):'12 bài học · Sắp mở')+'</small>'
  $('#grades').replaceChildren();$('#units').replaceChildren()
  for(let f=1;f<=4;f++){
   const b=document.createElement('button');b.textContent='F'+f+' · Grade '+(f+5)
-  b.onclick=()=>{grade=f+5;drawPlan();studio.resize()};press(b,f+5===grade);$('#grades').append(b)
+  floorColor(b,f-1);b.setAttribute('aria-label',floorTags[f-1].textContent)
+  floorTags[f-1].classList.toggle('current',grade===f+5)
+  b.onclick=()=>{grade=f+5;drawPlan();studio.resize();$('#grades').children[f-1].focus({preventScroll:true})};press(b,f+5===grade);$('#grades').append(b)
  }
  for(const r of rooms.filter(r=>r.grade===grade)){
   const b=document.createElement('button')
   b.title='Grade '+grade+' · Unit '+r.unit+' · '+(r.live?titles[grade]:'Coming Soon')
+  b.title+=' · Khối '+grade+' · Bài '+r.unit+' · '+(r.live?grade===7?'Đồ ăn và thức uống':'Những trải nghiệm của chúng ta':'Sắp mở')
   b.setAttribute('aria-label',b.title);b.textContent=String(r.unit).padStart(2,'0')
   b.onclick=()=>slot(r.floor,r.unit)
   if(r.live)b.className='live'
@@ -9205,7 +9451,7 @@ function sketch(){
   field.append(tile)
  }
  function point(id,x,y,title, n,go){
-  const b=document.createElement('button');b.title=title;b.setAttribute('aria-label',title)
+  const b=document.createElement('button');b.title=title+' · '+(fullVI[id]||stationVI[id]);b.setAttribute('aria-label',b.title)
   b.dataset.pin=id;b.innerHTML='<b>'+n+'</b>';b.style.cssText='left:'+x+'%;top:'+y+'%'
   b.onclick=go;press(b,id===station);field.append(b)
  }
@@ -9234,7 +9480,7 @@ function view(){
  exit.hidden=!cls
  const atStation=practice||!roam&&viewMode!=='overview'
  exit.dataset.action=atStation?'station':'yard'
- exit.querySelector('span').innerHTML=atStation?'← Exit Station<small lang="vi">Thoát trạm</small>':'← Courtyard<small lang="vi">Ra sân trường</small>'
+ exit.querySelector('span').innerHTML=atStation?'← Exit Station<small lang="vi">Rời trạm học</small>':'← Courtyard<small lang="vi">Sân trường</small>'
  document.body.dataset.room=cls||isDoor?roomId():''
  document.title=(cls||isDoor?titles[unitGrade]:'Learning map')+' · Speaking Practice Studio'
  document.body.dataset.place=place;document.body.dataset.view=viewMode
@@ -9244,7 +9490,7 @@ function view(){
  if(map)drawPlan()
  $('#kicker').textContent=cls||isDoor?'Grade '+unitGrade+'   ·   Unit 5':map?'4 floors   ·   48 units':'Phan Boi Chau'
  $('h1').textContent=cls?(roam||viewMode==='overview'?titles[unitGrade]:locations[station].name):map?'Learning map':isDoor?titles[unitGrade]:place==='gate'?'School gate':viewMode==='screen'?'LED stage':viewMode==='notice'?'Noticeboard':'Courtyard'
- $('#headingVi').textContent=cls&&!(roam||viewMode==='overview')?locations[station].vi||{food:'Góc món ăn',drink:'Quầy nước',order:'Quầy gọi món'}[station]:cls||isDoor?(ninth()?'Trải nghiệm của chúng ta':'Đồ ăn và thức uống'):map?'Sơ đồ học tập':place==='gate'?'Cổng trường':viewMode==='screen'?'Sân khấu':viewMode==='notice'?'Bảng tin':'Sân trường'
+ $('#headingVi').textContent=cls&&!(roam||viewMode==='overview')?stationVI[station]:cls||isDoor?(ninth()?'Những trải nghiệm của chúng ta':'Đồ ăn và thức uống'):map?'Bản đồ bài học':place==='gate'?'Cổng trường':viewMode==='screen'?'Sân khấu LED':viewMode==='notice'?'Bảng tin':'Sân trường'
  $('#views').hidden=!(cls||place==='yard')
  $('#practice').hidden=!practice
  $('#schoolNav').hidden=cls
@@ -9261,7 +9507,7 @@ function view(){
  $('#start').hidden=!cls
  $('#context').hidden=roam||viewMode==='overview'||!cls&&!['welcome','door'].includes(viewMode)
  $('#detail').hidden=!cls
- $('#detail span').innerHTML=ninth()?'Photo<small lang="vi">Xem ảnh</small>':{food:'Phở',drink:'Lime juice',order:'Menu'}[station]
+ $('#detail span').innerHTML=ninth()?'Photo<small lang="vi">Xem ảnh</small>':{food:'Pho<small lang="vi">Phở</small>',drink:'Lime juice<small lang="vi">Nước chanh</small>',order:'Menu<small lang="vi">Thực đơn</small>'}[station]
  $$('[data-face]').forEach(b=>{b.hidden=!cls;press(b,b.dataset.face===viewMode)})
  press($('#detail'),viewMode==='detail')
  $('#greet').innerHTML=currentId?stopLabel():hearLabel()
@@ -9322,7 +9568,7 @@ $$('[data-face]').forEach(b=>b.onclick=()=>navigate('room',b.dataset.face===view
 $$('[data-station]').forEach(b=>b.onclick=()=>jump(b.dataset.station))
 $('#replay').onclick=()=>navigate('intro','intro')
 $('#skip').onclick=$('#campus').onclick=()=>explore('plan')
-$('#door').onclick=()=>slot(grade===9?4:2,5)
+$('#door').onclick=()=>{if(titles[grade])slot(grade-5,5)}
 $('#enter').onclick=()=>enterClass()
 async function enterClass(initial=false){
  const n=++entering
@@ -9442,7 +9688,7 @@ function openExhibit(id){
  if(!box.open){studio.suspend();box.showModal()}
  shown=id
  $('#photoTitle').textContent=r.title+(id==='folk'?' · Photo '+(danceIndex+1):'')
- $('#photoVi').textContent=r.vi
+ $('#photoVi').textContent=fullVI[id]+(id==='folk'?' · Ảnh '+(danceIndex+1):'')
  $('#classSwitch').hidden=id!=='folk'
  points.clear();pan(0,0,1)
  still.alt=$('#photoTitle').textContent;still.dataset.key=key
