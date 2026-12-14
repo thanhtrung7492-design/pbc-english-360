@@ -833,22 +833,167 @@ body.vi #sampleVI:empty{display:none!important}
  body.vi #practice :is(#levels,#modes) small{white-space:normal;line-height:1.16}
 }
 body.vi #micStatus small{font-size:12px;color:#335363;line-height:1.3}
+
+/* Keep the second line on the same dark surface as its English label. */
+#portalBack :is(strong,b) {font-weight:inherit}
+#portalBack span {color:#fff}
+#roomTools {display:contents}
+#campus {order:-1}
+#moreTools,#boardTool,.toolName,#foldPractice,#cycleRate,#privacy {display:none}
+body nav button[aria-pressed=true],body button.primary:not(:disabled) {background-color:#105954;color:white}
+body #practice #play:not(:disabled),body #practice #next,body #context #enter {background:#0b3954;color:white;border-color:#0b3954}
+body #practice #play:not(:disabled):hover,body #practice #next:hover {background:#124864}
+body.playing #practice #play:not(:disabled) {background:#105954;border-color:#105954}
+body #practice #record[aria-pressed=true] {background:#902922;color:white}
+body[data-place=room] #roomExit {background:linear-gradient(142deg,#9f2424,#912127)}
+body[data-place=room] #roomExit:is(:hover,:active) {background:#982422}
+body.vi :is(nav button[aria-pressed=true],button.primary:not(:disabled),#record[aria-pressed=true],#play:not(:disabled),#next,#start,#context #enter,#roomExit) small[lang] {
+ color:#fff!important;background:none!important;opacity:1;padding:0
+}
+@media(max-width:768px) {
+ body {--foot:calc(38px + env(safe-area-inset-bottom));--topInset:max(5px,env(safe-area-inset-top))}
+ body[data-place] footer {
+  position:fixed;inset:auto 0 0;width:100%;margin:0;border-radius:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+  font:600 11px/14px "Segoe UI",Arial,sans-serif;text-align:center;color:#22465a;background:#fffdf5
+ }
+ body[data-place] footer span {display:block;white-space:nowrap}
+ body[data-place] footer .dash {display:none}
+ /* One row. Room tools and camera choices share a disclosure. */
+ body:not([data-place=intro]) header {
+  top:var(--topInset);left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));
+  display:flex;align-items:center;justify-content:space-between;height:48px;gap:3px;
+  background:#fffef9f7;border:1px solid #fff;border-radius:17px;padding:1px 5px;
+  box-shadow:0 3px 12px #0b395421;z-index:12
+ }
+ body:not([data-place=intro]) header .school-home {display:contents}
+ body:not([data-place=intro]) header .crest {
+  visibility:visible;display:flex;flex:none;background:none;box-shadow:none;
+  padding:0;border:0;backdrop-filter:none
+ }
+ body:not([data-place=intro]) header .crest img {width:34px;height:34px}
+ body:not([data-place=intro]) header .crest span,body:not([data-place=intro]) header #portalBack :is(b,span) {display:none}
+ body:not([data-place=intro]) header #portalBack {
+  position:static;transform:none;min-width:0;min-height:44px;border:none;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:14px;box-shadow:none
+ }
+ body:not([data-place=intro]) header .controls,body.practising[data-place=room] header .controls {
+  position:static;transform:none;display:flex;align-items:center;width:auto;gap:3px;
+  background:none;box-shadow:none;border:none;padding:0;backdrop-filter:none
+ }
+ body:not([data-place=intro]) header .controls #hint,body.practising[data-place=room] header .controls #hint {
+  width:72px;min-height:44px;font-size:13px;padding:0 5px;gap:3px;background:#e6ecee;
+  color:var(--navy);border-radius:12px
+ }
+ body:not([data-place=intro]) header .controls #hint[aria-pressed=true] {background:#105954;color:#fff}
+ body:not([data-place=intro]) header #hint i {display:none}
+ body:not([data-place=intro]) header #moreTools {
+  display:inline-flex;width:44px;height:44px;font-size:26px;line-height:1;color:var(--navy);
+  background:#f4f0e6;padding:0;border-radius:12px
+ }
+ body:not([data-place=intro]) header #roomTools,body:not([data-place=intro]) header:not(.toolsOpen) #views {display:none}
+ body:not([data-place=intro]) header.toolsOpen #roomTools {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  position:absolute;right:0;top:53px;width:min(100%,360px);background:#fffef9;
+  padding:7px;box-shadow:0 8px 28px #061c3533;border-radius:17px
+ }
+ body:not([data-place=intro]) header .controls #roomTools button:not([hidden]) {
+  display:flex;min-width:0;width:auto;border-radius:10px;min-height:47px;
+  padding:3px;gap:4px;font-size:12px;white-space:normal;line-height:1.12
+ }
+ body:not([data-place=intro]) #roomTools .toolName {display:inline}
+ body:not([data-place=intro]) #roomTools #campus {grid-column:span 2}
+ body:not([data-place=intro]):not(.practising) header.toolsOpen #views {
+  position:absolute;inset:172px 0 auto auto;transform:none;margin:0;width:min(100%,360px);padding:4px;gap:2px
+ }
+ body:not([data-place=intro]) header #views button {min-width:0;flex:1;white-space:normal;padding:3px;font-size:12px}
+ body:not([data-place=intro]) header #views svg {display:none}
+ body:not([data-place=intro]) header #views small[lang] {font-size:11px;white-space:normal}
+ body:not([data-place=intro]) header #roomTools button[aria-pressed=true]:not(#sfx) {background:#0b3954;color:#fff}
+ body[data-place=room] #heading,body[data-place=room] #start {top:calc(var(--topInset) + 56px)}
+ body[data-place=room] #heading {left:7px;max-width:calc(100% - 145px);padding:6px 9px}
+ body[data-place=room] #heading h1 {font-size:18px}
+ body[data-place=room] #start {right:7px;padding:4px 12px;font-size:14px}
+ body:not([data-place=intro]) header #roomTools:has(#stage[hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:not([data-place=intro]) header #roomTools:has(#stage[hidden]) #campus {grid-column:auto}
+ body[data-place=room] #roomExit {bottom:calc(var(--foot) + 5px);right:max(8px,env(safe-area-inset-right));min-height:48px}
+ body.practising[data-place=room] #roomExit {display:none}
+ body[data-place=room] #dock {bottom:calc(var(--foot) + 61px);width:calc(100% - 12px)}
+ body[data-place=room] #stations {width:min(540px,100%);margin:auto;gap:1px;padding:3px}
+ body[data-place=room] #stations button[data-station] {white-space:normal}
+ body[data-place=room] #context {bottom:calc(var(--foot) + 128px)}
+ body[data-place=room] #walktip {bottom:calc(var(--foot) + 123px)}
+ body[data-place=room] :is(#map,#pad) {bottom:calc(var(--foot) + 184px)}
+ /* A self-sizing sheet keeps the station visible even with translations. */
+ body.practising[data-place=room] #practice {
+  inset:auto 0 calc(var(--foot) + 5px);transform:none;margin:auto;padding:7px 11px 10px;
+  width:min(536px,calc(100% - 12px));max-height:calc(100% - var(--foot) - var(--topInset) - 64px);
+  scroll-padding:56px 0 8px;border-radius:22px;background:#fffef9;
+  box-shadow:0 -3px 22px #082e4624,0 4px 10px #082e4615
+ }
+ body.practising[data-place=room] #practice .practiceTitle {gap:4px;margin:0;align-items:center}
+ body.practising[data-place=room] #practice .practiceTitle>div {flex:1}
+ body.practising[data-place=room] #practice h2 {font-size:clamp(16px,4.8vw,21px);line-height:1.06;text-wrap:balance}
+ body.practising[data-place=room] .practiceTitle .eyebrow {font-size:9px;letter-spacing:.06em;margin-bottom:1px}
+ body #practice #foldPractice,body #practice #cycleRate,body #practice #privacy {
+  display:inline-flex;min-height:44px;align-items:center;border-radius:13px;
+  color:#0b3954;background:#e9f0f3;font-weight:700;padding:4px 8px;font-size:13px;white-space:nowrap
+ }
+ body #practice #privacy {background:none;color:#285269;font:600 22px/1 "Segoe UI Symbol",sans-serif;padding:0}
+ body #practice #privacy[aria-expanded=true] {background:#dceef3}
+ #practice #privacyNote {background:#edf5f7;border-radius:10px;font-size:13px;padding:7px 10px;margin:4px 0}
+ body #practice #cycleRate {min-width:82px;font-size:15px;margin-left:auto;font-variant-numeric:tabular-nums}
+ body.vi #practice #rubric {padding:3px 6px;font-size:12px}
+ body #practice #rubric small[lang] {font-size:11px}
+ body.practising[data-place=room] #practice #close {
+  flex-basis:44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important
+ }
+ body.practising #practice #task .actions #play {font-size:clamp(12px,3.25vw,13px);gap:2px}
+ #practice #close svg {width:21px;height:21px}
+ body.folded #practice>:not(.practiceTitle),body.folded #practice .practiceTitle :is(#rubric,#close,.eyebrow) {display:none!important}
+ body.folded.practising[data-place=room] #practice {padding:4px 5px 4px 15px;border-radius:17px}
+ body.folded #practice #foldPractice {background:var(--navy);color:white;padding-inline:14px;font-size:14px}
+ #practice #speeds,#practice #micStatus.idle {display:none}
+ #practice .segments button {font-size:13px;min-height:44px;white-space:normal;min-width:0;line-height:1.14}
+ body.vi #practice button small[lang] {font-size:12px;line-height:1.16;margin-top:2px}
+ body.vi #practice .segments button small[lang] {font-size:11.5px}
+ body.practising #practice #levels {padding:2px;margin:6px 0}
+ body.practising #practice #question {min-height:0;padding:7px 0}
+ body.practising #practice #prompt {font-size:clamp(18px,5vw,21px);line-height:1.14}
+ body.practising #practice #question small {font-size:13px;line-height:1.26;margin:4px 0 0}
+ body.practising #practice #sample {font-size:clamp(17px,4.6vw,20px);padding:6px 9px;line-height:1.24;margin:6px 0 0}
+ body.practising #practice #task .tools {justify-content:flex-start;gap:4px;margin:2px 0 6px}
+ body.practising #practice #task .actions {position:static;margin:6px 0 0;gap:6px;box-shadow:none}
+ body.practising #practice #task .actions button {font-size:13px;min-height:46px;padding:4px;gap:4px;line-height:1.12}
+ body.practising #practice #task #record {min-height:44px;font-size:14px;padding:4px 15px}
+ body.practising #practice #task #mine:disabled {opacity:1;background:#f4f5ef;color:#556672;border-color:#d2dcd8}
+ body:not(.vi) #practice [lang=vi] {display:none!important}
+}
+@media(max-width:380px) {
+ body.practising #practice #foldPractice {padding-inline:6px;font-size:12px}
+ body.vi #practice .segments button small[lang] {font-size:11px}
+ body[data-place] footer {font-size:10.5px}
+}
 </style></head><body data-place="intro" class="vi">
 <canvas id="view" aria-label="Interactive 3D campus. Drag to look around."></canvas>
 <header>
  <div class="school-home"><div class="crest"><img id="school" alt=""><span>PHAN BOI CHAU <br>SECONDARY SCHOOL</span></div>
- <a id="portalBack" href="../">← Back to EduPortal<span lang="vi">Về Cổng học tập</span></a></div>
+ <a id="portalBack" href="../" aria-label="Back to EduPortal · Về Cổng học tập"><strong>← <b>Back to </b>EduPortal</strong><span lang="vi">Về Cổng học tập</span></a></div>
  <nav id="views" aria-label="Camera">
  <button data-view="first"><i data-i="eye"></i><span>First person<small lang="vi">Góc nhìn thứ nhất</small></span></button>
  <button data-view="third"><i data-i="person"></i><span>Third person<small lang="vi">Góc nhìn thứ ba</small></span></button>
  <button data-view="top"><i data-i="plan"></i><span>Floor plan<small lang="vi">Sơ đồ mặt bằng</small></span></button>
  </nav>
  <div class="controls">
-  <button id="campus" title="Learning map · Bản đồ bài học" aria-label="Learning map · Bản đồ bài học"><i data-i="school"></i></button>
   <button id="hint" aria-pressed="true" title="VI Hint · Gợi ý tiếng Việt" aria-label="VI Hint · Gợi ý tiếng Việt"><i data-i="language"></i>VI Hint</button>
-  <button id="stage" aria-pressed="false" aria-label="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên" title="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên"><i data-i="stage"></i></button>
-  <button id="sfx" aria-pressed="true" aria-label="Sound · Âm thanh" title="Sound · Âm thanh"><i data-i="sound"></i></button>
-  <button id="reset" aria-label="Reset · Đặt lại" title="Reset · Đặt lại"><i data-i="reset"></i></button>
+  <button id="moreTools" aria-expanded="false" aria-controls="roomTools views" aria-label="Tools · Công cụ">⋮</button>
+  <div id="roomTools" role="group" aria-label="Room tools">
+   <button id="boardTool" aria-label="Notice board · Bảng tin"><i data-i="plan"></i>Board</button>
+   <button id="campus" title="Learning map · Bản đồ bài học" aria-label="Learning map · Bản đồ bài học"><i data-i="school"></i><span class="toolName">Learning map</span></button>
+   <button id="stage" aria-pressed="false" aria-label="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên" title="Teacher Stage Mode · Chế độ trình chiếu cho giáo viên"><i data-i="stage"></i><span class="toolName">Teacher stage</span></button>
+   <button id="sfx" aria-pressed="true" aria-label="Sound · Âm thanh" title="Sound · Âm thanh"><i data-i="sound"></i><span class="toolName">Audio</span></button>
+   <button id="reset" aria-label="Reset · Đặt lại" title="Reset · Đặt lại"><i data-i="reset"></i><span class="toolName">Reset</span></button>
+  </div>
  </div>
  <div class="crest ward"><span>AN HAI WARD - <br>DA NANG CITY</span><img id="ward" alt=""></div>
  
@@ -866,6 +1011,7 @@ body.vi #micStatus small{font-size:12px;color:#335363;line-height:1.3}
  <aside id="practice" aria-label="Speaking practice" hidden>
   <div class="practiceTitle">
    <div><div class="eyebrow">Grade 7 <b></b> Unit 5</div><h2>Food Corner</h2></div>
+   <button id="foldPractice" aria-expanded="true" aria-controls="modes levels task review rubric">▾ Thu gọn</button>
    <button id="rubric">Rubric</button><button class="round" id="close" title="Close practice · Đóng phần luyện nói" aria-label="Close practice · Đóng phần luyện nói"><i data-i="close"></i></button>
   </div>
   <div class="segments" id="modes" aria-label="Practice mode · Chế độ luyện nói"></div>
@@ -885,12 +1031,15 @@ body.vi #micStatus small{font-size:12px;color:#335363;line-height:1.3}
    </div>
    <div class="between tools">
     <button id="record"><i data-i="mic"></i><span>Record<small lang="vi">Ghi âm</small></span></button>
+    <button id="privacy" aria-label="Recording privacy · Quyền riêng tư" aria-expanded="false" aria-controls="privacyNote">ⓘ</button>
+    <button id="cycleRate" aria-label="Playback speed">0.85× ▾</button>
     <div id="speeds" aria-label="Playback speed · Tốc độ phát"></div>
    </div>
+   <div id="privacyNote" hidden>Private · One take in memory, cleared on the next turn.<small lang="vi">Bản ghi chỉ lưu tạm trên máy và tự xóa khi sang lượt mới.</small></div>
    <div id="take" hidden><canvas id="wave" width="640" height="52" aria-label="Your voice waveform"></canvas><p id="pace"></p><div id="feedback"></div></div>
    <div id="micStatus" role="status"></div>
    <div class="actions compare">
-    <button id="play"><i data-i="play"></i><span>Listen to Model<small lang="vi">Nghe mẫu</small></span></button>
+    <button id="play"><i data-i="play"></i><span>Listen to the model<small lang="vi">Nghe câu mẫu</small></span></button>
     <button id="mine" disabled><i data-i="sound"></i><span>Play My Voice<small lang="vi">Nghe lại giọng mình</small></span></button>
    </div>
    <div class="actions">
@@ -946,7 +1095,7 @@ body.vi #micStatus small{font-size:12px;color:#335363;line-height:1.3}
  <dialog id="photos"><div class="between"><h2>Phan Boi Chau</h2><button id="dismiss" aria-label="Close photos · Đóng bộ ảnh"><i data-i="close"></i></button></div><img alt="School reference"><div class="between"><button id="before" aria-label="Previous photo"><i data-i="prev"></i></button><b></b><button id="after" aria-label="Next photo"><i data-i="next"></i></button></div></dialog>
 </main>
 <button hidden id="roomExit"><span></span></button>
-<footer lang="vi">Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ – Trường THCS Phan Bội Châu</footer>
+<footer lang="vi"><span>Giáo viên: Nguyễn Thành Trung – Tổ Ngoại ngữ</span><span class="dash"> – </span><span>Trường THCS Phan Bội Châu</span></footer>
 <div id="loading" role="status">Opening Phan Boi Chau…</div>
 <div id="notice" role="alert" hidden></div>
 <script>(()=>{"use strict";
@@ -8339,6 +8488,10 @@ async function createStudio(){
  function uiRect(){
   const w=innerWidth,h=innerHeight,r=$('#practice').getBoundingClientRect()
   if(practice){
+   if(compact.matches){
+    const top=$('header').getBoundingClientRect().bottom
+    return [0,top,w,Math.max(90,r.top-top)]
+   }
    if(lowPortrait())return [0,62,w,Math.max(105,r.top-67)]
    return [0,Math.min(78,h*.143),r.left-7,Math.max(130,h-Math.min(78,h*.143)-41)]
   }
@@ -8476,7 +8629,13 @@ async function createStudio(){
    pose([0,d,.012],[0,0,0])
   }else if(!roaming()){
    const r=locations[station],side=r.sign,act=viewMode==='mai'?mai:minh
-   if(viewMode==='detail'&&ninth()){
+   if(folded){
+    // Pivot at the station camera, away from the counter. No walking or station changes.
+    const distance=ninth()?3.25:3.37
+    fov=clamp(2*Math.atan(1.66/(ratio*distance))*180/Math.PI,53,89)
+    eye.set(r.x,ninth()?1.48:1.72,r.z+side*distance)
+    focus.copy(eye).add(dir);focus.y+=Math.tan(tilt-(ninth()?.095:.14))
+   }else if(viewMode==='detail'&&ninth()){
     fov=44
     const d=Math.max(1.85,2.25/ratio)*zoom
     pose([r.x,1.559,r.z+side*Math.min(d,3.42)],[r.x,1.55,r.z])
@@ -8489,6 +8648,11 @@ async function createStudio(){
     const pos=act.root.position
     fov=32
     pose([pos.x+.048,1.433,pos.z+side*Math.max(1.18,.763/ratio)*zoom],[pos.x,1.319+(act===minh?.049:0),pos.z])
+   }else if(practice&&compact.matches&&!ninth()){
+    // Frame the two speakers and sign within the free space above the sheet.
+    const d=3.35*zoom
+    fov=clamp(2*Math.atan(Math.max(1.51,1.85/ratio)/3.35)*180/Math.PI,48,84)
+    pose([r.x,1.72,r.z+side*d],[r.x,1.28,r.z])
    }else if(ninth()){
     const d=3.156*zoom
     fov=clamp(2*Math.atan(Math.max(1.37,1.49/ratio)/3.156)*180/Math.PI,46,88)
@@ -8648,7 +8812,7 @@ async function createStudio(){
   }
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(Math.hypot(dx,dy)>6){drag.moved=true;mouse=null;clearTip()}
-  if(!canWalk()||!drag.moved||viewMode==='top')return
+  if((!folded&&!canWalk())||!drag.moved||viewMode==='top')return
   yaw=drag.yaw-dx*.006;tilt=clamp(drag.tilt+(viewMode==='third'?-1:1)*dy*.0042,-.69,.757)
  }
  surface.onpointercancel=()=>{drag=null;mouse=null;clearTip()}
@@ -8822,7 +8986,9 @@ function recording(){
   "Microphone unavailable.": "Không dùng được micro.",
   "You can still use I Spoke · Next.": "Em vẫn có thể bấm Nói xong · Tiếp."
 }
+ const micHintsDefault='Private · One take in memory, cleared on the next turn.'
  function micMessage(message,next=''){
+  status.classList.toggle('idle',message===micHintsDefault)
   status.textContent=message+(next?' '+next:'')
   const vi=document.createElement('small')
   vi.lang='vi';vi.textContent=micHints[message]+(next?' '+micHints[next]:'')
@@ -8851,7 +9017,7 @@ function recording(){
   ready();mine.disabled=true;take.hidden=true;feedback.replaceChildren()
   $('#wave').getContext('2d').clearRect(0,0,640,52)
   $('#pace').textContent=''
-  micMessage('Private · One take in memory, cleared on the next turn.')
+  micMessage(micHintsDefault)
  }
  function failed(s,msg){
   if(s!==current)return
@@ -8966,7 +9132,12 @@ function recording(){
   src.onended=()=>{if(playing===src)quiet()}
   src.start();press(mine,true);mine.querySelector('i').innerHTML=icon('stop')
  }
- return {busy,clear,quiet}
+ function pauseForView(){
+  quiet()
+  if(current?.phase==='capturing')end(current)
+  else if(current?.phase==='waiting')clear()
+ }
+ return {busy,clear,quiet,pauseForView}
 }
 
 const icons={
@@ -9097,7 +9268,7 @@ const sampled=new Set()
 function replayLabel(){
  const heard=sampled.has(active()?.id)
  const b=$('#play')
- b.querySelector('span').innerHTML=heard?'Play Again<small lang="vi">Nghe lại</small>':'Listen to Model<small lang="vi">Nghe mẫu</small>'
+ b.querySelector('span').innerHTML=heard?'Play Again<small lang="vi">Nghe lại</small>':'Listen to the model<small lang="vi">Nghe câu mẫu</small>'
  b.removeAttribute('aria-label')
  b.querySelector('i').innerHTML=icon('play')
 }
@@ -9223,6 +9394,7 @@ choices('#modes',modes,i=>{stop();roleCard=false;mode=i;line=0;role=0;review=fal
 choices('#levels',levels,i=>{stop();level=i;render()})
 choices('#speeds',speeds.map(s=>[s+'x']),i=>{
  speed=i;audio.defaultPlaybackRate=audio.playbackRate=rates[i];audio.preservesPitch=true;selected('#speeds',i)
+ syncRate()
  mark('speed',{rate:audio.playbackRate,pitch:audio.preservesPitch})
 })
 const natural=$('#speeds button:nth-child(2)')
@@ -9249,7 +9421,72 @@ function sample(text){
  }
 }
 const active=()=>scripts[mode][line]
+
+/* Mobile practice reuses the same lesson, audio and camera as desktop. */
+const compact=matchMedia('(max-width: 768px)')
+const foldButton=$('#foldPractice'),toolsButton=$('#moreTools'),privacyButton=$('#privacy')
+let folded=false
+function toggleTools(show){
+ toolsButton.setAttribute('aria-expanded',String(show))
+ $('header').classList.toggle('toolsOpen',show)
+}
+function privacy(show){
+ privacyButton.setAttribute('aria-expanded',String(show))
+ $('#privacyNote').hidden=!show
+}
+function syncSheet(){
+ document.body.classList.toggle('folded',folded)
+ foldButton.setAttribute('aria-expanded',String(!folded))
+ foldButton.textContent=folded?(hints?'▴ Mở luyện nói':'▴ Practice'):(hints?'▾ Thu gọn':'▾ Collapse')
+ foldButton.lang=hints?'vi':'en'
+}
+function setSheet(value){
+ if(value){stop();rec.pauseForView()}
+ privacy(false)
+ folded=value
+ syncSheet()
+ $('#practice').scrollTop=0
+ studio?.resize()
+}
+// After a WebGL swipe Chrome can omit the next synthesized click. Translate a
+// single stationary touch into exactly one activation, leaving keys and mouse native.
+let sheetTouch=null
+foldButton.ontouchstart=e=>{
+ const point=e.touches[0]
+ sheetTouch=e.touches.length===1?{x:point.clientX,y:point.clientY,id:point.identifier}:null
+}
+foldButton.ontouchcancel=()=>{sheetTouch=null}
+foldButton.ontouchend=e=>{
+ const start=sheetTouch,point=e.changedTouches[0]
+ sheetTouch=null
+ if(!e.cancelable)return
+ e.preventDefault()
+ if(start&&point.identifier===start.id&&!e.touches.length&&
+    Math.hypot(point.clientX-start.x,point.clientY-start.y)<8)foldButton.click()
+}
+foldButton.onclick=()=>setSheet(!folded)
+privacyButton.onclick=()=>privacy($('#privacyNote').hidden)
+toolsButton.onclick=()=>toggleTools(toolsButton.getAttribute('aria-expanded')!=='true')
+$('#boardTool').onclick=()=>{toggleTools(false);openNews()}
+document.addEventListener('click',e=>{
+ if($('header').classList.contains('toolsOpen')&&!e.target.closest('#moreTools'))toggleTools(false)
+ if(!$('#privacyNote').hidden&&!e.target.closest('#privacy,#privacyNote'))privacy(false)
+})
+document.addEventListener('focusin',e=>{
+ if(toolsButton.getAttribute('aria-expanded')==='true'&&!e.target.closest('header'))toggleTools(false)
+})
+compact.addEventListener('change',()=>{
+ toggleTools(false)
+ if(folded)setSheet(false)
+})
+function syncRate(){
+ const value=speeds[speed]+'×'
+ $('#cycleRate').textContent=value+' ▾'
+ $('#cycleRate').setAttribute('aria-label','Playback speed '+value+'. Tap to change.')
+}
+$('#cycleRate').onclick=()=>$('#speeds').children[(speed+1)%rates.length].click()
 function render(){
+ privacy(false);syncRate()
  rec.clear()
  $('#practice').scrollTop=0
  $('#practice h2').textContent=locations[station].name
@@ -9493,6 +9730,7 @@ function view(){
  $('#headingVi').textContent=cls&&!(roam||viewMode==='overview')?stationVI[station]:cls||isDoor?(ninth()?'Những trải nghiệm của chúng ta':'Đồ ăn và thức uống'):map?'Bản đồ bài học':place==='gate'?'Cổng trường':viewMode==='screen'?'Sân khấu LED':viewMode==='notice'?'Bảng tin':'Sân trường'
  $('#views').hidden=!(cls||place==='yard')
  $('#practice').hidden=!practice
+ syncSheet()
  $('#schoolNav').hidden=cls
  $('#stations').hidden=!cls
  $('#walktip').hidden=!roam
@@ -9522,6 +9760,7 @@ function view(){
 function navigate(target,cam,learn=false,initial=false){
  entering++;stop();rec.clear()
  $('#notice').hidden=true
+ folded=false;toggleTools(false);privacy(false)
  place=target;viewMode=cam;practice=learn
  if(place!=='room')stage=false
  greetLine=lines.find(l=>l.id===(place==='room'?locations[station].greet:place==='door'?(ninth()?'G9_U5_DOOR_01':'NPC_DOOR_G7U5'):'NPC_COURTYARD_WELCOME'))
@@ -9623,6 +9862,8 @@ $('#after').onclick=()=>loadPhoto(photo+1)
 $('#dismiss').onclick=()=>$('#photos').close()
 window.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||modalOpen()||!studio)return
+ if(toolsButton.getAttribute('aria-expanded')==='true'){toggleTools(false);toolsButton.focus();return}
+ if(!$('#privacyNote').hidden){privacy(false);privacyButton.focus();return}
  if(practice)navigate('room','station')
  else if(place==='room')navigate('room','third')
  else explore('plan')

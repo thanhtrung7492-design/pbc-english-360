@@ -57,3 +57,35 @@ body.practice #page-title .vi-line {line-height:1.45}
   .spatial-tour #viewer #stops .tour-label {max-width:100%; white-space:normal; text-wrap:balance; overflow-wrap:break-word}
   .spatial-tour #viewer #stops .tour-label span {font-size:11px; letter-spacing:-.02em}
 }
+
+/* Model playback and primary actions share one high-contrast ink pair. */
+html body.practice #stage-card :is(#btn-speak,#btn-next,#btn-restart),
+html body #activity :is(.tour-listen,.listen52,.video52-play),
+html body #activity .review-quiz .tour-model button.tour-listen {
+  background:#0b3954; color:#fff; --support-text:#fff;
+}
+html body.practice #stage-card :is(#btn-speak,#btn-next,#btn-restart) .bi>.vi-line,
+html body #activity :is(.tour-listen,.listen52,.video52-play) .bi>.vi-line {
+  color:#fff!important; opacity:1; text-shadow:none;
+}
+html body.practice :is(#btn-g7,#btn-g9)[aria-pressed=true] .vi-line,
+html body.spatial-tour #activity :is(button.action,.g9-pottery-btn) :is(.vi-line,small,[lang=vi]),
+html body.spatial-tour #activity a.food52-link .pho-title52 small,
+html[data-craft="g9"] body.spatial-tour #viewer .spatial-dock :is(button,a):not(.real-qr):not([aria-current=step]):not(#station-scenes [aria-pressed=true]) :is(.station-action,.tour-label>[lang=vi]) {
+  color:#fff!important; opacity:1;
+}
+html[data-craft="g7"] #viewer #stops .stop[aria-current=step] .tour-label>[lang=vi],
+html[data-craft="g7"] #viewer #station-scenes button[aria-pressed=true] .tour-label>[lang=vi] {color:#fff}
+html body.spatial-tour #activity :is(.tour-listen,.listen52) .vi-line {
+  font-weight:600; font-size:max(12px,.9em); line-height:1.3;
+}
+@media (max-width:768px) {
+  html body.practice footer.teacher-credit,
+  html[data-craft] body.spatial-tour #viewer>footer {
+    display:block; text-align:center; font:600 11px/1.3 "Segoe UI",Arial,sans-serif;
+  }
+  body :is(.teacher-credit,#viewer>footer) .credit-break {display:none}
+  body :is(.teacher-credit,#viewer>footer) :is(.credit-teacher,.credit-school) {
+    display:block; white-space:nowrap; font-size:inherit; line-height:inherit;
+  }
+}

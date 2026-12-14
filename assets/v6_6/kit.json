@@ -546,8 +546,8 @@
     },
     {
       "file": "assets/v6_3/classroom-reading.css",
-      "bytes": 4757,
-      "sha256": "bc49e9c1dff152ad75ca6e01bee1916d41ec31f64545669641c3fc887478a483"
+      "bytes": 6559,
+      "sha256": "675575bcdcdda4712bcfc71e3c7b96a4bceb7a842b2977e3e17df5aaded60586"
     },
     {
       "file": "assets/v6_3/courtyard-wide.webp",
@@ -801,8 +801,8 @@
     },
     {
       "file": "assets/v6_6/studio.css",
-      "bytes": 175717,
-      "sha256": "d5fe91d2ab1e184a014df22a6f0b9cf7978a3c7be8ed5dafff9ec21d686a8306"
+      "bytes": 177456,
+      "sha256": "b475420d352e4c64fd578da8635f851d460811d551a3f8be4af31f337cf1316d"
     },
     {
       "file": "assets/v6_6/tour.css",
@@ -946,8 +946,8 @@
     },
     {
       "file": "portal_index.html",
-      "bytes": 84694,
-      "sha256": "5de0de06d9b996ac8887b59ce8fdbc40d8eca729b85b70e8fd93470d425af809"
+      "bytes": 84725,
+      "sha256": "d9d781ae8358f7b168e2a165f3b502ca929d71e3b4099839091c756e02d05aad"
     },
     {
       "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
@@ -995,18 +995,18 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 ASUS R6",
-  "parent": "aa1c015606d9b12c36fc994c43042d904954332c",
+  "revision": "SPS-V2.1 Mobile R7",
+  "parent": "2b91e85fc714f4c5398df8159c9070364445a43f",
   "studio": {
     "online": {
       "entry": "studio/index.html",
       "files": 153,
-      "bytes": 41819206
+      "bytes": 41834142
     },
     "offline": {
       "entry": "studio-offline/index.html",
-      "bytes": 40737914,
-      "sha256": "f4e2ee59228ea71084e3405f5e7638d3aae64e03165320cb022e5d31adfad85b"
+      "bytes": 40752850,
+      "sha256": "730ab4eab0022b8f81620993ce960b06e16f06b576b6dab826692ec88f49e912"
     }
   },
   "budgetScope": "EduPortal including this manifest plus one Studio distribution (online or offline)"
