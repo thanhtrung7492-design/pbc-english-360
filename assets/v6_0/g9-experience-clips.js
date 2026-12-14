@@ -120,16 +120,19 @@
     let activeIndex = 0;
     const groups=['ecotour','coral_reef','pottery'];
     const unlink=LessonVoice.link(video,()=>groups[activeIndex]);
-    let rate = 0.85;
+    let rate = 1;
     let disposed = false;
     let lastCueIdx = -2;
     const solved = new Set();
 
-    function applyRateAndMute() {
+    function applyRate() {
       video.defaultPlaybackRate = rate;
       video.playbackRate = rate;
       video.preservesPitch = true;
       if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
+      showRate();
+    }
+    function showRate() {
       for (const b of rateGroup.querySelectorAll('button')) {
         b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === rate));
       }
@@ -142,17 +145,30 @@
       rb.setAttribute('aria-label', 'Speed ' + val + 'x');
       on(rb, 'click', () => {
         rate = Number(val);
-        applyRateAndMute();
+        applyRate();
       });
       rateGroup.append(rb);
     }
 
-    function paintSubtitles(force = false) {
+    // Follow the media clock through pauses, native scrubbing and speed changes.
+    let callback = null;
+    function cancelFrame() {
+      if (callback !== null) video.cancelVideoFrameCallback(callback);
+      callback = null;
+    }
+    function queueFrame() {
+      if (callback !== null || disposed || video.paused || !video.requestVideoFrameCallback) return;
+      callback = video.requestVideoFrameCallback((_, frame) => {
+        callback = null;
+        if (!video.seeking) paintSubtitles(false, frame.mediaTime);
+        queueFrame();
+      });
+    }
+    function paintSubtitles(force = false, t = video.currentTime) {
       if (disposed) return;
       const clip = CLIPS[activeIndex];
       const entry = subsMap[clip.file];
       const cues = entry?.cues || [];
-      const t = video.currentTime || 0;
       const idx = cues.findIndex(c => t >= c.start && t < c.end);
       if (idx === lastCueIdx && !force) return;
       lastCueIdx = idx;
@@ -168,7 +184,9 @@
       } else {
         const hint = el('p', 'g9-sub-idle', video.ended
           ? 'Clip finished. Choose A, B or C below or replay the clip. · Hết phim. Chọn A, B hoặc C bên dưới hoặc xem lại.'
-          : 'Press Play to watch with highlighted bilingual subtitles (0.85×).');
+          : video.paused
+            ? 'Press Play · Nhấn Phát để xem phụ đề song ngữ (' + (rate === 1 ? '1.0' : rate) + '×).'
+            : '');
         subBox.append(hint);
       }
     }
@@ -228,10 +246,14 @@
         tab.classList.toggle('is-active', i === idx);
       }
       const clip = CLIPS[idx];
+      cancelFrame();
       video.pause();
       // The transcript and quiz use stable lesson IDs, independent of the delivery file.
-      video.src = LessonVoice.url(groups[idx]+'-1');
-      applyRateAndMute();
+      // Same AAC and H.264 payloads. Only Eco-tour picture timestamps follow the pupil voice.
+      video.src = idx === 0
+        ? new URL('../v6_6/ecotour-sync-r3.mp4', scriptBase).href
+        : LessonVoice.url(groups[idx]+'-1');
+      applyRate();
       paintSubtitles(true);
       renderQuiz();
       playBtn.textContent = '▶ Play · Phát';
@@ -251,20 +273,27 @@
 
     on(playBtn, 'click', () => {
       if (video.paused || video.ended) {
-        applyRateAndMute();
+        applyRate();
         startVideo();
       } else {
         video.pause();
       }
     });
     on(video, 'play', () => {
-      applyRateAndMute();
+      applyRate();
       playBtn.textContent = 'Ⅱ Pause · Tạm dừng';
     });
-    on(video, 'pause', () => { playBtn.textContent = '▶ Play · Phát'; });
+    on(video, 'playing', () => { paintSubtitles(true); queueFrame(); });
+    on(video, 'ratechange', () => {
+      if (disposed || video.playbackRate <= 0) return;
+      rate = video.playbackRate;
+      showRate();
+      if (video.paused) paintSubtitles(true);
+    });
+    on(video, 'pause', () => { cancelFrame(); paintSubtitles(true); playBtn.textContent = '▶ Play · Phát'; });
     on(video, 'ended', () => { playBtn.textContent = '↺ Replay · Xem lại'; paintSubtitles(true); });
-    on(video, 'loadedmetadata', applyRateAndMute);
-    on(video, 'timeupdate', () => paintSubtitles(false));
+    on(video, 'loadedmetadata', applyRate);
+    if (!video.requestVideoFrameCallback) on(video, 'timeupdate', () => paintSubtitles(false));
     on(video, 'seeked', () => paintSubtitles(true));
     on(document, 'visibilitychange', () => { if (document.hidden) video.pause(); });
 
@@ -273,6 +302,7 @@
 
     return () => {
       disposed = true;
+      cancelFrame();
       controller.abort();unlink();
       video.pause();
       if (video.networkState !== 2) {

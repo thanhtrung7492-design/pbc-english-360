@@ -93,16 +93,16 @@
   // Desktop uses one shared elevation for both classroom panoramas. Units are
   // pixels of the source board; the contact line and cutouts scale with it.
   const platforms={
-    '9/4':{extra:144,left:206,right:676,stations:[257,446,633],side:[349,369,401,439],wall:[422,448]},
-    '9/6':{extra:148,left:1364,right:1838,stations:[1453,1615,1720],side:[196,270,283,334],wall:[338,357]}
+    '9/4':{extra:411,left:655,right:2535,stations:[1100,1638,2265],wall:[1145,1268]},
+    '9/6':{extra:449,left:4740,right:6580,stations:[5380,5850,6350],wall:[1149,1245]}
   };
   const showCast=()=>width>1100&&width/height>=1.52&&height>=560;
   // Open up the space between the board and the first row for the standing guides.
   // Resample the blank wall and the visible strip of floor, never the board or desk tops.
   // The source, the compact layout and the close-up continue to use the original photos.
   function stageSurface(s){
-    const {w,h,image,info}=s, four=info.room==='9/4';
-    const {left,right,extra,wall,side}=platforms[info.room];
+    const {w,h,surface:image,info}=s, four=info.room==='9/4';
+    const {left,right,extra,wall}=platforms[info.room];
     const surface=document.createElement('canvas');
     surface.width=w;surface.height=h+extra;
     const ctx=surface.getContext('2d');
@@ -110,16 +110,12 @@
       if(end>y)ctx.drawImage(image,x,y,1,end-y,x,top,1,bottom-top);
     }
     for(let x=0;x<w;x++){
-      const t=clamp(Math.min((x-left)/10,(right+16-x)/16),0,1);
-      const i=x<left+10?0:2;
-      const a=Math.round(t*wall[0]+(1-t)*side[i]);
-      const b=Math.round(t*wall[1]+(1-t)*side[i+1]);
-      // Follow the curved skirting. Only widen floor where it is clear of the desks.
-      const d=x-(four?445:1604);
-      const floor=Math.round(four?482-.00019*d*d:390-.000205*d*d-.009*d);
-      const span=four?12:1;
-      const weight=clamp(four?Math.min((x-205)/56,(717-x)/65):Math.min((x-1386)/57,(1752-x)/27),0,1);
-      const lift=Math.round(smooth(weight)*24);
+      const t=smooth(clamp((x-left)/245,0,1))*smooth(clamp((right+240-x)/240,0,1));
+      const a=Math.round(t*wall[0]+(1-t)*960);
+      const b=Math.round(t*wall[1]+(1-t)*1245);
+      const d=x-(four?1570:5630);
+      const floor=Math.round((four?1407:1393)-(four?.00008:.00009)*d*d),span=10;
+      const lift=floor>b?Math.round(t*(extra-287)):0;
       const step=extra-lift;
       strip(x,0,a,0,a);
       strip(x,a,b,a,b+step);
@@ -360,7 +356,7 @@
       s.w=image.naturalWidth;s.h=image.naturalHeight;
       s.roomPixels=info.room?4096*s.h/s.w:key==='lesson'?1:0;
       s.rise=s.arc*s.h/s.w;s.viewRise=s.arc*(info.photoHeight||s.h)/s.w;
-      s.surface=info.room?image:SchoolSurfaces.prepare(image,key==='lesson');
+      s.surface=info.room?await classroomSurface(s,name):SchoolSurfaces.prepare(image,key==='lesson');
       if(ready){
         if(renderer){
           s.tex=texture(s.surface);
@@ -396,7 +392,7 @@
   // The atlas contains three 256x154 LED frames, a 920x310 lesson and a checked whiteboard.
   const shader = `precision highp float;
     varying vec2 screenUV;
-    uniform sampler2D aMap,bMap,artMap,lessonInk;
+    uniform sampler2D aMap,bMap,artMap;
     uniform vec4 aFrame,bFrame;
     uniform vec2 platformRise,eye;
     uniform float travel,flight,push;
@@ -482,12 +478,12 @@
     // Window coordinates are relative to the photographed board, in half-board widths.
 // Exclude the whole board column above its lower edge, including during an orbit.
 vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
-  bool four=room>1100.;
-  vec2 center=four ? vec2(444./2171.,346.5) : vec2(1605.5/2172.,255.5);
-  float rows=four ? 724. : 519.;
-  if(rise>0.)rows+=four ? 144. : 148.;
-  float dx=(uv.x-center.x)*(four ? 2171./224. : 2172./230.5);
-  float dy=(uv.y*rows-center.y)/143.;
+  bool four=room>950.;
+  vec2 center=four?vec2(1673.5,875.5):vec2(5848.,873.5);
+  float rows=room*2.;
+  if(rise>0.)rows+=four?411.:449.;
+  float dx=(uv.x*8192.-center.x)/(four?755.5:708.);
+  float dy=(uv.y*rows-center.y)/(four?483.:475.);
   float side=abs(dx);
   float mask=max(smoothstep(1.02,1.24,side),smoothstep(.58,1.5,dy));
   if(mask<.001||side>3.9)return base;
@@ -497,7 +493,7 @@ vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
   float slats=.6+.3*smoothstep(-.6,.8,sin(v*19.+.6))+.1*sin(v*46.);
   float weight=mask*pool*slats*(dx<0.?1.:.70);
   float floorGlow=oval(vec2(dx,dy),vec2(-.66,1.99),vec2(1.54,.44));
-  vec3 sun=vec3(1.,.838,.54)*(.235*weight+.105*floorGlow);
+  vec3 sun=vec3(1.,.838,.54)*(.14*weight+.06*floorGlow);
   return base+sun*(1.-base*.78);
 }
 vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
@@ -512,61 +508,38 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
                      texture2D(tex,uv-vec2(0.,d.y),-.35).rgb);
       return clamp(c+clamp(.56*(c-mean),vec3(-.048),vec3(.048)),0.,1.);
     }
-    // Interpolate native texels once. Limit detail recovery to the local
-    // range to keep white window frames and chalk free of ringing.
-    vec4 cardinal(float t){
-      float s=t*t,u=s*t;
-      return vec4(-.5*t+s-.5*u,1.-2.5*s+1.5*u,.5*t+2.*s-1.5*u,-.5*s+.5*u);
-    }
+    // A 4096-wide GPU stores two full-width halves stacked vertically.
+    // Choose the correct tile before filtering and keep the seam inside it.
     vec3 preciseRoom(sampler2D tex,vec2 uv,float room,float rise){
-      vec2 size=vec2(textureSize(tex,0));
-      bool four=room>1100.;
+      bool four=room>950.;
+      vec2 size=vec2(8192.,room*2.);
       vec2 pt=uv*size;
       if(rise>0.){
-        // The standing area is wider on desktop. Invert the elevation
-        // directly on the source image instead of resampling canvas strips.
-        // Change elevation only on the empty wall between the board,
-        // the chair and the light switches. Keep the baseboard full size.
-        float x=pt.x,left=four?206.:1364.,right=four?676.:1838.;
-        float t=smoothstep(left,left+10.,x)*(1.-smoothstep(right,right+16.,x));
-        vec2 side=x<left+10.?(four?vec2(349.,369.):vec2(201.,276.)):
-          (four?vec2(363.,432.):vec2(269.,330.));
-        if(four&&x<100.)side=mix(vec2(278.,363.),side,smoothstep(60.,92.,x));
-        if(four&&x>724.)side=mix(side,vec2(389.,420.),smoothstep(731.,759.,x));
-        if(!four&&x>1887.)side=mix(side,vec2(290.,332.),smoothstep(1887.,1894.,x));
-        vec2 span=mix(side,four?vec2(422.,448.):vec2(338.,357.),t);
-        float extra=four?144.:148.;
-        float y=uv.y*(size.y+extra);
-        float d=x-(four?445.:1604.);
-        float floorStart=four?482.-.00019*d*d:390.-.000205*d*d-.009*d;
-        float lift=24.*smoothstep(0.,1.,four?min((x-205.)/56.,(717.-x)/65.):min((x-1386.)/57.,(1752.-x)/27.));
-        float stepUp=extra-lift;
-        float floorHeight=four?12.:1.;
-        pt.y=y-stepUp*clamp((y-span.x)/(span.y+stepUp-span.x),0.,1.)
-              -lift*clamp((y-floorStart-stepUp)/(floorHeight+lift),0.,1.);
+        float left=four?655.:4740.,right=four?2535.:6580.;
+        float extra=four?411.:449.;
+        vec2 wall=four?vec2(1145.,1268.):vec2(1149.,1245.);
+        float weight=smoothstep(left,left+245.,pt.x)*(1.-smoothstep(right,right+240.,pt.x));
+        // Follow the skirt of the platform along the full width of the desks.
+        // Both source mappings agree above and below the photographed wall.
+        float d=pt.x-(four?1570.:5630.);
+        float floorY=(four?1407.:1393.)-(four?.00008:.00009)*d*d;
+        float y=uv.y*(size.y+extra),lift=extra-287.;
+        float centre=y-287.*clamp((y-wall.x)/(wall.y-wall.x+287.),0.,1.)
+                  -lift*clamp((y-floorY-287.)/(lift+10.),0.,1.);
+        float sides=y-extra*clamp((y-960.)/(410.+extra),0.,1.);
+        pt.y=mix(sides,centre,weight);
       }
-      vec2 q=clamp(pt-vec2(.5),vec2(1.),size-vec2(2.001));
-      vec2 f=fract(q);
-      ivec2 base=ivec2(floor(q));
-      vec4 wx=cardinal(f.x),wy=cardinal(f.y);
-      vec3 value=vec3(0.),lo=vec3(1.),hi=vec3(0.),avg=vec3(0.);
-      for(int j=0;j<4;j++)for(int i=0;i<4;i++){
-        vec3 sampleRGB=texelFetch(tex,base+ivec2(i-1,j-1),0).rgb;
-        value+=sampleRGB*wx[i]*wy[j];
-        avg+=sampleRGB*.0625;
-        if(i>=1&&i<=2&&j>=1&&j<=2){
-          lo=min(lo,sampleRGB);hi=max(hi,sampleRGB);
-        }
+      vec2 texSize=vec2(textureSize(tex,0));
+      if(texSize.x<size.x){
+        float row=step(4096.,pt.x);
+        pt.x=clamp(pt.x-row*4096.,.5,4095.5);
+        pt.y=clamp(pt.y,.5,size.y-.5)+row*size.y;
       }
-      vec3 amount=min(vec3(.045),.22*(hi-lo)+vec3(.006));
-      value=clamp(value+clamp((value-avg)*.44,-amount,amount),lo-.016,hi+.016);
-      // Chalk lettering is projected in the same coordinates as the photo.
-      vec2 xy=2.*(pt-(four?vec2(220.,275.):vec2(1375.,184.)));
-      if(xy.x>=0.&&xy.x<922.&&xy.y>=0.&&xy.y<220.){
-        vec4 glyph=texture2D(lessonInk,(xy+vec2(0.,four?0.:256.))/vec2(960.,512.));
-        value=value*(1.-glyph.a)+glyph.rgb;
-      }
-      return clamp(value,0.,1.);
+      vec2 stepUV=1./texSize,pos=pt*stepUV;
+      vec3 base=texture2D(tex,pos).rgb;
+      vec3 near=(texture2D(tex,pos+vec2(stepUV.x,0.)).rgb+texture2D(tex,pos-vec2(stepUV.x,0.)).rgb
+                +texture2D(tex,pos+vec2(0.,stepUV.y)).rgb+texture2D(tex,pos-vec2(0.,stepUV.y)).rgb)*.25;
+      return base+clamp((base-near)*.28,-.023,.023);
     }
     vec3 viewPhoto(sampler2D photo,vec4 lens,float room,float rise,vec2 coord){
       float pixels=room>1. ? room : mix(933.,883.,room);
@@ -646,7 +619,16 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       gl_FragColor=vec4(color,1.);
     }`;
   function texture(image,transparent=false) {
-    const tex=new THREE.Texture(image);
+    // Keep source pixels on WebGL2 implementations with a 4096 texture limit.
+    let source=image;
+    if(image.width===8192&&renderer.capabilities.maxTextureSize<8192){
+      source=document.createElement('canvas');
+      source.width=4096;source.height=image.height*2;
+      const c=source.getContext('2d',{alpha:false});
+      c.drawImage(image,0,0);
+      c.drawImage(image,-4096,image.height);
+    }
+    const tex=new THREE.Texture(source);
     tex.flipY=false; tex.premultiplyAlpha=transparent;
     const nativeRoom=Object.values(scenes).some(s=>s.info.room&&s.surface===image);
     tex.generateMipmaps=!nativeRoom;
@@ -708,42 +690,84 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     u.board.value.set(cx,1-(a[1]+b[1])/height,(b[0]-a[0])/width,-2*(b[1]-a[1])/height);
     u.time.value=worldTime;u.alpha.value=smooth((sceneMix-.86)/.14)*(1-smooth((Math.abs(cx)-.06)/.18));
   }
-  // Two rows of typeset lesson text. All coordinates are in twice the
-  // board's source pixels, leaving the original photos and drawings visible.
-  function boardLettering(){
-    const sheet=document.createElement('canvas');
-    sheet.width=1920;sheet.height=1024;
-    const c=sheet.getContext('2d');
-    c.scale(2,2);
-    for(const four of [true,false]){
-      const left=four?228:258,right=four?660:688,end=four?887:911;
-      function slate(x,y,w,h,top,bottom){
-        const gradient=c.createLinearGradient(0,y,0,y+h);
-        gradient.addColorStop(0,top);gradient.addColorStop(.922,bottom);gradient.addColorStop(1,bottom+'00');
-        c.fillStyle=gradient;c.fillRect(x,y,w,h);
-      }
-      function line(words,x,y,w,px,bold=false,center=false,ink='#fbf9e9'){
-        c.font=(bold?'700 ':'500 ')+px+'px "Segoe UI", Arial, sans-serif';
-        c.textAlign=center?'center':'left';c.fillStyle=ink;
-        c.fillText(words,x,y,w);
-      }
-      const deep=four?'#092d22':'#10371f',green=four?'#0a3828':'#124124';
-      slate(8,10,left-9,four?155:184,deep,green);
-      slate(right+1,10,end-right-1,four?162:196,deep,green);
-      line('UNIT 5 · OUR EXPERIENCES',18,46,left-32,21,true);
-      line(four?'Useful Expressions':'Key Phrases',right+14,46,end-right-25,22,true);
-      c.fillStyle='#c9dbbb';c.fillRect(18,53,left-34,1.2);c.fillRect(right+14,53,end-right-29,1.2);
+  // Render the lesson once in the measured coordinates of each physical board.
+  // All other pixels come directly from the native panorama, without a resize.
+  async function classroomSurface(s,name){
+    const four=s.info.room==='9/4', sheet=document.createElement('canvas');
+    sheet.width=s.w; sheet.height=s.h;
+    const c=sheet.getContext('2d',{alpha:false,willReadFrequently:true});
+    c.drawImage(s.image,0,0);
+    const lessonName=name.replace('-8k.webp','-clean.webp');
+    if(!inline[lessonName])await pull('../../assets/v6_6/'+lessonName+'.js');
+    const screen=new Image();
+    screen.src=inline[lessonName];await screen.decode();
+    c.save();
+    c.translate(four?840:5015,four?504:506);
+    const chalk='#fffef2',honey='#ffe09b';
+    function line(text,x,y,w,size,bold=false,color=chalk,center=false){
+      c.fillStyle=color;
+      c.textAlign=center?'center':'left';
+      c.font=(bold?'700 ':'500 ')+size+'px "Segoe UI", Arial, sans-serif';
+      c.fillText(text,x,y,w);
+    }
+    function pot(x,y,k){
+      c.save();c.translate(x,y);c.scale(k,k);
+      c.lineCap='round';c.lineJoin='round';c.lineWidth=4;
+      c.strokeStyle='#e1edd9';
+      c.stroke(new Path2D('M-25 -64 H25 V-56 H19 Q12 -40 32 -24 C59 -2 43 32 28 53 H-28 C-43 32 -59 -2 -32 -24 Q-12 -40 -19 -56 H-25 Z M-18 -56 H18 M-22 -37 Q0 -33 22 -37 M-33 -23 Q0 -18 33 -23 M-33 43 Q0 47 33 43'));
+      c.strokeStyle=honey;c.lineWidth=3;
+      c.stroke(new Path2D('M0 40 Q-7 18 8 -10 Q17 -1 0 11 Q14 4 27 7 Q18 20 0 21 Q-25 22 -28 7 Q-10 6 -1 18 M-2 26 Q12 22 21 26 Q15 33 -1 33'));
+      c.restore();
+    }
+    function slate(right,x,y,w,h,slope){
+      c.save();c.transform(1,slope,0,1,x,y);
+      const grad=c.createLinearGradient(0,0,0,h);
+      grad.addColorStop(0,'rgba(6,49,39,.93)');grad.addColorStop(1,'rgba(7,65,52,.83)');
+      // The lower rail slopes the other way on this cylindrical photograph.
+      const bottom=right?(four?[458,408]:[437,399]):(four?[440,466]:[436,460]);
+      c.fillStyle=grad;c.beginPath();c.moveTo(0,0);c.lineTo(w,0);
+      c.lineTo(w,bottom[1]);c.lineTo(0,bottom[0]);c.closePath();c.fill();
+      const max=w-36;
+      line(right?(four?'Useful Expressions':'Key Phrases'):'UNIT 5 · OUR EXPERIENCES',18,52,max,30,true,honey);
+      c.fillStyle='#d6ead6';c.fillRect(18,69,max,2);
       const topics=four?['Speaking & Virtual Tour','Local Experiences']:['Speaking & Practice','Thanh Ha Pottery Village','Local Crafts'];
       const cues=four?['It was unforgettable!','I learnt how to…']:['Have you ever tried…?','It was an amazing','experience!','Making pottery by hand'];
-      topics.forEach((s,i)=>line('•  '+s,18,91+36*i,left-32,21));
-      cues.forEach((s,i)=>line(!four&&i===2?'    '+s:'•  '+s,right+14,(four?91:83)+(four?38:31)*i,end-right-28,22));
-      const tvLeft=four?245:273,tvRight=four?642:672,mid=(tvLeft+tvRight)/2;
-      slate(tvLeft,14,tvRight-tvLeft,four?69:78,'#121414','#1b1915');
-      line('ENGLISH 9  ·  UNIT 5: OUR EXPERIENCES',mid,four?41:46,tvRight-tvLeft-18,21,true,true);
-      line('Thanh Ha Pottery Village · Hoi An',mid,four?68:76,tvRight-tvLeft-22,22,true,true,'#ffda72');
-      c.translate(0,256);
+      (right?cues:topics).forEach((words,i)=>{
+        line((right&&!four&&i===2?'    ':'•  ')+words,18,117+i*43,max,29);
+      });
+      if(right){
+        pot(w*.41,h-81,.91);pot(w*.66,h-66,.61);
+      }else pot(w/2,h-99,1.24);
+      c.restore();
     }
+    if(four){
+      slate(false,88,151,353,444,-.029);
+      slate(true,1232,141,347,429,.043);
+    }else{
+      slate(false,148,147,342,443,-.023);
+      slate(true,1212,146,318,416,.027);
+    }
+    // The original lesson still supplies the pottery photograph on the TV only.
+    const w=four?626:582,h=four?321:306;
+    c.translate(four?490:552,four?167:198);
+    c.transform(1,four?-.006:-.003,0,1,0,0);
+    c.fillStyle='#111d21';c.fillRect(0,0,w,h);
+    const photoHeight=h-80,sourceHeight=four?92:86;
+    const photoWidth=Math.round(196*photoHeight/sourceHeight);
+    c.fillStyle='#0a1316';c.fillRect(0,79,w,h-79);
+    c.drawImage(screen,four?344:1512,four?315:228,196,sourceHeight,Math.round((w-photoWidth)/2),80,photoWidth,photoHeight);
+    line('ENGLISH 9  ·  UNIT 5: OUR EXPERIENCES',w/2,33,w-30,29,true,chalk,true);
+    line('Thanh Ha Pottery Village · Hoi An',w/2,70,w-32,30,true,honey,true);
+    c.restore();
     return sheet;
+  }
+  function boardPreview(s){
+    if(s.preview)return s.preview;
+    const [[x,y],,[right,bottom]]=s.info.board;
+    const picture=document.createElement('canvas');
+    picture.width=right-x+72;picture.height=bottom-y+90;
+    picture.getContext('2d').drawImage(s.surface,36-x,45-y);
+    return s.preview=picture.toDataURL();
   }
   function startRenderer(){
     if(!window.THREE||!first.image.src.startsWith("data:"))return;
@@ -759,7 +783,6 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       stage.dataset.roomAnisotropy=String(scenes.lesson.tex?.anisotropy||1);
       stage.dataset.maxTextureSize=String(renderer.capabilities.maxTextureSize);
     }
-    uniforms.lessonInk=scenes.lesson.info.room ? {value:texture(boardLettering(),true)} : uniforms.artMap;
     material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 screenUV; void main(){screenUV=uv*2.-1.;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:shader});
@@ -1443,7 +1466,7 @@ function passage(T,renderer){
       detail.dataset.closeup=String(closeup);
       const info=scenes.lesson.info;
       picture.alt=closeup?'Bảng và tivi lớp '+info.room+' · English 9 – Unit 5: Our Experiences':info.alt;
-      picture.src=closeup?info.detail:inline[info.file.split('/').pop()];
+      picture.src=closeup?boardPreview(scenes.lesson):inline[info.file.split('/').pop().replace('-8k.webp','-clean.webp')];
       $('board-size').textContent=closeup?'Toàn cảnh':'Cận bảng';
       $('board-size').setAttribute('aria-label',closeup?'Full view · Toàn cảnh':'Board close-up · Cận bảng');
     }

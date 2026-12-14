@@ -19,7 +19,7 @@ globalThis.UNIT5_G9_SUBTITLES = {
         "start": 4.1,
         "end": 6.491,
         "en": "Look at that clear forest stream!",
-        "vi": "Nhìn dòng suối trong rừng trong vắt kia kìa!",
+        "vi": "Nhìn kìa, dòng suối giữa rừng trong vắt!",
         "highlights": [
           "clear forest stream"
         ]
@@ -71,7 +71,7 @@ globalThis.UNIT5_G9_SUBTITLES = {
     "cues": [
       {
         "start": 0.15,
-        "end": 3.48,
+        "end": 3.96,
         "en": "Visiting Thanh Ha Pottery Village in Hoi An",
         "vi": "Chuyến tham quan Làng gốm Thanh Hà ở Hội An",
         "highlights": [
@@ -79,7 +79,7 @@ globalThis.UNIT5_G9_SUBTITLES = {
         ]
       },
       {
-        "start": 3.5,
+        "start": 4.12,
         "end": 9.399,
         "en": "was an unforgettable hands-on experience for our class!",
         "vi": "là một trải nghiệm thực hành khó quên đối với lớp chúng mình!",
