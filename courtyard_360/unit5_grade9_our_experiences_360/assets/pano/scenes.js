@@ -42,7 +42,7 @@ function gradeNineRooms() {
       ? {apology:at(863,1376),wall:at(1615,1493),desk:at(2489,1356)}
       : {apology:at(5046,1368),wall:at(5680,1506),desk:at(6578,1337)};
     const file='../../assets/v6_6/Lop_9-'+classNo+'_panorama_hd_clean.jpg';
-    return {projection:'cylinder3d',room:name,file,slide:'unit5-9-'+classNo+'.png',
+    return {projection:'cylinder3d',room:name,file,slide:four?'dance-9-4.jpg':'unit5-9-6.png',
       title:'Lớp '+name+' · Our Experiences',
       alt:'Toàn cảnh phòng học lớp '+name+', Trường THCS Phan Bội Châu.',
       arcDeg,start,phoneStart:[centre,.5],points,

@@ -974,6 +974,21 @@ body.vi :is(nav button[aria-pressed=true],button.primary:not(:disabled),#record[
  body.vi #practice .segments button small[lang] {font-size:11px}
  body[data-place] footer {font-size:10.5px}
 }
+
+/* R8 · Set explicit reading surfaces over the WebGL scene. */
+body[data-place=plan] #heading,body[data-place=plan] #focusFloor,body[data-place=plan] #plans::after {
+ color:#162336;background:#fffdf5;border-radius:10px
+}
+body[data-place=plan] #focusFloor {width:max-content;max-width:96%;left:50%;transform:translateX(-50%);padding-inline:8px}
+body[data-place=plan] #plans::after {padding-inline:6px}
+body #practice #question :is(#sample,#sampleVI,#translation,#prompt),body #practice #card {
+ color:#162336;opacity:1
+}
+body #practice #question #sample strong {color:#8b2616;opacity:1}
+body #practice #task button:disabled,body #practice #review button:disabled {
+ background:#f1f3f1;color:#394f61;opacity:1;border-color:#bac7ce;cursor:default
+}
+body #practice #task button:disabled small[lang] {color:#394f61!important;opacity:1}
 </style></head><body data-place="intro" class="vi">
 <canvas id="view" aria-label="Interactive 3D campus. Drag to look around."></canvas>
 <header>

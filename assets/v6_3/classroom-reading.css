@@ -89,3 +89,40 @@ html body.spatial-tour #activity :is(.tour-listen,.listen52) .vi-line {
     display:block; white-space:nowrap; font-size:inherit; line-height:inherit;
   }
 }
+
+/* Printed subtitles and their no-break tails share the same ink. */
+html[data-craft] body.spatial-tour #activity :is(.caption.model-line,.dialogue-turn,.model-line,.reading-turn) {
+ color:#162336;--primary-text:#162336;--support-text:#162336;opacity:1
+}
+html[data-craft] #activity :is(.caption.model-line,.dialogue-turn,.model-line) {
+ background-color:#fffbf3;
+}
+html[data-craft] #activity :is(.caption.model-line,.dialogue-turn,.model-line) :is(.en-line,.vi-line,.reading-turn,.cue-who) {
+ color:#162336;opacity:1
+}
+html[data-craft] #activity :is(.dialogue-turn.active,.dialogue-turn.is-speaking,.dialogue-turn:hover) {
+ background:#e4f3ef;border-color:#19675e;
+}
+html[data-craft] #activity :is(.model-line,.dialogue-turn,.station-subtitles,.language-key) :is(.learning-question,.learning-grammar,mark,strong),
+html[data-craft] #activity .language-key :is(.en-line,.vi-line),
+html[data-craft] #activity .station-subtitles.learning-question {
+ color:#8b2616;background:#fff8ef;opacity:1
+}
+html[data-craft] #activity .reading-tail, body.practice .reading-tail {
+ display:inline;color:inherit;opacity:1;font-size:inherit
+}
+html body.practice #class-toggle .tool-glyph {color:inherit}
+html body.practice #stage-card button:disabled,
+html[data-craft] body.spatial-tour #activity button:disabled {
+ opacity:1;background:#eef1f3;color:#364b60;--support-text:#364b60;border-color:#acb9c4;cursor:default
+}
+html body.practice #stage-card button:disabled .bi>:is(.en-line,.vi-line),
+html[data-craft] body.spatial-tour #activity button:disabled .bi>:is(.en-line,.vi-line) {
+ color:#364b60!important;opacity:1
+}
+
+html[data-craft] body.projector .guide-speed select {color:#fff;background:#182838}
+html[data-craft] #activity .counter52-issue {color:#ffe29b}
+/* Projector headings on the blue lesson banners need their own ink. */
+html[data-craft] body.spatial-tour.projector #activity :is(.food52-head,.role52 > header) :is(h3,p) {color:#fff}
+html[data-craft] #activity .counter52-issue span {color:#e8f2ff}

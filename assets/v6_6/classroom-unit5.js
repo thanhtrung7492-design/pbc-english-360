@@ -146,16 +146,37 @@
     c.putImageData(ink,0,0);
     return sheet;
   }
-  function lessonSlide(four,frame){
+  // The colour photograph is shared with the class 9/4 exhibit in Speaking Studio.
+  // Keep the poles and dancers below the title band, inside the TV's original quad.
+  function bambooSlide(frame){
+    const slide=canvas(1260,660), c=slide.getContext('2d',{willReadFrequently:true});
+    const w=frame.naturalWidth, h=frame.naturalHeight, crop=w*660/1260;
+    c.imageSmoothingQuality='high';
+    c.drawImage(frame,0,h-crop,w,crop,0,0,1260,660);
+    const band=c.createLinearGradient(0,0,1260,0);
+    band.addColorStop(0,'#092f43');band.addColorStop(1,'#104946');
+    c.fillStyle=band;c.fillRect(0,0,1260,163);
+    c.fillStyle='#ffda86';c.fillRect(0,161,1260,5);
+    c.fillRect(37,27,8,108);
+    c.fillStyle='#fff';c.font='bold 66px "Segoe UI",Arial,sans-serif';
+    c.fillText('Bamboo Dancing',72,131);
+    c.fillStyle='#ffe5a1';c.font='bold 34px "Segoe UI",Arial,sans-serif';
+    c.fillText('UNIT 5   /   OUR EXPERIENCES',74,53);
+    c.fillStyle='#e3fff8';c.font='bold 32px "Segoe UI",Arial,sans-serif';
+    c.textAlign='right';c.fillText('ENGLISH 9',1218,57);
+    c.font='600 30px "Segoe UI",Arial,sans-serif';c.fillText('GLOBAL SUCCESS',1218,114);
+    return slide;
+  }
+  function lessonSlide(frame){
     // One full-bleed still from the corresponding Stories clip. The type sits
     // on the opposite side from the speaker, within the TV's safe margin.
     const slide=canvas(1260,660),c=slide.getContext('2d',{willReadFrequently:true});
     c.scale(2,2);
     c.imageSmoothingQuality='high';
-    const sw=four?1000:1115,sh=sw*330/630;
-    c.drawImage(frame,0,four?78:130,sw,sh,0,0,630,330);
+    const sw=1115,sh=sw*330/630;
+    c.drawImage(frame,0,130,sw,sh,0,0,630,330);
     const shade=c.createLinearGradient(0,0,630,0);
-    const rgb=four?'3,43,44':'42,27,43';
+    const rgb='42,27,43';
     for(const [t,a] of [[0,.97],[.26,.91],[.45,.72],[.67,.04],[1,0]]){
       shade.addColorStop(t,'rgba('+rgb+','+a+')');
     }
@@ -176,7 +197,7 @@
     const start=x+5;
     c.beginPath();c.moveTo(start,247);c.quadraticCurveTo(start+126,239,start+244,244);
     c.strokeStyle=warm;c.lineCap='round';c.lineWidth=3.4;c.stroke();
-    title(four?'An eco-tour':'Pottery in Thanh Ha',295,28,307,'#fff7d9',600);
+    title('Pottery in Thanh Ha',295,28,307,'#fff7d9',600);
     // Soft reflection on the display glass, below the black bezel.
     const light=c.createLinearGradient(140,-20,250,330);
     light.addColorStop(0,'rgba(207,237,255,.105)');
@@ -238,6 +259,6 @@
     const panel=panels[room],four=room==='9/4';
     projectSheet(surface,blackboard(four,true),panel.left);
     projectSheet(surface,blackboard(four,false),panel.right);
-    projectSheet(surface,lessonSlide(four,frame),panel.tv);
+    projectSheet(surface,four?bambooSlide(frame):lessonSlide(frame),panel.tv);
   };
 })();

@@ -10,7 +10,7 @@
 .lab-figure{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;aspect-ratio:1.34;margin:23px 0 0;background:#dbe3d2}
 #bg-photo{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:28% center;filter:none;opacity:1;transform:none}
 .practice:has(#btn-g9[aria-pressed="true"]) #bg-photo{background-position:86.5% center}
-.lab-figure figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:7px;color:white;font-size:12px;padding:25px 14px 12px;background:linear-gradient(transparent,#163023a8)}
+.lab-figure figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:7px;color:white;font-size:12px;padding:12px 14px;background:#12392f}
 .practice .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 15px;padding:12px 1px;background:#f0f3eb;border:1px solid var(--line);border-radius:13px;box-shadow:none}
 .practice .stat{background:transparent;border:0;border-radius:0;border-right:1px solid #d4dbcf;box-shadow:none;min-width:0;padding:0 clamp(7px,1.35vw,20px)}
 .practice .stat:last-child{border:0}.practice .stat-k{font-size:12px;color:var(--muted)}.practice .stat-v{font:600 22px/1.15 var(--sans);letter-spacing:-.04em;color:var(--forest);margin-top:6px}

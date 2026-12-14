@@ -153,3 +153,21 @@ html, body {background:#f7f4ee}
 @media (max-width:354px) {
   header.mast .ward .wordmark {display:none}
 }
+
+.portal-direct {
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;
+ margin:0 auto;width:100%;min-width:0;max-width:100%;padding:8px 10px;
+ text-align:center;background:#e9f3f2;color:#0b3954;border:1px solid #accbc8;border-radius:12px;
+ font:650 clamp(13px,2.8vw,16px)/1.42 "Segoe UI",Arial,sans-serif;
+ text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;white-space:normal;
+}
+.portal-direct:focus-visible {outline:3px solid #8b2616;outline-offset:2px}
+.portal-direct:hover {background:#d3eae6;color:#0f2d52}
+
+
+
+#portal-qr {box-sizing:border-box;width:min(94vw,530px);max-height:94dvh;padding:clamp(12px,3vw,24px);border-radius:22px}
+#portal-qr .qr-heading {margin-bottom:12px}
+#portal-qr #qr-title {font-size:clamp(20px,4vw,29px);color:#0b3954;line-height:1.2}
+#portal-qr #qr-title span {font:inherit;color:#185348}
+#portal-qr .qr-large {width:min(100%,calc(94dvh - 208px));min-width:138px;margin:0 auto 12px}

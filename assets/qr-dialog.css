@@ -67,3 +67,38 @@ body[data-mode=projector] #qr-dialog :is([role=tab], .qr-copy, .qr-details p, .q
   #qr-dialog .qr-symbol img { width: min(100%, 38vh, 340px); width: min(100%, 38dvh, 340px); }
   #qr-dialog .qr-link { margin: 8px 0 10px; }
 }
+
+.portal-direct {
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;
+ margin:0 auto;width:100%;min-width:0;max-width:100%;padding:8px 10px;
+ text-align:center;background:#e9f3f2;color:#0b3954;border:1px solid #accbc8;border-radius:12px;
+ font:650 clamp(13px,2.8vw,16px)/1.42 "Segoe UI",Arial,sans-serif;
+ text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;white-space:normal;
+}
+.portal-direct:focus-visible {outline:3px solid #8b2616;outline-offset:2px}
+.portal-direct:hover {background:#d3eae6;color:#0f2d52}
+
+
+
+/* The official portal remains a plain user-activated link, including offline. */
+#qr-dialog .qr-symbol {padding:8px;gap:8px}
+#qr-dialog .qr-link[hidden] {display:none}
+#qr-dialog :is([role=tab][aria-selected=true],.qr-copy,.qr-local) :is(.vi-line,.en-line) {color:#fff;opacity:1}
+#qr-dialog :is([role=tab][aria-selected=true],.qr-copy,.qr-local) {background:#0b3954;color:#fff}
+#qr-dialog .qr-link {color:#0b3954;overflow-wrap:anywhere}
+
+#qr-dialog .qr-details {display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:stretch}
+#qr-dialog .qr-details :is(h3,.qr-link,.qr-status) {grid-column:1/-1;margin:0}
+#qr-dialog :is(.qr-local,.qr-copy) {
+ display:flex;justify-content:center;align-items:center;text-align:center;
+ font-size:15px;min-height:48px;padding:6px 4px;box-sizing:border-box;border-radius:10px
+}
+#qr-dialog .qr-local {background:#145348}
+#qr-dialog .qr-status:empty {display:none}
+@media(max-width:650px) {
+ #qr-dialog .qr-symbol img {width:min(100%,max(180px,35dvh))}
+ #qr-dialog .qr-link {font-size:13px;line-height:1.32}
+ #qr-dialog .qr-details h3 {font-size:20px}
+ #qr-dialog .qr-details {gap:6px}
+ #qr-dialog .qr-tabs {margin-bottom:8px;padding-bottom:8px}
+}

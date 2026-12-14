@@ -66,7 +66,6 @@
       const el = qr.querySelector(selector);
       if (el) text(el, en, el.textContent);
     };
-    put('#qr-title', 'Share a lesson'); put('.qr-details > p:not(.qr-status)', 'Scan with your phone camera.');
     put('.qr-copy', 'Copy link');
     ['Portal', 'Grade 7 · Unit 5', 'Grade 9 · Unit 5'].forEach((en, i) => put('#qr-tab-' + i, en));
     // The existing QR controller renders a fresh title and status on each selection.
