@@ -2,7 +2,7 @@
   "release": "EduPortal 6.6",
   "base": "807a1ab14375f18a9528973cbb2b2cd30f0607d7",
   "entry": "index.html",
-  "budgetBytes": 100000000,
+  "budgetBytes": 200000000,
   "files": [
     {
       "file": "assets/audio/practice/recordings.js",
@@ -211,8 +211,8 @@
     },
     {
       "file": "assets/v5_2/audio.js",
-      "bytes": 10675,
-      "sha256": "3d4e4d05929d13c1f9c358bc4b868e210a9ab2679c07a54d42adc9a9cb751ab8"
+      "bytes": 10734,
+      "sha256": "f4429448f3e72dddb7e0c6af066924ea6b5c01f8b30aff19eb44b8b67f1aca98"
     },
     {
       "file": "assets/v5_2/boards.js",
@@ -226,8 +226,8 @@
     },
     {
       "file": "assets/v5_2/food-counter-final.js",
-      "bytes": 46334,
-      "sha256": "a6e07cf86dcf78dc955bc8a3699990539d846af3c54779c299e616f42eb90080"
+      "bytes": 46388,
+      "sha256": "b3ecea1576fa5f21ca32c506fddc3ccda50f903f445025793f4bf7f09a398d38"
     },
     {
       "file": "assets/v5_2/food-photos.js",
@@ -306,8 +306,8 @@
     },
     {
       "file": "assets/v5_2/viewer.js",
-      "bytes": 77072,
-      "sha256": "197c5a58f00e797442328b19022dd4aba95f544cca5ca66a341a3101b5a03c1a"
+      "bytes": 82056,
+      "sha256": "7b41d561c6c94f2a2072510e0c82feaf39add1c2a0094f8fb04c6e6dcb274cf7"
     },
     {
       "file": "assets/v6_0/g9-experience-clips.js",
@@ -316,8 +316,8 @@
     },
     {
       "file": "assets/v6_0/npc-guide-25d.js",
-      "bytes": 290927,
-      "sha256": "ce8b96940afde0c12ec2dfb3f4b6a8f912ad3f03d8b9e88c893f9daeda181631"
+      "bytes": 292918,
+      "sha256": "acf3c9125e5d6e44fd4669294ca8fe25b814bab1d6ea46fb25a5b23e0c380c3d"
     },
     {
       "file": "assets/v6_0/student-guide-25d.js",
@@ -331,8 +331,8 @@
     },
     {
       "file": "assets/v6_2/channel.js",
-      "bytes": 6113,
-      "sha256": "667e0342b43388a29495e3a2943b160b606aeb42743c9f21d703c609a17be429"
+      "bytes": 6176,
+      "sha256": "e1f12b667d35444e747867907cad975605442b79377f493c7809678ae5723add"
     },
     {
       "file": "assets/v6_2/craft.css",
@@ -690,9 +690,19 @@
       "sha256": "98c1d3bf6716f3ddfeeab28708a2ae2bba8dd3e948ab4383ed33c75541f9a3bc"
     },
     {
+      "file": "assets/v6_5/room-9-4-8k.webp",
+      "bytes": 1732384,
+      "sha256": "564699c7f2a985f2e95f2b410f21095cb807d9a3bc1aaceeac30f089b9274342"
+    },
+    {
       "file": "assets/v6_5/room-9-4-detail.webp",
       "bytes": 135770,
       "sha256": "58a0c7b6ef302d6705424e9fd497deb43f97695c6142673580aa24f7b78f63d8"
+    },
+    {
+      "file": "assets/v6_5/room-9-6-8k.webp",
+      "bytes": 1385948,
+      "sha256": "d0c1e5d80b8206898e97505c738fd79499eb5166c2fdd8f960adda6fe821a114"
     },
     {
       "file": "assets/v6_5/room-9-6-detail.webp",
@@ -756,8 +766,8 @@
     },
     {
       "file": "assets/v6_6/tour.css",
-      "bytes": 2635,
-      "sha256": "6559fe835faf8417b6913da324f5341a5a61568fbe190d07653aa2457c3044e5"
+      "bytes": 7767,
+      "sha256": "dd831b71524db825b787c0a7a9c0db86eb13c9a28a9ff06109978b9300adec72"
     },
     {
       "file": "assets/videos/unit5_g9_subtitles.js",
@@ -796,8 +806,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/assets/pano/scenes.js",
-      "bytes": 1098,
-      "sha256": "5684b86070ae011e25fd23754df68f4f3ebb65505ee22dac290f6a5c9116fddd"
+      "bytes": 1089,
+      "sha256": "c90a49458f9a037b164784563bf247c6a81ee0f77a74db8d22e86265103cc75b"
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/assets/styles.css",
@@ -812,7 +822,7 @@
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
       "bytes": 15871,
-      "sha256": "540ad0ffc804a91d403514783086196505d3c5766b81dc2b17688cb5f01da08e"
+      "sha256": "ca30ff989a017f00abd6281b12b5ab8b0ffdca9c3bfe858d7f65dd346b9b98ef"
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/lesson-timer.js",
@@ -836,8 +846,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/pano/scenes.js",
-      "bytes": 1511,
-      "sha256": "b9e47860b35377575e23e7e3e09fcab12c5d46ee6382684b6d99549f4cb0593a"
+      "bytes": 1502,
+      "sha256": "f48d9eb2bd28e3497ec4c9b387902ca237feda01bc3504047dbe996429d816b5"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/styles.css",
@@ -851,8 +861,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/index.html",
-      "bytes": 21333,
-      "sha256": "0198bdd6332218e6965ab087ceb23de418d9d458dafc656cae3f196c15ba2423"
+      "bytes": 22218,
+      "sha256": "c5bde33c40f1c06f234d7b9aa6807a6e47d147e7e4e3acc2c1a31748a80cd7dd"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/js/lesson-timer.js",
@@ -935,8 +945,8 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 M3-FINAL-V3",
-  "parent": "b81dd42fb99865f704d4fc5fe32184273cf895b8",
+  "revision": "SPS-V2.1 ASUS",
+  "parent": "ab32b7f015f311916f1d906dddab0b4c9bddd871",
   "studio": {
     "online": {
       "entry": "studio/index.html",
@@ -948,5 +958,6 @@
       "bytes": 40720986,
       "sha256": "2a7f8beeb0f1ae5854b4dc1e976b62d314f13e1dbb54cdc512cfe7bcf3bafc20"
     }
-  }
+  },
+  "budgetScope": "EduPortal including this manifest plus one Studio distribution (online or offline)"
 }

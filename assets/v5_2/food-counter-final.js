@@ -31,7 +31,7 @@ function food(parent,data,copy,state={}){
  function paintModelLink(entry){
    const m=entry||models3D[1];
    link.setAttribute('aria-label',m.vi+' '+m.en);
-   link.innerHTML="<svg aria-hidden=\"true\" viewBox=\"0 0 36 36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 17h30c-1 7-6 12-15 12S4 24 3 17ZM12 31h12M9 13c4-3-3-5 1-8m7 8c4-4-3-6 1-10m6 10 8-8m-5 9 7-5\"/></svg><span class=\"pho-title52\"><strong lang=\"vi\">"+m.vi+"</strong> <small lang=\"en\">"+m.en+"</small></span><svg aria-hidden=\"true\" class=\"pho-arrow52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg>";
+   link.innerHTML="<svg width=\"24\" height=\"24\" aria-hidden=\"true\" viewBox=\"0 0 36 36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 17h30c-1 7-6 12-15 12S4 24 3 17ZM12 31h12M9 13c4-3-3-5 1-8m7 8c4-4-3-6 1-10m6 10 8-8m-5 9 7-5\"/></svg><span class=\"pho-title52\"><strong lang=\"vi\">"+m.vi+"</strong> <small lang=\"en\">"+m.en+"</small></span><svg width=\"20\" height=\"20\" aria-hidden=\"true\" class=\"pho-arrow52\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg>";
    link.href=dishHref(m);
  }
  paintModelLink(models3D[1]);

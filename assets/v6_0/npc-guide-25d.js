@@ -10,8 +10,8 @@
           id: 'guide-yard',
           char: 'girl',
           point: 'entry',
-          u: 0.293,
-          v: 0.798,
+          u: 0.371,
+          v: 0.786,
           spanV: 0.22,
           en: 'Welcome! Tap the door to enter.',
           vi: 'Chào bạn! Chạm vào cửa để vào lớp nhé.',
@@ -60,8 +60,8 @@
           id: 'guide-yard',
           char: 'boy',
           point: 'entry',
-          u: 0.293,
-          v: 0.798,
+          u: 0.371,
+          v: 0.786,
           spanV: 0.22,
           en: 'Welcome! Step inside our classroom.',
           vi: 'Chào bạn! Mời bạn vào lớp chúng mình.',
@@ -262,6 +262,38 @@
     node.style.setProperty('--guide-lean', (natural * .8) + 'deg');
   }
 
+  // The LED occupies the same 256 × 154 patch sampled by the courtyard shader.
+  // Reserve its full projected span even while the camera is turning.
+  function placeEntrance(ctx,rec,pin,x,y,above,below,place){
+    const {width:w,height:h,project}=ctx;
+    const {el,item,ratio,setPose}=rec;
+    const limit=(v,a,b)=>Math.min(b,Math.max(a,v));
+    const L=project(1012/4096,596/933)[0], R=project(1268/4096,596/933)[0];
+    const edge=10, gap=14, pinW=132, pinH=50;
+    const px=limit(x-pinW/2,edge,w-edge-pinW);
+    const py=limit(y-pinH/2,Math.min(above,h*.41),below-pinH);
+    place(pin,px,py);
+    let rightStart=Math.max(edge,R+gap),leftEnd=Math.min(w-edge,L-gap);
+    const rightSpace=w-edge-rightStart,leftSpace=leftEnd-edge;
+    const right=rightSpace>=Math.min(102,h*.2*ratio)||rightSpace>=leftSpace;
+    const space=right?rightSpace:leftSpace;
+    let height=Math.min(224,h*.225,space/ratio,below-above);
+    const foot=project(item.u,item.v);
+    const fitsBeside=right?w-edge>px+pinW+height*ratio+gap:px>edge+height*ratio+gap;
+    if(!fitsBeside)height=Math.min(height,below-py-pinH-7);
+    el.hidden=height<64;
+    if(el.hidden)return;
+    const width=height*ratio;
+    const lo=right?Math.max(rightStart,fitsBeside?px+pinW+gap:0):edge;
+    const hi=right?w-edge-width:Math.min(leftEnd,fitsBeside?px-gap:w)-width;
+    const ax=limit(foot[0]-width/2,lo,hi);
+    const ay=limit(foot[1]-height,Math.max(above,fitsBeside?0:py+pinH+7),below-height);
+    el.style.width=width.toFixed(1)+'px';el.style.height=height.toFixed(1)+'px';
+    setPose(true);
+    faceTarget(el,item.char,px+pinW/2-ax-width/2);
+    place(el,ax,ay);
+  }
+
   function buildActorsForScene(grade, sceneKey) {
     const spec = CAST[grade]?.[sceneKey] || [];
     const wantedIds = new Set(spec.map(item => sceneKey + ':' + item.id));
@@ -301,7 +333,10 @@
       img.src = poseSrc(item.char, 'wave');
       const turn = document.createElement('span');
       turn.className = 'npc25d-turn';
-      turn.append(img);
+      const pointingImg = img.cloneNode(false);
+      pointingImg.src = poseSrc(item.char, 'point');
+      pointingImg.hidden = true;
+      turn.append(img,pointingImg);
       breath.append(turn);
       breath.style.animationDelay = (-.68 * (item.station ?? 1)) + 's';
 
@@ -313,12 +348,11 @@
       const ratio = charWidth / meta.height;
 
       const setPose = (pointing) => {
-        pointing = Boolean(pointing || btn.dataset.speaking || btn.dataset.tourActive);
-        const nextSrc = poseSrc(item.char, pointing ? 'point' : 'wave');
-        if (img.dataset.pose !== (pointing ? 'point' : 'wave')) {
-          img.dataset.pose = pointing ? 'point' : 'wave';
-          img.src = nextSrc;
-        }
+        // Keep both inline poses mounted. On pagehide we may change the
+        // pose while stopping audio, when Chrome already disallows new loads.
+        pointing = Boolean(item.point==='entry'||pointing||btn.dataset.speaking||btn.dataset.tourActive);
+        img.hidden = pointing;
+        pointingImg.hidden = !pointing;
         btn.classList.toggle('is-pointing', pointing);
       };
 
@@ -501,7 +535,7 @@
       if(!pin)continue;
       const point=s.info.points[id];
       const [x,y,front]=ctx.project(...point);
-      const on=front&&x>=0&&x<=w&&y>-pinHeight&&y<h+pinHeight;
+      const on=front&&(item.point==='entry'?x>=-pinWidth&&x<=w+pinWidth:x>=0&&x<=w)&&y>-pinHeight&&y<h+pinHeight;
       el.hidden=pin.hidden=!on;
       if(on)visible.push({rec,pin,x,y});
     }
@@ -513,6 +547,11 @@
     let focusKey='',nearest=Infinity;
     for(const [i,{rec,pin,x,y}] of visible.entries()){
       const {item,el,ratio,isHovered,setPose}=rec;
+      if(item.point==='entry'){
+        placeEntrance(ctx,rec,pin,x,y,above,below,place);
+        focusKey=ctx.grade+'-yard';
+        continue;
+      }
       const left=i?(visible[i-1].x+x)/2+6:10;
       const right=i+1<visible.length?(x+visible[i+1].x)/2-6:w-10;
       const space=right-left;

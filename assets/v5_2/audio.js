@@ -1,8 +1,9 @@
 /* V5.2 · Offline listening and answer feedback. No external voice service. */
 (() => {
   'use strict';
-  const DEFAULT_RATE = 0.85;
-  const rates = [0.75, DEFAULT_RATE, 1];
+  // The 2A tracks already contain the teacher-paced read.
+  const DEFAULT_RATE = 1;
+  const rates = [0.75, 0.85, DEFAULT_RATE];
   const audioRoot = new URL('../audio/', document.currentScript.src);
   const clip = name => new URL('unit5-en-GB-20261206/' + name + '.mp3', audioRoot).href;
   const speakerIcon = '<svg class="dialogue-sound" aria-hidden="true" focusable="false"><use href="#craft-sound"/></svg>';

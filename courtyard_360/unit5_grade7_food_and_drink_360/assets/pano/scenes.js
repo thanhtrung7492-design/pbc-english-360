@@ -16,12 +16,12 @@ window.__PANORAMAS__ = {
     "minWidth": 1,
     "points": {
       "entry": [
-        0.3339844,
-        0.7309753
+        0.339,
+        0.535
       ]
     },
     "phoneStart": [
-      0.2945,
+      0.304,
       0.515
     ]
   },

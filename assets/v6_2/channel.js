@@ -10,7 +10,7 @@
   output.setAttribute('playsinline', '');
   document.addEventListener('DOMContentLoaded', () => document.body.append(output), {once:true});
   const silence = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==';
-  let active = null, primed = false, speed = .85;
+  let active = null, primed = false, speed = /^(g7|g9)$/.test(document.documentElement.dataset.craft) ? 1 : .85;
   function rate(value) {
     if (![.75,.85,1].includes(value)) return;
     speed = value;

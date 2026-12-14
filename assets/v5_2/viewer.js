@@ -503,6 +503,17 @@ vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
   return base+sun*(1.-base*.78);
 }
 vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
+    // A small, bounded detail pass at the source texel spacing. The board
+    // and its raised floor use different textures with different heights.
+    vec3 lessonSample(sampler2D tex,vec2 uv){
+      vec2 d=1./vec2(textureSize(tex,0));
+      vec3 c=texture2D(tex,uv,-.35).rgb;
+      vec3 mean=.25*(texture2D(tex,uv+vec2(d.x,0.),-.35).rgb+
+                     texture2D(tex,uv-vec2(d.x,0.),-.35).rgb+
+                     texture2D(tex,uv+vec2(0.,d.y),-.35).rgb+
+                     texture2D(tex,uv-vec2(0.,d.y),-.35).rgb);
+      return clamp(c+clamp(.56*(c-mean),vec3(-.048),vec3(.048)),0.,1.);
+    }
     vec3 viewPhoto(sampler2D photo,vec4 lens,float room,float rise,vec2 coord){
       float pixels=room>1. ? room : mix(933.,883.,room);
       vec2 ray=coord*vec2(aspect,-1.)*lens.w;
@@ -520,11 +531,11 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       }else uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
       if(rise>0.){
     uv.y=lens.y-coord.y*rise;
-    return classroomSun(texture2D(photo,uv,-.35).rgb,uv,room,rise);
+    return classroomSun(lessonSample(photo,uv),uv,room,rise);
   }
       vec2 p=uv*vec2(4096.,pixels);
       if(room<.5 && motion>.5)uv+=breeze(p)/vec2(4096.,pixels);
-      vec3 color=texture2D(photo,uv,-.35).rgb;
+      vec3 color=room>.5 ? lessonSample(photo,uv) : texture2D(photo,uv,-.35).rgb;
       if(room>1.){
         // Frame the complete board on narrow screens without stretching the ceiling or floor.
         float row=lens.y+ray.y*4096./(pixels*lens.z);
@@ -585,7 +596,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     tex.flipY=false; tex.premultiplyAlpha=transparent;
     tex.generateMipmaps=true; tex.magFilter=THREE.LinearFilter; tex.minFilter=THREE.LinearMipmapLinearFilter;
     const max=renderer.capabilities.getMaxAnisotropy();
-    tex.anisotropy=Object.values(scenes).some(s=>s.info.room && (s.image===image||s.framed===image))?Math.min(16,max):Math.min(4,max);
+    tex.anisotropy=Object.values(scenes).some(s=>s.key==="lesson" && (s.surface===image||s.framed===image))?Math.min(16,max):Math.min(4,max);
     tex.needsUpdate=true; renderer.initTexture(tex);
     return tex;
   }
@@ -930,12 +941,20 @@ function passage(T,renderer){
     focusFlight(false,()=>location.assign(link.href),1);
   }
   if(g9Link)g9Link.addEventListener('click',e=>goClay(e));
-  let menuReturn=false;
+  // Station close restores the angle the student came from. Otherwise
+  // visiting the stall in 7/2 can leave the role-play pin off screen.
+  let menuReturn=false,stationView=null;
   function stationEntry(start){
     if(!moving()||!renderer||$('activity').open){start();return}
     menuReturn=true;focusFlight(false,start,-1);
   }
   $('activity').addEventListener('close',()=>{
+    if(stationView && current==='lesson'){
+      stopIntro();aim=null;
+      const s=scenes.lesson;
+      s.cx=stationView.x;s.cy=stationView.y;pinDirty=true;request();
+    }
+    stationView=null;
     if(menuReturn){menuReturn=false;focusFlight(true,()=>{},-1)}
   });
   async function visitFood(start){
@@ -984,8 +1003,12 @@ function passage(T,renderer){
   function size(){
     width=Math.max(1,surface.clientWidth);height=Math.max(1,surface.clientHeight);
     if(renderer){
-      const dpr=scenes.lesson.info.room ? (width>1100?Math.min(1.35,devicePixelRatio||1):1.55)
-        : Math.min(devicePixelRatio||1,root.dataset.tier==='economy'?1:((width<980||matchMedia('(pointer:coarse)').matches)?1.5:2),Math.sqrt(3600000/(width*height)));
+      // Supersample the stationary classroom, not the courtyard flight.
+      // Cap the drawing buffer independently of the source image.
+      const pixelBudget=root.dataset.tier==='economy'?3250000:6000000;
+      const roomScale=Math.min(2,Math.max(width>1100?1.6:1.75,devicePixelRatio||1));
+      const dpr=Math.min(current==='lesson'?roomScale:Math.min(devicePixelRatio||1,1.5),
+        Math.sqrt(pixelBudget/(width*height)));
       renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     }
     dirty=false;pinDirty=true;
@@ -1008,7 +1031,7 @@ function passage(T,renderer){
   }
   let worldTime=0;
   const activity=$('activity');
-  const inBackground=()=>$('board-detail')?.open||$('room-goals')?.open||activity.open||$('helpDialog').open||document.getElementById('qr-dialog')?.open;
+  const inBackground=()=>$('room-original')?.open||$('board-detail')?.open||$('room-goals')?.open||activity.open||$('helpDialog').open||document.getElementById('qr-dialog')?.open;
   const resume=new MutationObserver(()=>{if(inBackground())stopGuidedTour();else{lastDraw=0;request()}});
   for(const el of [activity,$('helpDialog'),$('board-detail'),$('room-goals')].filter(Boolean))resume.observe(el,{attributes:true,attributeFilter:['open']});
   document.addEventListener('DOMContentLoaded',()=>{
@@ -1165,6 +1188,7 @@ function passage(T,renderer){
     }
   }
   function sceneUI(){
+    dirty=true;
     const campus=current==='campus',s=scenes[current];
     const pottery=stage.querySelector('.g9-tour-pottery-chip');
     if(pottery){
@@ -1193,6 +1217,7 @@ function passage(T,renderer){
   }
   function flyStation(index){
     const s=scenes.lesson,point=s.info.points[stops[index]?.id];if(!point)return;
+    if(lesson.grade===7&&!stationView)stationView={x:s.cx,y:s.cy};
     moveTo(point[0],point[1],1750);
   }
   function finishTrip(){
@@ -1202,6 +1227,7 @@ function passage(T,renderer){
     stage.classList.remove('in-passage');pins.inert=false;if(after)after();
   }
   function activate(key,station=null){
+    if(key==='lesson'&&current==='campus')stopIntro();
     const active=++selection;if(!ready){Promise.all(pending).then(()=>{if(active===selection)activate(key,station)});return}
     if(!scenes[key]?.surface){loadScene(scenes[key]).then(()=>{if(selection===active)activate(key,station)});return}
     endFlight(false);finishTrip();stopIntro();aim=null;
@@ -1235,15 +1261,45 @@ function passage(T,renderer){
     else request();
   }).observe(surface);
   surface.addEventListener('pointermove',event=>{
-    if(!moving())return;
+    if(!moving()||press||event.target.closest(controlSelector))return;
     const r=surface.getBoundingClientRect();depth.toX=clamp((event.clientX-r.left)/r.width*2-1,-1,1);
     depth.toY=clamp((event.clientY-r.top)/r.height*2-1,-1,1);request();
   },{passive:true});
   surface.addEventListener('pointerleave',()=>{depth.toX=depth.toY=0;request()},{passive:true});
+  // Keep the pressed control under the pointer during the intro. A new
+  // press owns its gesture, including the first press after a panorama drag.
+  const controlSelector='button,a,summary,select,input,textarea,[role=button]';
+  const slop=7;
+  let press=null,blocked=null;
+  function beginControl(e){
+    if(!e.isPrimary||e.button!==0)return;
+    blocked=null;press=null;suppressClick=false;
+    const target=e.target.closest('button');
+    if(!target||!stage.contains(target))return;
+    if(target.closest('#pins,.npc25d-layer')||target.matches('.npc25d-actor')){
+      stopIntro();aim=null;
+    }
+    press={target,id:e.pointerId,x:e.clientX,y:e.clientY};
+    if(target.hasPointerCapture(e.pointerId)||e.buttons===1)target.setPointerCapture(e.pointerId);
+  }
+  function trackControl(e){
+    if(press?.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>=slop)blocked=press.target;
+    if(e.type!=='pointermove')press=null;
+  }
+  stage.addEventListener('pointerdown',beginControl,true);
+  for(const name of ['pointermove','pointerup','pointercancel'])
+    stage.addEventListener(name,trackControl,true);
+  stage.addEventListener('click',e=>{
+    if(e.detail&&blocked?.contains(e.target)){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+    blocked=null;
+  },true);
   let suppressClick=false;
   surface.addEventListener('pointerdown',e=>{
+    if(!ready||e.button!==0||!e.isPrimary||e.target.closest(controlSelector))return;
     if(flying)endFlight(false);
-    if(!ready||e.button!==0||!e.isPrimary||e.target.closest('.spatial-beacon'))return;
     if(drift?.intro && e.target===surface)stopIntro();
     aim=null;suppressClick=false;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,v:0,started:false};
@@ -1252,7 +1308,7 @@ function passage(T,renderer){
     if(!drag||drag.id!==e.pointerId)return;
     const px=drag.x-e.clientX,py=drag.y-e.clientY;
     if(!drag.started){
-      if(px*px+py*py<25)return;
+      if(px*px+py*py<slop*slop)return;
       drag.started=true;suppressClick=true;surface.setPointerCapture(e.pointerId);surface.classList.add('dragging');
     }
     const s=scenes[current], dx=px*.964*s.h/(height*s.w);
@@ -1287,6 +1343,50 @@ function passage(T,renderer){
   const goalsPanel=$('room-goals');
   if(roomChoice){
     paintControl(goalsBtn,'Goals','Mục tiêu','craft-layers');
+    // The originals show the actual classroom before the Unit 5 board
+    // was fitted. Load one full-size photo only on explicit request.
+    const photo=$('room-original'), rail=$('original-rail'), original=$('original-image');
+    const zoomOut=$('original-minus'),zoomIn=$('original-plus'),fit=$('original-fit');
+    let scale=1,hand=null;
+    function resizePhoto(next,first=false){
+      if(!photo.open||!original.naturalWidth)return;
+      const x=first?scenes.lesson.info.start[0]:(rail.scrollLeft+rail.clientWidth/2)/original.width;
+      const y=first?.5:(rail.scrollTop+rail.clientHeight/2)/original.height;
+      const minimum=Math.max(rail.clientWidth/original.naturalWidth,rail.clientHeight/original.naturalHeight);
+      scale=clamp(next,minimum,Math.max(1,minimum));
+      original.style.width=Math.round(original.naturalWidth*scale)+'px';
+      rail.scrollLeft=x*original.width-rail.clientWidth/2;
+      rail.scrollTop=y*original.height-rail.clientHeight/2;
+      zoomIn.disabled=scale>=1;zoomOut.disabled=scale<=minimum;
+      fit.textContent=Math.round(scale*100)+'%';
+    }
+    $('photo8k').onclick=()=>{
+      if(current!=='lesson')return;
+      endFlight(false);finishTrip();stopIntro();aim=null;
+      const number=scenes.lesson.info.room;
+      original.alt='Lớp '+number+' · Ảnh toàn cảnh gốc 8K';
+      $('original-name').textContent='Lớp '+number+' · 8K';
+      photo.showModal();
+      original.src='../../assets/v6_5/room-9-'+(number==='9/4'?'4':'6')+'-8k.webp';
+    };
+    original.onload=()=>resizePhoto(0,true);
+    zoomIn.onclick=()=>resizePhoto(scale*1.5);
+    zoomOut.onclick=()=>resizePhoto(scale/1.5);
+    fit.onclick=()=>resizePhoto(0,true);
+    $('original-close').onclick=()=>photo.close();
+    photo.addEventListener('close',()=>{hand=null;original.removeAttribute('src');request()});
+    window.addEventListener('resize',()=>resizePhoto(scale));
+    rail.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      hand={x:e.clientX+rail.scrollLeft,y:e.clientY+rail.scrollTop,id:e.pointerId};
+      rail.setPointerCapture(e.pointerId);
+    };
+    rail.onpointermove=e=>{
+      if(hand?.id!==e.pointerId)return;
+      rail.scrollTo(hand.x-e.clientX,hand.y-e.clientY);
+    };
+    rail.onlostpointercapture=()=>{hand=null};
+
     const detail=$('board-detail'),picture=detail.querySelector('img');
     function setBoardScale(closeup){
       detail.dataset.closeup=String(closeup);
