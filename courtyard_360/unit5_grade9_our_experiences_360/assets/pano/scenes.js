@@ -32,14 +32,20 @@ window.__PANORAMAS__ = {
 // Board corners in the native photographs. Keep these coordinates in source pixels.
 function gradeNineRooms() {
   function room(classNo,w,h,left,top,right,bottom) {
-    const name='9/'+classNo, centre=(left+right)/(2*w), start=[centre,(top+bottom)/(2*h)];
-    const row=(bottom+.57*(h-bottom))/h, spread=.135;
+    const name='9/'+classNo, centre=(left+right)/(2*w);
+    // Partial cylindrical sweeps, estimated from opposite walls. The two
+    // edges are different views. Foot contacts are measured in source pixels.
+    const four=classNo===4, arcDeg=four?260:270;
+    const start=[(four?1550:5720)/w,.5];
+    const at=(x,y)=>[x/w,y/h];
+    const points=four
+      ? {apology:at(863,1376),wall:at(1615,1493),desk:at(2489,1356)}
+      : {apology:at(5046,1368),wall:at(5680,1506),desk:at(6578,1337)};
     const file='../../assets/v6_6/Lop_9-'+classNo+'_panorama_hd_clean.jpg';
     return {projection:'cylinder3d',room:name,file,slide:'unit5-9-'+classNo+'.png',
       title:'Lớp '+name+' · Our Experiences',
       alt:'Toàn cảnh phòng học lớp '+name+', Trường THCS Phan Bội Châu.',
-      arcDeg:180,start,phoneStart:start,
-      points:{apology:[centre-spread,row],wall:[centre,row],desk:[centre+spread,row]},
+      arcDeg,start,phoneStart:[centre,.5],points,
       board:[[left,top],[right,top],[right,bottom],[left,bottom]]};
   }
   return {lesson:room(4,8192,1946,918,634,2429,1117),annex:room(6,8192,1842,5140,636,6556,1111)};

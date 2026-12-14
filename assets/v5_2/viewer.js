@@ -90,105 +90,82 @@
     layoutRoomControls(s);
   }
 
-  // Desktop uses one shared elevation for both classroom panoramas. Units are
-  // pixels of the source board; the contact line and cutouts scale with it.
-  const platforms={
-    '9/4':{extra:411,left:655,right:2535,stations:[1100,1638,2265],wall:[1145,1268]},
-    '9/6':{extra:449,left:4740,right:6580,stations:[5380,5850,6350],wall:[1149,1245]}
-  };
-  const showCast=()=>width>1100&&width/height>=1.52&&height>=560;
-  // Open up the space between the board and the first row for the standing guides.
-  // Resample the blank wall and the visible strip of floor, never the board or desk tops.
-  // The source, the compact layout and the close-up continue to use the original photos.
-  function stageSurface(s){
-    const {w,h,surface:image,info}=s, four=info.room==='9/4';
-    const {left,right,extra,wall}=platforms[info.room];
-    const surface=document.createElement('canvas');
-    surface.width=w;surface.height=h+extra;
-    const ctx=surface.getContext('2d');
-    function strip(x,y,end,top,bottom){
-      if(end>y)ctx.drawImage(image,x,y,1,end-y,x,top,1,bottom-top);
-    }
-    for(let x=0;x<w;x++){
-      const t=smooth(clamp((x-left)/245,0,1))*smooth(clamp((right+240-x)/240,0,1));
-      const a=Math.round(t*wall[0]+(1-t)*960);
-      const b=Math.round(t*wall[1]+(1-t)*1245);
-      const d=x-(four?1570:5630);
-      const floor=Math.round((four?1407:1393)-(four?.00008:.00009)*d*d),span=10;
-      const lift=floor>b?Math.round(t*(extra-287)):0;
-      const step=extra-lift;
-      strip(x,0,a,0,a);
-      strip(x,a,b,a,b+step);
-      if(lift){
-        strip(x,b,floor,b+step,floor+step);
-        strip(x,floor,floor+span,floor+step,floor+span+extra);
-        strip(x,floor+span,h,floor+span+extra,h+extra);
-      }else strip(x,b,h,b+extra,h+extra);
-    }
-    return surface;
+  const showCast=()=>width>1100&&width/height>=1.2&&height>=560;
+
+  // An open cylinder with unit radius. Its photographed arc and height
+  // share one pixel scale (rise = arc * imageHeight / imageWidth).
+  function roomLimits(s){
+    // Reserve three source pixels for bilinear sampling and the detail taps.
+    const rim=Math.atan((.5-3/s.h)*s.rise);
+    const fov=clamp(52+12*(s.zoom-.91)+fovLift,50,Math.min(56,rim*360/Math.PI));
+    const half=fov*Math.PI/360, pitchMax=rim-half;
+    const tan=Math.tan(half);
+    // At full pitch the nearest pair of corners sets the yaw limit.
+    const near=Math.cos(pitchMax)-tan*Math.sin(pitchMax);
+    const edge=Math.atan2(tan*width/height,near)/s.arc+3/s.w;
+    return {tan,edge,top:.5-Math.tan(pitchMax)/s.rise};
   }
-  function framePlatform(s){
-    const {info,w,h}=s;
-    const boardSpan=info.board[2][1]-info.board[0][1];
-    const scale=height*(195/900)/boardSpan;
-    const centre=info.start[0], boardMid=info.start[1]*h;
-    const focus=height*780/900;
-    const arc=scale*w/focus;
-    const minSide=Math.min(centre,1-centre);
-    const half=Math.atan(width/(2*focus));
-    const lensArc=Math.max(arc,half/minSide);
-    const margin=half/lensArc;
-    s.cx=clamp(s.cx,margin,1-margin);
-    s.lensX=clamp(s.cx+depth.x*.00094,margin,1-margin);
-    s.lensY=(boardMid+height*(.5-326/900)/scale)/s.stageHeight+depth.y*.00135;
-    s.platform={scale,focus,arc:lensArc,boardMid,boardSpan};
-    s.tan=height/(2*focus);
+  function roomLens(s){
+    const {tan,edge,top}=roomLimits(s);
+    s.tan=tan;
+    s.cx=clamp(s.cx,edge,1-edge);
+    s.cy=clamp(s.cy,top,1-top);
+    if(aim&&s===scenes[current]){
+      aim.x=clamp(aim.x,edge,1-edge);
+      aim.y=clamp(aim.y,top,1-top);
+    }
+    s.lensX=clamp(s.cx+depth.x*.00094,edge,1-edge);
+    s.lensY=clamp(s.cy+depth.y*.00135,top,1-top);
+    s.pitch=renderer?Math.atan((s.lensY-.5)*s.rise):0;
   }
   function layoutRoomGuides(s){
-    const {scale,boardSpan,boardMid}=s.platform;
-    const boardHeight=boardSpan*scale;
-    const h=boardHeight*(249/195), half=.16*h;
     const base=stage.getBoundingClientRect();
     const dock=stage.querySelector('.spatial-dock').getBoundingClientRect();
-    const line=project(s,s.info.start[0],boardMid/s.h)[1]+boardHeight*(362/195);
     const row=dock.top-base.top-33;
-    const anchors=platforms[s.info.room].stations;
-    const actors=stage.querySelectorAll('.npc25d-actor');
+    const h=height*249/900, half=.16*h;
     const occupied=[], feet=[];
-    for(const el of actors){
+    const targets=markers.map(pin=>project(s,...s.info.points[pin.dataset.point]));
+    for(const el of stage.querySelectorAll('.npc25d-actor')){
       if(el.dataset.character==='girl'&&!el.style.getPropertyValue('--point-pose'))
         el.style.setProperty('--point-pose','url("'+window.StudentGuide25D.poses.girl_point+'")');
       const i=markers.findIndex(pin=>pin.dataset.point===el.dataset.npcId);
       if(i<0)continue;
-      // A reduced-motion jump can create the actors after the pin observer has run.
       el.toggleAttribute('data-lit',$('stops').children[i]?.getAttribute('aria-current')==='step');
-      const [x,,front]=project(s,anchors[i]/s.w,boardMid/s.h);
-      el.hidden=!front||x+half<0||x-half>width;
+      const [x,y,front]=targets[i];
+      el.hidden=!front||x<half||x>width-half||y>height;
       if(el.hidden)continue;
       el.style.width=2*half+'px';el.style.height=h+'px';
-      el.style.transform='translate3d('+(x-half)+'px,'+(line-h)+'px,0)';
+      el.style.transform='translate3d('+(x-half)+'px,'+(y-h)+'px,0)'+(i===2?' scaleX(-1)':'');
       occupied.push([x-.37*h,x+.37*h]);
-      feet.push(x);
+      feet.push([x,y]);
     }
-    // The board button sits beside the group, never on a face or extended hand.
     if(!board.hidden){
       const cap=board.lastElementChild;
-      const edge=board.children[1].getBoundingClientRect().right-base.left;
-      const choices=[edge+50,...occupied.flatMap(([l,r])=>[r+50,l-50]),58,width-58];
-      const x=choices.find(x=>x>50&&x<width-50&&occupied.every(([l,r])=>x<l-44||x>r+44));
+      const rect=board.children[1].getBoundingClientRect();
+      const left=rect.left-base.left,right=rect.right-base.left;
+      const slots=[(left+right)/2, left+.25*(right-left),right-.25*(right-left),right+50,left-50,...occupied.flatMap(([l,r])=>[r+50,l-50]),58,width-58];
+      const x=slots.find(x=>x>50&&x<width-50&&occupied.every(([l,r])=>x<l-44||x>r+44));
       cap.hidden=x===undefined;
-      if(!cap.hidden)cap.style.transform='translate3d('+x+'px,'+(line-.83*h)+'px,0) translate(-50%,-50%)';
+      if(!cap.hidden){
+        const y=clamp(rect.bottom-base.top+30,186,row-60);
+        cap.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
+      }
     }
+    // Keep the three controls in order when a pupil leaves the frame.
+    const positions=[];
     markers.forEach((pin,i)=>{
       pin.hidden=false;
-      let x=width*[.18,.5,.82][i];
-      if(row-25<line+8){
-        const clearance=half+75;
-        const slots=[x,...feet.flatMap(p=>[p-clearance,p+clearance]),78,width-78];
-        const free=slots.filter(a=>a>=76&&a<=width-76&&feet.every(p=>Math.abs(a-p)>=clearance-1));
-        x=free.sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0]??x;
-      }
-      pin.style.transform='translate3d('+(x-66)+'px,'+(row-25)+'px,0)';
+      const [foot,,front]=targets[i];
+      const low=i?positions[i-1]+144:78, high=width-78-(2-i)*144;
+      const goal=feet.length&&front?foot:width*[.18,.5,.82][i];
+      const x=clamp(goal,low,high);
+      const near=feet.filter(([,y])=>y>row-32).map(([x])=>x);
+      const gap=half+76;
+      const slots=[x,low,high,...near.flatMap(x=>[x+gap,x-gap])];
+      const free=slots.filter(a=>a>=low&&a<=high&&near.every(b=>Math.abs(a-b)>=gap-1));
+      const best=free.sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0]??x;
+      positions.push(best);
+      pin.style.transform='translate3d('+(best-66)+'px,'+(row-25)+'px,0)';
     });
   }
 
@@ -196,7 +173,7 @@
   function layoutRoomControls(s){
     if(!s.info.room||!board||markers.length!==3){delete stage.dataset.pinLayout;return}
     const short=height<560 && width>=640 && width/height>=1.72;
-    if(s.platform){delete stage.dataset.pinLayout;layoutRoomGuides(s);return}
+    if(showCast()){delete stage.dataset.pinLayout;layoutRoomGuides(s);return}
     stage.dataset.pinLayout=short?'sides':'stack';
     const cap=board.lastElementChild;
     const place=(btn,x,y)=>{
@@ -243,9 +220,7 @@
     [...$('stops').children].forEach((button, i) => button.classList.toggle('tour-target', i === index));
     const count = index >= 0 ? (index + 1) + '/' + stops.length + ' · ' : 'Auto · ';
     tourStatus.replaceChildren(makeCaption(count + en, vi));
-    // Match the projection limits so the camera never spends a hold easing past an edge.
-    const edge = Math.min(.5, Math.atan(.482 * scene.viewRise * scene.zoom * width / height) / scene.arc);
-    const top = Math.min(.5, .482 * scene.zoom);
+    const {edge,top}=panLimits(scene);
     moveTo(clamp(point[0], edge, 1 - edge), clamp(point[1], top, 1 - top), campus ? 1500 : (isBoard ? 1850 : 2100));
   }
 
@@ -386,7 +361,8 @@
   let selection=0;
   const compact = () => width/height < .84;
   function home(s) {
-    return compact() ? s.info.phoneStart : s.info.start;
+    const centreBoard=s.info.room&&width/height<1.4;
+    return compact()||centreBoard ? s.info.phoneStart : s.info.start;
   }
   function resetView(s) {
     [s.cx,s.cy]=home(s);
@@ -399,7 +375,7 @@
     varying vec2 screenUV;
     uniform sampler2D aMap,bMap,artMap;
     uniform vec4 aFrame,bFrame;
-    uniform vec2 platformRise,eye;
+    uniform vec2 eye;
     uniform float travel,flight,push;
     uniform vec3 ticks;
     uniform float aspect,blend,aRoom,bRoom,page,fade;
@@ -482,11 +458,10 @@
     }
     // Window coordinates are relative to the photographed board, in half-board widths.
 // Exclude the whole board column above its lower edge, including during an orbit.
-vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
+vec3 classroomSun(vec3 base,vec2 uv,float room){
   bool four=room>950.;
   vec2 center=four?vec2(1673.5,875.5):vec2(5848.,873.5);
   float rows=room*2.;
-  if(rise>0.)rows+=four?411.:449.;
   float dx=(uv.x*8192.-center.x)/(four?755.5:708.);
   float dy=(uv.y*rows-center.y)/(four?483.:475.);
   float side=abs(dx);
@@ -502,8 +477,7 @@ vec3 classroomSun(vec3 base,vec2 uv,float room,float rise){
   return base+sun*(1.-base*.78);
 }
 vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
-    // A small, bounded detail pass at the source texel spacing. The board
-    // and its raised floor use different textures with different heights.
+    // A bounded detail pass at the source texel spacing.
     vec3 lessonSample(sampler2D tex,vec2 uv){
       vec2 d=1./vec2(textureSize(tex,0));
       vec3 c=texture2D(tex,uv,-.35).rgb;
@@ -515,25 +489,9 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     }
     // A 4096-wide GPU stores two full-width halves stacked vertically.
     // Choose the correct tile before filtering and keep the seam inside it.
-    vec3 preciseRoom(sampler2D tex,vec2 uv,float room,float rise){
-      bool four=room>950.;
+    vec3 preciseRoom(sampler2D tex,vec2 uv,float room){
       vec2 size=vec2(8192.,room*2.);
       vec2 pt=uv*size;
-      if(rise>0.){
-        float left=four?655.:4740.,right=four?2535.:6580.;
-        float extra=four?411.:449.;
-        vec2 wall=four?vec2(1145.,1268.):vec2(1149.,1245.);
-        float weight=smoothstep(left,left+245.,pt.x)*(1.-smoothstep(right,right+240.,pt.x));
-        // Follow the skirt of the platform along the full width of the desks.
-        // Both source mappings agree above and below the photographed wall.
-        float d=pt.x-(four?1570.:5630.);
-        float floorY=(four?1407.:1393.)-(four?.00008:.00009)*d*d;
-        float y=uv.y*(size.y+extra),lift=extra-287.;
-        float centre=y-287.*clamp((y-wall.x)/(wall.y-wall.x+287.),0.,1.)
-                  -lift*clamp((y-floorY-287.)/(lift+10.),0.,1.);
-        float sides=y-extra*clamp((y-960.)/(410.+extra),0.,1.);
-        pt.y=mix(sides,centre,weight);
-      }
       vec2 texSize=vec2(textureSize(tex,0));
       if(texSize.x<size.x){
         float row=step(4096.,pt.x);
@@ -546,8 +504,18 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
                 +texture2D(tex,pos+vec2(0.,stepUV.y)).rgb+texture2D(tex,pos-vec2(0.,stepUV.y)).rgb)*.25;
       return base+clamp((base-near)*.28,-.023,.023);
     }
-    vec3 viewPhoto(sampler2D photo,vec4 lens,float room,float rise,vec2 coord){
-      float pixels=room>1. ? room : mix(933.,883.,room);
+    vec3 viewPhoto(sampler2D photo,vec4 lens,float room,vec2 coord){
+      if(room>1.){
+        // Rotate a rectilinear camera ray about its local X axis. Intersect
+        // x*x + z*z = 1; the axial coordinate is linear, including at the rim.
+        vec2 r=screenUV*vec2(aspect,-1.)*lens.w;
+        float c=cos(lens.y),s=sin(lens.y);
+        float y=r.y*c+s,z=c-r.y*s;
+        float rise=lens.z*room/4096.;
+        vec2 uv=vec2(lens.x+atan(r.x,z)/lens.z,.5+y/(length(vec2(r.x,z))*rise));
+        return classroomSun(preciseRoom(photo,uv,room),uv,room);
+      }
+      float pixels=mix(933.,883.,room);
       vec2 ray=coord*vec2(aspect,-1.)*lens.w;
       vec2 uv;
       if(flight>0.){
@@ -559,21 +527,10 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
         float hit=sqrt(max(.0,b*b+1.-dot(origin,origin)))-b;
         vec2 p=origin+dir*hit;
         uv=lens.xy+vec2(atan(p.x,p.y),ray.y*hit*dir.y*4096./pixels)/lens.z;
-        rise*=1.-drive;
       }else uv=lens.xy+vec2(atan(ray.x),ray.y*inversesqrt(1.+ray.x*ray.x)*4096./pixels)/lens.z;
-      if(rise>0.){
-    uv.y=lens.y-coord.y*rise;
-    return classroomSun(preciseRoom(photo,uv,room,rise),uv,room,rise);
-  }
       vec2 p=uv*vec2(4096.,pixels);
       if(room<.5 && motion>.5)uv+=breeze(p)/vec2(4096.,pixels);
-      vec3 color=room>1. ? preciseRoom(photo,uv,room,rise) : room>.5 ? lessonSample(photo,uv) : texture2D(photo,uv,-.35).rgb;
-      if(room>1.){
-        // Frame the complete board on narrow screens without stretching the ceiling or floor.
-        float row=lens.y+ray.y*4096./(pixels*lens.z);
-        float margin=min(row,1.-row);
-        return mix(vec3(.055,.19,.25),classroomSun(color,uv,room,rise),smoothstep(.0,.026,margin));
-      }
+      vec3 color=room>.5 ? lessonSample(photo,uv) : texture2D(photo,uv,-.35).rgb;
       if(motion>.5){
         if(room<.5)color=yardLight(color,p);
         else color=windowLight(color,p);
@@ -608,13 +565,13 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
       vec2 incoming=ray*(1.-.145*e)+offset;
       vec2 outgoing=ray*(1.-.272*e)-offset;
       vec3 color;
-      if(blend>.9999)color=viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming);
-      else if(blend<.0001)color=viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing);
+      if(blend>.9999)color=viewPhoto(bMap,bFrame,bRoom,incoming);
+      else if(blend<.0001)color=viewPhoto(aMap,aFrame,aRoom,outgoing);
       else {
         vec2 edge=abs(ray+offset)*vec2(1.05,1.);
         float signedEdge=max(edge.x,edge.y)-mix(-.28,1.47,blend);
         float aperture=1.-smoothstep(-.24,.24,signedEdge);
-        color=mix(viewPhoto(aMap,aFrame,aRoom,platformRise.x,outgoing),viewPhoto(bMap,bFrame,bRoom,platformRise.y,incoming),aperture);
+        color=mix(viewPhoto(aMap,aFrame,aRoom,outgoing),viewPhoto(bMap,bFrame,bRoom,incoming),aperture);
         color+=vec3(.172,.115,.054)*exp(-6.*abs(signedEdge))*e;
       }
       color*=1.-.24*e*smoothstep(.56,1.37,length(screenUV));
@@ -746,7 +703,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     const context=canvas.getContext('webgl2',options);
     if(!context || context.getParameter(context.MAX_TEXTURE_SIZE)<4096)return;
     renderer=new THREE.WebGLRenderer({canvas,context,...options});
-    const uniforms={eye:{value:new THREE.Vector2()},travel:{value:0},platformRise:{value:new THREE.Vector2()},artMap:{value:texture(atlas,true)},ticks:{value:new THREE.Vector3()}};
+    const uniforms={eye:{value:new THREE.Vector2()},travel:{value:0},artMap:{value:texture(atlas,true)},ticks:{value:new THREE.Vector3()}};
     for(const id of ['flight','push','aMap','bMap','aspect','blend','aRoom','bRoom','page','fade','seconds','motion'])uniforms[id]={value:0};
     for(const id of ['aFrame','bFrame'])uniforms[id]={value:new THREE.Vector4()};
     for(const s of Object.values(scenes))if(s.surface)s.tex=texture(s.surface);
@@ -778,46 +735,50 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     for(const s of Object.values(scenes)){if(!s.surface||s.layer)continue;
       const layer=document.createElement('div'), screen=document.createElement('canvas');
       layer.className='flat-layer';layer.style.width=s.w+'px';layer.style.height=s.h+'px';
+      if(s.info.room){
+        layer.style.width=layer.style.height='100%';layer.style.opacity='0';
+        screen.className='tour-photo';screen.setAttribute('aria-label',s.image.alt);
+        layer.append(screen);$('layers').append(layer);
+        s.layer=layer;s.ctx=screen.getContext('2d');s.lastArt='';continue;
+      }
       const [x,y,w,h]=s.key==='campus'?[1012,596,256,154]:[2704,215,920,310];
       screen.width=w*2;screen.height=h*2;
       screen.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
       s.surface.className='tour-photo';
       s.surface.setAttribute('aria-label',s.image.alt);
-      layer.style.opacity='0'; layer.append(s.surface); if(!s.info.room)layer.append(screen);$('layers').append(layer);
+      layer.style.opacity='0'; layer.append(s.surface,screen);$('layers').append(layer);
       s.layer=layer; s.ctx=screen.getContext('2d');s.lastArt='';
     }
     canvas.hidden=true;stage.dataset.renderer='photograph';
   }
-  function paintFlat(s,alpha){
-    if(s.framed){
-      if(!s.framed.isConnected){
-        s.framed.style.cssText='position:absolute;inset:0;max-width:none';
-        s.layer.append(s.framed);
-      }
-      s.framed.hidden=!s.platform;
-      s.surface.hidden=!!s.platform;
-      if(s.platform){
-        const {scale}=s.platform;
-        const sx=Math.max(scale,width/(2*s.w*Math.min(s.info.start[0],1-s.info.start[0])));
-        const w=s.w*sx,h=s.stageHeight*scale;
-        const x=clamp(width/2-w*s.cx,width-w,0),y=height/2-h*s.lensY;
-        s.flat={w,h:s.h*scale,x,y};
-        s.layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+sx+','+scale+')';
-        s.layer.style.opacity=alpha;s.layer.style.zIndex=s===scenes[current]?'2':'1';
-        return;
-      }
+  // Canvas fallback: unroll one vertical column per screen pixel. With a
+  // level lens, vertical shift keeps the columns linear and the same rim safe.
+  function paintRoom(s,alpha){
+    const c=s.ctx, output=c.canvas;
+    s.layer.style.opacity=alpha;s.layer.style.zIndex=s===scenes[current]?'2':'1';
+    const key=[width,height,s.lensX,s.lensY,s.tan].join('/');
+    if(s.lastArt===key)return;
+    if(output.width!==width||output.height!==height){
+      output.width=width;output.height=height;
     }
-    // The flat fallback must cover the shorter horizontal margin to the board centre.
-    const centre=s.info.start[0];
-    const ratio=s.info.room
-      ? Math.max(width/(2*s.w*Math.min(centre,1-centre)), Math.min(height/(s.h*s.zoom),width*.92/(s.info.board[1][0]-s.info.board[0][0])))
-      : Math.max(width/s.w,height/(s.info.photoHeight||s.h))/Math.min(s.zoom,1);
+    const focal=height/(2*s.tan), sourceX=x=>s.w*(s.lensX+Math.atan((x-width/2)/focal)/s.arc);
+    let left=sourceX(0);
+    for(let x=0;x<width;x++){
+      const right=sourceX(x+1), span=Math.hypot(focal,x+.5-width/2)*s.rise;
+      const slice=s.h*height/span;
+      c.drawImage(s.surface,left,s.lensY*s.h-slice/2,right-left,slice,x,0,1,height);
+      left=right;
+    }
+    s.flat=true;s.lastArt=key;
+  }
+  function paintFlat(s,alpha){
+    if(s.info.room){paintRoom(s,alpha);return}
+    const ratio=Math.max(width/s.w,height/(s.info.photoHeight||s.h))/Math.min(s.zoom,1);
     const w=s.w*ratio,h=s.h*ratio;
     const x=clamp(width/2-w*s.cx,width-w,0),y=h<height?height/2-h*s.cy:clamp(height/2-h*s.cy,height-h,0);
     s.flat={w,h,x,y};
     s.layer.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+ratio+')';
     s.layer.style.opacity=alpha; s.layer.style.zIndex=s===scenes[current]?'2':'1';
-    if(s.info.room)return;
     const room=s.key==='lesson', key=room?done.join(''):slide+'-'+fade;
     if(key===s.lastArt)return;
     s.lastArt=key;
@@ -836,39 +797,22 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     }
   }
   function optics(s){
-    if(s.info.room && showCast()){
-      if(!renderer&&!s.framed)s.framed=stageSurface(s);
-      s.stageHeight=s.h+platforms[s.info.room].extra;
-      framePlatform(s);
-      return;
-    }
-    s.platform=null;
+    if(s.info.room)return roomLens(s);
     const baseTan=s.viewRise*.482*s.zoom;
-    // Keep every sampled ray inside the actual classroom photograph.
     s.tan=Math.tan(Math.atan(baseTan)+fovLift*Math.PI/360);
-    if(s.info.room){
-      const aspect=width/height, centre=s.info.start[0];
-      const half=(s.info.board[1][0]-s.info.board[0][0])/(2*s.w);
-      const fit=Math.tan(half*s.arc)/(.92*aspect);
-      const limit=Math.tan(Math.min(centre,1-centre)*s.arc)/aspect;
-      s.tan=Math.max(fit,Math.min(limit,s.tan));
-    }
     s.lensX=s.cx+depth.x*.0025;s.lensY=s.cy+depth.y*.002;
     stage.dataset.fovLift=fovLift.toFixed(2);
     const mx=Math.min(.5,Math.atan(s.tan*width/height)/s.arc),my=Math.min(.5,.482*s.zoom);
     s.cx=clamp(s.cx,mx,1-mx);s.cy=clamp(s.cy,my,1-my);
-    if(s.info.room){
-      const edge=Math.min(.5,s.tan/s.rise);
-      const fixedPitch=edge>=Math.min(s.info.start[1],1-s.info.start[1]);
-      s.lensX=clamp(s.lensX,mx,1-mx);
-      s.lensY=fixedPitch?s.info.start[1]:clamp(s.lensY,edge,1-edge);
-    }
   }
   function project(s,u,v){
-    if(!renderer)return [s.flat.x+u*s.flat.w,s.flat.y+v*s.flat.h,true];
-    if(s.platform){
-      const {arc,focus,scale}=s.platform,angle=(u-s.lensX)*arc;
-      return [width/2+focus*Math.tan(angle),height/2+(v*s.h-s.lensY*s.stageHeight)*scale,Math.cos(angle)>.05];
+    if(!renderer&&!s.info.room)return [s.flat.x+u*s.flat.w,s.flat.y+v*s.flat.h,true];
+    if(s.info.room){
+      // Inverse of viewPhoto for board hit areas, feet and labels.
+      const angle=(u-s.lensX)*s.arc, radial=Math.cos(angle), up=(v-(renderer ? .5 : s.lensY))*s.rise;
+      const c=Math.cos(s.pitch),sn=Math.sin(s.pitch);
+      const z=radial*c+up*sn, f=height/(2*s.tan*z);
+      return [width/2+f*Math.sin(angle),height/2+f*(up*c-radial*sn),z>.05&&Math.abs(angle)<Math.PI/2];
     }
     const angle=(u-s.lensX)*s.arc,cos=Math.cos(angle);
     return [width/2+height*.5*Math.tan(angle)/s.tan,
@@ -1068,9 +1012,8 @@ function passage(T,renderer){
       u.seconds.value=worldTime;u.motion.value=moving()?1:0;
       u.aMap.value=a.tex;
       u.bMap.value=s.tex;
-      u.platformRise.value.set(a.platform?height/(2*a.platform.scale*a.stageHeight):0,
-        s.platform?height/(2*s.platform.scale*s.stageHeight):0);
-      u.aFrame.value.set(a.lensX,a.lensY,a.platform?.arc??a.arc,a.tan);u.bFrame.value.set(s.lensX,s.lensY,s.platform?.arc??s.arc,s.tan);
+      u.aFrame.value.set(a.lensX,a.pitch??a.lensY,a.arc,a.tan);
+      u.bFrame.value.set(s.lensX,s.pitch??s.lensY,s.arc,s.tan);
       // Use the photograph's aspect ratio and bypass the old board atlas on Grade 9.
       u.aRoom.value=a.roomPixels;u.bRoom.value=s.roomPixels;
       u.ticks.value.set(+done[0],+done[1],+done[2]);u.page.value=slide;u.fade.value=fade;
@@ -1181,6 +1124,10 @@ function passage(T,renderer){
   function moveTo(x,y,ms,intro=false){
     const s=scenes[current];
     aim=null;stopIntro();
+    if(s.info.room){
+      const {edge,top}=roomLimits(s);
+      x=clamp(x,edge,1-edge);y=clamp(y,top,1-top);
+    }
     if(!moving()){s.cx=x;s.cy=y;pinDirty=true}
     else drift={start:performance.now(),ms,x:s.cx,y:s.cy,to:x,up:y,intro};
     if(intro)setIntroCaption(true);
@@ -1336,11 +1283,15 @@ function passage(T,renderer){
     current=key;if(current==='campus')epoch=performance.now();
     sceneUI();makePins();request();
   }
+  function panLimits(s){
+    if(s.info.room)return roomLimits(s);
+    return {edge:clamp(Math.atan(.482*s.viewRise*s.zoom*width/height)/s.arc,0,.5),top:Math.min(.5,.482*s.zoom)};
+  }
   function pan(dx,dy){
     if(!ready)return;
     finishTrip();stopIntro();
     const s=scenes[current];
-    const edge=clamp(Math.atan(.482*s.viewRise*s.zoom*width/height)/s.arc,0,.5),top=Math.min(.5,.482*s.zoom);
+    const {edge,top}=panLimits(s);
     const x=clamp((aim?.x??s.cx)+dx,edge,1-edge), y=clamp((aim?.y??s.cy)+dy,top,1-top);
     if(moving())aim={x,y};else{aim=null;s.cx=x;s.cy=y;pinDirty=true}
     request();
@@ -1401,8 +1352,9 @@ function passage(T,renderer){
       if(px*px+py*py<slop*slop)return;
       drag.started=true;suppressClick=true;surface.setPointerCapture(e.pointerId);surface.classList.add('dragging');
     }
-    const s=scenes[current], dx=px*.964*s.h/(height*s.w);
-    drag.v=.42*drag.v+.58*dx/Math.max(6,e.timeStamp-drag.time);pan(dx,py*.964/height);
+    const s=scenes[current], span=s.info.room?2*s.tan/s.rise:.964;
+    const dx=px*span*s.h/(height*s.w);
+    drag.v=.42*drag.v+.58*dx/Math.max(6,e.timeStamp-drag.time);pan(dx,py*span/height);
     drag.x=e.clientX;drag.y=e.clientY;drag.time=e.timeStamp;
   });
   function release(e){

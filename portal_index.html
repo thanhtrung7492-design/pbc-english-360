@@ -53,7 +53,7 @@ button:disabled { cursor: default }
 html[data-motion="paused"] .mast .badge-face { transform: none }
 html[data-motion="paused"] .badge-face::after { opacity: 0 }
 @media (prefers-reduced-motion:reduce) { .mast .badge-face { transform: none !important } .badge-face::after { opacity: 0 !important } }
-.glass-button, .close, .film-controls button { min-height: 46px; min-width: 46px; border: 1px solid #71858a; background: rgba(252,249,242,.97); color: var(--ink); border-radius: 28px; font-weight: 650 }
+.glass-button, .close { min-height: 46px; min-width: 46px; border: 1px solid #71858a; background: rgba(252,249,242,.97); color: var(--ink); border-radius: 28px; font-weight: 650 }
 .glass-button { display: inline-flex; gap: 9px; align-items: center; padding: 6px 16px; font-size: 15px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
 
 
@@ -73,7 +73,7 @@ html[data-motion="paused"] .badge-face::after { opacity: 0 }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: #213f50; font: 730 13px/1.35 var(--sans); letter-spacing: .12em; text-transform: uppercase }
 .eyebrow i { width: 29px; height: 2px; background: var(--sun); flex: none }
 h1 { font-size: clamp(64px,7.8vw,124px); margin: .19em 0 .18em }
-.hero-copy .intro, .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .gallery-head > p { color: var(--secondary); max-width: 29em; font-size: clamp(19px,1.8vw,27px); line-height: 1.34 }
+.hero-copy .intro, .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow) { color: var(--secondary); max-width: 29em; font-size: clamp(19px,1.8vw,27px); line-height: 1.34 }
 .primary { display: inline-flex; align-items: center; justify-content: center; gap: 19px; min-height: 48px; min-width: 48px; margin-top: clamp(16px,2.1vw,29px); padding: .55em 1.05em; border: 1px solid var(--sea); border-radius: 30px; color: #fffaf0; background: var(--sea); text-decoration: none; font: 650 clamp(16px,1.38vw,23px)/1.35 var(--sans) }
 .primary span { font-size: 1.1em }
 .primary:hover { background: #102f43 }
@@ -157,12 +157,12 @@ html[data-motion="paused"] .rim-track { display:none }
 @media (prefers-reduced-motion:no-preference) {
   .strip figure { transform:perspective(780px) rotateY(-5deg) rotateX(2deg); transition:transform .28s ease-out }
   .strip a:is(:hover,:focus-visible,:active) figure { transform:perspective(780px) translate3d(0,-6px,5px) }
-  .primary,.glass-button,.practice-prints a,.film-controls button { transition:transform .18s,background-color .18s }
-  .primary:active,.glass-button:active,.practice-prints a:active,.film-controls button:active { transform:translateY(2px) scale(.98) }
+  .primary,.glass-button,.practice-prints a { transition:transform .18s,background-color .18s }
+  .primary:active,.glass-button:active,.practice-prints a:active { transform:translateY(2px) scale(.98) }
 }
 .strip img { width: 100%; height: auto; display: block; aspect-ratio: 452/300; object-fit: cover; background: #e1d9c9 }
 .strip figcaption { font: 730 clamp(19px,1.72vw,27px)/1.35 var(--display); padding:.42em .55em }
-.practice { background: #f4ebdd }
+.lesson.practice { background: #f4ebdd; min-height: auto; padding-bottom: clamp(36px,6svh,72px) }
 .practice-prints { display: grid; min-width:0; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 12px }
 .strip a,.practice-prints a { display:block; text-decoration:none; color:var(--sea) }
 .strip a:focus-visible { outline-offset:-4px }
@@ -176,28 +176,8 @@ html[data-motion="paused"] .rim-track { display:none }
 @media (max-width:480px) and (max-resolution:1.5dppx) {
   .practice-prints img { filter:brightness(.80) contrast(1.95) }
 }
-#teaching { background: #ebe3d5 }
-.gallery-run { height: 325vh; height: calc(100dvh + 225svh) }
-.gallery-pin { display: grid; grid-template-columns:minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; padding: calc(var(--head) + 12px) 0 max(12px,calc(var(--safe-bottom) + 8px)); background: #ebe3d5 }
-.gallery-head { margin: 0 var(--gut) 11px; display: flex; justify-content: space-between; align-items: end; gap: 12px }
-.gallery-head h2 { font-size: clamp(34px,4.2vw,72px); margin-top: .12em }
-.gallery-head > p { max-width: 24ch; font-size: clamp(16px,1.65vw,24px) }
-.gallery-screen { min-height: 0; position: relative }
-.room-shot { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; opacity: 0; pointer-events: none }
-.room-shot:first-child { opacity: 1 }
-.room-window { min-width:0; min-height:0; overflow:clip; width:100%; background: #e2d8c9 }
-.room-window img { display: block; width: 100%; height: 100%; object-fit: contain }
-.room-shot figcaption { position: relative; padding: .45em var(--gut); background: #faf6ee; border-bottom: 1px solid #c6bbaa; line-height: 1.24; font-size: clamp(16px,1.6vw,25px) }
-.room-shot figcaption strong, .room-shot figcaption span { display: block }
-.room-shot figcaption span { color: var(--secondary); font-size: .90em }
-.film-controls { display: flex; align-items: center; gap: 10px; margin-left: var(--gut); padding-top: 7px; justify-self: start }
-.film-controls button, .close { padding: 0; font-size: 23px; background: #faf8f2 }
-.film-controls output { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; font-size: 16px }
-.teach-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; align-items: center; padding: 40px var(--gut); background: #f6f0e5 }
-.teach-actions .primary { margin: 0 }
-.demo-status { color:#224052; font-size:16px; font-weight:650 }
-.demo-status::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#a14723 }
-footer { background: var(--sea); color: #fff; text-align: center; padding: 25px var(--gut) calc(80px + var(--safe-bottom)); font-size: 17px }
+.close { padding: 0; font-size: 23px; background: #faf8f2 }
+footer { background: var(--sea); color: #fff; text-align: center; padding: 25px var(--gut) calc(25px + var(--safe-bottom)); font-size: 17px }
 dialog { position: fixed; inset: auto max(10px,calc(var(--gut) - 6px)) max(10px,calc(var(--safe-bottom) + 8px)) auto; margin: 0; padding: 0; border-radius: 22px; border: 1px solid #9aa8a7; color: var(--ink); width: min(510px,calc(100% - 20px)); max-height: calc(100vh - 24px - var(--safe-top) - var(--safe-bottom)); max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; overscroll-behavior: contain; background: rgba(250,247,238,.98); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 50px #0b39542b }
 dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 #portal-qr { inset: 0; margin: auto; width: max-content; max-width: calc(100% - 24px); height: fit-content; padding: clamp(10px,2vh,22px); background: var(--paper); border-top: 3px solid var(--sun) }
@@ -220,14 +200,6 @@ dialog:not([open]) { display: none } dialog::backdrop { background: #0b39543d }
 html.lenis, html.lenis body { height: auto } .lenis.lenis-smooth { scroll-behavior: auto !important }
 html[data-motion="paused"] .hero-run { height: auto }
 html[data-motion="paused"] .gesture { display:none }
-html[data-motion="paused"] .gallery-run { height: auto }
-html[data-motion="paused"] .gallery-pin { height: auto; position: relative; display: block; padding-bottom: 20px }
-html[data-motion="paused"] .gallery-screen { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; width: min(100% - 2 * var(--gut),1060px); margin: auto }
-html[data-motion="paused"] .room-shot { position: static; display: block; opacity: 1; background: #faf6ee; pointer-events: auto }
-html[data-motion="paused"] .room-shot:nth-child(n+5) { grid-column: 1/-1 }
-html[data-motion="paused"] .room-window img { height: auto; transform: none !important }
-html[data-motion="paused"] .room-shot figcaption { padding: .5em }
-html[data-motion="paused"] .film-controls { display: none }
 html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-motion="paused"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 @media (min-width:1000px) { .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .intro { font-size: max(24px,1.8vw) } }
 @media (max-width:760px) {
@@ -265,10 +237,6 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .food .chapter-copy .primary,.clay .chapter-copy .primary { gap:9px; padding-inline:13px }
   .chapter-copy h2,.section-head h2 { font-size: clamp(47px,11.8vw,75px) }
   .practice-prints a { width: min(100%,430px) }
-  .gallery-head { display: block; margin-bottom: 10px }
-  .gallery-head > p { max-width: none; margin-top: 5px }
-  .room-shot figcaption { font-size: 17px }
-  .gallery-pin { padding-top: calc(var(--head) + 14px) }
   .identity { gap: 6px }
 }
 @media (max-height:520px) and (orientation:landscape) {
@@ -282,7 +250,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
   .estuary { right:-2%; width:70%; transform:translateY(-50%); max-height:none }
   .riverfront figcaption { font-size:12px; line-height:1.16 }
   h1 { font-size: clamp(34px,8vh,53px) } .hero-copy .intro { font-size: 16px }
-  .riverfront { height:calc(100% - 56px - var(--safe-bottom)); align-self:start } .gallery-head .eyebrow { display: none }
+  .riverfront { height:calc(100% - 56px - var(--safe-bottom)); align-self:start }
 }
 @media (max-width:480px) {
   .identity { gap: 3px }
@@ -303,7 +271,6 @@ h1,h2 { font-family: var(--display); font-weight: 800; font-style: normal; lette
 #title-9 { --sweep:min(.39em,3vw); --lean:2.5deg }
 #models-title { --sweep:-.3em; --lean:-1.4deg }
 #practice-title { --rise:.16em; --pace:.38s }
-#teaching-title { --rise:.42em }
 @keyframes heading-arrival {
   from { transform:translate3d(calc(var(--dir)*var(--sweep,0px)),calc(var(--dir)*var(--rise,0px)),0) rotate(calc(var(--dir)*var(--lean,0deg))); clip-path:inset(0 0 17%); opacity:.86 }
   to { transform:none; clip-path:inset(-12%); opacity:1 }
@@ -576,7 +543,7 @@ header.mast {
       <img src="qr_share/QR_01_Cong_Hoc_Lieu_360.svg" width="49" height="49" alt=""><span>Scan QR</span>
     </button>
     <button class="dock glass-button" type="button" data-menu="all" aria-label="Lesson menu" aria-haspopup="dialog" aria-controls="lesson-menu"><i class="menu-icon" aria-hidden="true"></i> <span><span class="lesson-prefix">Lesson </span>menu</span></button>
-    <a class="identity ward" href="#teaching" aria-label="AN HAI WARD - DA NANG CITY · Visit our classrooms">
+    <a class="identity ward" href="courtyard_360/unit5_grade9_our_experiences_360/index.html?view=lesson" aria-label="AN HAI WARD - DA NANG CITY · Visit our classrooms">
       <span class="wordmark"><b>AN HAI WARD</b> <small><span class="ward-divider">- </span>DA NANG CITY</small></span>
       <span class="badge-face"><img src="assets/v6_3/an-hai-badge.jpg" width="447" height="447" alt=""></span>
     </a>
@@ -705,48 +672,6 @@ header.mast {
         </div>
       </div>
     </section>
-    <section id="teaching" aria-labelledby="teaching-title">
-      <div class="gallery-run">
-        <div class="gallery-pin sticky-pane">
-          <div class="gallery-head">
-            <div><p class="eyebrow"><i aria-hidden="true"></i>Classroom sequence</p><h2 id="teaching-title">Teaching <span class="keep-words">in Action</span></h2></div>
-            <p>Observe. Speak in pairs. Share with the class.</p>
-          </div>
-          <div class="gallery-screen">
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-6-board.webp" width="960" height="720" alt="Class 9/6, front wall with the board and television."></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Bảng và tivi</strong> <span lang="en">Class 9/6 · Board and TV</span></figcaption>
-            </figure>
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-6-rear.webp" width="960" height="720" alt="Rows of desks facing the board, seen from the back of Class 9/6."></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Góc nhìn từ cuối lớp</strong> <span lang="en">Class 9/6 · View from the back</span></figcaption>
-            </figure>
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-4-board.webp" width="960" height="720" alt="Class 9/4, teaching area with the board and television."></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Bảng và tivi</strong> <span lang="en">Class 9/4 · Board and TV</span></figcaption>
-            </figure>
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/class-9-4-rear.webp" width="960" height="720" alt="View across the desks towards the front of Class 9/4 from the last row."></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Góc nhìn từ cuối lớp</strong> <span lang="en">Class 9/4 · View from the back</span></figcaption>
-            </figure>
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/panorama-9-4.webp" width="1024" height="241" alt="Panorama of Class 9/4 showing the rows of desks and the teaching area."></div>
-              <figcaption><strong lang="vi">Lớp 9/4 · Toàn cảnh phòng học</strong> <span lang="en">Class 9/4 · Classroom panorama</span></figcaption>
-            </figure>
-            <figure class="room-shot">
-              <div class="room-window"><img data-src="assets/v6_3/panorama-9-6-v2.webp" width="1024" height="226" alt="Wide view of Class 9/6 showing the seating layout across the room."></div>
-              <figcaption><strong lang="vi">Lớp 9/6 · Toàn cảnh phòng học</strong> <span lang="en">Class 9/6 · Classroom panorama</span></figcaption>
-            </figure>
-          </div>
-          <div class="film-controls" aria-label="Classroom photographs">
-            <button type="button" data-step="-1" aria-label="Previous classroom photo">←</button>
-            <output aria-label="Current classroom photo" aria-live="off">1 / 6</output>
-            <button type="button" data-step="1" aria-label="Next classroom photo">→</button>
-          </div>
-        </div>
-      </div>
-      <div class="teach-actions"><span class="demo-status">Watch demo · Coming soon</span><a class="primary" href="#showcase">Back to lessons <span aria-hidden="true">↑</span></a></div>
-    </section>
   </main>
   <footer lang="vi"><span class="credit-part">Giáo viên: Nguyễn Thành Trung</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Tổ Ngoại ngữ</span><span class="credit-dash" aria-hidden="true"> – </span><span class="credit-part">Trường THCS Phan Bội Châu</span></footer>
   <dialog id="portal-qr" aria-labelledby="qr-title" data-lenis-prevent>
@@ -757,7 +682,7 @@ header.mast {
     <button type="button" class="close" aria-label="Close learning station">×</button>
     <article data-card="food" hidden><p class="eyebrow">Grade 7 · Food and Drink</p><h2 id="station-food"><span class="keep-words">Beef Pho</span></h2><p>Broth is the savoury liquid in Pho. <strong class="learning-question linked-question"><a href="assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html?from=hero" aria-label="Which ingredients give the broth its flavour? Open Beef Pho in 3D">Which ingredients give the broth <span class="keep-words">its flavour?</span></a></strong></p><a class="primary" href="courtyard_360/unit5_grade7_food_and_drink_360/index.html">Enter Grade 7 Tour</a></article>
     <article data-card="pottery" hidden><p class="eyebrow">Grade 9 · Our Experiences</p><h2 id="station-pottery">Thanh <span class="keep-words">Hà Pottery</span></h2><p>A potter shapes soft clay on a wheel. <strong class="learning-question linked-question"><a href="assets/models_3d_lab/ThanhHaPottery_3D_Interactive/ThanhHaPottery_V1.html?from=hero" aria-label="What did you make? Open Thanh Hà Pottery in 3D">What did <span class="keep-words">you make?</span></a></strong></p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html">Enter Grade 9 Tour</a></article>
-    <article data-card="classrooms" hidden><p class="eyebrow">Teaching in Action</p><h2 id="station-classrooms"><span class="keep-words">Our classrooms</span></h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="#teaching">Visit the classrooms</a></article>
+    <article data-card="classrooms" hidden><p class="eyebrow">Grade 9 · Unit 5</p><h2 id="station-classrooms"><span class="keep-words">Our classrooms</span></h2><p>A classmate is someone who learns alongside you. Look around Classes 9/4 and 9/6.</p><a class="primary" href="courtyard_360/unit5_grade9_our_experiences_360/index.html?view=lesson">Visit the classrooms</a></article>
     <article data-card="practice" hidden><p class="eyebrow">Practice Lab</p><h2 id="station-practice">Rehearse <span class="keep-words">a sentence</span></h2><p>To rehearse is to practise before you speak. Choose your grade and try a model sentence.</p><a class="primary" href="en_unit5_practice_lab.html?grade=7">Grade 7 Practice</a><a class="primary" href="en_unit5_practice_lab.html?grade=9">Grade 9 Practice</a></article>
   </div></dialog>
   <dialog id="lesson-menu" aria-labelledby="menu-title" data-lenis-prevent>
@@ -783,12 +708,6 @@ header.mast {
       const dialogOpen = () => menu.open || stationCard.open || qrDialog.open;
       const stage = window.createDaylightStage(document.querySelector(".flight-stage"),openStation);
       const hero = document.querySelector(".hero-run");
-      const gallery = document.querySelector(".gallery-run");
-      const shots = [...gallery.querySelectorAll(".room-shot")].map(figure => ({
-        figure, img: figure.querySelector("img"), window: figure.querySelector(".room-window"),
-        caption: figure.querySelector("figcaption"), pending: null, ready: false
-      }));
-      const counter = gallery.querySelector("output");
       const rail = document.querySelector(".rail");
       const strip = rail.querySelector(".strip");
       const duplicate = strip.cloneNode(true);
@@ -811,7 +730,6 @@ header.mast {
       }));
       const locked = () => reduced.matches;
       let lenis = null, opener = null, dialogEffect = null;
-      let galleryNear = false, galleryProgress = 0, currentPhoto = 0;
       let railVisible = false, railHeld = false, railHover = false, railFocused = false;
       let railPosition = 0, railSpan = 0, railWait = 0, lastRailTime = null;
       const tweens = [];
@@ -822,82 +740,15 @@ header.mast {
       function loadImage(img) {
         if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
       }
-      function loadShot(index) {
-        const shot = shots[index];
-        if (!shot || shot.ready || shot.pending) return;
-        loadImage(shot.img);
-        shot.pending = shot.img.decode().then(() => {
-          shot.ready = true;
-          if (galleryNear && !locked()) paintGallery(galleryProgress);
-        }).catch(() => {
-          // Some WebKit versions interrupt decode when layout changes. A completed image is usable.
-          shot.ready = shot.img.complete && shot.img.naturalWidth > 0;
-          shot.pending = null;
-          if (shot.ready && galleryNear && !locked()) paintGallery(galleryProgress);
-        });
-      }
-      function showCounter(index) {
-        currentPhoto = index;
-        const label = (index + 1) + " / " + shots.length;
-        if (counter.textContent !== label) counter.textContent = label;
-        for (const button of gallery.querySelectorAll("[data-step]")) {
-          button.disabled = index + Number(button.dataset.step) < 0 || index + Number(button.dataset.step) >= shots.length;
-        }
-      }
-      function paintGallery(progress) {
-        galleryProgress = progress;
-        if (!galleryNear || locked()) return;
-        const position = progress * (shots.length - 1);
-        const left = Math.floor(position), right = Math.min(left + 1, shots.length - 1);
-        const fraction = position - left;
-        loadShot(left); loadShot(right);
-        if (left > 0 && fraction < .12) loadShot(left - 1);
-        if (!shots[left].ready && !shots[right].ready) return;
-        const a = shots[left].ready ? left : right;
-        const b = shots[right].ready ? right : a;
-        const t = Math.max(0, Math.min(1, (fraction - .54) / .36));
-        const blend = a === b ? 0 : t * t * (3 - 2 * t);
-        const showing = blend < .5 ? a : b;
-        shots.forEach((shot, i) => {
-          const drawn = i === a || (i === b && blend > 0);
-          shot.figure.style.opacity = drawn ? "1" : "0";
-          shot.figure.style.zIndex = i === b && b !== a ? "2" : "1";
-          shot.figure.setAttribute("aria-hidden", String(i !== showing));
-          shot.caption.style.visibility = i === showing ? "visible" : "hidden";
-          if (!drawn) return;
-          shot.window.style.opacity = i === b && b !== a ? blend.toFixed(4) : "1";
-          const centre = i === shots.length - 1 ? .5 : .32;
-          const phase = Math.max(0, Math.min(1, position - i + centre));
-          const scale = .87 + .13 * Math.sin(Math.PI * phase);
-          const drift = (1 - scale) * (phase * 2 - 1) * 43;
-          shot.img.style.transform = "translate3d(" + drift.toFixed(3) + "%,0,0) scale(" + scale.toFixed(5) + ")";
-        });
-        showCounter(showing);
-      }
-      function resetShots() {
-        for (const shot of shots) {
-          shot.figure.style.removeProperty("opacity"); shot.figure.style.removeProperty("z-index");
-          shot.window.style.removeProperty("opacity"); shot.img.style.removeProperty("transform");
-          shot.caption.style.removeProperty("visibility");
-          if (locked()) shot.figure.removeAttribute("aria-hidden");
-        }
-      }
       const lazy = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting || entry.intersectionRect.height < 1) continue;
           const img = entry.target;
-          const room = img.closest(".room-shot");
-          if (room && !locked()) continue;
-          if (room) loadShot(shots.findIndex(s => s.figure === room));
-          else loadImage(img);
+          loadImage(img);
           lazy.unobserve(img);
         }
       });
       for (const img of document.querySelectorAll("img[data-src]")) lazy.observe(img);
-      new IntersectionObserver(([entry]) => {
-        galleryNear = entry.isIntersecting && entry.intersectionRect.height > 0;
-        if (galleryNear) paintGallery(galleryProgress);
-      }).observe(gallery);
 
       function wantsPreview(item) {
         return item.inView && !document.hidden && !dialogOpen() &&
@@ -1169,15 +1020,7 @@ header.mast {
         const stopped = locked();
         for (const item of previews) item.video.autoplay = !stopped;
         if (stopped && change) for (const item of previews) item.intent = null;
-        const oldTop = gallery.getBoundingClientRect().top;
-        const inGallery = change && oldTop < innerHeight * .45 && gallery.getBoundingClientRect().bottom > innerHeight * .5;
-        let spot = currentPhoto;
-        if (inGallery && !stopped) {
-          const middle = innerHeight / 2;
-          spot = shots.map(s => s.figure.getBoundingClientRect()).reduce((best, rect, i, all) =>
-            Math.abs(rect.top + rect.height/2 - middle) < Math.abs(all[best].top + all[best].height/2 - middle) ? i : best,0);
-        }
-        const currentSection = change && !inGallery ? [...document.querySelectorAll("main > section, footer")].find(el => {
+        const currentSection = change ? [...document.querySelectorAll("main > section, footer")].find(el => {
           const r = el.getBoundingClientRect(); return r.top <= innerHeight/2 && r.bottom > innerHeight/2;
         }) : null;
         const sectionTop = currentSection?.getBoundingClientRect().top;
@@ -1187,35 +1030,20 @@ header.mast {
         for (const tween of tweens.splice(0)) { tween.scrollTrigger.kill(); tween.kill(); }
         root.dataset.motion = stopped ? "paused" : "running";
         stage.pause(stopped);
-        resetShots();
         if (stopped) {
           dialogEffect?.cancel();
-          for (const shot of shots) if (!shot.ready) { lazy.unobserve(shot.img); lazy.observe(shot.img); }
-          if (inGallery) shots[spot].figure.scrollIntoView({block:"center",behavior:"instant"});
         } else {
           lenis = new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.115,anchors:false});
           if (dialogOpen()) lenis.stop();
           lenis.on("scroll",ScrollTrigger.update);
           attachCamera(hero,p => stage.travel(p));
-          attachCamera(gallery,paintGallery);
           gsap.ticker.add(tick);
           ScrollTrigger.refresh();
-          if (inGallery) jumpPhoto(spot,true);
-          paintGallery(galleryProgress);
         }
         if (currentSection && currentSection !== hero)
           window.scrollBy({top:currentSection.getBoundingClientRect().top - sectionTop,behavior:"instant"});
         for (const item of previews) syncPreview(item);
       }
-      function jumpPhoto(index, instant = false) {
-        const target = Math.max(0,Math.min(shots.length-1,index));
-        if (locked()) { shots[target].figure.scrollIntoView({behavior:"instant",block:"center"}); return; }
-        const top = gallery.getBoundingClientRect().top + scrollY;
-        const fraction = Math.min(1,(target+.16)/(shots.length-1));
-        const y = top + fraction * (gallery.offsetHeight - document.documentElement.clientHeight);
-        lenis?.scrollTo(y,{immediate:instant,duration:.48,force:true});
-      }
-      gallery.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click",() => jumpPhoto(currentPhoto+Number(b.dataset.step))));
       reduced.addEventListener("change",() => mode(true));
 
       qrButton.addEventListener("click",() => {

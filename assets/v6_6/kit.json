@@ -306,8 +306,8 @@
     },
     {
       "file": "assets/v5_2/viewer.js",
-      "bytes": 83642,
-      "sha256": "f5f3a4fd3f2ec08aef06aaee7fddc6137a40a05bcbab5fe3ed6cc3c7d857f731"
+      "bytes": 80899,
+      "sha256": "c4d02057e42b26de490327ff57dd73ee96c8b7865103060dd66dad7e97173588"
     },
     {
       "file": "assets/v6_0/g9-experience-clips.js",
@@ -896,8 +896,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/pano/scenes.js",
-      "bytes": 1518,
-      "sha256": "727a90ab67cd55fca040aac6dbdd1ad8aa64747a6597c80376d22ccf1d35ce6a"
+      "bytes": 1787,
+      "sha256": "d1d40795938f25999f18af670e56e074a206ca1924a69d58067ab316f9cf23ef"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/styles.css",
@@ -946,8 +946,8 @@
     },
     {
       "file": "portal_index.html",
-      "bytes": 96730,
-      "sha256": "3822ef1de43a9ce6896964fd0341874627a4efee6f2ce0d4d9486750521b23e5"
+      "bytes": 84694,
+      "sha256": "5de0de06d9b996ac8887b59ce8fdbc40d8eca729b85b70e8fd93470d425af809"
     },
     {
       "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
@@ -995,8 +995,8 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 ASUS R4",
-  "parent": "324b245057021a21da7250e1a396c477b3ca792e",
+  "revision": "SPS-V2.1 ASUS R5",
+  "parent": "7240954666ac9cbbd275fd87f05b5091b0ba1c3c",
   "studio": {
     "online": {
       "entry": "studio/index.html",
