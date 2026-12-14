@@ -331,6 +331,7 @@
   // A texture enters memory only when that room is requested. Classic scripts
   // avoid the opaque-origin fetch restriction when opened directly from disk.
   const inline=window.__INLINE_TEXTURES__ ||= {};
+  let boardTools;
   const initial=new URLSearchParams(location.search);
   for(const [key,info] of Object.entries(window.__PANORAMAS__)){
     const image=new Image();
@@ -350,13 +351,17 @@
     waiting.add(s);stage.setAttribute('aria-busy','true');
     s.task=(async()=>{
       const {info,image,key}=s, name=info.file.split('/').pop();
-      const script=key==='campus'?'v6_5/campus-only.js':info.room?'v6_6/'+name+'.js':'v5_2/room-texture.js';
-      if(!inline[name])await pull('../../assets/'+script);
-      image.src=inline[name];await image.decode();
+      if(info.room){
+        s.surface=await classroomSurface(s);
+      }else{
+        const script=key==='campus'?'v6_5/campus-only.js':'v5_2/room-texture.js';
+        if(!inline[name])await pull('../../assets/'+script);
+        image.src=inline[name];await image.decode();
+        s.surface=SchoolSurfaces.prepare(image,key==='lesson');
+      }
       s.w=image.naturalWidth;s.h=image.naturalHeight;
       s.roomPixels=info.room?4096*s.h/s.w:key==='lesson'?1:0;
       s.rise=s.arc*s.h/s.w;s.viewRise=s.arc*(info.photoHeight||s.h)/s.w;
-      s.surface=info.room?await classroomSurface(s,name):SchoolSurfaces.prepare(image,key==='lesson');
       if(ready){
         if(renderer){
           s.tex=texture(s.surface);
@@ -690,76 +695,42 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     u.board.value.set(cx,1-(a[1]+b[1])/height,(b[0]-a[0])/width,-2*(b[1]-a[1])/height);
     u.time.value=worldTime;u.alpha.value=smooth((sceneMix-.86)/.14)*(1-smooth((Math.abs(cx)-.06)/.18));
   }
-  // Render the lesson once in the measured coordinates of each physical board.
-  // All other pixels come directly from the native panorama, without a resize.
-  async function classroomSurface(s,name){
-    const four=s.info.room==='9/4', sheet=document.createElement('canvas');
-    sheet.width=s.w; sheet.height=s.h;
-    const c=sheet.getContext('2d',{alpha:false,willReadFrequently:true});
-    c.drawImage(s.image,0,0);
-    const lessonName=name.replace('-8k.webp','-clean.webp');
-    if(!inline[lessonName])await pull('../../assets/v6_6/'+lessonName+'.js');
-    const screen=new Image();
-    screen.src=inline[lessonName];await screen.decode();
-    c.save();
-    c.translate(four?840:5015,four?504:506);
-    const chalk='#fffef2',honey='#ffe09b';
-    function line(text,x,y,w,size,bold=false,color=chalk,center=false){
-      c.fillStyle=color;
-      c.textAlign=center?'center':'left';
-      c.font=(bold?'700 ':'500 ')+size+'px "Segoe UI", Arial, sans-serif';
-      c.fillText(text,x,y,w);
-    }
-    function pot(x,y,k){
-      c.save();c.translate(x,y);c.scale(k,k);
-      c.lineCap='round';c.lineJoin='round';c.lineWidth=4;
-      c.strokeStyle='#e1edd9';
-      c.stroke(new Path2D('M-25 -64 H25 V-56 H19 Q12 -40 32 -24 C59 -2 43 32 28 53 H-28 C-43 32 -59 -2 -32 -24 Q-12 -40 -19 -56 H-25 Z M-18 -56 H18 M-22 -37 Q0 -33 22 -37 M-33 -23 Q0 -18 33 -23 M-33 43 Q0 47 33 43'));
-      c.strokeStyle=honey;c.lineWidth=3;
-      c.stroke(new Path2D('M0 40 Q-7 18 8 -10 Q17 -1 0 11 Q14 4 27 7 Q18 20 0 21 Q-25 22 -28 7 Q-10 6 -1 18 M-2 26 Q12 22 21 26 Q15 33 -1 33'));
-      c.restore();
-    }
-    function slate(right,x,y,w,h,slope){
-      c.save();c.transform(1,slope,0,1,x,y);
-      const grad=c.createLinearGradient(0,0,0,h);
-      grad.addColorStop(0,'rgba(6,49,39,.93)');grad.addColorStop(1,'rgba(7,65,52,.83)');
-      // The lower rail slopes the other way on this cylindrical photograph.
-      const bottom=right?(four?[458,408]:[437,399]):(four?[440,466]:[436,460]);
-      c.fillStyle=grad;c.beginPath();c.moveTo(0,0);c.lineTo(w,0);
-      c.lineTo(w,bottom[1]);c.lineTo(0,bottom[0]);c.closePath();c.fill();
-      const max=w-36;
-      line(right?(four?'Useful Expressions':'Key Phrases'):'UNIT 5 · OUR EXPERIENCES',18,52,max,30,true,honey);
-      c.fillStyle='#d6ead6';c.fillRect(18,69,max,2);
-      const topics=four?['Speaking & Virtual Tour','Local Experiences']:['Speaking & Practice','Thanh Ha Pottery Village','Local Crafts'];
-      const cues=four?['It was unforgettable!','I learnt how to…']:['Have you ever tried…?','It was an amazing','experience!','Making pottery by hand'];
-      (right?cues:topics).forEach((words,i)=>{
-        line((right&&!four&&i===2?'    ':'•  ')+words,18,117+i*43,max,29);
-      });
-      if(right){
-        pot(w*.41,h-81,.91);pot(w*.66,h-66,.61);
-      }else pot(w/2,h-99,1.24);
-      c.restore();
-    }
-    if(four){
-      slate(false,88,151,353,444,-.029);
-      slate(true,1232,141,347,429,.043);
-    }else{
-      slate(false,148,147,342,443,-.023);
-      slate(true,1212,146,318,416,.027);
-    }
-    // The original lesson still supplies the pottery photograph on the TV only.
-    const w=four?626:582,h=four?321:306;
-    c.translate(four?490:552,four?167:198);
-    c.transform(1,four?-.006:-.003,0,1,0,0);
-    c.fillStyle='#111d21';c.fillRect(0,0,w,h);
-    const photoHeight=h-80,sourceHeight=four?92:86;
-    const photoWidth=Math.round(196*photoHeight/sourceHeight);
-    c.fillStyle='#0a1316';c.fillRect(0,79,w,h-79);
-    c.drawImage(screen,four?344:1512,four?315:228,196,sourceHeight,Math.round((w-photoWidth)/2),80,photoWidth,photoHeight);
-    line('ENGLISH 9  ·  UNIT 5: OUR EXPERIENCES',w/2,33,w-30,29,true,chalk,true);
-    line('Thanh Ha Pottery Village · Hoi An',w/2,70,w-32,30,true,honey,true);
-    c.restore();
+  // Use the same JPEG bytes in both modes. HTTP is same-origin and file://
+  // uses an inline copy to keep the canvas readable under Chrome's file policy.
+  async function classroomSurface(s){
+    const {info,image}=s, name=info.file.split('/').pop();
+    const local=location.protocol==='file:';
+    const photo=async()=>{
+      if(local&&!inline[name])await pull(info.file+'.js');
+      image.src=local?inline[name]:info.file;
+      await image.decode();
+    };
+    const still=new Image();
+    const frame=async()=>{
+      if(!inline[info.slide])await pull('../../assets/v6_6/'+info.slide+'.js');
+      still.src=inline[info.slide];
+      await still.decode();
+    };
+    boardTools ||= pull('../../assets/v6_6/classroom-unit5.js').catch(error=>{
+      boardTools=null;
+      throw error;
+    });
+    await Promise.all([photo(),frame(),boardTools]);
+    const sheet=document.createElement('canvas');
+    sheet.width=image.naturalWidth;sheet.height=image.naturalHeight;
+    const ctx=sheet.getContext('2d',{alpha:false,willReadFrequently:true});
+    ctx.drawImage(image,0,0);
+    window.paintUnitFive(ctx,info.room,still);
     return sheet;
+  }
+  function roomOverview(s){
+    if(s.overview)return s.overview;
+    const sheet=document.createElement('canvas');
+    sheet.width=2400;sheet.height=Math.round(sheet.width*s.h/s.w);
+    const ctx=sheet.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(s.surface,0,0,sheet.width,sheet.height);
+    return s.overview=sheet.toDataURL();
   }
   function boardPreview(s){
     if(s.preview)return s.preview;
@@ -770,7 +741,7 @@ vec4 atlas(vec2 p){return texture2D(artMap,p/vec2(920.,744.),-.42);}
     return s.preview=picture.toDataURL();
   }
   function startRenderer(){
-    if(!window.THREE||!first.image.src.startsWith("data:"))return;
+    if(!window.THREE||(!first.info.room&&!first.image.src.startsWith("data:")))return;
     const options={alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'};
     const context=canvas.getContext('webgl2',options);
     if(!context || context.getParameter(context.MAX_TEXTURE_SIZE)<4096)return;
@@ -1320,7 +1291,8 @@ function passage(T,renderer){
       roomChoice.hidden=campus;
       stage.dataset.room=s.info.room||'';
       const info=scenes.lesson.info;
-      lesson.video.poster=info.detail;lesson.panorama.file=info.file;
+      if(!campus)lesson.video.poster=boardPreview(scenes.lesson);
+      lesson.panorama.file=info.file;
       for(const btn of roomChoice.querySelectorAll("[data-room]"))btn.setAttribute('aria-pressed',String(btn.dataset.room===s.info.room));
     }
     stage.dataset.scene=current;stage.dataset.textureSize=s.w+'x'+s.h;
@@ -1466,7 +1438,7 @@ function passage(T,renderer){
       detail.dataset.closeup=String(closeup);
       const info=scenes.lesson.info;
       picture.alt=closeup?'Bảng và tivi lớp '+info.room+' · English 9 – Unit 5: Our Experiences':info.alt;
-      picture.src=closeup?boardPreview(scenes.lesson):inline[info.file.split('/').pop().replace('-8k.webp','-clean.webp')];
+      picture.src=closeup?boardPreview(scenes.lesson):roomOverview(scenes.lesson);
       $('board-size').textContent=closeup?'Toàn cảnh':'Cận bảng';
       $('board-size').setAttribute('aria-label',closeup?'Full view · Toàn cảnh':'Board close-up · Cận bảng');
     }

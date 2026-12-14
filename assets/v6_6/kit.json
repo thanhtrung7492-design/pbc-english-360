@@ -306,8 +306,8 @@
     },
     {
       "file": "assets/v5_2/viewer.js",
-      "bytes": 85872,
-      "sha256": "1904acc24b38603f2d37f37d2320a62ee1c3baf05f8c16c73bbb1632cdab6cbc"
+      "bytes": 83642,
+      "sha256": "f5f3a4fd3f2ec08aef06aaee7fddc6137a40a05bcbab5fe3ed6cc3c7d857f731"
     },
     {
       "file": "assets/v6_0/g9-experience-clips.js",
@@ -730,6 +730,31 @@
       "sha256": "0e225621010db06659346ea9a737fb0d0649aaec6e6975f7e1d6dab9e287bb60"
     },
     {
+      "file": "assets/v6_6/Lop_9-4_panorama_hd_clean.jpg",
+      "bytes": 3490878,
+      "sha256": "94ab64d078442bb8179816a6f9684ee437af64dce948b0ce11ca3461a1ed42fe"
+    },
+    {
+      "file": "assets/v6_6/Lop_9-4_panorama_hd_clean.jpg.js",
+      "bytes": 4654591,
+      "sha256": "97050d83dc305918399371d2c589c8bb002f6abe7f0a1f426329eeef26de0aae"
+    },
+    {
+      "file": "assets/v6_6/Lop_9-6_panorama_hd_clean.jpg",
+      "bytes": 3615187,
+      "sha256": "3e63175fbd7d15e337aa05b8ddaf362fd7e7cc85966bc0d672c9a286dfc92e47"
+    },
+    {
+      "file": "assets/v6_6/Lop_9-6_panorama_hd_clean.jpg.js",
+      "bytes": 4820339,
+      "sha256": "22bb6de01e736a6212aa330a7860391abb03b0b3c0778be2f7eeaa614ac6bdc2"
+    },
+    {
+      "file": "assets/v6_6/classroom-unit5.js",
+      "bytes": 11784,
+      "sha256": "3905d3fb072ca19f1a9bc3e721e03ebc02b8c01c635906ee2a6d5e1d38f19f1e"
+    },
+    {
       "file": "assets/v6_6/ecotour-sync-r3.mp4",
       "bytes": 23004804,
       "sha256": "d9ac94014010fd2cb4a2d39b76e75e3c292875eb2d7fa865d508b04faec9760d"
@@ -783,6 +808,16 @@
       "file": "assets/v6_6/tour.css",
       "bytes": 6642,
       "sha256": "e59661267ca0a5d4d53b3fd9486996680003b70f09021ea00a699fe610c7ea73"
+    },
+    {
+      "file": "assets/v6_6/unit5-9-4.png.js",
+      "bytes": 1720962,
+      "sha256": "1ca578c1130b20a8549a6cab2fe7fba7bc4045ea52cc23693e97e091675fbbea"
+    },
+    {
+      "file": "assets/v6_6/unit5-9-6.png.js",
+      "bytes": 1814414,
+      "sha256": "2d080a7f44da4ae16b68c42a8fc85e7870b892fcea2878b29c1f933962befce7"
     },
     {
       "file": "assets/videos/unit5_g9_subtitles.js",
@@ -861,8 +896,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/pano/scenes.js",
-      "bytes": 1511,
-      "sha256": "bafdc86c150915a51b647989620d2c56b932a0e77b9e6bf35bca3cec4f27d461"
+      "bytes": 1518,
+      "sha256": "727a90ab67cd55fca040aac6dbdd1ad8aa64747a6597c80376d22ccf1d35ce6a"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/assets/styles.css",
@@ -960,8 +995,8 @@
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "SPS-V2.1 ASUS R3",
-  "parent": "a8df3d370f4bba340e66141045a3fecb4306aa5e",
+  "revision": "SPS-V2.1 ASUS R4",
+  "parent": "324b245057021a21da7250e1a396c477b3ca792e",
   "studio": {
     "online": {
       "entry": "studio/index.html",

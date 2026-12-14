@@ -34,8 +34,8 @@ function gradeNineRooms() {
   function room(classNo,w,h,left,top,right,bottom) {
     const name='9/'+classNo, centre=(left+right)/(2*w), start=[centre,(top+bottom)/(2*h)];
     const row=(bottom+.57*(h-bottom))/h, spread=.135;
-    const source='../../assets/v6_5/room-9-'+classNo;
-    return {projection:'cylinder3d',room:name,file:source+'-8k.webp',detail:source+'-detail.webp',
+    const file='../../assets/v6_6/Lop_9-'+classNo+'_panorama_hd_clean.jpg';
+    return {projection:'cylinder3d',room:name,file,slide:'unit5-9-'+classNo+'.png',
       title:'Lớp '+name+' · Our Experiences',
       alt:'Toàn cảnh phòng học lớp '+name+', Trường THCS Phan Bội Châu.',
       arcDeg:180,start,phoneStart:start,
