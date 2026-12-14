@@ -105,6 +105,16 @@
       "sha256": "c57f5459fc43ca1e61e2896f61e41f0aba8fd24a75833420b77fc3312deb6948"
     },
     {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2.html",
+      "bytes": 1863422,
+      "sha256": "0ca18af362a9632a752ecba2ed5fc6da701e676010e03cf0073d67a7b511b557"
+    },
+    {
+      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html",
+      "bytes": 1886069,
+      "sha256": "3d2a113bb08af24a697e78711c59f83db73146c35d2cce69b967ea3f7d9c3c24"
+    },
+    {
       "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step1_rice_noodles.mp3",
       "bytes": 68454,
       "sha256": "d9235c9bb537b5051ae7db80a95013ec97dd86cdb7939b1164e395c3a5a8f126"
@@ -133,16 +143,6 @@
       "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/audio/step6_lime_chilli.mp3",
       "bytes": 102246,
       "sha256": "f25f8e8de1b4ddc1eb049ddce550683dd20f8080b1fe10bc9670e82fd7876e98"
-    },
-    {
-      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2_1.html",
-      "bytes": 1886069,
-      "sha256": "3d2a113bb08af24a697e78711c59f83db73146c35d2cce69b967ea3f7d9c3c24"
-    },
-    {
-      "file": "assets/models_3d_lab/PhoBo_3D_V2_Interactive/PhoBo_V2.html",
-      "bytes": 1863422,
-      "sha256": "0ca18af362a9632a752ecba2ed5fc6da701e676010e03cf0073d67a7b511b557"
     },
     {
       "file": "assets/models_3d_lab/SpringRolls_3D_Interactive/SpringRolls_V1_1.html",
@@ -725,6 +725,11 @@
       "sha256": "8def63dedde3b62bbe298ee2834b81bbde6b6b8ae0139fba0e52b1f319d1f1ca"
     },
     {
+      "file": "assets/v6_6/portal-links.js",
+      "bytes": 567,
+      "sha256": "1335993a56e60fedc7afac592cfb2174a08de4863332f5999d6b2707d816885d"
+    },
+    {
       "file": "assets/v6_6/river.js",
       "bytes": 6637,
       "sha256": "4b008fd3f5ae28fa9ebeb5d5a8b7beba84700d912cc21c64465a6e3625274d41"
@@ -746,13 +751,13 @@
     },
     {
       "file": "assets/v6_6/studio.css",
-      "bytes": 173797,
-      "sha256": "ae2424c0d763e3d3662b993ab853842ce194b74f565530ba48ff2dcf0c0b4ffb"
+      "bytes": 175717,
+      "sha256": "d5fe91d2ab1e184a014df22a6f0b9cf7978a3c7be8ed5dafff9ec21d686a8306"
     },
     {
       "file": "assets/v6_6/tour.css",
-      "bytes": 1172,
-      "sha256": "191c1442afed3b1b1cc422618e0b47e1c4859068656e86fc53688a39e9ecd973"
+      "bytes": 2635,
+      "sha256": "6559fe835faf8417b6913da324f5341a5a61568fbe190d07653aa2457c3044e5"
     },
     {
       "file": "assets/videos/unit5_g9_subtitles.js",
@@ -806,8 +811,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/index.html",
-      "bytes": 15254,
-      "sha256": "3f3510b31d04e0d4f52b9f1789d1b7e8bf8d59a4d2f5e33a8b04b35a85975bc7"
+      "bytes": 15871,
+      "sha256": "540ad0ffc804a91d403514783086196505d3c5766b81dc2b17688cb5f01da08e"
     },
     {
       "file": "courtyard_360/unit5_grade7_food_and_drink_360/js/lesson-timer.js",
@@ -846,8 +851,8 @@
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/index.html",
-      "bytes": 20716,
-      "sha256": "bb9864cab8a41effd0930ebe0a4508fdf76a1ef2eb0f0c02eafd5710899b134f"
+      "bytes": 21333,
+      "sha256": "0198bdd6332218e6965ab087ceb23de418d9d458dafc656cae3f196c15ba2423"
     },
     {
       "file": "courtyard_360/unit5_grade9_our_experiences_360/js/lesson-timer.js",
@@ -871,8 +876,8 @@
     },
     {
       "file": "en_unit5_practice_lab.html",
-      "bytes": 62181,
-      "sha256": "bac8cfef8462a7ea9acfbd22987857a6598cbe26fa85c7c3c145f5cffdcc19e0"
+      "bytes": 62216,
+      "sha256": "932ee8a2e5b9efb3bc47b5a40ed3e01891b0d3cebcd89b63f95e4f975a8d63d0"
     },
     {
       "file": "index.html",
@@ -881,8 +886,8 @@
     },
     {
       "file": "portal_index.html",
-      "bytes": 96223,
-      "sha256": "2ba78b57de7ac16c59d22e47563a592e92ba6385d861030d65a285d9d279996c"
+      "bytes": 96735,
+      "sha256": "93357554a63711e63788a0adb879b815acbf94ba6f2f3f6fbf0249b8bb914af3"
     },
     {
       "file": "qr_share/QR_01_Cong_Hoc_Lieu_360.svg",
@@ -901,8 +906,13 @@
     },
     {
       "file": "teacher_review.html",
-      "bytes": 22010,
-      "sha256": "01fbe004cce083dabc8d7c697aedb0a719188735a1deaeb1d63c9c1ebc7a58fe"
+      "bytes": 22045,
+      "sha256": "e892b58c3ba918fa7f62419268eeebdf5a27a11eb53dfe57ea0ccac988d2b5c9"
+    },
+    {
+      "file": "vendor/cinematic/ScrollTrigger-3.12.7.min.js",
+      "bytes": 43974,
+      "sha256": "d705d104381eeb97768ddc537f0f7a52fad6e3f168946b2400f0207298b22d8d"
     },
     {
       "file": "vendor/cinematic/gsap-3.12.7.min.js",
@@ -920,16 +930,23 @@
       "sha256": "7d1896b31f2eed9f286b05faca067c4e35b2f109ae7c4ed5105220e2d2820228"
     },
     {
-      "file": "vendor/cinematic/ScrollTrigger-3.12.7.min.js",
-      "bytes": 43974,
-      "sha256": "d705d104381eeb97768ddc537f0f7a52fad6e3f168946b2400f0207298b22d8d"
-    },
-    {
       "file": "vendor/three.min.js",
       "bytes": 607784,
       "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
     }
   ],
-  "revision": "EN-VI",
-  "parent": "da56a57054252c87cb7c41c70e47a24ec4b66908"
+  "revision": "SPS-V2.1 M3-FINAL-V3",
+  "parent": "b81dd42fb99865f704d4fc5fe32184273cf895b8",
+  "studio": {
+    "online": {
+      "entry": "studio/index.html",
+      "files": 153,
+      "bytes": 41802278
+    },
+    "offline": {
+      "entry": "studio-offline/index.html",
+      "bytes": 40720986,
+      "sha256": "2a7f8beeb0f1ae5854b4dc1e976b62d314f13e1dbb54cdc512cfe7bcf3bafc20"
+    }
+  }
 }
