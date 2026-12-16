@@ -26,8 +26,40 @@
     return Object.assign(new Error(message), { code });
   }
 
-  function endpoint(){return ''}
-  async function request(){throw error('NOT_CONFIGURED')}
+  function endpoint() {
+    const url = window.SUBMISSION_CONFIG?.webAppUrl?.trim();
+    if (!url) return '';
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) throw error('INVALID_URL');
+    return url;
+  }
+
+  async function request(body) {
+    const url = endpoint();
+    if (!url) throw error('NOT_CONFIGURED');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw error('CONNECTION');
+      const result = await response.json();
+      if (typeof result?.ok !== 'boolean') throw error('INVALID_RESPONSE');
+      if (!result.ok) throw error(result.code || 'SERVER_ERROR');
+      return result;
+    } catch (problem) {
+      if (controller.signal.aborted) throw error('TIMEOUT');
+      if (problem instanceof SyntaxError) throw error('INVALID_RESPONSE');
+      throw problem instanceof TypeError ? error('CONNECTION') : problem;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 
   function localRecord(id, record) {
     return new Promise((resolve, reject) => {
@@ -62,21 +94,34 @@
     });
   }
 
-  const receiptKey = 'edu-v53:last-local:' + location.pathname;
-  async function savePending(record, connectionFailed) {
+  async function saveLocal(record) {
     const pending = { ...record, ThoiDiemNop: new Date().toISOString(), TrangThaiDuyet: 'ChoDuyet' };
     await localRecord(record.MaBaiNop, pending);
     const stored = await localRecord(record.MaBaiNop);
     if (stored?.MaBaiNop !== record.MaBaiNop || stored.TrangThaiDuyet !== 'ChoDuyet') throw error('LOCAL_STORAGE');
-    // sessionStorage carries only the receipt ID for this tab. The submission lives in IndexedDB.
-    try { sessionStorage.setItem(receiptKey, record.MaBaiNop); } catch (_) {}
-    return connectionFailed
-      ? 'Đã lưu bản chờ trên thiết bị này. Chưa xác nhận máy chủ đã nhận bài.'
-      : 'Đã lưu bài thử trong trình duyệt này. Bài chưa được gửi cho giáo viên.';
+  }
+
+  const notices = {
+    ready: 'Bài sẽ được gửi riêng cho giáo viên để duyệt.',
+    local: 'Bài chỉ lưu trên thiết bị này. Thầy chưa nhận được bài.',
+    failed: 'Chưa gửi được bài. Em hãy giữ lại kết quả và thử lại sau.',
+    sent: 'Đã gửi bài thành công. Bài đang chờ giáo viên duyệt.',
+  };
+
+  function destination() {
+    try {
+      return endpoint() ? 'remote' : 'local';
+    } catch {
+      return 'invalid';
+    }
+  }
+
+  function unavailable(target) {
+    return target === 'invalid' || (target === 'remote' && navigator.onLine === false);
   }
 
   function newDraft() {
-    return { fields: {}, id: null, photo: null, preview: '', photoStatus: '', photoError: false, photoJob: null, saved: '' };
+    return { fields: {}, id: null, photo: null, preview: '', photoStatus: '', photoError: false, photoJob: null, saved: '', failure: '' };
   }
 
   function imageDataUrl(payload) {
@@ -114,9 +159,8 @@
     const form = document.createElement('form');
     form.className = 'submission-form';
     form.innerHTML =
-      '<h3>Nộp kết quả và sản phẩm cho giáo viên</h3>' +
-      '<p>Gửi vào phòng chờ giáo viên · Chỉ hiện lên TV khi thầy/cô duyệt</p>' +
-      '<p class="submission-mode"></p><p class="submission-receipt" role="status" hidden></p>' +
+      '<h3>Kết quả và sản phẩm học tập</h3>' +
+      '<p class="submission-status" role="status" aria-atomic="true"></p>' +
       '<fieldset class="submission-fields" aria-label="Thông tin bài nộp">' +
         '<label class="submission-field"><span>Họ và tên</span><input name="name" required maxlength="120" autocomplete="off"></label>' +
         '<label class="submission-field"><span>Lớp</span><select name="classroom" required>' +
@@ -128,17 +172,18 @@
         '<label class="submission-field" data-manual hidden><span>Điểm (0–10)</span><input name="score" type="number" min="0" max="10" step="any" disabled></label>' +
         '<label class="submission-field" data-manual hidden><span>Thời gian làm (giây)</span><input name="seconds" type="number" min="0" max="86400" step="1" disabled></label>' +
         '<div class="submission-media">' +
-          '<label class="submission-field"><span>Ảnh sản phẩm (không bắt buộc)</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>' +
+          '<label class="submission-field"><span>Ảnh sản phẩm (không bắt buộc)</span>' +
+        '<small class="submission-privacy" id="submission-privacy">Chỉ gửi ảnh sản phẩm học tập. Không gửi ảnh có khuôn mặt, họ tên, chữ ký hoặc thông tin cá nhân của em và các bạn.</small>' +
+        '<input aria-describedby="submission-privacy" name="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>' +
           '<div class="submission-preview" hidden><img alt="Xem trước ảnh sản phẩm"><button type="button" class="submission-secondary">Bỏ ảnh</button></div>' +
           '<p class="submission-photo-status" role="status"></p>' +
         '</div>' +
-        '<button type="submit" class="submission-primary">Nộp bài cho giáo viên</button>' +
-      '</fieldset><p class="submission-status" role="status"></p>';
+        '<button type="submit" class="submission-primary"></button>' +
+      '</fieldset>';
     host.append(form);
 
     const field = name => form.elements.namedItem(name);
     const inputs = ['name', 'classroom', 'otherClass', 'group', 'lesson', 'score', 'seconds'].map(field);
-    const mode = form.querySelector('.submission-mode');
     const fields = form.querySelector('fieldset');
     const otherClass = form.querySelector('[data-other-class]');
     const submit = form.querySelector('[type="submit"]');
@@ -162,31 +207,11 @@
       });
     }
 
-    try {
-      mode.textContent = endpoint() ? '' : 'Chế độ thử nghiệm cục bộ. Bài chỉ lưu trong trình duyệt này.';
-    } catch (problem) {
-      mode.textContent = problem.message;
-    }
-
-    const receipt = form.querySelector('.submission-receipt');
-    async function restoreReceipt() {
-      let id;
-      try { id = sessionStorage.getItem(receiptKey); } catch (_) { return; }
-      if (!id) return;
-      try {
-        const stored = await localRecord(id);
-        receipt.textContent = stored?.MaBaiNop === id && stored.TrangThaiDuyet === 'ChoDuyet'
-          ? 'Đã tìm thấy bản chờ của lần nộp trước trong trình duyệt này.'
-          : 'Không tìm thấy bản chờ của lần nộp trước trên thiết bị này.';
-      } catch (problem) {
-        receipt.textContent = 'Chưa đọc được bản chờ của lần nộp trước. Hãy kiểm tra quyền lưu trữ.';
-      }
-      receipt.hidden = false;
-    }
-    restoreReceipt();
+    window.addEventListener('online', paint);
+    window.addEventListener('offline', paint);
 
     function message(text, failure = false) {
-      status.textContent = text;
+      if (status.textContent !== text) status.textContent = text;
       status.dataset.error = String(failure);
     }
 
@@ -194,8 +219,19 @@
       const custom = field('classroom').value === 'other';
       otherClass.hidden = !custom;
       field('otherClass').required = custom;
+      const target = draft.saved || destination();
+      const local = target === 'local';
+      const blocked = unavailable(target);
       fields.disabled = saving || Boolean(draft.saved);
-      submit.disabled = saving || Boolean(draft.saved || draft.photoJob || draft.photoError);
+      submit.disabled = fields.disabled || blocked || Boolean(draft.photoJob || draft.photoError);
+      submit.textContent = local
+        ? (draft.saved ? 'Đã lưu trên máy' : 'Lưu kết quả trên máy')
+        : (draft.saved ? 'Đã gửi bài' : 'Nộp bài cho giáo viên');
+
+      if (draft.saved) message(local ? notices.local : notices.sent);
+      else if (saving) message(local ? 'Đang lưu bài…' : 'Đang gửi bài…');
+      else if (blocked || draft.failure) message(blocked ? notices.failed : draft.failure, true);
+      else message(local ? notices.local : notices.ready);
       preview.hidden = !(draft.preview || draft.photoError);
       thumbnail.hidden = !draft.preview;
       if (draft.preview) thumbnail.src = draft.preview;
@@ -208,19 +244,22 @@
       draft = next;
       for (const input of inputs) input.value = draft.fields[input.name] || '';
       field('photo').value = '';
-      message(draft.saved);
       paint();
     }
 
+    paint();
     inputs.forEach(input => input.addEventListener('input', () => {
       draft.fields[input.name] = input.value;
       draft.id = null;
-      message('');
-      if (input.name === 'classroom') paint();
+      if (input.name === 'classroom' || draft.failure) {
+        draft.failure = '';
+        paint();
+      }
     }));
 
     cancelPhoto.addEventListener('click', () => {
       draft.photoJob = draft.photo = draft.id = null;
+      draft.failure = '';
       draft.preview = draft.photoStatus = '';
       draft.photoError = false;
       field('photo').value = '';
@@ -234,6 +273,7 @@
       const job = {};
       current.photoJob = job;
       current.photo = current.id = null;
+      current.failure = '';
       current.preview = '';
       current.photoError = false;
       current.photoStatus = 'Đang chuẩn bị ảnh…';
@@ -265,6 +305,11 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (saving || draft.saved || draft.photoJob || draft.photoError) return;
+      const target = destination();
+      if (unavailable(target)) {
+        paint();
+        return;
+      }
       const classroom = field('classroom').value === 'other' ? field('otherClass').value.trim() : field('classroom').value;
       const name = field('name').value.trim();
       const result = options.getResult ? options.getResult() : {
@@ -274,42 +319,44 @@
       };
       if (!result || !name || !classroom || !result.BaiHoc ||
           !Number.isFinite(result.DiemSo) || !Number.isInteger(result.ThoiGianLam)) {
-        message(messages.INVALID_FIELDS, true);
+        draft.failure = messages.INVALID_FIELDS;
+        paint();
         return;
       }
 
       saving = true;
+      draft.failure = '';
       paint();
-      message('Đang lưu bài…');
       try {
         if (!draft.id) draft.id = crypto.randomUUID();
+        // Only score fields and the prepared product image belong in a submission.
         const record = {
-          ...result,
           MaBaiNop: draft.id,
+          BaiHoc: result.BaiHoc,
+          DiemSo: result.DiemSo,
+          ThoiGianLam: result.ThoiGianLam,
           HoVaTen: name,
           Lop: classroom,
           Nhom: field('group').value.trim(),
-          ...draft.photo,
         };
-        if (endpoint()) {
-          try {
-            const ack = await request({ action: 'submit', ...record });
-            if (ack.MaBaiNop !== record.MaBaiNop) throw error('CONNECTION');
-            draft.saved = 'Đã nộp bài cho giáo viên. Trạng thái ban đầu: Chờ duyệt.';
-          } catch (problem) {
-            if (location.protocol !== 'file:' || problem.code !== 'FILE_CONNECTION') throw problem;
-            draft.saved = await savePending(record, true);
-          }
-        } else {
-          draft.saved = await savePending(record, false);
+        if (draft.photo) {
+          record.imageMimeType = draft.photo.imageMimeType;
+          record.imageBase64 = draft.photo.imageBase64;
         }
-        message(draft.saved);
-      } catch (problem) {
-        message(problem.message, true);
+        if (target === 'local') {
+          await saveLocal(record);
+        } else {
+          const ack = await request({ action: 'submit', ...record });
+          if (ack.MaBaiNop !== record.MaBaiNop) throw error('INVALID_RESPONSE');
+        }
+        draft.saved = target;
+      } catch {
+        draft.failure = target === 'local' ? messages.LOCAL_STORAGE : notices.failed;
       } finally {
         saving = false;
         paint();
       }
+      status.scrollIntoView({ block: 'nearest' });
       if (draft.saved) options.onSaved?.();
     });
 

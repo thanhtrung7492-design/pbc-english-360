@@ -35,7 +35,9 @@
   outline: 2px solid var(--accent, #126762);
   outline-offset: 2px;
 }
-.submission-mode, .submission-status, .submission-photo-status { margin: 8px 0; font-size: .93rem; }
+.submission-status, .submission-photo-status { margin: 8px 0; font-size: .93rem; line-height: 1.45; text-wrap: pretty; }
+.submission-privacy { font-size: .875rem; font-weight: 400; line-height: 1.45; text-wrap: pretty; }
+.submission-media, .submission-form input[type="file"] { min-width: 0; }
 .submission-form p:empty, .submission-form [hidden] { display: none !important; }
 .submission-media { grid-column: 1 / -1; }
 .submission-preview { display: flex; gap: 12px; align-items: center; margin-top: 10px; }

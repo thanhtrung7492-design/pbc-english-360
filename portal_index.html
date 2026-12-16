@@ -204,7 +204,7 @@ html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-mo
 @media (min-width:1000px) { .chapter-copy > p:not(.eyebrow), .section-head > p:not(.eyebrow), .intro { font-size: max(24px,1.8vw) } }
 @media (max-width:760px) {
   :root { --gut: clamp(16px,5.3vw,32px); --head: calc(74px + var(--safe-top)) }
-  .hero-pin { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto auto; align-items:center; padding:calc(var(--head) + clamp(8px,1.8svh,18px)) var(--gut) max(15px,calc(var(--safe-bottom) + 9px)) }
+  .hero-pin { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto; align-items:center; padding:calc(var(--head) + clamp(8px,1.8svh,18px)) var(--gut) max(15px,calc(var(--safe-bottom) + 9px)) }
   .hero-copy,.hero-actions { display:contents }
   .hero-copy .primary { order:5; justify-self:start; margin-top:7px; min-height:49px; padding-inline:14px; gap:10px }
   .hero-copy .campus-strip { order:4; justify-self:center }
@@ -373,6 +373,11 @@ header.mast {
 #studio-title em {color:var(--lagoon);font-weight:400}
 #studio-title .keep-words {word-spacing:.055em}
 .hero-run .campus-window img {min-width:112%}
+.learning-order {margin:8px 0 0;color:#234d59;font:600 clamp(12px,1.05vw,15px)/1.45 var(--sans);text-wrap:balance}
+.learning-order span {display:block;font-weight:500}
+@media (max-width:760px) and (orientation:portrait) {
+  .learning-order {margin:0 0 5px;text-align:center}
+}
 .studio-lede {max-width:43ch;text-wrap:balance;font:400 clamp(16px,1.25vw,20px)/1.52 var(--sans);color:#304e5c}
 .hero-copy .hero-actions {gap:clamp(17px,3svh,32px)}
 .hero-copy .primary {
@@ -586,6 +591,7 @@ header.mast {
           <p class="eyebrow"><i aria-hidden="true"></i>Global Success · Unit 5 · Grades 7 &amp; 9</p>
           <h1 id="studio-title" aria-label="English Discovery Studio"><em>English</em><br><span class="keep-words">Discovery Studio</span></h1>
           <p class="studio-lede">Order a bowl of phở, shape a clay vase and share a school memory in English.</p>
+          <p class="learning-order" lang="en">Explore → Practise speaking → Check your progress<span lang="vi">Khám phá → Luyện nói → Kiểm tra kết quả</span></p>
 
           <div class="hero-actions">
             <div class="entry-pair">
