@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: blob: data:; font-src 'self' file: data:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; media-src 'self' file: blob: data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: blob: data:; font-src 'self' file: data:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; media-src 'self' file: blob: data:; connect-src https://script.google.com/macros/s/ https://script.googleusercontent.com/macros/echo; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="utf-8">
   <link rel="icon" type="image/svg+xml" href="./assets/school-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,7 +144,7 @@
     </div>
   </section>
 
-  <script src="./assets/v6_6/offline.js"></script>
+  <script src="./assets/config/submission_config.js"></script>
   <script src="./assets/submission-v5_3.js"></script>
   <script>
     (function () {
@@ -215,9 +215,23 @@
         return minutes + ' phút ' + (seconds % 60) + ' giây';
       }
 
+      async function send(payload) {
+        if (navigator.onLine === false) throw new Error('Đang mất kết nối mạng. Hãy kiểm tra mạng và thử lại.');
+        const result = await api.request(payload);
+        const validItem = item => typeof item?.MaBaiNop === 'string' && item.MaBaiNop.trim();
+        if (payload.action === 'list' && (!Array.isArray(result.items) || !result.items.every(validItem))) {
+          throw new Error('Máy chủ trả về danh sách không hợp lệ. Hãy thử lại.');
+        }
+        if (payload.action !== 'list' && payload.action !== 'image' &&
+            (!validItem(result.item) || result.item.MaBaiNop !== payload.MaBaiNop)) {
+          throw new Error('Chưa xác nhận được thay đổi của bài này. Hãy tải lại bảng duyệt.');
+        }
+        return result;
+      }
+
       async function request(current, action, data = {}) {
         try {
-          return await api.request({ action, pin: current.pin, ...data });
+          return await send({ action, pin: current.pin, ...data });
         } catch (problem) {
           if (current === session && problem.code === 'UNAUTHORIZED') lock(problem.message);
           throw problem;
@@ -409,7 +423,7 @@
         $('unlock').disabled = pinField.disabled = true;
         text('auth-status', 'Đang kiểm tra mã PIN…');
         try {
-          const result = await api.request({ action: 'list', pin });
+          const result = await send({ action: 'list', pin });
           if (attempt !== signIn) return;
           session = { pin, items: result.items };
           pinField.value = '';
@@ -420,7 +434,8 @@
           $('board-title').focus();
         } catch (problem) {
           if (attempt === signIn) {
-            text('auth-status', problem.message, true);
+            if (session) lock(problem.message);
+            else text('auth-status', problem.message, true);
             pinField.select();
           }
         } finally {
